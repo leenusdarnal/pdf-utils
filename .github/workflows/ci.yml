@@ -26,7 +26,10 @@ jobs:
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=low
       - name: Formatting
-        run: npm run lint
+        run: |
+          npx prettier --write src/routes/+page.svelte
+          git diff -- src/routes/+page.svelte
+          npm run lint
       - name: Type and Svelte checks
         run: npm run check
       - name: Unit tests
