@@ -2,6 +2,8 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 
 export const MAX_CONTENT_OVERLAY_FILE_BYTES = 150 * 1024 * 1024;
 export const MAX_CONTENT_OVERLAY_IMAGE_BYTES = 25 * 1024 * 1024;
+export const MAX_CONTENT_OVERLAY_TOTAL_IMAGE_BYTES = 50 * 1024 * 1024;
+export const MAX_CONTENT_OVERLAY_COUNT = 50;
 export const MAX_CONTENT_OVERLAY_PAGES = 500;
 export const MAX_CONTENT_OVERLAY_TEXT_LENGTH = 1_000;
 
@@ -25,11 +27,15 @@ export type PdfContentOverlay =
       imageBytes: Uint8Array;
     };
 
-export interface PdfContentOverlayResult {
+export interface PdfContentOverlaysResult {
   bytes: Uint8Array;
   pageCount: number;
-  pageNumber: number;
+  overlayCount: number;
   fileSize: number;
+}
+
+export interface PdfContentOverlayResult extends PdfContentOverlaysResult {
+  pageNumber: number;
 }
 
 function validatePercent(value: number, label: string): void {
@@ -47,6 +53,9 @@ function parseColor(value: string) {
 }
 
 function validateOverlay(overlay: PdfContentOverlay): void {
+  if (!overlay || (overlay.type !== 'text' && overlay.type !== 'image')) {
+    throw new Error('Choose a valid text or image overlay.');
+  }
   if (!Number.isInteger(overlay.pageNumber) || overlay.pageNumber < 1) {
     throw new Error('Choose a valid page number.');
   }
@@ -82,15 +91,117 @@ function validateOverlay(overlay: PdfContentOverlay): void {
   }
 }
 
-export async function addPdfContentOverlay(
+function getVisiblePage(document: PDFDocument, pageNumber: number) {
+  const page = document.getPages()[pageNumber - 1];
+  if (!page) throw new Error('The selected page is outside the document.');
+
+  const rotation = ((page.getRotation().angle % 360) + 360) % 360;
+  if (rotation !== 0) {
+    throw new Error(
+      'Rotate this page to 0° before adding an overlay. Rotated-page placement is not supported yet.'
+    );
+  }
+
+  const crop = page.getCropBox();
+  if (crop.width <= 0 || crop.height <= 0) {
+    throw new Error('The selected page has invalid visible dimensions.');
+  }
+
+  return { page, crop };
+}
+
+function getTextLines(value: string): string[] {
+  return value.replace(/\r\n?/g, '\n').split('\n');
+}
+
+async function drawTextOverlay(
+  document: PDFDocument,
+  overlay: Extract<PdfContentOverlay, { type: 'text' }>
+): Promise<void> {
+  const { page, crop } = getVisiblePage(document, overlay.pageNumber);
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  const lines = getTextLines(overlay.text);
+
+  try {
+    for (const line of lines) font.encodeText(line);
+  } catch {
+    throw new Error(
+      'Text insertion currently supports standard Latin characters. Use a compatible font or simplify the text.'
+    );
+  }
+
+  const widestLine = Math.max(...lines.map((line) => font.widthOfTextAtSize(line, overlay.fontSize)));
+  const blockHeight = overlay.fontSize * Math.max(1, lines.length) * 1.2;
+  const x = crop.x + (overlay.xPercent / 100) * crop.width;
+  const y = crop.y + (overlay.yPercent / 100) * crop.height;
+
+  if (x + widestLine > crop.x + crop.width || y + blockHeight > crop.y + crop.height) {
+    throw new Error('The text overlay extends beyond the visible page. Move it or reduce the text size.');
+  }
+
+  page.drawText(lines.join('\n'), {
+    x,
+    y,
+    size: overlay.fontSize,
+    font,
+    color: parseColor(overlay.color),
+    lineHeight: overlay.fontSize * 1.2
+  });
+}
+
+async function drawImageOverlay(
+  document: PDFDocument,
+  overlay: Extract<PdfContentOverlay, { type: 'image' }>
+): Promise<void> {
+  const { page, crop } = getVisiblePage(document, overlay.pageNumber);
+  let image;
+  try {
+    image = overlay.imageType === 'png'
+      ? await document.embedPng(overlay.imageBytes)
+      : await document.embedJpg(overlay.imageBytes);
+  } catch {
+    throw new Error('The selected image could not be decoded. Choose a valid PNG or JPEG file.');
+  }
+
+  const x = crop.x + (overlay.xPercent / 100) * crop.width;
+  const y = crop.y + (overlay.yPercent / 100) * crop.height;
+  const width = (overlay.widthPercent / 100) * crop.width;
+  const height = width * (image.height / image.width);
+
+  if (x + width > crop.x + crop.width || y + height > crop.y + crop.height) {
+    throw new Error('The image overlay extends beyond the visible page. Move it or reduce its width.');
+  }
+
+  page.drawImage(image, { x, y, width, height });
+}
+
+/**
+ * Adds an ordered collection of text and image overlays to a new local PDF copy.
+ * Overlay order is preserved, so later overlays are drawn above earlier ones.
+ */
+export async function addPdfContentOverlays(
   source: Blob,
-  overlay: PdfContentOverlay
-): Promise<PdfContentOverlayResult> {
+  overlays: PdfContentOverlay[]
+): Promise<PdfContentOverlaysResult> {
   if (!source || source.size === 0) throw new Error('Choose a non-empty PDF file.');
   if (source.size > MAX_CONTENT_OVERLAY_FILE_BYTES) {
     throw new Error('This PDF exceeds the 150 MB limit.');
   }
-  validateOverlay(overlay);
+  if (!Array.isArray(overlays) || overlays.length === 0) {
+    throw new Error('Add at least one text or image overlay before exporting.');
+  }
+  if (overlays.length > MAX_CONTENT_OVERLAY_COUNT) {
+    throw new Error('This tool supports up to 50 overlays per PDF.');
+  }
+
+  let totalImageBytes = 0;
+  for (const overlay of overlays) {
+    validateOverlay(overlay);
+    if (overlay.type === 'image') totalImageBytes += overlay.imageBytes.byteLength;
+  }
+  if (totalImageBytes > MAX_CONTENT_OVERLAY_TOTAL_IMAGE_BYTES) {
+    throw new Error('The combined image overlays exceed the 50 MB total limit.');
+  }
 
   let document: PDFDocument;
   try {
@@ -104,78 +215,48 @@ export async function addPdfContentOverlay(
   if (pages.length > MAX_CONTENT_OVERLAY_PAGES) {
     throw new Error('This tool supports up to 500 pages per PDF.');
   }
-  if (overlay.pageNumber > pages.length) {
-    throw new Error('The selected page is outside the document.');
+
+  for (const overlay of overlays) {
+    if (overlay.pageNumber > pages.length) {
+      throw new Error('The selected page is outside the document.');
+    }
+    // Validate the page before modifying the in-memory document.
+    getVisiblePage(document, overlay.pageNumber);
   }
 
-  const page = pages[overlay.pageNumber - 1];
-  const rotation = ((page.getRotation().angle % 360) + 360) % 360;
-  if (rotation !== 0) {
-    throw new Error('Rotate this page to 0° before adding an overlay. Rotated-page placement is not supported yet.');
-  }
-
-  const crop = page.getCropBox();
-  if (crop.width <= 0 || crop.height <= 0) {
-    throw new Error('The selected page has invalid visible dimensions.');
-  }
-
-  const x = crop.x + (overlay.xPercent / 100) * crop.width;
-  const y = crop.y + (overlay.yPercent / 100) * crop.height;
-
-  if (overlay.type === 'text') {
-    const font = await document.embedFont(StandardFonts.Helvetica);
-    const lines = overlay.text.split(String.fromCharCode(13)).join('').split(String.fromCharCode(10));
-    const text = lines.join(String.fromCharCode(10));
-    try {
-      for (const line of lines) font.encodeText(line);
-    } catch {
-      throw new Error('Text insertion currently supports standard Latin characters. Use a compatible font or simplify the text.');
+  try {
+    for (const overlay of overlays) {
+      if (overlay.type === 'text') {
+        await drawTextOverlay(document, overlay);
+      } else {
+        await drawImageOverlay(document, overlay);
+      }
     }
-
-    const widestLine = Math.max(...lines.map((line) => font.widthOfTextAtSize(line, overlay.fontSize)));
-    const blockHeight = overlay.fontSize * Math.max(1, lines.length) * 1.2;
-    if (x + widestLine > crop.x + crop.width || y + blockHeight > crop.y + crop.height) {
-      throw new Error('The text overlay extends beyond the visible page. Move it or reduce the text size.');
-    }
-
-    page.drawText(text, {
-      x,
-      y,
-      size: overlay.fontSize,
-      font,
-      color: parseColor(overlay.color),
-      lineHeight: overlay.fontSize * 1.2
-    });
-  } else {
-    let image;
-    try {
-      image = overlay.imageType === 'png'
-        ? await document.embedPng(overlay.imageBytes)
-        : await document.embedJpg(overlay.imageBytes);
-    } catch {
-      throw new Error('The selected image could not be decoded. Choose a valid PNG or JPEG file.');
-    }
-
-    const width = (overlay.widthPercent / 100) * crop.width;
-    const height = width * (image.height / image.width);
-    if (x + width > crop.x + crop.width || y + height > crop.y + crop.height) {
-      throw new Error('The image overlay extends beyond the visible page. Move it or reduce its width.');
-    }
-
-    page.drawImage(image, { x, y, width, height });
+  } catch (error) {
+    if (error instanceof Error) throw error;
+    throw new Error('An overlay could not be added to the PDF.');
   }
 
   let bytes: Uint8Array;
   try {
     bytes = await document.save();
   } catch {
-    throw new Error('The PDF could not be exported. Try a smaller image or another document.');
+    throw new Error('The PDF could not be exported. Try fewer overlays or smaller images.');
   }
 
   return {
     bytes,
     pageCount: pages.length,
-    pageNumber: overlay.pageNumber,
+    overlayCount: overlays.length,
     fileSize: bytes.byteLength
   };
+}
+
+/** Backwards-compatible helper for callers that add one overlay. */
+export async function addPdfContentOverlay(
+  source: Blob,
+  overlay: PdfContentOverlay
+): Promise<PdfContentOverlayResult> {
+  const result = await addPdfContentOverlays(source, [overlay]);
+  return { ...result, pageNumber: overlay.pageNumber };
 }

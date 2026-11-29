@@ -2,16 +2,18 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
-async function createSourcePdf(): Promise<Buffer> {
+async function createSourcePdf(pageCount = 1): Promise<Buffer> {
   const document = await PDFDocument.create();
-  const page = document.addPage([612, 792]);
   const font = await document.embedFont(StandardFonts.Helvetica);
-  page.drawText('Original PDF text remains present', {
-    x: 48,
-    y: 720,
-    size: 18,
-    font
-  });
+  for (let index = 0; index < pageCount; index += 1) {
+    const page = document.addPage([612, 792]);
+    page.drawText('Original PDF text remains present on page ' + (index + 1), {
+      x: 48,
+      y: 720,
+      size: 18,
+      font
+    });
+  }
   return Buffer.from(await document.save());
 }
 
@@ -45,13 +47,13 @@ async function openOverlayTool(page: import('@playwright/test').Page, source: Bu
 }
 
 async function exportAndReadDownload(page: import('@playwright/test').Page): Promise<Buffer> {
-  await page.getByRole('button', { name: 'Export new PDF copy' }).click();
+  await page.getByRole('button', { name: 'Export PDF copy' }).click();
   await expect(page.getByText('New PDF copy ready')).toBeVisible({ timeout: 20_000 });
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download PDF' }).click()
   ]);
-  expect(download.suggestedFilename()).toBe('content-overlay-source-with-overlay.pdf');
+  expect(download.suggestedFilename()).toBe('content-overlay-source-with-overlays.pdf');
   const path = await download.path();
   if (!path) throw new Error('The downloaded PDF is not available to the test.');
   return readFile(path);
@@ -68,29 +70,46 @@ async function openExportInViewer(page: import('@playwright/test').Page, bytes: 
   await expect(page.locator('[data-pdf-continuous-page="1"]')).toBeVisible();
 }
 
-test('previews and exports selectable text as a new PDF copy', async ({ page }) => {
-  const sourceBytes = await createSourcePdf();
+test('creates, previews and exports multiple text overlays on separate pages', async ({ page }) => {
+  const sourceBytes = await createSourcePdf(2);
   const originalSnapshot = Buffer.from(sourceBytes);
   await openOverlayTool(page, sourceBytes);
 
-  await page.getByLabel('Text to insert').fill('NEW CONTENT OVERLAY');
+  await page.getByLabel('Text to insert or edit').fill('FIRST PAGE OVERLAY');
   await page.getByLabel('Font size (pt)').fill('28');
   await page.getByLabel('X from left (%)').fill('12');
   await page.getByLabel('Y from bottom (%)').fill('18');
-  await expect(page.getByText('NEW CONTENT OVERLAY')).toBeVisible();
+  await page.getByRole('button', { name: 'Add text overlay' }).click();
+  await expect(page.getByText('FIRST PAGE OVERLAY')).toBeVisible();
+
+  await page.getByLabel('Preview page').selectOption('2');
+  await page.getByLabel('Text to insert or edit').fill('SECOND PAGE OVERLAY');
+  await page.getByLabel('X from left (%)').fill('20');
+  await page.getByLabel('Y from bottom (%)').fill('22');
+  await page.getByRole('button', { name: 'Add text overlay' }).click();
+  await expect(page.getByText('SECOND PAGE OVERLAY')).toBeVisible();
 
   const exportedBytes = await exportAndReadDownload(page);
   expect(sourceBytes).toEqual(originalSnapshot);
   const exportedDocument = await PDFDocument.load(exportedBytes);
-  expect(exportedDocument.getPageCount()).toBe(1);
+  expect(exportedDocument.getPageCount()).toBe(2);
 
   await openExportInViewer(page, exportedBytes);
-  const textLayer = page.locator('[data-pdf-continuous-page="1"] .textLayer');
-  await expect(textLayer).toContainText('Original PDF text remains present', { timeout: 20_000 });
-  await expect(textLayer).toContainText('NEW CONTENT OVERLAY', { timeout: 20_000 });
+  const firstPage = page.locator('[data-pdf-continuous-page="1"] .textLayer');
+  await expect(firstPage).toContainText('Original PDF text remains present on page 1', {
+    timeout: 20_000
+  });
+  await expect(firstPage).toContainText('FIRST PAGE OVERLAY', { timeout: 20_000 });
+
+  const secondPage = page.locator('[data-pdf-continuous-page="2"] .textLayer');
+  await secondPage.scrollIntoViewIfNeeded();
+  await expect(secondPage).toContainText('Original PDF text remains present on page 2', {
+    timeout: 20_000
+  });
+  await expect(secondPage).toContainText('SECOND PAGE OVERLAY', { timeout: 20_000 });
 });
 
-test('previews and exports an embedded PNG image on a new PDF copy', async ({ page }) => {
+test('previews and exports a PNG image on a new PDF copy', async ({ page }) => {
   const sourceBytes = await createSourcePdf();
   const originalSnapshot = Buffer.from(sourceBytes);
   await openOverlayTool(page, sourceBytes);
@@ -102,8 +121,8 @@ test('previews and exports an embedded PNG image on a new PDF copy', async ({ pa
     mimeType: 'image/png',
     buffer: imageBytes
   });
-  await expect(page.getByAltText('Selected overlay preview')).toBeVisible();
-  await page.getByLabel('Image width (% of page)').fill('20');
+  await expect(page.getByRole('button', { name: /Image overlay 1/ })).toBeVisible();
+  await page.getByLabel('Selected image width (% of page)').fill('20');
   await page.getByLabel('X from left (%)').fill('10');
   await page.getByLabel('Y from bottom (%)').fill('10');
 
@@ -124,4 +143,45 @@ test('previews and exports an embedded PNG image on a new PDF copy', async ({ pa
     const pixel = context.getImageData(x, y, 1, 1).data;
     return pixel[0] > 180 && pixel[1] < 90 && pixel[2] < 130;
   }), { timeout: 20_000 }).toBe(true);
+});
+
+test('moves overlays with the pointer and arrow keys and resizes images proportionally', async ({ page }) => {
+  await openOverlayTool(page, await createSourcePdf());
+  await page.getByRole('button', { name: 'Image', exact: true }).click();
+  const imageBytes = await createRedPng(page);
+  await page.locator('input[type="file"][accept*="image/png"]').setInputFiles({
+    name: 'resizable-square.png',
+    mimeType: 'image/png',
+    buffer: imageBytes
+  });
+
+  const overlay = page.getByRole('button', { name: /Image overlay 1/ });
+  await expect(overlay).toBeVisible();
+  await overlay.scrollIntoViewIfNeeded();
+  const initialX = Number(await page.getByLabel('X from left (%)').inputValue());
+  const initialBox = await overlay.boundingBox();
+  if (!initialBox) throw new Error('The image overlay is not positioned in the preview.');
+
+  await page.mouse.move(initialBox.x + initialBox.width / 2, initialBox.y + initialBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(initialBox.x + initialBox.width / 2 + 30, initialBox.y + initialBox.height / 2 + 10);
+  await page.mouse.up();
+  const movedX = Number(await page.getByLabel('X from left (%)').inputValue());
+  expect(movedX).toBeGreaterThan(initialX);
+
+  const resizeHandle = overlay.locator('[data-overlay-resize="true"]');
+  const handleBox = await resizeHandle.boundingBox();
+  if (!handleBox) throw new Error('The image resize handle is not visible.');
+  await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handleBox.x + handleBox.width / 2 + 35, handleBox.y + handleBox.height / 2);
+  await page.mouse.up();
+  const resizedWidth = Number(await page.getByLabel('Selected image width (% of page)').inputValue());
+  expect(resizedWidth).toBeGreaterThan(25);
+
+  const beforeKeyboardMove = Number(await page.getByLabel('X from left (%)').inputValue());
+  await overlay.focus();
+  await page.keyboard.press('ArrowRight');
+  const afterKeyboardMove = Number(await page.getByLabel('X from left (%)').inputValue());
+  expect(afterKeyboardMove).toBeGreaterThan(beforeKeyboardMove);
 });

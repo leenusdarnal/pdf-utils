@@ -1,10 +1,15 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
   import { PDFDocument } from 'pdf-lib';
-  import { createPdfDocumentTask, type PdfDocument, type PdfDocumentTask, type PdfRenderTask } from '$lib/pdf/pdfjs-client';
+  import {
+    createPdfDocumentTask,
+    type PdfDocument,
+    type PdfDocumentTask,
+    type PdfRenderTask
+  } from '$lib/pdf/pdfjs-client';
   import { hasPdfHeader } from '$lib/pdf/viewer-utils';
   import {
-    addPdfContentOverlay,
+    addPdfContentOverlays,
     MAX_CONTENT_OVERLAY_FILE_BYTES,
     MAX_CONTENT_OVERLAY_IMAGE_BYTES,
     type PdfContentOverlay
@@ -18,12 +23,36 @@
     rotation: number;
   }
 
+  interface OverlayDraft {
+    id: number;
+    overlay: PdfContentOverlay;
+    imageFile?: File;
+    imagePreviewUrl?: string;
+  }
+
+  interface PointerGesture {
+    id: number;
+    pointerId: number;
+    mode: 'move' | 'resize';
+    startX: number;
+    startY: number;
+    startXPercent: number;
+    startYPercent: number;
+    startWidthPercent: number;
+  }
+
   let sourceFile: File | null = null;
   let pageInfos: PageInfo[] = [];
   let pageNumber = 1;
   let selectedPageInfo: PageInfo | undefined;
+  let selectedOverlay: OverlayDraft | undefined;
+  let selectedOverlayId: number | null = null;
+  let overlayDrafts: OverlayDraft[] = [];
+  let nextOverlayId = 1;
+  let pointerGesture: PointerGesture | null = null;
   let isRotatedPage = false;
   let canExport = false;
+  let canAddText = false;
   let overlayType: 'text' | 'image' = 'text';
   let text = 'Your text';
   let fontSize = 24;
@@ -31,11 +60,7 @@
   let xPercent = 10;
   let yPercent = 10;
   let imageWidthPercent = 25;
-  let imageFile: File | null = null;
-  let imageType: 'png' | 'jpeg' | null = null;
-  let imagePreviewUrl = '';
   let fileInput: HTMLInputElement;
-  let imageInput: HTMLInputElement;
   let previewCanvas: HTMLCanvasElement;
   let previewDocument: PdfDocument | null = null;
   let previewLoadingTask: PdfDocumentTask | null = null;
@@ -50,17 +75,31 @@
   let outputName = '';
   let outputSize = 0;
   let errorMessage = '';
-  let statusMessage = 'Choose a PDF to place a text or image overlay on a new copy.';
+  let statusMessage = 'Choose a PDF to place text and image overlays on a new copy.';
 
   $: selectedPageInfo = pageInfos[pageNumber - 1];
+  $: selectedOverlay = overlayDrafts.find((draft) => draft.id === selectedOverlayId);
   $: isRotatedPage = Boolean(selectedPageInfo && selectedPageInfo.rotation !== 0);
-  $: canExport = Boolean(
+  $: canAddText = Boolean(
     sourceFile &&
     !isLoading &&
     !isRendering &&
     !isExporting &&
     !isRotatedPage &&
-    (overlayType === 'text' ? text.trim().length > 0 : imageFile && imageType)
+    text.trim().length > 0
+  );
+  $: canExport = Boolean(
+    sourceFile &&
+    overlayDrafts.length > 0 &&
+    !isLoading &&
+    !isRendering &&
+    !isExporting &&
+    overlayDrafts.every((draft) =>
+      draft.overlay.pageNumber >= 1 &&
+      draft.overlay.pageNumber <= pageInfos.length &&
+      pageInfos[draft.overlay.pageNumber - 1]?.rotation === 0 &&
+      (draft.overlay.type !== 'image' || Boolean(draft.imageFile))
+    )
   );
 
   function resetOutput() {
@@ -70,10 +109,16 @@
     errorMessage = '';
   }
 
-  function revokeImagePreview() {
-    if (!imagePreviewUrl) return;
-    URL.revokeObjectURL(imagePreviewUrl);
-    imagePreviewUrl = '';
+  function revokeDraftPreview(draft: OverlayDraft) {
+    if (draft.imagePreviewUrl) URL.revokeObjectURL(draft.imagePreviewUrl);
+  }
+
+  function clearDrafts() {
+    for (const draft of overlayDrafts) revokeDraftPreview(draft);
+    overlayDrafts = [];
+    selectedOverlayId = null;
+    nextOverlayId = 1;
+    pointerGesture = null;
   }
 
   async function disposePreview() {
@@ -172,6 +217,7 @@
     sourceFile = null;
     pageInfos = [];
     pageNumber = 1;
+    clearDrafts();
     await disposePreview();
 
     try {
@@ -230,9 +276,41 @@
   }
 
   async function changePage(event: Event) {
-    pageNumber = Number((event.currentTarget as HTMLSelectElement).value);
+    const nextPage = Number((event.currentTarget as HTMLSelectElement).value);
+    pageNumber = nextPage;
+    if (selectedOverlay && selectedOverlay.overlay.pageNumber !== nextPage) {
+      selectedOverlayId = null;
+    }
     resetOutput();
     await renderPreview();
+  }
+
+  async function goToPage(nextPage: number) {
+    if (nextPage === pageNumber) return;
+    pageNumber = nextPage;
+    resetOutput();
+    await renderPreview();
+  }
+
+  function addTextOverlay() {
+    if (!canAddText) return;
+    const draft: OverlayDraft = {
+      id: nextOverlayId++,
+      overlay: {
+        type: 'text',
+        pageNumber,
+        xPercent: clampPercent(xPercent),
+        yPercent: clampPercent(yPercent),
+        text,
+        fontSize,
+        color: textColor
+      }
+    };
+    overlayDrafts = [...overlayDrafts, draft];
+    selectedOverlayId = draft.id;
+    overlayType = 'text';
+    resetOutput();
+    statusMessage = 'Text overlay added. Drag it on the preview or use the position controls.';
   }
 
   async function handleImagePick(event: Event) {
@@ -241,12 +319,13 @@
     input.value = '';
     if (!file) return;
     resetOutput();
-    revokeImagePreview();
 
     if (file.size === 0 || file.size > MAX_CONTENT_OVERLAY_IMAGE_BYTES) {
-      imageFile = null;
-      imageType = null;
       errorMessage = 'Choose a non-empty PNG or JPEG image under 25 MB.';
+      return;
+    }
+    if (isRotatedPage) {
+      errorMessage = 'Rotate this page to 0° before adding an overlay.';
       return;
     }
 
@@ -259,55 +338,209 @@
       header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
 
     if (!isPng && !isJpeg) {
-      imageFile = null;
-      imageType = null;
       errorMessage = 'This image is not a valid PNG or JPEG file.';
       return;
     }
 
-    imageFile = file;
-    imageType = isPng ? 'png' : 'jpeg';
-    imagePreviewUrl = URL.createObjectURL(file);
+    const draft: OverlayDraft = {
+      id: nextOverlayId++,
+      overlay: {
+        type: 'image',
+        pageNumber,
+        xPercent: clampPercent(xPercent),
+        yPercent: clampPercent(yPercent),
+        widthPercent: clampNumber(imageWidthPercent, 1, 100),
+        imageType: isPng ? 'png' : 'jpeg',
+        imageBytes: new Uint8Array()
+      },
+      imageFile: file,
+      imagePreviewUrl: URL.createObjectURL(file)
+    };
+    overlayDrafts = [...overlayDrafts, draft];
+    selectedOverlayId = draft.id;
+    overlayType = 'image';
     errorMessage = '';
-    statusMessage = 'Image ready. Adjust its position and width in the preview.';
+    statusMessage = 'Image overlay added. Drag it to move or use the corner handle to resize.';
   }
 
-  function markOverlayChanged() {
+  function clampNumber(value: number, min: number, max: number): number {
+    return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min;
+  }
+
+  function clampPercent(value: number): number {
+    return clampNumber(value, 0, 100);
+  }
+
+  function updateDraft(id: number, patch: Partial<PdfContentOverlay>) {
+    overlayDrafts = overlayDrafts.map((draft) =>
+      draft.id === id
+        ? { ...draft, overlay: { ...draft.overlay, ...patch } as PdfContentOverlay }
+        : draft
+    );
     resetOutput();
+  }
+
+  function selectOverlay(id: number) {
+    const draft = overlayDrafts.find((item) => item.id === id);
+    if (!draft) return;
+    selectedOverlayId = id;
+    overlayType = draft.overlay.type;
+    xPercent = draft.overlay.xPercent;
+    yPercent = draft.overlay.yPercent;
+
+    if (draft.overlay.type === 'text') {
+      text = draft.overlay.text;
+      fontSize = draft.overlay.fontSize;
+      textColor = draft.overlay.color;
+    } else {
+      imageWidthPercent = draft.overlay.widthPercent;
+    }
+
+    if (draft.overlay.pageNumber !== pageNumber) {
+      void goToPage(draft.overlay.pageNumber);
+    }
+  }
+
+  function updateText(event: Event) {
+    text = (event.currentTarget as HTMLTextAreaElement).value;
+    resetOutput();
+  }
+
+  function updateFontSize(event: Event) {
+    fontSize = Number((event.currentTarget as HTMLInputElement).value);
+    resetOutput();
+  }
+
+  function updateTextColor(event: Event) {
+    textColor = (event.currentTarget as HTMLInputElement).value;
+    resetOutput();
+  }
+
+  function applySelectedTextChanges() {
+    if (selectedOverlay?.overlay.type !== 'text') return;
+    updateDraft(selectedOverlay.id, { text, fontSize, color: textColor });
+    statusMessage = 'Selected text overlay updated.';
+  }
+
+  function updateX(event: Event) {
+    xPercent = clampPercent(Number((event.currentTarget as HTMLInputElement).value));
+    if (selectedOverlay) updateDraft(selectedOverlay.id, { xPercent });
+  }
+
+  function updateY(event: Event) {
+    yPercent = clampPercent(Number((event.currentTarget as HTMLInputElement).value));
+    if (selectedOverlay) updateDraft(selectedOverlay.id, { yPercent });
+  }
+
+  function updateImageWidth(event: Event) {
+    imageWidthPercent = clampNumber(Number((event.currentTarget as HTMLInputElement).value), 1, 100);
+    if (selectedOverlay?.overlay.type === 'image') {
+      updateDraft(selectedOverlay.id, { widthPercent: imageWidthPercent });
+    }
+  }
+
+  function removeSelectedOverlay() {
+    if (!selectedOverlay) return;
+    revokeDraftPreview(selectedOverlay);
+    overlayDrafts = overlayDrafts.filter((draft) => draft.id !== selectedOverlayId);
+    selectedOverlayId = null;
+    pointerGesture = null;
+    resetOutput();
+    statusMessage = 'Selected overlay removed.';
+  }
+
+  function startPointerGesture(event: PointerEvent, id: number, mode: 'move' | 'resize') {
+    if (event.button !== 0 || !previewCanvas) return;
+    const draft = overlayDrafts.find((item) => item.id === id);
+    if (!draft) return;
+    event.preventDefault();
+    selectOverlay(id);
+    pointerGesture = {
+      id,
+      pointerId: event.pointerId,
+      mode,
+      startX: event.clientX,
+      startY: event.clientY,
+      startXPercent: draft.overlay.xPercent,
+      startYPercent: draft.overlay.yPercent,
+      startWidthPercent: draft.overlay.type === 'image' ? draft.overlay.widthPercent : 0
+    };
+    try {
+      (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture is not available in every embedded browser.
+    }
+  }
+
+  function handlePointerMove(event: PointerEvent) {
+    const gesture = pointerGesture;
+    if (!gesture || gesture.pointerId !== event.pointerId || !previewCanvas) return;
+    const rect = previewCanvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    if (gesture.mode === 'resize') {
+      const widthPercent = clampNumber(
+        gesture.startWidthPercent + ((event.clientX - gesture.startX) / rect.width) * 100,
+        1,
+        100
+      );
+      imageWidthPercent = widthPercent;
+      updateDraft(gesture.id, { widthPercent });
+    } else {
+      const nextX = clampPercent(
+        gesture.startXPercent + ((event.clientX - gesture.startX) / rect.width) * 100
+      );
+      const nextY = clampPercent(
+        gesture.startYPercent - ((event.clientY - gesture.startY) / rect.height) * 100
+      );
+      xPercent = nextX;
+      yPercent = nextY;
+      updateDraft(gesture.id, { xPercent: nextX, yPercent: nextY });
+    }
+  }
+
+  function handlePointerEnd(event: PointerEvent) {
+    if (pointerGesture?.pointerId === event.pointerId) pointerGesture = null;
+  }
+
+  function handleOverlayKeydown(event: KeyboardEvent, id: number) {
+    const draft = overlayDrafts.find((item) => item.id === id);
+    if (!draft) return;
+    const step = event.shiftKey ? 5 : 1;
+    let patch: Partial<PdfContentOverlay> | null = null;
+    if (event.key === 'ArrowLeft') patch = { xPercent: clampPercent(draft.overlay.xPercent - step) };
+    if (event.key === 'ArrowRight') patch = { xPercent: clampPercent(draft.overlay.xPercent + step) };
+    if (event.key === 'ArrowDown') patch = { yPercent: clampPercent(draft.overlay.yPercent - step) };
+    if (event.key === 'ArrowUp') patch = { yPercent: clampPercent(draft.overlay.yPercent + step) };
+    if (!patch) return;
+    event.preventDefault();
+    selectOverlay(id);
+    updateDraft(id, patch);
+    if (patch.xPercent !== undefined) xPercent = patch.xPercent;
+    if (patch.yPercent !== undefined) yPercent = patch.yPercent;
   }
 
   async function exportPdf() {
     if (!sourceFile || !canExport) return;
     resetOutput();
     isExporting = true;
-    statusMessage = 'Adding a new content layer to a PDF copy locally…';
+    statusMessage = 'Adding ' + overlayDrafts.length + ' overlay(s) to a PDF copy locally…';
 
     try {
-      let overlay: PdfContentOverlay;
-      if (overlayType === 'text') {
-        overlay = {
-          type: 'text',
-          pageNumber,
-          xPercent,
-          yPercent,
-          text,
-          fontSize,
-          color: textColor
-        };
-      } else {
-        if (!imageFile || !imageType) throw new Error('Choose a PNG or JPEG image first.');
-        overlay = {
-          type: 'image',
-          pageNumber,
-          xPercent,
-          yPercent,
-          widthPercent: imageWidthPercent,
-          imageType,
-          imageBytes: new Uint8Array(await imageFile.arrayBuffer())
-        };
-      }
+      const overlays: PdfContentOverlay[] = await Promise.all(
+        overlayDrafts.map(async (draft) => {
+          if (draft.overlay.type === 'text') {
+            return { ...draft.overlay };
+          }
+          if (!draft.imageFile) throw new Error('Choose a PNG or JPEG image for every image overlay.');
+          return {
+            ...draft.overlay,
+            imageBytes: new Uint8Array(await draft.imageFile.arrayBuffer())
+          };
+        })
+      );
 
-      const result = await addPdfContentOverlay(sourceFile, overlay);
+      const result = await addPdfContentOverlays(sourceFile, overlays);
       const bytes = new Uint8Array(result.bytes.byteLength);
       bytes.set(result.bytes);
       outputBlob = new Blob([bytes.buffer], { type: 'application/pdf' });
@@ -316,9 +549,9 @@
         .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-')
         .trim()
         .slice(0, 100) || 'document';
-      outputName = baseName + '-with-overlay.pdf';
+      outputName = baseName + '-with-overlays.pdf';
       outputSize = result.fileSize;
-      statusMessage = 'Overlay exported to a new PDF. Your original file is unchanged.';
+      statusMessage = result.overlayCount + ' overlays exported to a new PDF. Your original file is unchanged.';
     } catch (error) {
       errorMessage = error instanceof Error ? error.message : 'The PDF could not be exported.';
       statusMessage = 'Export failed.';
@@ -340,9 +573,13 @@
     statusMessage = 'Download started: ' + outputName;
   }
 
+  function getOverlayTitle(draft: OverlayDraft): string {
+    return draft.overlay.type === 'text' ? 'Text overlay' : 'Image overlay';
+  }
+
   onDestroy(() => {
     void disposePreview();
-    revokeImagePreview();
+    clearDrafts();
   });
 </script>
 
@@ -356,7 +593,7 @@
     <div>
       <p class="mb-1 text-[9px] font-bold uppercase tracking-[1.6px] text-brand-600">PDF WORKSPACE</p>
       <h1 class="m-0 font-display text-[23px] font-bold tracking-[-.7px] text-ink">Add Text &amp; Images</h1>
-      <p class="mb-0 mt-1 max-w-[590px] text-[11px] leading-[1.6] text-muted">Place a new text or image layer on a page and export a separate PDF copy.</p>
+      <p class="mb-0 mt-1 max-w-[590px] text-[11px] leading-[1.6] text-muted">Add, select, move, resize and arrange multiple text or image overlays on one or more pages.</p>
     </div>
     <button
       type="button"
@@ -369,7 +606,7 @@
     <div class="min-w-0 text-[10px] text-muted">
       {#if sourceFile}
         <span class="font-semibold text-ink">{sourceFile.name}</span>
-        <span class="ml-1">· {pageInfos.length} {pageInfos.length === 1 ? 'page' : 'pages'}</span>
+        <span class="ml-1">· {pageInfos.length} {pageInfos.length === 1 ? 'page' : 'pages'} · {overlayDrafts.length} {overlayDrafts.length === 1 ? 'overlay' : 'overlays'}</span>
       {:else}
         No PDF selected
       {/if}
@@ -385,7 +622,7 @@
     </div>
   </div>
 
-  <div class="grid gap-5 bg-surface-muted p-5 lg:grid-cols-[minmax(0,1fr)_300px] max-[600px]:p-3">
+  <div class="grid gap-5 bg-surface-muted p-5 lg:grid-cols-[minmax(0,1fr)_310px] max-[600px]:p-3">
     <div class="min-w-0">
       {#if !sourceFile && isLoading}
         <div class="flex min-h-[360px] items-center justify-center rounded-xl border border-line bg-surface text-[12px] text-muted">Opening your PDF locally…</div>
@@ -400,7 +637,7 @@
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="m-0 text-[12px] font-bold text-ink">Live page preview</h2>
-            <p class="mb-0 mt-1 text-[10px] text-muted">The page preview shows where the new content will be placed.</p>
+            <p class="mb-0 mt-1 text-[10px] text-muted">Select an overlay, drag to move it, or use arrow keys for precise positioning.</p>
           </div>
           <label class="flex items-center gap-2 text-[10px] font-semibold text-muted">
             Page
@@ -412,22 +649,51 @@
           </label>
         </div>
         <div class="flex min-h-[360px] items-center justify-center overflow-auto rounded-xl border border-line bg-[#e8eaf0] p-3">
-          <div class="relative w-fit max-w-full bg-white shadow-md" style={'width:' + Math.min(680, Math.max(1, previewPageWidth * Math.min(1, 680 / Math.max(1, previewPageWidth)))) + 'px;'}>
+          <div
+            class="relative w-fit max-w-full bg-white shadow-md"
+            style={'width:' + Math.min(680, Math.max(1, previewPageWidth * Math.min(1, 680 / Math.max(1, previewPageWidth)))) + 'px;'}
+          >
             <canvas bind:this={previewCanvas} width="1" height="1" class="block h-auto max-w-full" aria-label="PDF page preview"></canvas>
-            {#if overlayType === 'text' && text.trim() && !isRotatedPage}
+            {#each overlayDrafts.filter((draft) => draft.overlay.pageNumber === pageNumber) as draft, index (draft.id)}
               <div
-                class="pointer-events-none absolute whitespace-pre-wrap leading-[1.2]"
-                style={'left:' + xPercent + '%;bottom:' + yPercent + '%;font-size:' + (fontSize * previewScale) + 'px;color:' + textColor + ';'}
-                aria-hidden="true"
-              >{text}</div>
-            {:else if overlayType === 'image' && imagePreviewUrl && !isRotatedPage}
-              <img
-                src={imagePreviewUrl}
-                alt="Selected overlay preview"
-                class="pointer-events-none absolute h-auto object-contain"
-                style={'left:' + xPercent + '%;bottom:' + yPercent + '%;width:' + imageWidthPercent + '%;'}
-              />
-            {/if}
+                class={'absolute touch-none cursor-move select-none ' + (draft.id === selectedOverlayId ? 'z-20 outline outline-2 outline-brand-600 outline-offset-1' : 'z-10 outline outline-1 outline-dashed outline-brand-300')}
+                style={draft.overlay.type === 'text'
+                  ? 'left:' + draft.overlay.xPercent + '%;bottom:' + draft.overlay.yPercent + '%;font-size:' + (draft.overlay.fontSize * previewScale) + 'px;line-height:1.2;color:' + draft.overlay.color + ';white-space:pre-wrap;'
+                  : 'left:' + draft.overlay.xPercent + '%;bottom:' + draft.overlay.yPercent + '%;width:' + draft.overlay.widthPercent + '%;'}
+                role="button"
+                tabindex="0"
+                aria-label={getOverlayTitle(draft) + ' ' + (index + 1) + ', page ' + draft.overlay.pageNumber + '. Use arrow keys to move.'}
+                aria-pressed={draft.id === selectedOverlayId}
+                onclick={() => selectOverlay(draft.id)}
+                onkeydown={(event) => handleOverlayKeydown(event, draft.id)}
+                onpointerdown={(event) => {
+                  const target = event.target;
+                  const resize = target instanceof Element && Boolean(target.closest('[data-overlay-resize]'));
+                  startPointerGesture(event, draft.id, resize ? 'resize' : 'move');
+                }}
+                onpointermove={handlePointerMove}
+                onpointerup={handlePointerEnd}
+                onpointercancel={handlePointerEnd}
+              >
+                {#if draft.overlay.type === 'text'}
+                  {draft.overlay.text}
+                {:else}
+                  <img
+                    src={draft.imagePreviewUrl}
+                    alt=""
+                    aria-hidden="true"
+                    class="pointer-events-none block h-auto w-full object-contain"
+                  />
+                  {#if draft.id === selectedOverlayId}
+                    <span
+                      data-overlay-resize="true"
+                      aria-hidden="true"
+                      class="absolute -bottom-2 -right-2 size-5 cursor-nwse-resize touch-none rounded-full border-2 border-white bg-brand-700 shadow"
+                    ></span>
+                  {/if}
+                {/if}
+              </div>
+            {/each}
           </div>
         </div>
         {#if isRendering}
@@ -435,73 +701,123 @@
         {/if}
         {#if isRotatedPage}
           <p class="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[10px] leading-[1.6] text-amber-900" role="status">
-            This page is rotated {selectedPageInfo?.rotation}°. Text and image placement on rotated pages is not supported in this first release. Select an unrotated page to export an overlay.
+            This page is rotated {selectedPageInfo?.rotation}°. Adding overlays to rotated pages is not supported yet. Select an unrotated page to continue.
           </p>
         {/if}
+      {/if}
+
+      {#if sourceFile}
+        <div class="mt-4 rounded-xl border border-line bg-surface p-3">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="m-0 text-[11px] font-bold text-ink">Overlay layers</h2>
+            <span class="text-[9px] text-muted">Later items appear above earlier items</span>
+          </div>
+          {#if overlayDrafts.length === 0}
+            <p class="m-0 py-3 text-[10px] text-muted">No overlays yet. Add text or choose an image to begin.</p>
+          {:else}
+            <ul class="m-0 grid list-none gap-1 p-0">
+              {#each overlayDrafts as draft, index (draft.id)}
+                <li>
+                  <button
+                    type="button"
+                    class={'flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-[10px] transition-colors ' + (draft.id === selectedOverlayId ? 'border-brand-500 bg-brand-50 text-brand-900' : 'border-line bg-surface text-ink hover:border-brand-300')}
+                    aria-pressed={draft.id === selectedOverlayId}
+                    onclick={() => selectOverlay(draft.id)}
+                  >
+                    <span class="min-w-0 truncate font-semibold">{index + 1}. {getOverlayTitle(draft)}</span>
+                    <span class="shrink-0 text-[9px] text-muted">Page {draft.overlay.pageNumber}</span>
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </div>
       {/if}
     </div>
 
     <aside class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
       <div>
-        <h2 class="m-0 text-[12px] font-bold text-ink">Overlay settings</h2>
-        <p class="mb-0 mt-1 text-[10px] leading-[1.6] text-muted">Coordinates are percentages of the visible page area, measured from the bottom-left corner.</p>
+        <h2 class="m-0 text-[12px] font-bold text-ink">Add or edit overlays</h2>
+        <p class="mb-0 mt-1 text-[10px] leading-[1.6] text-muted">Positions are percentages of the visible page, measured from its bottom-left corner.</p>
       </div>
 
-      <div class="grid grid-cols-2 gap-2" role="group" aria-label="Overlay type">
-        <button type="button" class={overlayType === 'text' ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800' : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'} aria-pressed={overlayType === 'text'} onclick={() => { overlayType = 'text'; markOverlayChanged(); }}>Text</button>
-        <button type="button" class={overlayType === 'image' ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800' : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'} aria-pressed={overlayType === 'image'} onclick={() => { overlayType = 'image'; markOverlayChanged(); }}>Image</button>
+      <div class="grid grid-cols-2 gap-2" role="group" aria-label="New overlay type">
+        <button type="button" class={overlayType === 'text' ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800' : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'} aria-pressed={overlayType === 'text'} onclick={() => (overlayType = 'text')}>Text</button>
+        <button type="button" class={overlayType === 'image' ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800' : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'} aria-pressed={overlayType === 'image'} onclick={() => (overlayType = 'image')}>Image</button>
       </div>
 
       {#if overlayType === 'text'}
         <label class="grid gap-1 text-[10px] font-semibold text-muted">
-          Text to insert
-          <textarea class="min-h-20 resize-y rounded-lg border border-line bg-surface px-3 py-2 text-[11px] font-normal text-ink focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100" maxlength="1000" bind:value={text} oninput={markOverlayChanged}></textarea>
+          Text to insert or edit
+          <textarea class="min-h-20 resize-y rounded-lg border border-line bg-surface px-3 py-2 text-[11px] font-normal text-ink focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100" maxlength="1000" bind:value={text} oninput={updateText}></textarea>
         </label>
         <div class="grid grid-cols-2 gap-2">
           <label class="grid gap-1 text-[10px] font-semibold text-muted">
             Font size (pt)
-            <input class="h-9 w-full rounded-lg border border-line bg-surface px-2 text-[11px] text-ink" type="number" min="6" max="96" step="1" bind:value={fontSize} oninput={markOverlayChanged} />
+            <input class="h-9 w-full rounded-lg border border-line bg-surface px-2 text-[11px] text-ink" type="number" min="6" max="96" step="1" bind:value={fontSize} oninput={updateFontSize} />
           </label>
           <label class="grid gap-1 text-[10px] font-semibold text-muted">
             Text color
-            <input class="h-9 w-full rounded-lg border border-line bg-surface p-1" type="color" aria-label="Text color" bind:value={textColor} onchange={markOverlayChanged} />
+            <input class="h-9 w-full rounded-lg border border-line bg-surface p-1" type="color" aria-label="Text color" bind:value={textColor} onchange={updateTextColor} />
           </label>
         </div>
-        <p class="m-0 text-[9px] leading-[1.5] text-muted">Uses Helvetica. Standard fonts support a limited Latin character set; unsupported characters are rejected.</p>
+        <button
+          type="button"
+          class="inline-flex min-h-9 items-center justify-center rounded-lg border border-brand-300 bg-brand-50 px-3 text-[10px] font-bold text-brand-800 hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-45"
+          disabled={!canAddText}
+          onclick={addTextOverlay}
+        >Add text overlay</button>
+        {#if selectedOverlay?.overlay.type === 'text'}
+          <button
+            type="button"
+            class="inline-flex min-h-9 items-center justify-center rounded-lg border border-line bg-surface px-3 text-[10px] font-semibold text-ink hover:border-brand-300"
+            onclick={applySelectedTextChanges}
+          >Update selected text overlay</button>
+        {/if}
+        <p class="m-0 text-[9px] leading-[1.5] text-muted">Uses Helvetica. Standard fonts support a limited Latin character set; unsupported characters are rejected on export.</p>
       {:else}
         <label class="grid gap-1 text-[10px] font-semibold text-muted">
-          Image file
-          <input bind:this={imageInput} class="block w-full text-[10px] text-muted file:mr-2 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-[10px] file:font-semibold file:text-brand-800" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" onchange={handleImagePick} />
+          Add an image
+          <input class="block w-full text-[10px] text-muted file:mr-2 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-[10px] file:font-semibold file:text-brand-800" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" onchange={handleImagePick} disabled={!sourceFile || isLoading || isExporting || isRotatedPage} />
         </label>
-        {#if imageFile}
-          <p class="m-0 break-all text-[9px] text-muted">{imageFile.name} · {Math.max(1, Math.round(imageFile.size / 1024))} KB</p>
-        {/if}
-        <label class="grid gap-1 text-[10px] font-semibold text-muted">
-          Image width (% of page)
-          <input class="h-9 rounded-lg border border-line bg-surface px-2 text-[11px] text-ink" type="number" min="1" max="100" step="1" bind:value={imageWidthPercent} oninput={markOverlayChanged} />
-        </label>
-        <p class="m-0 text-[9px] leading-[1.5] text-muted">PNG and JPEG only. Image height keeps the file's original aspect ratio.</p>
+        <p class="m-0 text-[9px] leading-[1.5] text-muted">PNG and JPEG only, up to 25 MB each. Every selected image becomes its own overlay.</p>
       {/if}
 
       <div class="grid grid-cols-2 gap-2">
         <label class="grid gap-1 text-[10px] font-semibold text-muted">
           X from left (%)
-          <input class="h-9 w-full rounded-lg border border-line bg-surface px-2 text-[11px] text-ink" type="number" min="0" max="100" step="1" bind:value={xPercent} oninput={markOverlayChanged} />
+          <input class="h-9 w-full rounded-lg border border-line bg-surface px-2 text-[11px] text-ink" type="number" min="0" max="100" step="1" value={xPercent} oninput={updateX} disabled={!sourceFile} />
         </label>
         <label class="grid gap-1 text-[10px] font-semibold text-muted">
           Y from bottom (%)
-          <input class="h-9 w-full rounded-lg border border-line bg-surface px-2 text-[11px] text-ink" type="number" min="0" max="100" step="1" bind:value={yPercent} oninput={markOverlayChanged} />
+          <input class="h-9 w-full rounded-lg border border-line bg-surface px-2 text-[11px] text-ink" type="number" min="0" max="100" step="1" value={yPercent} oninput={updateY} disabled={!sourceFile} />
         </label>
       </div>
 
-      <button
-        type="button"
-        class="mt-1 inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-700 px-4 text-[11px] font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45"
-        disabled={!canExport}
-        onclick={exportPdf}
-      >{isExporting ? 'Exporting…' : 'Export new PDF copy'}</button>
+      {#if selectedOverlay?.overlay.type === 'image'}
+        <label class="grid gap-1 text-[10px] font-semibold text-muted">
+          Selected image width (% of page)
+          <input class="h-9 rounded-lg border border-line bg-surface px-2 text-[11px] text-ink" type="number" min="1" max="100" step="1" bind:value={imageWidthPercent} oninput={updateImageWidth} />
+        </label>
+        <p class="m-0 text-[9px] leading-[1.5] text-muted">The image keeps its original aspect ratio. Drag the lower-right handle to resize it on the page.</p>
+      {/if}
 
-      <p class="m-0 text-[9px] leading-[1.6] text-muted">This inserts a new content layer. It does not edit or replace existing PDF text. Your source PDF remains unchanged.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          class="inline-flex min-h-9 items-center justify-center rounded-lg border border-line bg-surface px-3 text-[10px] font-semibold text-ink hover:border-brand-300 disabled:opacity-45"
+          disabled={!selectedOverlay || isExporting}
+          onclick={removeSelectedOverlay}
+        >Remove selected</button>
+        <button
+          type="button"
+          class="inline-flex min-h-9 items-center justify-center rounded-lg bg-brand-700 px-3 text-[10px] font-bold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-45"
+          disabled={!canExport}
+          onclick={exportPdf}
+        >{isExporting ? 'Exporting…' : 'Export PDF copy'}</button>
+      </div>
+
+      <p class="m-0 text-[9px] leading-[1.6] text-muted">Use the arrow keys while an overlay is focused (Shift + arrow moves faster). Export combines all overlays into a separate PDF copy. Your original file remains unchanged.</p>
     </aside>
   </div>
 
