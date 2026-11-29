@@ -223,7 +223,11 @@ export async function readPdfMetadata(bytes: Uint8Array): Promise<PdfMetadata> {
     keywords: document.getKeywords() ?? '',
     creator: document.getCreator() ?? '',
     producer: document.getProducer() ?? '',
-    language: (document.catalog.get(PDFName.of('Lang')) as unknown as { decodeText?: () => string } | undefined)?.decodeText?.() ?? ''
+    language:
+      (
+        document.catalog.get(PDFName.of('Lang')) as unknown as
+          { decodeText?: () => string } | undefined
+      )?.decodeText?.() ?? ''
   };
 }
 
