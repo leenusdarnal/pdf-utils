@@ -74,6 +74,12 @@ function assertPdfBytes(bytes: Uint8Array): void {
   if (bytes.length > ADVANCED_PDF_LIMITS.maxInputBytes) {
     throw new Error('This PDF exceeds the 150 MB processing limit.');
   }
+  const signature = [0x25, 0x50, 0x44, 0x46, 0x2d];
+  const sample = bytes.subarray(0, Math.min(bytes.length, 1024));
+  const hasHeader = Array.from(sample).some((value, index) =>
+    signature.every((byte, offset) => sample[index + offset] === byte)
+  );
+  if (!hasHeader) throw new Error('Choose a readable PDF document.');
 }
 
 async function loadPdf(bytes: Uint8Array): Promise<PDFDocument> {
