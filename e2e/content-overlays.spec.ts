@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 
-async function createSourcePdf(pageCount = 1): Promise<Buffer> {
+async function createSourcePdf(pageCount = 1, rotation = 0): Promise<Buffer> {
   const document = await PDFDocument.create();
   const font = await document.embedFont(StandardFonts.Helvetica);
   for (let index = 0; index < pageCount; index += 1) {
     const page = document.addPage([612, 792]);
+    if (rotation) page.setRotation(degrees(rotation));
     page.drawText('Original PDF text remains present on page ' + (index + 1), {
       x: 48,
       y: 720,
@@ -184,4 +185,43 @@ test('moves overlays with the pointer and arrow keys and resizes images proporti
   await page.keyboard.press('ArrowRight');
   const afterKeyboardMove = Number(await page.getByLabel('X from left (%)').inputValue());
   expect(afterKeyboardMove).toBeGreaterThan(beforeKeyboardMove);
+});
+
+
+test('adds rotated-page text, a drawn signature and a stamp to one PDF copy', async ({ page }) => {
+  await openOverlayTool(page, await createSourcePdf(1, 90));
+
+  await page.getByLabel('Text to insert or edit').fill('ROTATED PAGE TEXT');
+  await page.getByRole('button', { name: 'Add text overlay' }).click();
+  await expect(page.getByText('ROTATED PAGE TEXT')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Signature', exact: true }).click();
+  const signaturePad = page.getByLabel('Signature drawing area');
+  await expect(signaturePad).toBeVisible();
+  const padBox = await signaturePad.boundingBox();
+  if (!padBox) throw new Error('The signature drawing area is not visible.');
+
+  await page.mouse.move(padBox.x + 35, padBox.y + padBox.height * 0.65);
+  await page.mouse.down();
+  await page.mouse.move(padBox.x + padBox.width * 0.35, padBox.y + padBox.height * 0.3, { steps: 5 });
+  await page.mouse.move(padBox.x + padBox.width * 0.62, padBox.y + padBox.height * 0.7, { steps: 5 });
+  await page.mouse.move(padBox.x + padBox.width * 0.88, padBox.y + padBox.height * 0.25, { steps: 5 });
+  await page.mouse.up();
+
+  await page.getByRole('button', { name: 'Add signature' }).click();
+  await expect(page.getByText('Signature', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Stamp', exact: true }).click();
+  await page.getByLabel('Stamp preset').selectOption('APPROVED');
+  await page.getByRole('button', { name: 'Add stamp' }).click();
+  await expect(page.getByText('APPROVED stamp')).toBeVisible();
+
+  const exportedBytes = await exportAndReadDownload(page);
+  const exportedDocument = await PDFDocument.load(exportedBytes);
+  expect(exportedDocument.getPageCount()).toBe(1);
+  expect(exportedDocument.getPage(0).getRotation().angle).toBe(90);
+
+  await openExportInViewer(page, exportedBytes);
+  const textLayer = page.locator('[data-pdf-continuous-page="1"] .textLayer');
+  await expect(textLayer).toContainText('ROTATED PAGE TEXT', { timeout: 20_000 });
 });
