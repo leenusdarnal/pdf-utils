@@ -489,7 +489,9 @@
           <article
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
-            <span class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91] text-[10px] font-bold"
+            <span
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91] text-[10px] font-bold"
+            
             >
               <Icon name="text-image" className="size-[22px]" />
             </span>
@@ -621,7 +623,9 @@
           <article
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
-            <span class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91]"
+            <span
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91]"
+            
             >
               <Icon name="pdf-text" className="size-[22px]" />
             </span>
@@ -646,7 +650,9 @@
           <article
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
-            <span class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50] font-bold text-[11px]"
+            <span
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50] font-bold text-[11px]"
+            
             >
               <Icon name="ocr" className="size-[22px]" />
             </span>
@@ -671,7 +677,9 @@
           <article
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
-            <span class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#8c4b2b] text-[11px] font-bold"
+            <span
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#8c4b2b] text-[11px] font-bold"
+            
             >
               <Icon name="watermark" className="size-[22px]" />
             </span>
@@ -696,7 +704,9 @@
           <article
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
-            <span class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91] text-[11px] font-bold"
+            <span
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91] text-[11px] font-bold"
+            
             >
               <Icon name="nup" className="size-[22px]" />
             </span>
@@ -721,7 +731,9 @@
           <article
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
-            <span class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50] text-[11px] font-bold"
+            <span
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50] text-[11px] font-bold"
+            
             >
               <Icon name="compare" className="size-[22px]" />
             </span>
@@ -746,7 +758,9 @@
           <article
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
-            <span class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#8c4b2b] text-[11px] font-bold"
+            <span
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#8c4b2b] text-[11px] font-bold"
+            
             >
               <Icon name="repair" className="size-[22px]" />
             </span>
@@ -771,7 +785,9 @@
           <article
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
-            <span class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50] text-[11px] font-bold"
+            <span
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50] text-[11px] font-bold"
+            
             >
               <Icon name="unlock" className="size-[22px]" />
             </span>
