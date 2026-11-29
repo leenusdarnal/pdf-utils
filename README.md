@@ -56,6 +56,12 @@ The PDF workspace is browser-first and runs its document operations locally. CI 
 
 Redaction must never be implemented as a visual overlay. Features will be gated by browser support, document fidelity, and security testing.
 
+## Advanced PDF workspace
+
+The `/advanced` workspace adds local CropBox cropping with displayed-edge margin mapping for rotated pages, page resizing that scales page content and annotations, supported AcroForm filling, explicit form flattening, standard PDF Info metadata editing, top-level page bookmarks, and repeatable batch workflows. Batch presets store settings only in local storage; document bytes are not persisted. Cropping changes the visible CropBox only and does not erase hidden content. Form flattening removes field interactivity in the exported copy. Bookmark editing replaces the top-level outline and does not preserve nested outlines or named destinations. Metadata editing updates the standard Info dictionary, not separate XMP streams.
+
+Office conversion, true redaction, PDF encryption/password protection, and AI document features remain gated. See [IMPLEMENTATION_GATES.md](IMPLEMENTATION_GATES.md) for the reasons and exit criteria. Redaction is not available through a visual overlay or crop operation.
+
 ## Architecture
 
 The application uses SvelteKit, Svelte 5, TypeScript, Tailwind CSS v4, and Vite. Tailwind is integrated through `@tailwindcss/vite`; shared palette and typography tokens live in `src/routes/app.css`, while component styling uses utility classes. The visual system follows the principles in _Refactoring UI_: clear hierarchy, deliberate spacing, restrained color, readable type, and minimal decorative borders.
