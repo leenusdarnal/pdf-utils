@@ -18,28 +18,15 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          cache: npm
       - name: Install dependencies
-        run: npm install
-      - name: Diagnose dependency audit
-        run: |
-          npm audit --json > /tmp/npm-audit.json || true
-          npm audit --omit=dev --json > /tmp/npm-audit-production.json || true
-          node <<'NODE'
-          const fs = require('node:fs');
-          for (const [label, path] of [
-            ['all dependencies', '/tmp/npm-audit.json'],
-            ['production dependencies', '/tmp/npm-audit-production.json']
-          ]) {
-            const report = JSON.parse(fs.readFileSync(path, 'utf8'));
-            console.log('\n' + label + ':', JSON.stringify(report.metadata?.vulnerabilities ?? {}));
-            for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
-              const via = (item.via ?? []).map(entry =>
-                typeof entry === 'string' ? entry : `${entry.title} [${entry.range}]`
-              );
-              console.log(`- ${name}: ${item.severity}; range=${item.range}; direct=${item.isDirect}; fix=${JSON.stringify(item.fixAvailable)}; via=${via.join('; ')}`);
-            }
-          }
-          NODE
+        run: npm ci
+      - name: Dependency audit
+        run: npm audit --audit-level=low
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=low
+      - name: Formatting
+        run: npm run lint
       - name: Type and Svelte checks
         run: npm run check
       - name: Unit tests
@@ -49,4 +36,8 @@ jobs:
       - name: Browser regression tests
         run: npm run test:e2e
       - name: Production build
+        run: npm run build
+      - name: GitHub Pages base-path build
+        env:
+          BASE_PATH: /pdf-utils
         run: npm run build

@@ -1,0 +1,66 @@
+name: SvelteKit 3 migration and verification
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  migrate-and-verify:
+    if: github.event.pull_request.head.ref == 'chore/sveltekit-3-latest' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pull request branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          persist-credentials: true
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Install current dependency graph
+        run: npm install --no-audit
+      - name: Apply official SvelteKit 3 migrations
+        run: npx --yes sv@latest migrate sveltekit-3 --tasks all --confirm
+      - name: Refresh lockfile and apply non-breaking security fixes
+        run: |
+          npm install --no-audit
+          npm audit fix
+      - name: Format the repository
+        run: npm run format
+      - name: Verify clean reproducible install
+        run: |
+          rm -rf node_modules
+          npm ci
+      - name: Check formatting and types
+        run: |
+          npm run lint
+          npm run check
+      - name: Run unit tests
+        run: npm test
+      - name: Install browser dependencies
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Run browser tests
+        run: npm run test:e2e
+      - name: Build production site
+        run: npm run build
+      - name: Verify GitHub Pages subpath build
+        env:
+          BASE_PATH: /pdf-utils
+        run: npm run build
+      - name: Verify dependency security
+        run: |
+          npm audit --audit-level=low
+          npm audit --omit=dev --audit-level=low
+      - name: Commit verified migration, format, and lockfile
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore: complete SvelteKit 3 migration and maintenance"
+            git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
+          fi

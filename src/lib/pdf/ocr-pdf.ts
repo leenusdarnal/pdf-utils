@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, type PDFFont } from 'pdf-lib';
-import { createWorker } from 'tesseract.js';
+type OcrWorker = Awaited<ReturnType<typeof import('tesseract.js')['createWorker']>>;
 import { createPdfDocumentTask, type PdfPage } from './pdfjs-client';
 import {
   getOcrFontSize,
@@ -119,7 +119,7 @@ export async function createSearchableOcrPdf(
   }
 
   const loadingTask = await createPdfDocumentTask(source);
-  let worker: Awaited<ReturnType<typeof createWorker>> | null = null;
+  let worker: OcrWorker | null = null;
   let workerTerminated = false;
   let font: PDFFont | null = null;
   let searchablePages = 0;
@@ -179,6 +179,7 @@ export async function createSearchableOcrPdf(
           });
 
           try {
+            const { createWorker } = await import('tesseract.js');
             worker = await createWorker('eng', 1, {
               workerPath: assetRoot + '/worker.min.js',
               corePath: assetRoot + '/core',
