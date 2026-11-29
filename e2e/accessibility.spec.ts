@@ -93,7 +93,7 @@ test('the app favicon resolves to a local SVG asset', async ({ page }) => {
 test('every tool card uses a local SVG sprite icon', async ({ page }) => {
   await page.goto('/');
   const cards = page.locator('#tools article');
-  await expect(cards).toHaveCount(17);
+  await expect(cards).toHaveCount(18);
 
   const firstIcon = cards.first().locator('svg use');
   const firstHref = await firstIcon.getAttribute('href');
@@ -136,6 +136,15 @@ for (const buttonName of TOOL_BUTTON_NAMES) {
     await auditCurrentScreen(page, `${toolName}-dark`);
   });
 }
+
+test('axe scans the advanced PDF workspace in light and dark themes', async ({ page }) => {
+  await page.goto('/advanced');
+  await expect(page.getByRole('heading', { name: 'Advanced PDF workspace' })).toBeVisible();
+  await setTheme(page, 'light');
+  await auditCurrentScreen(page, 'advanced-workspace-light');
+  await setTheme(page, 'dark');
+  await auditCurrentScreen(page, 'advanced-workspace-dark');
+});
 
 test('organize pages opens a single-file chooser', async ({ page }) => {
   await page.goto('/');
