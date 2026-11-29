@@ -219,6 +219,7 @@ test('tool icon and category chip colours meet WCAG contrast thresholds', async 
 
   await assertContrast();
   await page.getByRole('button', { name: 'Switch to dark mode' }).click();
-  await expect(page.locator('header button[aria-pressed]')).toHaveAttribute('aria-pressed', 'true');
+  const themeButton = page.locator('header button[aria-pressed]');
+  await expect(themeButton).toHaveAttribute('aria-pressed', 'true');
   await assertContrast();
 });
