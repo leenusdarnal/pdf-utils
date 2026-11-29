@@ -50,6 +50,21 @@ describe('advanced PDF crop and resize', () => {
     expect(page.getRotation().angle).toBe(90);
   });
 
+  it('keeps non-zero media-box origins aligned with scaled content', async () => {
+    const document = await PDFDocument.create();
+    const page = document.addPage([600, 800]);
+    const font = await document.embedFont(StandardFonts.Helvetica);
+    page.setMediaBox(50, 75, 600, 800);
+    page.drawText('Origin must be preserved', { x: 70, y: 100, size: 12, font });
+    const output = await resizePdfPages(await document.save(), 'a4', 'portrait', 'contain');
+    const resized = await PDFDocument.load(output);
+    const media = resized.getPage(0).getMediaBox();
+    expect(media.x).toBeGreaterThan(0);
+    expect(media.y).toBeGreaterThan(0);
+    expect(media.width).toBeCloseTo(595.28, 1);
+    expect(media.height).toBeCloseTo(841.89, 1);
+  });
+
   it('rejects crop margins that leave no usable page area', async () => {
     await expect(
       cropPdfPages(await createPdf(), {
