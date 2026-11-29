@@ -126,7 +126,7 @@ describe('metadata and bookmarks', () => {
       title: 'Test document',
       author: 'PDF Utils',
       subject: 'Metadata verification',
-      keywords: 'test, verification',
+      keywords: 'test verification',
       language: 'en-GB'
     });
     await expect(readPdfMetadata(output)).resolves.toMatchObject({
