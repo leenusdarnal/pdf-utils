@@ -240,7 +240,7 @@
         type="file"
         accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
         multiple
-        onchange={handlePick}
+        onchange={handlePick} aria-label="Select image files"
       />
       <button
         type="button"

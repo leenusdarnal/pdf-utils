@@ -188,7 +188,6 @@
     <a
       class="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-[22px] font-extrabold leading-none tracking-[-1.1px] no-underline max-[480px]:text-[19px]"
       href={resolve('/')}
-      aria-label="PDF Utils home"
     >
       <span
         class="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-brand-700 text-white max-[480px]:size-[30px]"
@@ -208,7 +207,7 @@
           />
         </svg>
       </span>
-      <span>pdf<span class="font-medium text-[#8c91a0]">utils</span></span>
+      <span>pdf<span class="font-medium text-muted">utils</span></span>
     </a>
     {#if !selectedFile && !organizeFile && !ActiveTool && !isToolLoading}
       <nav
@@ -313,12 +312,13 @@
             class="sr-only"
             type="file"
             accept="application/pdf,.pdf"
-            onchange={handlePick}
+            onchange={handlePick} aria-label="Choose a file to open"
           />
           <input
             class="sr-only"
             type="file"
             accept="application/pdf,.pdf"
+            aria-label="Choose a PDF to organize"
             bind:this={organizerInput}
             onchange={handleOrganizerPick}
           />
@@ -358,12 +358,12 @@
               {fileError}
             </p>
           {/if}
-          <div class="mt-[27px] border-t border-[#eef0f3] pt-[15px] text-[10px] text-[#969ba6]">
+          <div class="mt-[27px] border-t border-[#eef0f3] pt-[15px] text-[10px] text-muted">
             <span class="align-[-1px] text-[14px] text-[#6cba94]">⌑</span> Private by design
             <span class="mx-2">·</span> No account required
           </div>
         </div>
-        <p class="mt-[15px] text-[11px] text-[#999eaa]">
+        <p class="mt-[15px] text-[11px] text-muted">
           PDF viewer and tools are being built in the open. <a
             class="font-semibold text-brand-600 no-underline hover:underline"
             href="https://github.com/leenusdarnal/pdf-utils"
@@ -414,12 +414,12 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">View & read</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Open and navigate your documents.
               </p>
             </div>
             <span
-              class="ml-auto self-start whitespace-nowrap text-[9px] text-[#9a9eaa] max-[480px]:hidden"
+              class="ml-auto self-start whitespace-nowrap text-[9px] text-muted max-[480px]:hidden"
             >
               Available
             </span>
@@ -441,7 +441,7 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Organize pages</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Reorder, rotate, duplicate, delete, and extract pages.
               </p>
             </div>
@@ -472,14 +472,14 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Merge PDFs</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Combine multiple files in your chosen order.
               </p>
             </div>
             <button
               type="button"
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-              aria-label="Open merge tool"
+              aria-label="Open merge tool — Open tool"
               onclick={() =>
                 void loadTool(() => import('#lib/components/MergePdf.svelte'), {
                   onClose: closeActiveTool
@@ -507,14 +507,14 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Split PDF</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Create separate files from custom page ranges.
               </p>
             </div>
             <button
               type="button"
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-              aria-label="Open split tool"
+              aria-label="Open split tool — Open tool"
               onclick={() =>
                 void loadTool(() => import('#lib/components/SplitPdf.svelte'), {
                   onClose: closeActiveTool
@@ -540,12 +540,12 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Annotate</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Highlight, add notes, and mark up pages.
               </p>
             </div>
             <span
-              class="ml-auto self-start whitespace-nowrap text-[9px] text-[#9a9eaa] max-[480px]:hidden"
+              class="ml-auto self-start whitespace-nowrap text-[9px] text-muted max-[480px]:hidden"
             >
               Planned
             </span>
@@ -560,14 +560,14 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Add text &amp; images</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Place a new text or image layer on a page and export a copy.
               </p>
             </div>
             <button
               type="button"
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-              aria-label="Open text and image overlay tool"
+              aria-label="Open text and image overlay tool — Open tool"
               onclick={() =>
                 void loadTool(() => import('#lib/components/TextImageOverlay.svelte'), {
                   onClose: closeActiveTool
@@ -594,14 +594,14 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">PDF to images</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Export pages as PNG or JPEG with resolution controls.
               </p>
             </div>
             <button
               type="button"
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-              aria-label="Open PDF to images tool"
+              aria-label="Open PDF to images tool — Open tool"
               onclick={() =>
                 void loadTool(() => import('#lib/components/PdfToImages.svelte'), {
                   onClose: closeActiveTool
@@ -629,14 +629,14 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Images to PDF</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Combine JPG, PNG, or WebP images with page layout controls.
               </p>
             </div>
             <button
               type="button"
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-              aria-label="Open images to PDF tool"
+              aria-label="Open images to PDF tool — Open tool"
               onclick={() =>
                 void loadTool(() => import('#lib/components/ImagesToPdf.svelte'), {
                   onClose: closeActiveTool
@@ -664,14 +664,14 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Compress PDF</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Create a smaller image-based copy with size and quality controls.
               </p>
             </div>
             <button
               type="button"
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-              aria-label="Open compress PDF tool"
+              aria-label="Open compress PDF tool — Open tool"
               onclick={() =>
                 void loadTool(() => import('#lib/components/CompressPdf.svelte'), {
                   onClose: closeActiveTool
@@ -699,14 +699,14 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Extract embedded images</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Recover image objects from PDF content, not page screenshots.
               </p>
             </div>
             <button
               type="button"
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-              aria-label="Open extract embedded images tool"
+              aria-label="Open extract embedded images tool — Open tool"
               onclick={() =>
                 void loadTool(() => import('#lib/components/ExtractImages.svelte'), {
                   onClose: closeActiveTool
@@ -725,14 +725,14 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">PDF to Text &amp; Markdown</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Export selectable text with page boundaries as TXT or Markdown.
               </p>
             </div>
             <button
               type="button"
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white"
-              aria-label="Open PDF text export tool"
+              aria-label="Open PDF text export tool — Open tool"
               onclick={() =>
                 void loadTool(() => import('#lib/components/PdfTextExport.svelte'), {
                   onClose: closeActiveTool
@@ -751,14 +751,14 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Searchable OCR</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Recognize English text in scanned PDFs and add a searchable layer.
               </p>
             </div>
             <button
               type="button"
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-              aria-label="Open searchable OCR tool"
+              aria-label="Open searchable OCR tool — Open tool"
               onclick={() =>
                 void loadTool(() => import('#lib/components/SearchableOcr.svelte'), {
                   onClose: closeActiveTool
@@ -777,14 +777,14 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Watermark &amp; Page Numbers</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Stamp pages with styled text and page-number formats.
               </p>
             </div>
             <button
               type="button"
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-              aria-label="Open watermark and page numbers tool"
+              aria-label="Open watermark and page numbers tool — Open tool"
               onclick={() =>
                 void loadTool(() => import('#lib/components/WatermarkPageNumbers.svelte'), {
                   onClose: closeActiveTool
@@ -803,14 +803,14 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">N-up PDF layout</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Arrange 2, 4, 6 or more PDF pages on each print-ready sheet.
               </p>
             </div>
             <button
               type="button"
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-              aria-label="Open N-up layout tool"
+              aria-label="Open N-up layout tool — Open tool"
               onclick={() =>
                 void loadTool(() => import('#lib/components/NUpPdf.svelte'), {
                   onClose: closeActiveTool
@@ -829,14 +829,14 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Compare PDFs</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Compare page text, rendered appearance, and page-count changes locally.
               </p>
             </div>
             <button
               type="button"
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-              aria-label="Open PDF comparison tool"
+              aria-label="Open PDF comparison tool — Open tool"
               onclick={() =>
                 void loadTool(() => import('#lib/components/ComparePdfs.svelte'), {
                   onClose: closeActiveTool
@@ -855,14 +855,14 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Repair PDF</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Rebuild supported PDF structure and verify page content remains unchanged.
               </p>
             </div>
             <button
               type="button"
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-              aria-label="Open PDF repair tool"
+              aria-label="Open PDF repair tool — Open tool"
               onclick={() =>
                 void loadTool(() => import('#lib/components/RepairPdf.svelte'), {
                   onClose: closeActiveTool
@@ -881,14 +881,14 @@
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Unlock PDF</h3>
-              <p class="mb-0 text-[11px] leading-[1.5] text-[#878d99]">
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
                 Remove a known password locally and download an unlocked, image-based copy.
               </p>
             </div>
             <a
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white no-underline transition-colors hover:bg-brand-800"
               href="./unlock-pdf"
-              aria-label="Open PDF password removal tool"
+              aria-label="Open PDF password removal tool — Open tool"
             >
               Open tool
             </a>
@@ -923,7 +923,7 @@
         </div>
         <div class="min-w-0">
           <h2 class="mb-1 font-display text-[14px] font-bold">Private by default</h2>
-          <p class="mb-0 text-[11px] leading-[1.6] text-[#7f8491]">
+          <p class="mb-0 text-[11px] leading-[1.6] text-muted">
             PDF Utils processes your chosen document in your browser. Files are not uploaded as part
             of the viewer workflow.
           </p>
@@ -941,7 +941,7 @@
   </main>
 
   <footer
-    class="flex justify-between border-t border-[#e9ebef] py-5 pb-[25px] text-[10px] text-[#a0a4ae] max-[480px]:flex-wrap max-[480px]:gap-3"
+    class="flex justify-between border-t border-[#e9ebef] py-5 pb-[25px] text-[10px] text-muted max-[480px]:flex-wrap max-[480px]:gap-3"
   >
     <span>© 2026 PDF Utils</span><span>Built for useful, everyday document work.</span>
   </footer>

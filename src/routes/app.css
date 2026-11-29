@@ -15,8 +15,8 @@
   --color-canvas: #f7f8fa;
   --color-surface: #ffffff;
   --color-ink: #20232b;
-  --color-muted: #727987;
-  --color-subtle: #8a909c;
+  --color-muted: #626b7a;
+  --color-subtle: #626b7a;
   --color-line: #e6e8ed;
 
   --color-brand-50: #f7f6ff;
@@ -25,7 +25,7 @@
   --color-brand-300: #d8d3fa;
   --color-brand-400: #b8b0ed;
   --color-brand-500: #8e83df;
-  --color-brand-600: #7165d5;
+  --color-brand-600: #5143b7;
   --color-brand-700: #6558d3;
   --color-brand-800: #5143b7;
   --color-brand-900: #3d327f;
@@ -88,8 +88,9 @@ html[data-theme='dark'] {
   --color-surface: #191f2b;
   --color-ink: #e8ebf2;
   --color-muted: #aab2c0;
-  --color-subtle: #8f99a9;
+  --color-subtle: #aab2c0;
   --color-line: #343c4b;
+  --color-brand-600: #b8afff;
 }
 
 html[data-theme='dark'] body {
@@ -192,4 +193,55 @@ html[data-theme='dark'] ::selection {
   transform: translateY(0);
   outline: 3px solid var(--color-brand-300);
   outline-offset: 3px;
+}
+
+
+/* Bring legacy muted text into the accessible semantic palette. */
+:where(
+  [class*='text-[#878d99]'],
+  [class*='text-[#969ba6]'],
+  [class*='text-[#999eaa]'],
+  [class*='text-[#7f8491]'],
+  [class*='text-[#8c91a0]'],
+  [class*='text-[#9a9eaa]'],
+  [class*='text-[#a0a4ae]'],
+  [class*='text-[#858b98]']
+) {
+  color: var(--color-muted) !important;
+}
+
+/* Preserve readable brand text on dark surfaces without changing button fills. */
+html[data-theme='dark'] [class~='text-brand-700'],
+html[data-theme='dark'] [class~='hover:text-brand-700']:hover {
+  color: #b8afff !important;
+}
+
+/* Override older, lower-contrast utility focus rings. */
+:where(a, button, input:not(.sr-only), select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-brand-600) !important;
+  outline-offset: 3px;
+}
+
+/* Tool cards offer pointer and keyboard feedback, with reduced-motion support. */
+#tools article {
+  transition:
+    border-color 160ms ease-out,
+    box-shadow 160ms ease-out,
+    transform 160ms ease-out;
+}
+
+#tools article:hover,
+#tools article:focus-within {
+  border-color: var(--color-brand-300);
+  box-shadow: 0 8px 24px rgb(30 35 55 / 0.07);
+}
+
+#tools article:active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tools article {
+    transition: none;
+  }
 }
