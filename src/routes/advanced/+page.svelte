@@ -206,9 +206,10 @@
       status = 'Processing ' + (index + 1) + ' of ' + batchFiles.length + ': ' + item.name;
       try {
         let current: Uint8Array<ArrayBufferLike> = new Uint8Array(await item.arrayBuffer());
-        const selectedPages = steps.includes('crop') || steps.includes('resize')
-          ? pageNumbersFromInput(pageSelection)
-          : [];
+        const selectedPages =
+          steps.includes('crop') || steps.includes('resize')
+            ? pageNumbersFromInput(pageSelection)
+            : [];
         for (const step of steps) current = await applyStep(current, step, selectedPages);
         addResult(item.name.replace(/\.pdf$/i, '') + '-processed.pdf', current);
       } catch (cause) {
