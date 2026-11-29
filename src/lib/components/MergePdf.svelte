@@ -211,7 +211,7 @@
           </svg>
         </span>
         <strong class="text-[13px] font-bold text-[#404655]">Add PDFs to combine</strong>
-        <p class="mb-4 mt-1 max-w-[330px] text-[10px] leading-[1.6] text-[#9298a4]">
+        <p class="mb-4 mt-1 max-w-[330px] text-[10px] leading-[1.6] text-muted">
           Choose two or more PDF files, then arrange them in the order you want them to appear.
         </p>
         <button
@@ -222,7 +222,7 @@
         >
           Choose PDF files
         </button>
-        <span class="mt-3 text-[9px] text-[#a0a5af]">You can also drop PDF files here.</span>
+        <span class="mt-3 text-[9px] text-muted">You can also drop PDF files here.</span>
       </div>
     {:else}
       <div class="mx-auto grid max-w-[760px] gap-2" role="list" aria-label="PDF merge order">
@@ -312,7 +312,7 @@
   </div>
 
   <footer
-    class="flex flex-wrap items-center justify-between gap-2 border-t border-[#eceef2] px-6 py-4 text-[10px] text-[#8a909c] max-[600px]:px-4"
+    class="flex flex-wrap items-center justify-between gap-2 border-t border-[#eceef2] px-6 py-4 text-[10px] text-muted max-[600px]:px-4"
   >
     <span>Processing happens locally in your browser.</span>
     <span>The merged PDF is a new file; your originals are unchanged.</span>
