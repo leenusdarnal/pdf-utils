@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { base } from '$app/paths';
+  import { resolve } from '$app/paths';
 
   type IconName =
     | 'brand-file'
@@ -20,5 +20,5 @@
 </script>
 
 <svg class={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <use href={`${base}/icons.svg#icon-${name}`} />
+  <use href={`${resolve('/icons.svg')}#icon-${name}`} />
 </svg>
