@@ -46,7 +46,10 @@ async function setTheme(page: Page, theme: 'light' | 'dark') {
   if ((await button.getAttribute('aria-pressed')) !== expected) {
     await button.click();
   }
-  await expect(page.locator('html')).toHaveAttribute('data-theme', theme);\n  await page.evaluate(\n    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))\n  );
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+  await page.evaluate(
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+  );
 }
 
 test('axe scans all PDF tools in light and dark themes', async ({ page }) => {
