@@ -31,6 +31,16 @@
 
   export let name: IconName;
   export let className = 'size-5';
+
+  const iconsWithoutScale = new Set<IconName>([
+    'text',
+    'upload',
+    'chevron-left',
+    'chevron-right',
+    'plus',
+    'minus',
+    'x'
+  ]);
 </script>
 
 <svg
@@ -40,9 +50,11 @@
   focusable="false"
   fill="none"
   stroke="currentColor"
-  stroke-width="2"
+  stroke-width="1.8"
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <use href={`${basePath}/icons.svg#icon-${name}`} />
+  <g transform={iconsWithoutScale.has(name) ? undefined : 'translate(2 2) scale(0.83)'}>
+    <use href={`${basePath}/icons.svg#icon-${name}`} />
+  </g>
 </svg>
