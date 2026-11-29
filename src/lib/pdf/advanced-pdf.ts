@@ -98,7 +98,7 @@ function resolvePageSelection(pageCount: number, pageNumbers?: readonly number[]
   const selected = new Set<number>();
   for (const pageNumber of pageNumbers) {
     if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > pageCount) {
-      throw new Error(\`Page numbers must be between 1 and \${pageCount}.\`);
+      throw new Error(`Page numbers must be between 1 and ${pageCount}.`);
     }
     selected.add(pageNumber);
   }
@@ -152,7 +152,7 @@ export async function cropPdfPages(
     const width = crop.width - left - right;
     const height = crop.height - top - bottom;
     if (width < 36 || height < 36) {
-      throw new Error(\`Crop margins leave too little printable area on page \${index + 1}.\`);
+      throw new Error(`Crop margins leave too little printable area on page ${index + 1}.`);
     }
     page.setCropBox(crop.x + left, crop.y + bottom, width, height);
   }
@@ -349,7 +349,7 @@ export async function replacePdfBookmarks(
     const title = bookmark.title.trim().slice(0, 200);
     if (!title) throw new Error('Every bookmark needs a title.');
     if (!Number.isInteger(bookmark.pageNumber) || bookmark.pageNumber < 1 || bookmark.pageNumber > pages.length) {
-      throw new Error(\`Bookmark page numbers must be between 1 and \${pages.length}.\`);
+      throw new Error(`Bookmark page numbers must be between 1 and ${pages.length}.`);
     }
     return { title, pageNumber: bookmark.pageNumber };
   });
