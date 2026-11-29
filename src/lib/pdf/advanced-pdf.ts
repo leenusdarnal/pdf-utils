@@ -144,7 +144,7 @@ export async function cropPdfPages(
     const bottom = (crop.height * mapped.bottom) / 100;
     const width = crop.width - left - right;
     const height = crop.height - top - bottom;
-    if (width < 36 || height < 36) {
+    if (width < 72 || height < 72) {
       throw new Error(`Crop margins leave too little printable area on page ${index + 1}.`);
     }
     page.setCropBox(crop.x + left, crop.y + bottom, width, height);
