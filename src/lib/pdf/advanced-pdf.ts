@@ -196,12 +196,14 @@ export async function resizePdfPages(
     const factorX = scale ?? scaleX;
     const factorY = scale ?? scaleY;
 
+    const targetX = media.x * factorX;
+    const targetY = media.y * factorY;
     page.scale(factorX, factorY);
-    page.setMediaBox(0, 0, targetWidth, targetHeight);
-    page.setCropBox(0, 0, targetWidth, targetHeight);
-    page.setBleedBox(0, 0, targetWidth, targetHeight);
-    page.setTrimBox(0, 0, targetWidth, targetHeight);
-    page.setArtBox(0, 0, targetWidth, targetHeight);
+    page.setMediaBox(targetX, targetY, targetWidth, targetHeight);
+    page.setCropBox(targetX, targetY, targetWidth, targetHeight);
+    page.setBleedBox(targetX, targetY, targetWidth, targetHeight);
+    page.setTrimBox(targetX, targetY, targetWidth, targetHeight);
+    page.setArtBox(targetX, targetY, targetWidth, targetHeight);
   }
 
   return document.save();
