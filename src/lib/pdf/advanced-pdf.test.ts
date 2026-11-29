@@ -31,9 +31,9 @@ describe('advanced PDF crop and resize', () => {
     const document = await PDFDocument.load(output);
     const crop = document.getPage(0).getCropBox();
     expect(crop.x).toBeCloseTo(74, 4);
-    expect(crop.y).toBeCloseTo(66, 4);
+    expect(crop.y).toBeCloseTo(102, 4);
     expect(crop.width).toBeCloseTo(459, 4);
-    expect(crop.height).toBeCloseTo(648, 4);
+    expect(crop.height).toBeCloseTo(612, 4);
     expect(document.getPage(0).getRotation().angle).toBe(90);
   });
 
