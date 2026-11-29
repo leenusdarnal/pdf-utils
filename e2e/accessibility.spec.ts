@@ -30,9 +30,7 @@ type AxeApi = {
 };
 
 async function injectAxe(page: Page) {
-  const axeIsLoaded = await page.evaluate(
-    () => Boolean((window as Window & { axe?: AxeApi }).axe)
-  );
+  const axeIsLoaded = await page.evaluate(() => Boolean((window as Window & { axe?: AxeApi }).axe));
   if (!axeIsLoaded) {
     await page.addScriptTag({ content: axe.source });
   }
