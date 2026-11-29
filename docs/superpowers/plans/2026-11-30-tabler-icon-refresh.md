@@ -6,8 +6,8 @@
 **Goal:** Give every PDF Utils homepage tool card a clear, consistent local SVG icon.
 
 **Architecture:** Keep the existing Svelte icon component and local SVG sprite. Replace generic shapes
-with a curated Tabler-style 24px outline set, add semantic icons for previously text-only cards, and
-verify all references in Playwright.
+with a curated Tabler-style 24px outline set, add semantic icons for previously text-only cards,
+and verify all references in Playwright.
 
 **Tech Stack:** SvelteKit, TypeScript, static SVG sprite, Playwright, Vitest.
 
