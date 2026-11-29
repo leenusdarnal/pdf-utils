@@ -179,7 +179,7 @@ async function drawTextOverlay(
     font,
     color: parseColor(overlay.color),
     lineHeight: overlay.fontSize * 1.2,
-    rotate: degrees(rotation)
+    rotate: degrees(-rotation)
   });
 }
 
@@ -211,7 +211,7 @@ async function drawImageOverlay(
     ...point,
     width,
     height,
-    rotate: degrees(rotation)
+    rotate: degrees(-rotation)
   });
 }
 
