@@ -280,7 +280,7 @@
           type="file"
           accept="application/pdf,.pdf"
           onchange={handlePick}
-Select a PDF file
+          aria-label="Select a PDF file"
         />
         <button
           type="button"
@@ -332,7 +332,7 @@ Select a PDF file
           type="file"
           accept="application/pdf,.pdf"
           onchange={handlePick}
-Select a PDF file
+          aria-label="Select a PDF file"
         />
 
         <div

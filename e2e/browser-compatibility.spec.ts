@@ -86,7 +86,6 @@ test('imports a local two-page PDF and navigates selectable page text', async ({
   console.log(`[browser-compatibility] engine=${browserName} two_page_local_pdf=passed`);
 });
 
-
 test('exposes accessible names for upload controls and tool actions', async ({ page }) => {
   await visitHome(page);
 
