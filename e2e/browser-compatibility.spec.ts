@@ -153,13 +153,24 @@ test('homepage uses the shared SVG icon sprite for all tool cards', async ({ pag
   const references = await icons.evaluateAll((nodes) =>
     nodes.map((node) => node.getAttribute('href'))
   );
-  expect(references.every((href) => href?.includes('/icons.svg#icon-'))).toBe(true);
-  const sprite = await page.request.get('/icons.svg');
+  expect(references.every((href) => typeof href === 'string')).toBe(true);
+
+  const spriteUrls = references.map((reference) => new URL(reference!, page.url()));
+  const spritePath = spriteUrls[0].pathname;
+  expect(spritePath.endsWith('/icons.svg')).toBe(true);
+  expect(spriteUrls.every((url) => url.pathname === spritePath)).toBe(true);
+  expect(spriteUrls.every((url) => url.searchParams.get('v') === '2')).toBe(true);
+
+  const spriteUrl = new URL(spriteUrls[0]);
+  spriteUrl.hash = '';
+  const sprite = await page.request.get(spriteUrl.toString());
   expect(sprite.ok()).toBe(true);
+
   const markup = await sprite.text();
-  for (const reference of references) {
-    const id = reference?.split('#').at(-1);
-    expect(id && markup.includes(`id="${id}"`)).toBe(true);
+  for (const spriteReference of spriteUrls) {
+    const id = spriteReference.hash.slice(1);
+    expect(id).toMatch(/^icon-[a-z-]+$/);
+    expect(markup).toContain(`id="${id}"`);
   }
   await expect(page.locator('#tools article svg[aria-hidden="true"]')).toHaveCount(iconCount);
 });
