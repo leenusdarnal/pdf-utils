@@ -396,7 +396,7 @@
             <span
               class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eaf4ff] text-[#285f91]"
             >
-              <Icon name="organize" className="size-[22px]" />
+              <Icon name="nup" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Organize pages</h3>
@@ -472,7 +472,7 @@
             <span
               class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff5e5] text-[#85520e]"
             >
-              <Icon name="text" className="size-[22px]" />
+              <Icon name="annotate" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Annotate</h3>
@@ -491,7 +491,7 @@
           >
             <span class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91] text-[10px] font-bold"
             >
-              <Icon name="text" className="size-[22px]" />
+              <Icon name="text-image" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Add text &amp; images</h3>
