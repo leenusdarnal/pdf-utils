@@ -28,14 +28,18 @@ describe('watermark and page-number geometry', () => {
   it('keeps horizontal and diagonal text aligned to the displayed page', () => {
     expect(getTextOverlayPlacement(bounds, 90, { x: 135, y: 195 }, 100, 12, 0).rotation).toBe(90);
     expect(getTextOverlayPlacement(bounds, 90, { x: 135, y: 195 }, 100, 48, 45).rotation).toBe(135);
-    expect(getTextOverlayPlacement(bounds, 270, { x: 135, y: 195 }, 100, 48, 45).rotation).toBe(315);
+    expect(getTextOverlayPlacement(bounds, 270, { x: 135, y: 195 }, 100, 48, 45).rotation).toBe(
+      315
+    );
   });
 
   it('formats page labels, sanitizes text, and creates safe output names', () => {
     expect(getPageNumberLabel(3, 12, 'number')).toBe('3');
     expect(getPageNumberLabel(3, 12, 'page')).toBe('Page 3');
     expect(getPageNumberLabel(3, 12, 'page-of-total')).toBe('Page 3 of 12');
-    expect(sanitizePdfOverlayText('  “Draft”—for review' + String.fromCharCode(10) + 'now  ')).toBe('"Draft"-for review now');
+    expect(sanitizePdfOverlayText('  “Draft”—for review' + String.fromCharCode(10) + 'now  ')).toBe(
+      '"Draft"-for review now'
+    );
     expect(getOverlayFileName('Quarter: 1/2026.pdf')).toBe('Quarter- 1-2026-watermarked.pdf');
   });
 });

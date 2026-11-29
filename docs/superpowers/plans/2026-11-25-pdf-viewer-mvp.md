@@ -33,12 +33,14 @@
 ### Task 1: Repair the failing foundation check and establish viewer test contracts
 
 **Files:**
+
 - Delete: src/routes/+page.test.ts
 - Create: src/lib/pdf/viewer-utils.test.ts
 - Create: docs/superpowers/specs/2026-11-25-pdf-viewer-mvp-design.md
 - Create: docs/superpowers/plans/2026-11-25-pdf-viewer-mvp.md
 
 **Interfaces:**
+
 - Produces test contracts for hasPdfHeader(file: Blob): Promise<boolean>, clampPageNumber(page: number, totalPages: number): number, and clampZoom(scale: number): number.
 
 - [x] **Step 1: Add tests** for a valid PDF header even when MIME is generic, invalid bytes despite a .pdf suffix, a header within the first 1,024 bytes, page clamping (below/above range), and zoom clamping (below 0.5/above 3).
@@ -50,11 +52,13 @@
 ### Task 2: Add the PDF.js browser viewer component
 
 **Files:**
+
 - Modify: package.json
 - Create: src/lib/components/PdfViewer.svelte
 - Modify: src/routes/app.css
 
 **Interfaces:**
+
 - Consumes: hasPdfHeader, clampPageNumber, and clampZoom from Task 1.
 - Produces: PdfViewer component with file: File and onClose: () => void props.
 
@@ -68,10 +72,12 @@
 ### Task 3: Connect import flow to the viewer
 
 **Files:**
+
 - Modify: src/routes/+page.svelte
 - Modify: src/routes/app.css
 
 **Interfaces:**
+
 - Consumes: PdfViewer(file, onClose) from Task 2 and the file validation helper from Task 1.
 
 - [x] **Step 1: Replace** placeholder file acceptance with asynchronous signature validation and clear error feedback.
@@ -82,6 +88,7 @@
 ### Task 4: Final verification and tracker update
 
 **Files:**
+
 - Modify: PROJECT_PLAN.md
 - Modify: README.md
 

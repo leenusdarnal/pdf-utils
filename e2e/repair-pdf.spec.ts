@@ -29,7 +29,9 @@ test('rebuilds and verifies a PDF without changing page content', async ({ page 
   await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
   await page.getByRole('button', { name: 'Repair & verify' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toBeVisible({ timeout: 30000 });
+  await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toBeVisible({
+    timeout: 30000
+  });
   await expect(page.getByText('2', { exact: true })).toBeVisible();
   await expect(page.getByText('0.000%')).toBeVisible();
 
@@ -62,5 +64,7 @@ test('refuses to rewrite a digitally signed PDF', async ({ page }) => {
   await page.getByRole('button', { name: 'Repair & verify' }).click();
 
   await expect(page.getByRole('alert')).toContainText('signature byte-range marker');
-  await expect(page.getByText('No repaired file was created. Your original PDF remains unchanged.')).toBeVisible();
+  await expect(
+    page.getByText('No repaired file was created. Your original PDF remains unchanged.')
+  ).toBeVisible();
 });

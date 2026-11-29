@@ -22,17 +22,12 @@ export function movePage(
 }
 
 /** Rotate every selected page clockwise by one quarter turn. */
-export function rotatePages(
-  pages: OrganizablePage[],
-  selectedIds: string[]
-): OrganizablePage[] {
+export function rotatePages(pages: OrganizablePage[], selectedIds: string[]): OrganizablePage[] {
   const selected = new Set(selectedIds);
   if (selected.size === 0) return pages;
 
   return pages.map((page) =>
-    selected.has(page.id)
-      ? { ...page, rotationDelta: (page.rotationDelta + 90) % 360 }
-      : page
+    selected.has(page.id) ? { ...page, rotationDelta: (page.rotationDelta + 90) % 360 } : page
   );
 }
 
@@ -46,17 +41,12 @@ export function duplicatePages(
   if (selected.size === 0) return pages;
 
   return pages.flatMap((page) =>
-    selected.has(page.id)
-      ? [page, { ...page, id: createId() }]
-      : [page]
+    selected.has(page.id) ? [page, { ...page, id: createId() }] : [page]
   );
 }
 
 /** Return a new list without any selected pages. */
-export function deletePages(
-  pages: OrganizablePage[],
-  selectedIds: string[]
-): OrganizablePage[] {
+export function deletePages(pages: OrganizablePage[], selectedIds: string[]): OrganizablePage[] {
   const selected = new Set(selectedIds);
   if (selected.size === 0) return pages;
   return pages.filter((page) => !selected.has(page.id));

@@ -48,7 +48,12 @@ function toRgb(hex: string) {
 }
 function safeFontText(value: string, font: PDFFont): string {
   return Array.from(value, (character) => {
-    try { font.encodeText(character); return character; } catch { return '?'; }
+    try {
+      font.encodeText(character);
+      return character;
+    } catch {
+      return '?';
+    }
   }).join('');
 }
 function validateOptions(options: WatermarkPageNumbersOptions): void {
@@ -56,17 +61,26 @@ function validateOptions(options: WatermarkPageNumbersOptions): void {
     throw new Error('Enable a watermark or page numbers before exporting.');
   }
   if (options.pages.length === 0) throw new Error('Select at least one page to update.');
-  if (new Set(options.pages).size !== options.pages.length) throw new Error('A page can only be selected once.');
+  if (new Set(options.pages).size !== options.pages.length)
+    throw new Error('A page can only be selected once.');
 
   if (options.watermark) {
     const text = sanitizePdfOverlayText(options.watermark.text);
     if (!text) throw new Error('Enter watermark text before exporting.');
     if (text.length > 120) throw new Error('Watermark text must be 120 characters or fewer.');
     validateColor(options.watermark.color);
-    if (!Number.isFinite(options.watermark.fontSize) || options.watermark.fontSize < 8 || options.watermark.fontSize > 96) {
+    if (
+      !Number.isFinite(options.watermark.fontSize) ||
+      options.watermark.fontSize < 8 ||
+      options.watermark.fontSize > 96
+    ) {
       throw new Error('Watermark font size must be between 8 and 96 points.');
     }
-    if (!Number.isFinite(options.watermark.opacity) || options.watermark.opacity < 0.05 || options.watermark.opacity > 0.9) {
+    if (
+      !Number.isFinite(options.watermark.opacity) ||
+      options.watermark.opacity < 0.05 ||
+      options.watermark.opacity > 0.9
+    ) {
       throw new Error('Watermark opacity must be between 5% and 90%.');
     }
     if (options.watermark.angle !== 0 && options.watermark.angle !== 45) {
@@ -75,10 +89,18 @@ function validateOptions(options: WatermarkPageNumbersOptions): void {
   }
   if (options.pageNumbers) {
     validateColor(options.pageNumbers.color);
-    if (!Number.isFinite(options.pageNumbers.fontSize) || options.pageNumbers.fontSize < 6 || options.pageNumbers.fontSize > 24) {
+    if (
+      !Number.isFinite(options.pageNumbers.fontSize) ||
+      options.pageNumbers.fontSize < 6 ||
+      options.pageNumbers.fontSize > 24
+    ) {
       throw new Error('Page-number font size must be between 6 and 24 points.');
     }
-    if (!Number.isFinite(options.pageNumbers.margin) || options.pageNumbers.margin < 8 || options.pageNumbers.margin > 72) {
+    if (
+      !Number.isFinite(options.pageNumbers.margin) ||
+      options.pageNumbers.margin < 8 ||
+      options.pageNumbers.margin > 72
+    ) {
       throw new Error('Page-number margin must be between 8 and 72 points.');
     }
   }
@@ -97,7 +119,14 @@ function drawCenteredText(
   displayedAngle: number
 ): void {
   const textWidth = font.widthOfTextAtSize(text, fontSize);
-  const placement = getTextOverlayPlacement(bounds, pageRotation, center, textWidth, fontSize, displayedAngle);
+  const placement = getTextOverlayPlacement(
+    bounds,
+    pageRotation,
+    center,
+    textWidth,
+    fontSize,
+    displayedAngle
+  );
   page.drawText(text, {
     x: placement.x,
     y: placement.y,
@@ -134,7 +163,8 @@ export async function addWatermarkAndPageNumbers(
   onProgress?: (completed: number, total: number, pageNumber: number) => void
 ): Promise<WatermarkPageNumbersResult> {
   if (source.size === 0) throw new Error('Choose a non-empty PDF file.');
-  if (source.size > MAX_WATERMARK_PDF_BYTES) throw new Error('This PDF exceeds the 150 MB watermark/page-number limit.');
+  if (source.size > MAX_WATERMARK_PDF_BYTES)
+    throw new Error('This PDF exceeds the 150 MB watermark/page-number limit.');
   validateOptions(options);
 
   let document: PDFDocument;
@@ -146,8 +176,11 @@ export async function addWatermarkAndPageNumbers(
 
   const pages = document.getPages();
   if (pages.length < 1) throw new Error('This PDF does not contain any pages.');
-  if (pages.length > MAX_WATERMARK_PDF_PAGES) throw new Error('This tool supports up to 500 pages per PDF.');
-  if (options.pages.some((value) => !Number.isInteger(value) || value < 1 || value > pages.length)) {
+  if (pages.length > MAX_WATERMARK_PDF_PAGES)
+    throw new Error('This tool supports up to 500 pages per PDF.');
+  if (
+    options.pages.some((value) => !Number.isInteger(value) || value < 1 || value > pages.length)
+  ) {
     throw new Error('One or more selected pages are outside the document.');
   }
 
@@ -173,13 +206,26 @@ export async function addWatermarkAndPageNumbers(
       const desiredSize = options.watermark.fontSize;
       const desiredWidth = boldFont.widthOfTextAtSize(watermarkText, desiredSize);
       const availableWidth = Math.hypot(visualSize.width, visualSize.height) * 0.72;
-      const fontSize = Math.min(desiredSize, (desiredSize * availableWidth) / Math.max(1, desiredWidth));
+      const fontSize = Math.min(
+        desiredSize,
+        (desiredSize * availableWidth) / Math.max(1, desiredWidth)
+      );
       if (fontSize < 8) {
-        throw new Error('Watermark text is too long to fit on page ' + pageNumber + '. Shorten it and try again.');
+        throw new Error(
+          'Watermark text is too long to fit on page ' + pageNumber + '. Shorten it and try again.'
+        );
       }
       drawCenteredText(
-        page, boldFont, watermarkText, toRgb(options.watermark.color), options.watermark.opacity,
-        fontSize, bounds, rotation, { x: visualSize.width / 2, y: visualSize.height / 2 }, options.watermark.angle
+        page,
+        boldFont,
+        watermarkText,
+        toRgb(options.watermark.color),
+        options.watermark.opacity,
+        fontSize,
+        bounds,
+        rotation,
+        { x: visualSize.width / 2, y: visualSize.height / 2 },
+        options.watermark.angle
       );
     }
 
@@ -191,12 +237,24 @@ export async function addWatermarkAndPageNumbers(
       const size = options.pageNumbers.fontSize;
       const width = regularFont.widthOfTextAtSize(text, size);
       const center = getPageNumberCenter(
-        options.pageNumbers.position, visualSize.width, visualSize.height,
-        options.pageNumbers.margin, width, size
+        options.pageNumbers.position,
+        visualSize.width,
+        visualSize.height,
+        options.pageNumbers.margin,
+        width,
+        size
       );
       drawCenteredText(
-        page, regularFont, text, toRgb(options.pageNumbers.color), 1,
-        size, bounds, rotation, center, 0
+        page,
+        regularFont,
+        text,
+        toRgb(options.pageNumbers.color),
+        1,
+        size,
+        bounds,
+        rotation,
+        center,
+        0
       );
     }
     changedPages += 1;
@@ -204,7 +262,10 @@ export async function addWatermarkAndPageNumbers(
   }
 
   let bytes: Uint8Array;
-  try { bytes = await document.save(); }
-  catch { throw new Error('The updated PDF could not be saved. Try a smaller document.'); }
+  try {
+    bytes = await document.save();
+  } catch {
+    throw new Error('The updated PDF could not be saved. Try a smaller document.');
+  }
   return { bytes, totalPages: pages.length, changedPages, fileSize: bytes.byteLength };
 }

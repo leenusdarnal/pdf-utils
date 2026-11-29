@@ -135,18 +135,26 @@ test('previews and exports a PNG image on a new PDF copy', async ({ page }) => {
   await openExportInViewer(page, exportedBytes);
   const canvas = page.locator('[data-pdf-continuous-page="1"] canvas');
   await expect(canvas).toBeVisible({ timeout: 20_000 });
-  await expect.poll(async () => canvas.evaluate((element) => {
-    const target = element as HTMLCanvasElement;
-    const context = target.getContext('2d');
-    if (!context) return false;
-    const x = Math.min(target.width - 1, Math.max(0, Math.round(target.width * 0.2)));
-    const y = Math.min(target.height - 1, Math.max(0, Math.round(target.height * 0.82)));
-    const pixel = context.getImageData(x, y, 1, 1).data;
-    return pixel[0] > 180 && pixel[1] < 90 && pixel[2] < 130;
-  }), { timeout: 20_000 }).toBe(true);
+  await expect
+    .poll(
+      async () =>
+        canvas.evaluate((element) => {
+          const target = element as HTMLCanvasElement;
+          const context = target.getContext('2d');
+          if (!context) return false;
+          const x = Math.min(target.width - 1, Math.max(0, Math.round(target.width * 0.2)));
+          const y = Math.min(target.height - 1, Math.max(0, Math.round(target.height * 0.82)));
+          const pixel = context.getImageData(x, y, 1, 1).data;
+          return pixel[0] > 180 && pixel[1] < 90 && pixel[2] < 130;
+        }),
+      { timeout: 20_000 }
+    )
+    .toBe(true);
 });
 
-test('moves overlays with the pointer and arrow keys and resizes images proportionally', async ({ page }) => {
+test('moves overlays with the pointer and arrow keys and resizes images proportionally', async ({
+  page
+}) => {
   await openOverlayTool(page, await createSourcePdf());
   await page.getByRole('button', { name: 'Image', exact: true }).click();
   const imageBytes = await createRedPng(page);
@@ -165,7 +173,10 @@ test('moves overlays with the pointer and arrow keys and resizes images proporti
 
   await page.mouse.move(initialBox.x + initialBox.width / 2, initialBox.y + initialBox.height / 2);
   await page.mouse.down();
-  await page.mouse.move(initialBox.x + initialBox.width / 2 + 30, initialBox.y + initialBox.height / 2 + 10);
+  await page.mouse.move(
+    initialBox.x + initialBox.width / 2 + 30,
+    initialBox.y + initialBox.height / 2 + 10
+  );
   await page.mouse.up();
   const movedX = Number(await page.getByLabel('X from left (%)').inputValue());
   expect(movedX).toBeGreaterThan(initialX);
@@ -177,7 +188,9 @@ test('moves overlays with the pointer and arrow keys and resizes images proporti
   await page.mouse.down();
   await page.mouse.move(handleBox.x + handleBox.width / 2 + 35, handleBox.y + handleBox.height / 2);
   await page.mouse.up();
-  const resizedWidth = Number(await page.getByLabel('Selected image width (% of page)').inputValue());
+  const resizedWidth = Number(
+    await page.getByLabel('Selected image width (% of page)').inputValue()
+  );
   expect(resizedWidth).toBeGreaterThan(25);
 
   const beforeKeyboardMove = Number(await page.getByLabel('X from left (%)').inputValue());
@@ -186,7 +199,6 @@ test('moves overlays with the pointer and arrow keys and resizes images proporti
   const afterKeyboardMove = Number(await page.getByLabel('X from left (%)').inputValue());
   expect(afterKeyboardMove).toBeGreaterThan(beforeKeyboardMove);
 });
-
 
 test('adds rotated-page text, a drawn signature and a stamp to one PDF copy', async ({ page }) => {
   await openOverlayTool(page, await createSourcePdf(1, 90));
@@ -203,9 +215,15 @@ test('adds rotated-page text, a drawn signature and a stamp to one PDF copy', as
 
   await page.mouse.move(padBox.x + 35, padBox.y + padBox.height * 0.65);
   await page.mouse.down();
-  await page.mouse.move(padBox.x + padBox.width * 0.35, padBox.y + padBox.height * 0.3, { steps: 5 });
-  await page.mouse.move(padBox.x + padBox.width * 0.62, padBox.y + padBox.height * 0.7, { steps: 5 });
-  await page.mouse.move(padBox.x + padBox.width * 0.88, padBox.y + padBox.height * 0.25, { steps: 5 });
+  await page.mouse.move(padBox.x + padBox.width * 0.35, padBox.y + padBox.height * 0.3, {
+    steps: 5
+  });
+  await page.mouse.move(padBox.x + padBox.width * 0.62, padBox.y + padBox.height * 0.7, {
+    steps: 5
+  });
+  await page.mouse.move(padBox.x + padBox.width * 0.88, padBox.y + padBox.height * 0.25, {
+    steps: 5
+  });
   await page.mouse.up();
 
   await page.getByRole('button', { name: 'Add signature' }).click();

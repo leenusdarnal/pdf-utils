@@ -51,12 +51,14 @@ const MAX_TOTAL_IMAGE_PIXELS = 80_000_000;
 const MAX_IMAGE_OBJECT_WAIT_MS = 15_000;
 
 export function safeEmbeddedImageBaseName(value: string): string {
-  return value
-    .replace(/\.pdf$/i, '')
-    .trim()
-    .replace(/[^a-z0-9._-]+/gi, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 64) || 'document';
+  return (
+    value
+      .replace(/\.pdf$/i, '')
+      .trim()
+      .replace(/[^a-z0-9._-]+/gi, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 64) || 'document'
+  );
 }
 
 export function decodePdfImagePixels(
@@ -73,9 +75,7 @@ export function decodePdfImagePixels(
     throw new Error('The PDF image has no decoded pixel data.');
   }
 
-  const values = sourceData instanceof ArrayBuffer
-    ? new Uint8Array(sourceData)
-    : sourceData;
+  const values = sourceData instanceof ArrayBuffer ? new Uint8Array(sourceData) : sourceData;
   const length = values.length;
   const rgba = new Uint8ClampedArray(pixelCount * 4);
   const kind = source.kind;
@@ -140,17 +140,16 @@ function toImageData(
 
 function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error('The browser could not encode this embedded image as PNG.'));
-      },
-      'image/png'
-    );
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error('The browser could not encode this embedded image as PNG.'));
+    }, 'image/png');
   });
 }
 
-async function imageObjectToPng(value: unknown): Promise<{ blob: Blob; width: number; height: number }> {
+async function imageObjectToPng(
+  value: unknown
+): Promise<{ blob: Blob; width: number; height: number }> {
   if (!value || typeof value !== 'object') {
     throw new Error('The PDF image object could not be decoded.');
   }
@@ -179,15 +178,9 @@ async function imageObjectToPng(value: unknown): Promise<{ blob: Blob; width: nu
 
     if (source.bitmap) {
       context.drawImage(source.bitmap, 0, 0, width, height);
-    } else if (
-      typeof ImageBitmap !== 'undefined' &&
-      value instanceof ImageBitmap
-    ) {
+    } else if (typeof ImageBitmap !== 'undefined' && value instanceof ImageBitmap) {
       context.drawImage(value, 0, 0, width, height);
-    } else if (
-      typeof HTMLCanvasElement !== 'undefined' &&
-      value instanceof HTMLCanvasElement
-    ) {
+    } else if (typeof HTMLCanvasElement !== 'undefined' && value instanceof HTMLCanvasElement) {
       context.drawImage(value, 0, 0, width, height);
     } else {
       toImageData(source, context, width, height);

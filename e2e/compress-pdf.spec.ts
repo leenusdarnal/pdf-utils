@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
 
-test('previews and compresses an image-heavy PDF without overwriting the original', async ({ page }) => {
+test('previews and compresses an image-heavy PDF without overwriting the original', async ({
+  page
+}) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open compress PDF tool' }).click();

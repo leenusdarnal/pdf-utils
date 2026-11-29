@@ -144,7 +144,10 @@ export function getCompressionAttempts(
   return createCompressionAttempts(initial, target !== null);
 }
 
-function createCompressionAttempts(initial: CompressionSettings, hasTarget: boolean): CompressionSettings[] {
+function createCompressionAttempts(
+  initial: CompressionSettings,
+  hasTarget: boolean
+): CompressionSettings[] {
   if (!hasTarget) return [initial];
   const attempts: CompressionSettings[] = [initial];
   for (let index = 1; index <= 5; index += 1) {
@@ -153,10 +156,7 @@ function createCompressionAttempts(initial: CompressionSettings, hasTarget: bool
       dpi: Math.max(60, Math.round(previous.dpi * 0.84)),
       quality: Math.max(0.4, Number((previous.quality - 0.075).toFixed(3)))
     };
-    if (
-      next.dpi === previous.dpi &&
-      next.quality === previous.quality
-    ) break;
+    if (next.dpi === previous.dpi && next.quality === previous.quality) break;
     attempts.push(next);
   }
   return attempts;

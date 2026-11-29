@@ -58,9 +58,9 @@ test('converts and reorders PNG, JPEG, and WebP images into a multi-page PDF', a
   await expect(page.locator('[data-image-name="square.webp"]')).toBeVisible();
 
   await page.getByRole('button', { name: 'Move landscape.jpg up' }).click();
-  const order = await page.locator('[data-image-name]').evaluateAll((items) =>
-    items.map((item) => item.getAttribute('data-image-name'))
-  );
+  const order = await page
+    .locator('[data-image-name]')
+    .evaluateAll((items) => items.map((item) => item.getAttribute('data-image-name')));
   expect(order).toEqual(['landscape.jpg', 'portrait.png', 'square.webp']);
 
   await page.getByLabel('Page size').selectOption('a4');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { degrees, PDFDocument } from 'pdf-lib';
-import type { PdfAnnotation } from '$lib/annotations/annotations';
+import type { PdfAnnotation } from '#lib/annotations/annotations.ts';
 import { exportAnnotatedPdf } from './export-annotations';
 
 describe('exportAnnotatedPdf', () => {
@@ -11,7 +11,10 @@ describe('exportAnnotatedPdf', () => {
     rotatedPage.setCropBox(10, 12, 390, 270);
     rotatedPage.setRotation(degrees(90));
     const bytes = await document.save();
-    const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+    const buffer = bytes.buffer.slice(
+      bytes.byteOffset,
+      bytes.byteOffset + bytes.byteLength
+    ) as ArrayBuffer;
     return new Blob([buffer], { type: 'application/pdf' });
   }
 
@@ -48,7 +51,11 @@ describe('exportAnnotatedPdf', () => {
         updatedAt: 3,
         color: '#2463eb',
         opacity: 0.85,
-        points: [{ x: 0.1, y: 0.5 }, { x: 0.25, y: 0.55 }, { x: 0.4, y: 0.52 }],
+        points: [
+          { x: 0.1, y: 0.5 },
+          { x: 0.25, y: 0.55 },
+          { x: 0.4, y: 0.52 }
+        ],
         strokeWidth: 0.004
       },
       {

@@ -60,17 +60,14 @@ describe('getVisiblePageRange', () => {
   });
 
   it('keeps the range within the first and last page', () => {
-
     expect(getVisiblePageRange(5, 0, 500, 124, 3)).toEqual({ startPage: 1, endPage: 5 });
     expect(getVisiblePageRange(5, 124 * 100, 500, 124, 3)).toEqual({ startPage: 5, endPage: 5 });
   });
 
   it('returns an empty range for a document with no pages', () => {
-
     expect(getVisiblePageRange(0, 0, 500)).toEqual({ startPage: 0, endPage: 0 });
   });
 });
-
 
 describe('findTextMatches', () => {
   it('finds case-insensitive literal matches and provides highlighted snippets', async () => {

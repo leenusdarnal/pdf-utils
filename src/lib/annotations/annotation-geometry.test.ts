@@ -81,8 +81,6 @@ describe('annotation viewport transforms', () => {
 
   it('returns null for zero-area viewport rectangles', () => {
     const page = createViewport(0);
-    expect(
-      viewportRectToNormalized({ x: 120, y: 80, width: 0, height: 0 }, page, page)
-    ).toBeNull();
+    expect(viewportRectToNormalized({ x: 120, y: 80, width: 0, height: 0 }, page, page)).toBeNull();
   });
 });

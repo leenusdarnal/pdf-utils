@@ -23,7 +23,10 @@ async function visitHome(page: import('@playwright/test').Page) {
   await expect(page.locator('#file-input')).toHaveCount(1);
 }
 
-test('supports keyboard skip navigation and persistent theme selection', async ({ page, browserName }) => {
+test('supports keyboard skip navigation and persistent theme selection', async ({
+  page,
+  browserName
+}) => {
   await visitHome(page);
 
   const skipLink = page.getByRole('link', { name: 'Skip to main content' });
@@ -45,10 +48,15 @@ test('supports keyboard skip navigation and persistent theme selection', async (
     nextTheme
   );
 
-  console.log(`[browser-compatibility] engine=${browserName} skip_navigation=passed theme_persistence=passed`);
+  console.log(
+    `[browser-compatibility] engine=${browserName} skip_navigation=passed theme_persistence=passed`
+  );
 });
 
-test('imports a local two-page PDF and navigates selectable page text', async ({ page, browserName }) => {
+test('imports a local two-page PDF and navigates selectable page text', async ({
+  page,
+  browserName
+}) => {
   await visitHome(page);
   const fixture = await createCompatibilityPdf();
 

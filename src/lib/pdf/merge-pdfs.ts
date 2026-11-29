@@ -22,7 +22,9 @@ export async function mergePdfFiles(sources: readonly Blob[]): Promise<Uint8Arra
       sourceDocument = await PDFDocument.load(bytes);
     } catch {
       throw new Error(
-        'PDF ' + (sourceIndex + 1) + ' could not be opened. It may be damaged or password-protected.'
+        'PDF ' +
+          (sourceIndex + 1) +
+          ' could not be opened. It may be damaged or password-protected.'
       );
     }
 

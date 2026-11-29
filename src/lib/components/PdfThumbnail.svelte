@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { PdfDocument, PdfPage, PdfRenderTask } from '$lib/pdf/pdfjs-client';
+  import type { PdfDocument, PdfPage, PdfRenderTask } from '#lib/pdf/pdfjs-client.ts';
 
   export let document: PdfDocument;
   export let pageNumber: number;
@@ -54,7 +54,13 @@
 </script>
 
 {#if failed}
-  <span class="px-[6px] py-[6px] text-center text-[9px] text-[#969ba6]" aria-hidden="true">Preview unavailable</span>
+  <span class="px-[6px] py-[6px] text-center text-[9px] text-[#969ba6]" aria-hidden="true">
+    Preview unavailable
+  </span>
 {:else}
-  <canvas class="block max-h-full max-w-full object-contain" bind:this={canvasElement} aria-hidden="true"></canvas>
+  <canvas
+    class="block max-h-full max-w-full object-contain"
+    bind:this={canvasElement}
+    aria-hidden="true"
+  ></canvas>
 {/if}

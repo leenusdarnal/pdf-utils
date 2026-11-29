@@ -71,11 +71,16 @@ export async function exportPdfPagesToImages(
     const pdf = await loadingTask.promise;
     pageCount = pdf.numPages;
     if (pageCount < 1) throw new Error('The PDF does not contain any pages.');
-    if (uniquePages.some((pageNumber) => !Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > pageCount)) {
+    if (
+      uniquePages.some(
+        (pageNumber) => !Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > pageCount
+      )
+    ) {
       throw new Error('One or more selected pages are outside the document.');
     }
 
-    const sourceName = 'name' in source && typeof source.name === 'string' ? source.name : 'document.pdf';
+    const sourceName =
+      'name' in source && typeof source.name === 'string' ? source.name : 'document.pdf';
     const baseName = safeBaseName(sourceName);
     const extension = options.format === 'jpeg' ? 'jpg' : 'png';
     const mimeType = options.format === 'jpeg' ? 'image/jpeg' : 'image/png';
@@ -96,8 +101,11 @@ export async function exportPdfPagesToImages(
       ) {
         page.cleanup();
         throw new Error(
-          'Page ' + pageNumber + ' is too large at ' + options.dpi +
-          ' DPI. Choose a lower resolution and try again.'
+          'Page ' +
+            pageNumber +
+            ' is too large at ' +
+            options.dpi +
+            ' DPI. Choose a lower resolution and try again.'
         );
       }
 
@@ -114,7 +122,11 @@ export async function exportPdfPagesToImages(
 
       try {
         await page.render({ canvas, viewport }).promise;
-        const blob = await canvasToBlob(canvas, mimeType, options.format === 'jpeg' ? quality : undefined);
+        const blob = await canvasToBlob(
+          canvas,
+          mimeType,
+          options.format === 'jpeg' ? quality : undefined
+        );
         const paddedPage = String(pageNumber).padStart(String(pageCount).length, '0');
         outputs.push({
           pageNumber,

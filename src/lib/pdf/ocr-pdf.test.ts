@@ -38,10 +38,7 @@ describe('createSearchableOcrPdf export fidelity', () => {
       height: 720,
       // PDF.js viewport coordinates are scaled image coordinates with a top-left origin.
       // This transform maps a 90° rotated viewport into the source page's crop-box space.
-      convertToPdfPoint: (x: number, y: number): [number, number] => [
-        20 + y / 2,
-        20 + x / 2
-      ]
+      convertToPdfPoint: (x: number, y: number): [number, number] => [20 + y / 2, 20 + x / 2]
     };
 
     const pages = [
@@ -135,9 +132,7 @@ describe('createSearchableOcrPdf export fidelity', () => {
 
       const existingPage = await reopened.getPage(1);
       const existingItems = (await existingPage.getTextContent()).items;
-      const existingText = existingItems
-        .map((item) => ('str' in item ? item.str : ''))
-        .join(' ');
+      const existingText = existingItems.map((item) => ('str' in item ? item.str : '')).join(' ');
       expect(existingText).toContain('ORIGINAL SEARCHABLE CONTENT');
       expect(existingText).not.toContain('ROTATED');
 
@@ -146,11 +141,10 @@ describe('createSearchableOcrPdf export fidelity', () => {
       expect(viewport.width).toBeCloseTo(260, 0);
       expect(viewport.height).toBeCloseTo(360, 0);
 
-      const textItems = (await ocrPage.getTextContent()).items
-        .filter((item) => 'str' in item && item.str.trim().length > 0);
-      const extractedText = textItems
-        .map((item) => ('str' in item ? item.str : ''))
-        .join(' ');
+      const textItems = (await ocrPage.getTextContent()).items.filter(
+        (item) => 'str' in item && item.str.trim().length > 0
+      );
+      const extractedText = textItems.map((item) => ('str' in item ? item.str : '')).join(' ');
       expect(extractedText).toContain('ROTATED');
       expect(extractedText).toContain('OCR');
 

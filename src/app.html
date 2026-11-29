@@ -8,11 +8,16 @@
     <script>
       try {
         var savedTheme = localStorage.getItem('pdf-utils-theme');
-        var initialTheme = savedTheme === 'dark' || savedTheme === 'light'
-          ? savedTheme
-          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var initialTheme =
+          savedTheme === 'dark' || savedTheme === 'light'
+            ? savedTheme
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
         document.documentElement.dataset.theme = initialTheme;
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', initialTheme === 'dark' ? '#10131b' : '#f7f8fa');
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute('content', initialTheme === 'dark' ? '#10131b' : '#f7f8fa');
       } catch {
         document.documentElement.dataset.theme = 'light';
       }

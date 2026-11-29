@@ -27,7 +27,9 @@ test('exports selected PDF pages as images and creates a ZIP download', async ({
   await page.getByRole('button', { name: 'Convert pages' }).click();
 
   await expect(page.locator('[data-image-output="2"]')).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('[data-image-output="2"]')).toContainText('pdf-utils-images-page-2.png');
+  await expect(page.locator('[data-image-output="2"]')).toContainText(
+    'pdf-utils-images-page-2.png'
+  );
 
   const [imageDownload] = await Promise.all([
     page.waitForEvent('download'),

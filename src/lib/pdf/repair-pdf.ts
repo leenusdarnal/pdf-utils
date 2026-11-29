@@ -55,7 +55,10 @@ export function hasPdfSignatureByteRange(bytes: Uint8Array): boolean {
 
 /** Ignore whitespace and Unicode compatibility differences, but not actual text changes. */
 export function normalizeRepairText(text: string): string {
-  return text.normalize('NFKC').replace(/[\t\r\n\u00a0 ]+/g, ' ').trim();
+  return text
+    .normalize('NFKC')
+    .replace(/[\t\r\n\u00a0 ]+/g, ' ')
+    .trim();
 }
 
 export function calculateRepairPixelDifferencePercent(
@@ -188,7 +191,9 @@ export async function repairPdfStructure(
     throw new Error('This file does not contain a valid PDF header.');
   }
   if (hasPdfSignatureByteRange(sourceBytes)) {
-    throw new Error('This PDF contains a signature byte-range marker and was not rebuilt. The check is conservative and is not cryptographic signature validation.');
+    throw new Error(
+      'This PDF contains a signature byte-range marker and was not rebuilt. The check is conservative and is not cryptographic signature validation.'
+    );
   }
 
   let originalLoadingTask: Awaited<ReturnType<typeof createPdfDocumentTask>> | null = null;
@@ -212,7 +217,9 @@ export async function repairPdfStructure(
     originalLoadingTask = await createPdfDocumentTask(source);
     const originalRenderDocument = await originalLoadingTask.promise;
     if (originalRenderDocument.numPages !== originalPages.length) {
-      throw new Error('The PDF parsers disagree about the page count. A safe rebuild is not possible.');
+      throw new Error(
+        'The PDF parsers disagree about the page count. A safe rebuild is not possible.'
+      );
     }
 
     onProgress?.({
@@ -225,7 +232,9 @@ export async function repairPdfStructure(
       // Use a classic cross-reference table for broad reader compatibility.
       rebuiltBytes = await originalPdf.save({ useObjectStreams: false, addDefaultPage: false });
     } catch {
-      throw new Error('The PDF structure could not be rewritten safely. The original file has not been changed.');
+      throw new Error(
+        'The PDF structure could not be rewritten safely. The original file has not been changed.'
+      );
     }
     if (rebuiltBytes.byteLength > PDF_REPAIR_LIMITS.maxOutputBytes) {
       throw new Error('The rebuilt PDF exceeds the 150 MB output safety limit.');
@@ -239,11 +248,17 @@ export async function repairPdfStructure(
     }
     const rebuiltPages = rebuiltPdf.getPages();
     if (rebuiltPages.length !== originalPages.length) {
-      throw new Error('The rebuilt PDF does not contain the original number of pages and was discarded.');
+      throw new Error(
+        'The rebuilt PDF does not contain the original number of pages and was discarded.'
+      );
     }
     for (let index = 0; index < originalPages.length; index += 1) {
       if (!areRepairPageGeometriesEquivalent(originalPages[index], rebuiltPages[index])) {
-        throw new Error('Page ' + (index + 1) + ' dimensions or rotation changed during rebuilding. The output was discarded.');
+        throw new Error(
+          'Page ' +
+            (index + 1) +
+            ' dimensions or rotation changed during rebuilding. The output was discarded.'
+        );
       }
     }
 
@@ -275,13 +290,24 @@ export async function repairPdfStructure(
           extractComparableText(rebuiltPage)
         ]);
         if (originalText !== rebuiltText) {
-          throw new Error('Page ' + pageNumber + ' searchable text changed during rebuilding. The output was discarded.');
+          throw new Error(
+            'Page ' +
+              pageNumber +
+              ' searchable text changed during rebuilding. The output was discarded.'
+          );
         }
 
         const originalRender = getRenderScale(originalPage);
         const rebuiltRender = getRenderScale(rebuiltPage);
-        if (originalRender.width !== rebuiltRender.width || originalRender.height !== rebuiltRender.height) {
-          throw new Error('Page ' + pageNumber + ' render dimensions changed during rebuilding. The output was discarded.');
+        if (
+          originalRender.width !== rebuiltRender.width ||
+          originalRender.height !== rebuiltRender.height
+        ) {
+          throw new Error(
+            'Page ' +
+              pageNumber +
+              ' render dimensions changed during rebuilding. The output was discarded.'
+          );
         }
 
         const originalPixels = await renderPagePixels(
@@ -296,13 +322,20 @@ export async function repairPdfStructure(
           rebuiltRender.width,
           rebuiltRender.height
         );
-        const visualDifference = calculateRepairPixelDifferencePercent(originalPixels, rebuiltPixels);
+        const visualDifference = calculateRepairPixelDifferencePercent(
+          originalPixels,
+          rebuiltPixels
+        );
         maxVisualDifferencePercent = Math.max(maxVisualDifferencePercent, visualDifference);
         if (visualDifference > PDF_REPAIR_LIMITS.maxVisualDifferencePercent) {
           throw new Error(
-            'Page ' + pageNumber + ' visual content changed by ' + visualDifference +
-            '%. The output exceeded the ' + PDF_REPAIR_LIMITS.maxVisualDifferencePercent +
-            '% safety threshold and was discarded.'
+            'Page ' +
+              pageNumber +
+              ' visual content changed by ' +
+              visualDifference +
+              '%. The output exceeded the ' +
+              PDF_REPAIR_LIMITS.maxVisualDifferencePercent +
+              '% safety threshold and was discarded.'
           );
         }
       } finally {
@@ -324,7 +357,9 @@ export async function repairPdfStructure(
       pageCount: originalPages.length,
       originalSize: source.size,
       repairedSize: rebuiltBytes.byteLength,
-      sizeChangePercent: Number((((rebuiltBytes.byteLength - source.size) / source.size) * 100).toFixed(1)),
+      sizeChangePercent: Number(
+        (((rebuiltBytes.byteLength - source.size) / source.size) * 100).toFixed(1)
+      ),
       maxVisualDifferencePercent,
       searchableTextPreserved: true,
       verification: 'passed'

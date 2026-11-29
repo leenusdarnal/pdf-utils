@@ -145,7 +145,9 @@ describe('comparePdfFiles service', () => {
     );
     const progress: Array<{ completedPages: number; totalPages: number; currentPage: number }> = [];
 
-    const result = await comparePdfFiles(baselineFile, updatedFile, (value) => progress.push(value));
+    const result = await comparePdfFiles(baselineFile, updatedFile, (value) =>
+      progress.push(value)
+    );
 
     expect(result).toMatchObject({
       baselinePageCount: 3,
@@ -197,10 +199,7 @@ describe('comparePdfFiles service', () => {
       createPage({ text: 'PAGE TWO' }),
       createPage({ text: 'PAGE THREE' })
     ];
-    const updatedPages = [
-      createPage({ text: 'PAGE ONE' }),
-      createPage({ text: 'PAGE TWO' })
-    ];
+    const updatedPages = [createPage({ text: 'PAGE ONE' }), createPage({ text: 'PAGE TWO' })];
     const baseline = createTask(baselinePages);
     const updated = createTask(updatedPages);
     const { comparePdfFiles } = await loadComparator(

@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
-import {
-  getPdfPageCount,
-  parsePageRange,
-  splitPdfByRanges
-} from './split-pdf';
+import { getPdfPageCount, parsePageRange, splitPdfByRanges } from './split-pdf';
 
 async function createPdf(pageSizes: Array<[number, number]>): Promise<Uint8Array> {
   const document = await PDFDocument.create();
@@ -45,7 +41,10 @@ describe('splitPdfByRanges', () => {
 
     const outputs = await splitPdfByRanges(source, ['1-2', '4, 3']);
     expect(outputs).toHaveLength(2);
-    expect(outputs.map((output) => output.pageNumbers)).toEqual([[1, 2], [4, 3]]);
+    expect(outputs.map((output) => output.pageNumbers)).toEqual([
+      [1, 2],
+      [4, 3]
+    ]);
 
     const first = await PDFDocument.load(outputs[0].bytes);
     const second = await PDFDocument.load(outputs[1].bytes);
@@ -63,8 +62,8 @@ describe('splitPdfByRanges', () => {
     const valid = await createPdf([[100, 200]]);
     const source = new Blob([valid as BlobPart], { type: 'application/pdf' });
     await expect(splitPdfByRanges(source, [])).rejects.toThrow('at least one output range');
-    await expect(
-      splitPdfByRanges(new Blob(['not a PDF']), ['1'])
-    ).rejects.toThrow('could not be opened');
+    await expect(splitPdfByRanges(new Blob(['not a PDF']), ['1'])).rejects.toThrow(
+      'could not be opened'
+    );
   });
 });

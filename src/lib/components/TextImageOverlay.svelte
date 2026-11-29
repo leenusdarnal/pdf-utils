@@ -6,14 +6,14 @@
     type PdfDocument,
     type PdfDocumentTask,
     type PdfRenderTask
-  } from '$lib/pdf/pdfjs-client';
-  import { hasPdfHeader } from '$lib/pdf/viewer-utils';
+  } from '#lib/pdf/pdfjs-client.ts';
+  import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import {
     addPdfContentOverlays,
     MAX_CONTENT_OVERLAY_FILE_BYTES,
     MAX_CONTENT_OVERLAY_IMAGE_BYTES,
     type PdfContentOverlay
-  } from '$lib/pdf/content-overlays';
+  } from '#lib/pdf/content-overlays.ts';
 
   export let onClose: () => void;
 
@@ -86,11 +86,7 @@
   $: selectedOverlay = overlayDrafts.find((draft) => draft.id === selectedOverlayId);
   $: isRotatedPage = Boolean(selectedPageInfo && selectedPageInfo.rotation !== 0);
   $: canAddText = Boolean(
-    sourceFile &&
-    !isLoading &&
-    !isRendering &&
-    !isExporting &&
-    text.trim().length > 0
+    sourceFile && !isLoading && !isRendering && !isExporting && text.trim().length > 0
   );
   $: canExport = Boolean(
     sourceFile &&
@@ -98,10 +94,11 @@
     !isLoading &&
     !isRendering &&
     !isExporting &&
-    overlayDrafts.every((draft) =>
-      draft.overlay.pageNumber >= 1 &&
-      draft.overlay.pageNumber <= pageInfos.length &&
-      (draft.overlay.type !== 'image' || Boolean(draft.imageFile))
+    overlayDrafts.every(
+      (draft) =>
+        draft.overlay.pageNumber >= 1 &&
+        draft.overlay.pageNumber <= pageInfos.length &&
+        (draft.overlay.type !== 'image' || Boolean(draft.imageFile))
     )
   );
 
@@ -194,15 +191,14 @@
       if (sequence !== renderSequence) return;
       previewPageWidth = unitViewport.width;
       await tick();
-      previewScale = previewPageWidth > 0
-        ? previewCanvas.clientWidth / previewPageWidth
-        : scale;
+      previewScale = previewPageWidth > 0 ? previewCanvas.clientWidth / previewPageWidth : scale;
       statusMessage = 'Page ' + pageNumber + ' of ' + pageInfos.length + ' ready for preview.';
     } catch (error) {
       if (sequence !== renderSequence) return;
       const name = error instanceof Error ? error.name : '';
       if (name !== 'RenderingCancelledException') {
-        errorMessage = 'This page preview could not be rendered. Try another page or reopen the PDF.';
+        errorMessage =
+          'This page preview could not be rendered. Try another page or reopen the PDF.';
         statusMessage = 'Preview failed.';
       }
     } finally {
@@ -234,7 +230,9 @@
       try {
         parsedDocument = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()));
       } catch {
-        throw new Error('This PDF could not be opened. It may be damaged, encrypted, or unsupported.');
+        throw new Error(
+          'This PDF could not be opened. It may be damaged, encrypted, or unsupported.'
+        );
       }
 
       const pages = parsedDocument.getPages();
@@ -333,12 +331,18 @@
     }
 
     const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-    const isPng = header.length >= 8 &&
-      header[0] === 0x89 && header[1] === 0x50 && header[2] === 0x4e &&
-      header[3] === 0x47 && header[4] === 0x0d && header[5] === 0x0a &&
-      header[6] === 0x1a && header[7] === 0x0a;
-    const isJpeg = header.length >= 3 &&
-      header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
+    const isPng =
+      header.length >= 8 &&
+      header[0] === 0x89 &&
+      header[1] === 0x50 &&
+      header[2] === 0x4e &&
+      header[3] === 0x47 &&
+      header[4] === 0x0d &&
+      header[5] === 0x0a &&
+      header[6] === 0x1a &&
+      header[7] === 0x0a;
+    const isJpeg =
+      header.length >= 3 && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
 
     if (!isPng && !isJpeg) {
       errorMessage = 'This image is not a valid PNG or JPEG file.';
@@ -543,7 +547,11 @@
   }
 
   function updateImageWidth(event: Event) {
-    imageWidthPercent = clampNumber(Number((event.currentTarget as HTMLInputElement).value), 1, 100);
+    imageWidthPercent = clampNumber(
+      Number((event.currentTarget as HTMLInputElement).value),
+      1,
+      100
+    );
     if (selectedOverlay?.overlay.type === 'image') {
       updateDraft(selectedOverlay.id, { widthPercent: imageWidthPercent });
     }
@@ -618,9 +626,12 @@
     if (!draft) return;
     const step = event.shiftKey ? 5 : 1;
     let patch: Partial<PdfContentOverlay> | null = null;
-    if (event.key === 'ArrowLeft') patch = { xPercent: clampPercent(draft.overlay.xPercent - step) };
-    if (event.key === 'ArrowRight') patch = { xPercent: clampPercent(draft.overlay.xPercent + step) };
-    if (event.key === 'ArrowDown') patch = { yPercent: clampPercent(draft.overlay.yPercent - step) };
+    if (event.key === 'ArrowLeft')
+      patch = { xPercent: clampPercent(draft.overlay.xPercent - step) };
+    if (event.key === 'ArrowRight')
+      patch = { xPercent: clampPercent(draft.overlay.xPercent + step) };
+    if (event.key === 'ArrowDown')
+      patch = { yPercent: clampPercent(draft.overlay.yPercent - step) };
     if (event.key === 'ArrowUp') patch = { yPercent: clampPercent(draft.overlay.yPercent + step) };
     if (!patch) return;
     event.preventDefault();
@@ -642,7 +653,8 @@
           if (draft.overlay.type === 'text') {
             return { ...draft.overlay };
           }
-          if (!draft.imageFile) throw new Error('Choose a PNG or JPEG image for every image overlay.');
+          if (!draft.imageFile)
+            throw new Error('Choose a PNG or JPEG image for every image overlay.');
           return {
             ...draft.overlay,
             imageBytes: new Uint8Array(await draft.imageFile.arrayBuffer())
@@ -654,14 +666,16 @@
       const bytes = new Uint8Array(result.bytes.byteLength);
       bytes.set(result.bytes);
       outputBlob = new Blob([bytes.buffer], { type: 'application/pdf' });
-      const baseName = sourceFile.name
-        .replace(/\.pdf$/i, '')
-        .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-')
-        .trim()
-        .slice(0, 100) || 'document';
+      const baseName =
+        sourceFile.name
+          .replace(/\.pdf$/i, '')
+          .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-')
+          .trim()
+          .slice(0, 100) || 'document';
       outputName = baseName + '-with-overlays.pdf';
       outputSize = result.fileSize;
-      statusMessage = result.overlayCount + ' overlays exported to a new PDF. Your original file is unchanged.';
+      statusMessage =
+        result.overlayCount + ' overlays exported to a new PDF. Your original file is unchanged.';
     } catch (error) {
       errorMessage = error instanceof Error ? error.message : 'The PDF could not be exported.';
       statusMessage = 'Export failed.';
@@ -699,86 +713,175 @@
   ondragover={(event) => event.preventDefault()}
   ondrop={handleDrop}
 >
-  <header class="flex flex-wrap items-center justify-between gap-4 border-b border-line px-6 py-5 max-[600px]:px-4">
+  <header
+    class="flex flex-wrap items-center justify-between gap-4 border-b border-line px-6 py-5 max-[600px]:px-4"
+  >
     <div>
-      <p class="mb-1 text-[9px] font-bold uppercase tracking-[1.6px] text-brand-600">PDF WORKSPACE</p>
-      <h1 class="m-0 font-display text-[23px] font-bold tracking-[-.7px] text-ink">Add Text &amp; Images</h1>
-      <p class="mb-0 mt-1 max-w-[590px] text-[11px] leading-[1.6] text-muted">Add, select, move, resize and arrange multiple text or image overlays on one or more pages.</p>
+      <p class="mb-1 text-[9px] font-bold uppercase tracking-[1.6px] text-brand-600">
+        PDF WORKSPACE
+      </p>
+      <h1 class="m-0 font-display text-[23px] font-bold tracking-[-.7px] text-ink">
+        Add Text &amp; Images
+      </h1>
+      <p class="mb-0 mt-1 max-w-[590px] text-[11px] leading-[1.6] text-muted">
+        Add, select, move, resize and arrange multiple text or image overlays on one or more pages.
+      </p>
     </div>
     <button
       type="button"
       class="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-line bg-surface px-3 text-[11px] font-semibold text-ink transition-colors hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
       onclick={onClose}
-    >← Back to tools</button>
+    >
+      ← Back to tools
+    </button>
   </header>
 
-  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-muted px-5 py-3 max-[600px]:px-3">
+  <div
+    class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-muted px-5 py-3 max-[600px]:px-3"
+  >
     <div class="min-w-0 text-[10px] text-muted">
       {#if sourceFile}
         <span class="font-semibold text-ink">{sourceFile.name}</span>
-        <span class="ml-1">· {pageInfos.length} {pageInfos.length === 1 ? 'page' : 'pages'} · {overlayDrafts.length} {overlayDrafts.length === 1 ? 'overlay' : 'overlays'}</span>
+        <span class="ml-1">
+          · {pageInfos.length}
+          {pageInfos.length === 1 ? 'page' : 'pages'} · {overlayDrafts.length}
+          {overlayDrafts.length === 1 ? 'overlay' : 'overlays'}
+        </span>
       {:else}
         No PDF selected
       {/if}
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <input bind:this={fileInput} id="content-overlay-file-input" class="sr-only" type="file" accept="application/pdf,.pdf" onchange={handlePick} />
+      <input
+        bind:this={fileInput}
+        id="content-overlay-file-input"
+        class="sr-only"
+        type="file"
+        accept="application/pdf,.pdf"
+        onchange={handlePick}
+      />
       <button
         type="button"
         class="inline-flex min-h-[34px] items-center justify-center rounded-lg border border-line bg-surface px-3 text-[10px] font-semibold text-ink transition-colors hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:opacity-50"
         disabled={isLoading || isExporting}
         onclick={() => fileInput?.click()}
-      >{sourceFile ? 'Change PDF' : 'Choose PDF'}</button>
+      >
+        {sourceFile ? 'Change PDF' : 'Choose PDF'}
+      </button>
     </div>
   </div>
 
   <div class="grid gap-5 bg-surface-muted p-5 lg:grid-cols-[minmax(0,1fr)_310px] max-[600px]:p-3">
     <div class="min-w-0">
       {#if !sourceFile && isLoading}
-        <div class="flex min-h-[360px] items-center justify-center rounded-xl border border-line bg-surface text-[12px] text-muted">Opening your PDF locally…</div>
+        <div
+          class="flex min-h-[360px] items-center justify-center rounded-xl border border-line bg-surface text-[12px] text-muted"
+        >
+          Opening your PDF locally…
+        </div>
       {:else if !sourceFile}
-        <div class="flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface px-5 py-10 text-center">
-          <span class="mb-3 grid size-12 place-items-center rounded-xl bg-brand-50 text-brand-700" aria-hidden="true">PDF</span>
+        <div
+          class="flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface px-5 py-10 text-center"
+        >
+          <span
+            class="mb-3 grid size-12 place-items-center rounded-xl bg-brand-50 text-brand-700"
+            aria-hidden="true"
+          >
+            PDF
+          </span>
           <strong class="text-[13px] font-bold text-ink">Choose a PDF to begin</strong>
-          <p class="mb-4 mt-1 max-w-[360px] text-[10px] leading-[1.6] text-muted">The PDF is opened locally in your browser. You can also drop a file anywhere in this workspace.</p>
-          <button type="button" class="inline-flex min-h-[36px] items-center justify-center rounded-lg bg-brand-700 px-4 text-[10px] font-bold text-white hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2" onclick={() => fileInput?.click()}>Choose PDF</button>
+          <p class="mb-4 mt-1 max-w-[360px] text-[10px] leading-[1.6] text-muted">
+            The PDF is opened locally in your browser. You can also drop a file anywhere in this
+            workspace.
+          </p>
+          <button
+            type="button"
+            class="inline-flex min-h-[36px] items-center justify-center rounded-lg bg-brand-700 px-4 text-[10px] font-bold text-white hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
+            onclick={() => fileInput?.click()}
+          >
+            Choose PDF
+          </button>
         </div>
       {:else}
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="m-0 text-[12px] font-bold text-ink">Live page preview</h2>
-            <p class="mb-0 mt-1 text-[10px] text-muted">Select an overlay, drag to move it, or use arrow keys for precise positioning.</p>
+            <p class="mb-0 mt-1 text-[10px] text-muted">
+              Select an overlay, drag to move it, or use arrow keys for precise positioning.
+            </p>
           </div>
           <label class="flex items-center gap-2 text-[10px] font-semibold text-muted">
             Page
-            <select class="h-8 rounded-lg border border-line bg-surface px-2 text-ink" aria-label="Preview page" value={pageNumber} onchange={changePage} disabled={isExporting}>
+            <select
+              class="h-8 rounded-lg border border-line bg-surface px-2 text-ink"
+              aria-label="Preview page"
+              value={pageNumber}
+              onchange={changePage}
+              disabled={isExporting}
+            >
               {#each pageInfos as info, index}
                 <option value={index + 1}>Page {index + 1}</option>
               {/each}
             </select>
           </label>
         </div>
-        <div class="flex min-h-[360px] items-center justify-center overflow-auto rounded-xl border border-line bg-[#e8eaf0] p-3">
+        <div
+          class="flex min-h-[360px] items-center justify-center overflow-auto rounded-xl border border-line bg-[#e8eaf0] p-3"
+        >
           <div
             class="relative w-fit max-w-full bg-white shadow-md"
-            style={'width:' + Math.min(680, Math.max(1, previewPageWidth * Math.min(1, 680 / Math.max(1, previewPageWidth)))) + 'px;'}
+            style={'width:' +
+              Math.min(
+                680,
+                Math.max(1, previewPageWidth * Math.min(1, 680 / Math.max(1, previewPageWidth)))
+              ) +
+              'px;'}
           >
-            <canvas bind:this={previewCanvas} width="1" height="1" class="block h-auto max-w-full" aria-label="PDF page preview"></canvas>
+            <canvas
+              bind:this={previewCanvas}
+              width="1"
+              height="1"
+              class="block h-auto max-w-full"
+              aria-label="PDF page preview"
+            ></canvas>
             {#each overlayDrafts.filter((draft) => draft.overlay.pageNumber === pageNumber) as draft, index (draft.id)}
               <div
-                class={'absolute touch-none cursor-move select-none ' + (draft.id === selectedOverlayId ? 'z-20 outline outline-2 outline-brand-600 outline-offset-1' : 'z-10 outline outline-1 outline-dashed outline-brand-300')}
+                class={'absolute touch-none cursor-move select-none ' +
+                  (draft.id === selectedOverlayId
+                    ? 'z-20 outline outline-2 outline-brand-600 outline-offset-1'
+                    : 'z-10 outline outline-1 outline-dashed outline-brand-300')}
                 style={draft.overlay.type === 'text'
-                  ? 'left:' + draft.overlay.xPercent + '%;bottom:' + draft.overlay.yPercent + '%;font-size:' + (draft.overlay.fontSize * previewScale) + 'px;line-height:1.2;color:' + draft.overlay.color + ';white-space:pre-wrap;'
-                  : 'left:' + draft.overlay.xPercent + '%;bottom:' + draft.overlay.yPercent + '%;width:' + draft.overlay.widthPercent + '%;'}
+                  ? 'left:' +
+                    draft.overlay.xPercent +
+                    '%;bottom:' +
+                    draft.overlay.yPercent +
+                    '%;font-size:' +
+                    draft.overlay.fontSize * previewScale +
+                    'px;line-height:1.2;color:' +
+                    draft.overlay.color +
+                    ';white-space:pre-wrap;'
+                  : 'left:' +
+                    draft.overlay.xPercent +
+                    '%;bottom:' +
+                    draft.overlay.yPercent +
+                    '%;width:' +
+                    draft.overlay.widthPercent +
+                    '%;'}
                 role="button"
                 tabindex="0"
-                aria-label={getOverlayTitle(draft) + ' ' + (index + 1) + ', page ' + draft.overlay.pageNumber + '. Use arrow keys to move.'}
+                aria-label={getOverlayTitle(draft) +
+                  ' ' +
+                  (index + 1) +
+                  ', page ' +
+                  draft.overlay.pageNumber +
+                  '. Use arrow keys to move.'}
                 aria-pressed={draft.id === selectedOverlayId}
                 onclick={() => selectOverlay(draft.id)}
                 onkeydown={(event) => handleOverlayKeydown(event, draft.id)}
                 onpointerdown={(event) => {
                   const target = event.target;
-                  const resize = target instanceof Element && Boolean(target.closest('[data-overlay-resize]'));
+                  const resize =
+                    target instanceof Element && Boolean(target.closest('[data-overlay-resize]'));
                   startPointerGesture(event, draft.id, resize ? 'resize' : 'move');
                 }}
                 onpointermove={handlePointerMove}
@@ -810,8 +913,12 @@
           <p class="mt-2 text-[10px] text-muted" role="status">Rendering page preview…</p>
         {/if}
         {#if isRotatedPage}
-          <p class="mt-3 rounded-lg border border-info-200 bg-info-50 px-3 py-2 text-[10px] leading-[1.6] text-info-900" role="status">
-            This page is rotated {selectedPageInfo?.rotation}°. Overlay positions follow the visible page orientation, and inserted content remains upright in the exported PDF.
+          <p
+            class="mt-3 rounded-lg border border-info-200 bg-info-50 px-3 py-2 text-[10px] leading-[1.6] text-info-900"
+            role="status"
+          >
+            This page is rotated {selectedPageInfo?.rotation}°. Overlay positions follow the visible
+            page orientation, and inserted content remains upright in the exported PDF.
           </p>
         {/if}
       {/if}
@@ -823,19 +930,28 @@
             <span class="text-[9px] text-muted">Later items appear above earlier items</span>
           </div>
           {#if overlayDrafts.length === 0}
-            <p class="m-0 py-3 text-[10px] text-muted">No overlays yet. Add text or choose an image to begin.</p>
+            <p class="m-0 py-3 text-[10px] text-muted">
+              No overlays yet. Add text or choose an image to begin.
+            </p>
           {:else}
             <ul class="m-0 grid list-none gap-1 p-0">
               {#each overlayDrafts as draft, index (draft.id)}
                 <li>
                   <button
                     type="button"
-                    class={'flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-[10px] transition-colors ' + (draft.id === selectedOverlayId ? 'border-brand-500 bg-brand-50 text-brand-900' : 'border-line bg-surface text-ink hover:border-brand-300')}
+                    class={'flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-[10px] transition-colors ' +
+                      (draft.id === selectedOverlayId
+                        ? 'border-brand-500 bg-brand-50 text-brand-900'
+                        : 'border-line bg-surface text-ink hover:border-brand-300')}
                     aria-pressed={draft.id === selectedOverlayId}
                     onclick={() => selectOverlay(draft.id)}
                   >
-                    <span class="min-w-0 truncate font-semibold">{index + 1}. {getOverlayTitle(draft)}</span>
-                    <span class="shrink-0 text-[9px] text-muted">Page {draft.overlay.pageNumber}</span>
+                    <span class="min-w-0 truncate font-semibold">
+                      {index + 1}. {getOverlayTitle(draft)}
+                    </span>
+                    <span class="shrink-0 text-[9px] text-muted">
+                      Page {draft.overlay.pageNumber}
+                    </span>
                   </button>
                 </li>
               {/each}
@@ -848,29 +964,86 @@
     <aside class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
       <div>
         <h2 class="m-0 text-[12px] font-bold text-ink">Add or edit overlays</h2>
-        <p class="mb-0 mt-1 text-[10px] leading-[1.6] text-muted">Positions are percentages of the visible page, measured from its bottom-left corner, including rotated pages.</p>
+        <p class="mb-0 mt-1 text-[10px] leading-[1.6] text-muted">
+          Positions are percentages of the visible page, measured from its bottom-left corner,
+          including rotated pages.
+        </p>
       </div>
 
       <div class="grid grid-cols-2 gap-2" role="group" aria-label="New overlay type">
-        <button type="button" class={overlayType === 'text' ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800' : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'} aria-pressed={overlayType === 'text'} onclick={() => (overlayType = 'text')}>Text</button>
-        <button type="button" class={overlayType === 'image' ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800' : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'} aria-pressed={overlayType === 'image'} onclick={() => (overlayType = 'image')}>Image</button>
-        <button type="button" class={overlayType === 'signature' ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800' : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'} aria-pressed={overlayType === 'signature'} onclick={() => (overlayType = 'signature')}>Signature</button>
-        <button type="button" class={overlayType === 'stamp' ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800' : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'} aria-pressed={overlayType === 'stamp'} onclick={() => (overlayType = 'stamp')}>Stamp</button>
+        <button
+          type="button"
+          class={overlayType === 'text'
+            ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800'
+            : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'}
+          aria-pressed={overlayType === 'text'}
+          onclick={() => (overlayType = 'text')}
+        >
+          Text
+        </button>
+        <button
+          type="button"
+          class={overlayType === 'image'
+            ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800'
+            : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'}
+          aria-pressed={overlayType === 'image'}
+          onclick={() => (overlayType = 'image')}
+        >
+          Image
+        </button>
+        <button
+          type="button"
+          class={overlayType === 'signature'
+            ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800'
+            : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'}
+          aria-pressed={overlayType === 'signature'}
+          onclick={() => (overlayType = 'signature')}
+        >
+          Signature
+        </button>
+        <button
+          type="button"
+          class={overlayType === 'stamp'
+            ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800'
+            : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'}
+          aria-pressed={overlayType === 'stamp'}
+          onclick={() => (overlayType = 'stamp')}
+        >
+          Stamp
+        </button>
       </div>
 
       {#if overlayType === 'text'}
         <label class="grid gap-1 text-[10px] font-semibold text-muted">
           Text to insert or edit
-          <textarea class="min-h-20 resize-y rounded-lg border border-line bg-surface px-3 py-2 text-[11px] font-normal text-ink focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100" maxlength="1000" bind:value={text} oninput={updateText}></textarea>
+          <textarea
+            class="min-h-20 resize-y rounded-lg border border-line bg-surface px-3 py-2 text-[11px] font-normal text-ink focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            maxlength="1000"
+            bind:value={text}
+            oninput={updateText}></textarea>
         </label>
         <div class="grid grid-cols-2 gap-2">
           <label class="grid gap-1 text-[10px] font-semibold text-muted">
             Font size (pt)
-            <input class="h-9 w-full rounded-lg border border-line bg-surface px-2 text-[11px] text-ink" type="number" min="6" max="96" step="1" bind:value={fontSize} oninput={updateFontSize} />
+            <input
+              class="h-9 w-full rounded-lg border border-line bg-surface px-2 text-[11px] text-ink"
+              type="number"
+              min="6"
+              max="96"
+              step="1"
+              bind:value={fontSize}
+              oninput={updateFontSize}
+            />
           </label>
           <label class="grid gap-1 text-[10px] font-semibold text-muted">
             Text color
-            <input class="h-9 w-full rounded-lg border border-line bg-surface p-1" type="color" aria-label="Text color" bind:value={textColor} onchange={updateTextColor} />
+            <input
+              class="h-9 w-full rounded-lg border border-line bg-surface p-1"
+              type="color"
+              aria-label="Text color"
+              bind:value={textColor}
+              onchange={updateTextColor}
+            />
           </label>
         </div>
         <button
@@ -878,23 +1051,41 @@
           class="inline-flex min-h-9 items-center justify-center rounded-lg border border-brand-300 bg-brand-50 px-3 text-[10px] font-bold text-brand-800 hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-45"
           disabled={!canAddText}
           onclick={addTextOverlay}
-        >Add text overlay</button>
+        >
+          Add text overlay
+        </button>
         {#if selectedOverlay?.overlay.type === 'text'}
           <button
             type="button"
             class="inline-flex min-h-9 items-center justify-center rounded-lg border border-line bg-surface px-3 text-[10px] font-semibold text-ink hover:border-brand-300"
             onclick={applySelectedTextChanges}
-          >Update selected text overlay</button>
+          >
+            Update selected text overlay
+          </button>
         {/if}
-        <p class="m-0 text-[9px] leading-[1.5] text-muted">Uses Helvetica. Standard fonts support a limited Latin character set; unsupported characters are rejected on export.</p>
+        <p class="m-0 text-[9px] leading-[1.5] text-muted">
+          Uses Helvetica. Standard fonts support a limited Latin character set; unsupported
+          characters are rejected on export.
+        </p>
       {:else if overlayType === 'image'}
         <label class="grid gap-1 text-[10px] font-semibold text-muted">
           Add an image
-          <input class="block w-full text-[10px] text-muted file:mr-2 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-[10px] file:font-semibold file:text-brand-800" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" onchange={handleImagePick} disabled={!sourceFile || isLoading || isExporting} />
+          <input
+            class="block w-full text-[10px] text-muted file:mr-2 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-[10px] file:font-semibold file:text-brand-800"
+            type="file"
+            accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+            onchange={handleImagePick}
+            disabled={!sourceFile || isLoading || isExporting}
+          />
         </label>
-        <p class="m-0 text-[9px] leading-[1.5] text-muted">PNG and JPEG only, up to 25 MB each. Every selected image becomes its own overlay.</p>
+        <p class="m-0 text-[9px] leading-[1.5] text-muted">
+          PNG and JPEG only, up to 25 MB each. Every selected image becomes its own overlay.
+        </p>
       {:else if overlayType === 'signature'}
-        <p class="m-0 text-[9px] leading-[1.5] text-muted">Draw with a mouse, pen or finger. The signature is converted to a transparent PNG and inserted as a separate image layer.</p>
+        <p class="m-0 text-[9px] leading-[1.5] text-muted">
+          Draw with a mouse, pen or finger. The signature is converted to a transparent PNG and
+          inserted as a separate image layer.
+        </p>
         <canvas
           bind:this={signatureCanvas}
           width="640"
@@ -908,13 +1099,29 @@
           onlostpointercapture={finishSignatureDrawing}
         ></canvas>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" class="min-h-9 rounded-lg border border-line bg-surface px-3 text-[10px] font-semibold text-ink" onclick={clearSignature}>Clear signature</button>
-          <button type="button" class="min-h-9 rounded-lg bg-brand-700 px-3 text-[10px] font-bold text-white disabled:opacity-45" disabled={!sourceFile || !signatureHasInk || isExporting} onclick={addSignatureOverlay}>Add signature</button>
+          <button
+            type="button"
+            class="min-h-9 rounded-lg border border-line bg-surface px-3 text-[10px] font-semibold text-ink"
+            onclick={clearSignature}
+          >
+            Clear signature
+          </button>
+          <button
+            type="button"
+            class="min-h-9 rounded-lg bg-brand-700 px-3 text-[10px] font-bold text-white disabled:opacity-45"
+            disabled={!sourceFile || !signatureHasInk || isExporting}
+            onclick={addSignatureOverlay}
+          >
+            Add signature
+          </button>
         </div>
       {:else}
         <label class="grid gap-1 text-[10px] font-semibold text-muted">
           Stamp preset
-          <select class="h-9 rounded-lg border border-line bg-surface px-2 text-[11px] text-ink" bind:value={stampPreset}>
+          <select
+            class="h-9 rounded-lg border border-line bg-surface px-2 text-[11px] text-ink"
+            bind:value={stampPreset}
+          >
             <option value="APPROVED">Approved</option>
             <option value="DRAFT">Draft</option>
             <option value="CONFIDENTIAL">Confidential</option>
@@ -924,29 +1131,73 @@
         </label>
         <label class="grid gap-1 text-[10px] font-semibold text-muted">
           Stamp color
-          <input class="h-9 w-full rounded-lg border border-line bg-surface p-1" type="color" aria-label="Stamp color" bind:value={textColor} />
+          <input
+            class="h-9 w-full rounded-lg border border-line bg-surface p-1"
+            type="color"
+            aria-label="Stamp color"
+            bind:value={textColor}
+          />
         </label>
-        <button type="button" class="min-h-9 rounded-lg bg-brand-700 px-3 text-[10px] font-bold text-white disabled:opacity-45" disabled={!sourceFile || isLoading || isExporting} onclick={addStampOverlay}>Add stamp</button>
-        <p class="m-0 text-[9px] leading-[1.5] text-muted">Stamps are generated locally as image overlays. They are visual labels, not cryptographic signatures or document certification.</p>
+        <button
+          type="button"
+          class="min-h-9 rounded-lg bg-brand-700 px-3 text-[10px] font-bold text-white disabled:opacity-45"
+          disabled={!sourceFile || isLoading || isExporting}
+          onclick={addStampOverlay}
+        >
+          Add stamp
+        </button>
+        <p class="m-0 text-[9px] leading-[1.5] text-muted">
+          Stamps are generated locally as image overlays. They are visual labels, not cryptographic
+          signatures or document certification.
+        </p>
       {/if}
 
       <div class="grid grid-cols-2 gap-2">
         <label class="grid gap-1 text-[10px] font-semibold text-muted">
           X from left (%)
-          <input class="h-9 w-full rounded-lg border border-line bg-surface px-2 text-[11px] text-ink" type="number" min="0" max="100" step="1" value={xPercent} oninput={updateX} disabled={!sourceFile} />
+          <input
+            class="h-9 w-full rounded-lg border border-line bg-surface px-2 text-[11px] text-ink"
+            type="number"
+            min="0"
+            max="100"
+            step="1"
+            value={xPercent}
+            oninput={updateX}
+            disabled={!sourceFile}
+          />
         </label>
         <label class="grid gap-1 text-[10px] font-semibold text-muted">
           Y from bottom (%)
-          <input class="h-9 w-full rounded-lg border border-line bg-surface px-2 text-[11px] text-ink" type="number" min="0" max="100" step="1" value={yPercent} oninput={updateY} disabled={!sourceFile} />
+          <input
+            class="h-9 w-full rounded-lg border border-line bg-surface px-2 text-[11px] text-ink"
+            type="number"
+            min="0"
+            max="100"
+            step="1"
+            value={yPercent}
+            oninput={updateY}
+            disabled={!sourceFile}
+          />
         </label>
       </div>
 
       {#if selectedOverlay?.overlay.type === 'image'}
         <label class="grid gap-1 text-[10px] font-semibold text-muted">
           Selected image width (% of page)
-          <input class="h-9 rounded-lg border border-line bg-surface px-2 text-[11px] text-ink" type="number" min="1" max="100" step="1" bind:value={imageWidthPercent} oninput={updateImageWidth} />
+          <input
+            class="h-9 rounded-lg border border-line bg-surface px-2 text-[11px] text-ink"
+            type="number"
+            min="1"
+            max="100"
+            step="1"
+            bind:value={imageWidthPercent}
+            oninput={updateImageWidth}
+          />
         </label>
-        <p class="m-0 text-[9px] leading-[1.5] text-muted">The image keeps its original aspect ratio. Drag the lower-right handle to resize it on the page.</p>
+        <p class="m-0 text-[9px] leading-[1.5] text-muted">
+          The image keeps its original aspect ratio. Drag the lower-right handle to resize it on the
+          page.
+        </p>
       {/if}
 
       <div class="grid grid-cols-2 gap-2">
@@ -955,31 +1206,52 @@
           class="inline-flex min-h-9 items-center justify-center rounded-lg border border-line bg-surface px-3 text-[10px] font-semibold text-ink hover:border-brand-300 disabled:opacity-45"
           disabled={!selectedOverlay || isExporting}
           onclick={removeSelectedOverlay}
-        >Remove selected</button>
+        >
+          Remove selected
+        </button>
         <button
           type="button"
           class="inline-flex min-h-9 items-center justify-center rounded-lg bg-brand-700 px-3 text-[10px] font-bold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-45"
           disabled={!canExport}
           onclick={exportPdf}
-        >{isExporting ? 'Exporting…' : 'Export PDF copy'}</button>
+        >
+          {isExporting ? 'Exporting…' : 'Export PDF copy'}
+        </button>
       </div>
 
-      <p class="m-0 text-[9px] leading-[1.6] text-muted">Use the arrow keys while an overlay is focused (Shift + arrow moves faster). Export combines all overlays into a separate PDF copy. Your original file remains unchanged.</p>
+      <p class="m-0 text-[9px] leading-[1.6] text-muted">
+        Use the arrow keys while an overlay is focused (Shift + arrow moves faster). Export combines
+        all overlays into a separate PDF copy. Your original file remains unchanged.
+      </p>
     </aside>
   </div>
 
-  <div class="border-t border-line bg-surface px-5 py-3 max-[600px]:px-3" aria-live="polite" aria-atomic="true">
+  <div
+    class="border-t border-line bg-surface px-5 py-3 max-[600px]:px-3"
+    aria-live="polite"
+    aria-atomic="true"
+  >
     <p class="m-0 text-[10px] text-muted" role="status">{statusMessage}</p>
     {#if errorMessage}
       <p class="mb-0 mt-1 text-[10px] text-danger-600" role="alert">{errorMessage}</p>
     {/if}
     {#if outputBlob}
-      <div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-success-200 bg-success-50 p-3">
+      <div
+        class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-success-200 bg-success-50 p-3"
+      >
         <div class="min-w-0">
           <strong class="block break-all text-[11px] text-success-900">New PDF copy ready</strong>
-          <span class="text-[9px] text-success-800">{outputName} · {Math.max(1, Math.round(outputSize / 1024))} KB</span>
+          <span class="text-[9px] text-success-800">
+            {outputName} · {Math.max(1, Math.round(outputSize / 1024))} KB
+          </span>
         </div>
-        <button type="button" class="inline-flex min-h-9 items-center justify-center rounded-lg bg-brand-700 px-4 text-[10px] font-bold text-white hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2" onclick={downloadOutput}>Download PDF</button>
+        <button
+          type="button"
+          class="inline-flex min-h-9 items-center justify-center rounded-lg bg-brand-700 px-4 text-[10px] font-bold text-white hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
+          onclick={downloadOutput}
+        >
+          Download PDF
+        </button>
       </div>
     {/if}
   </div>

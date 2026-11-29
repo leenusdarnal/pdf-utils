@@ -41,7 +41,10 @@ const VISUAL_CHANGE_THRESHOLD_PERCENT = 0.1;
 
 /** Normalize layout-only whitespace while preserving actual text and punctuation changes. */
 export function normalizeComparisonText(text: string): string {
-  return text.normalize('NFKC').replace(/[\t\r\n\u00a0 ]+/g, ' ').trim();
+  return text
+    .normalize('NFKC')
+    .replace(/[\t\r\n\u00a0 ]+/g, ' ')
+    .trim();
 }
 
 /** Compare RGBA image data and ignore small per-channel antialiasing differences. */
@@ -151,7 +154,10 @@ export async function comparePdfFiles(
   updatedFile: Blob,
   onProgress?: (progress: PdfComparisonProgress) => void
 ): Promise<PdfComparisonResult> {
-  for (const [label, file] of [['baseline', baselineFile], ['updated', updatedFile]] as const) {
+  for (const [label, file] of [
+    ['baseline', baselineFile],
+    ['updated', updatedFile]
+  ] as const) {
     if (file.size === 0) throw new Error('Choose a non-empty ' + label + ' PDF.');
     if (file.size > MAX_FILE_BYTES) {
       throw new Error('The ' + label + ' PDF exceeds the 150 MB comparison limit.');
@@ -259,7 +265,9 @@ export async function comparePdfFiles(
   } catch (error) {
     if (error instanceof Error && error.message.startsWith('Page ')) throw error;
     const detail = error instanceof Error ? error.message : 'Unknown PDF comparison error';
-    throw new Error('The PDFs could not be compared. They may be damaged, encrypted, or unsupported. ' + detail);
+    throw new Error(
+      'The PDFs could not be compared. They may be damaged, encrypted, or unsupported. ' + detail
+    );
   } finally {
     if (baselineTask) await baselineTask.destroy().catch(() => undefined);
     if (updatedTask) await updatedTask.destroy().catch(() => undefined);

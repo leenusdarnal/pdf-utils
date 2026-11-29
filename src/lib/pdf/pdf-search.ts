@@ -18,7 +18,13 @@ export function findTextMatches(
   contextLength = 48
 ): PdfTextMatch[] {
   const normalizedQuery = query.trim().toLocaleLowerCase();
-  if (!normalizedQuery || !text || !Number.isFinite(pageNumber) || pageNumber < 1 || maxResults < 1) {
+  if (
+    !normalizedQuery ||
+    !text ||
+    !Number.isFinite(pageNumber) ||
+    pageNumber < 1 ||
+    maxResults < 1
+  ) {
     return [];
   }
 
