@@ -1,0 +1,153 @@
+import { degrees, PDFDict, PDFDocument, PDFName, PDFNumber, StandardFonts } from 'pdf-lib';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  cropPdfPages,
+  fillPdfForm,
+  flattenPdfForms,
+  inspectPdfFormFields,
+  processPdfBatch,
+  readPdfMetadata,
+  replacePdfBookmarks,
+  resizePdfPages,
+  updatePdfMetadata
+} from './advanced-pdf';
+
+async function createPdf(): Promise<Uint8Array> {
+  const document = await PDFDocument.create();
+  const page = document.addPage([600, 800]);
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  page.setCropBox(20, 30, 540, 720);
+  page.setRotation(degrees(90));
+  page.drawText('Advanced PDF test content', { x: 80, y: 700, size: 14, font });
+  return document.save();
+}
+
+describe('advanced PDF crop and resize', () => {
+  it('maps visible crop margins through a 90-degree page rotation', async () => {
+    const source = await createPdf();
+    const output = await cropPdfPages(source, {
+      top: 10, right: 5, bottom: 5, left: 10
+    });
+    const document = await PDFDocument.load(output);
+    const crop = document.getPage(0).getCropBox();
+    expect(crop.x).toBeCloseTo(74, 4);
+    expect(crop.y).toBeCloseTo(66, 4);
+    expect(crop.width).toBeCloseTo(459, 4);
+    expect(crop.height).toBeCloseTo(648, 4);
+    expect(document.getPage(0).getRotation().angle).toBe(90);
+  });
+
+  it('resizes rotated pages in the requested displayed orientation', async () => {
+    const source = await createPdf();
+    const output = await resizePdfPages(source, 'a4', 'portrait', 'contain');
+    const document = await PDFDocument.load(output);
+    const page = document.getPage(0);
+    expect(page.getMediaBox().width).toBeCloseTo(841.89, 1);
+    expect(page.getMediaBox().height).toBeCloseTo(595.28, 1);
+    expect(page.getRotation().angle).toBe(90);
+  });
+
+  it('rejects crop margins that leave no usable page area', async () => {
+    await expect(cropPdfPages(await createPdf(), {
+      top: 45, right: 45, bottom: 45, left: 45
+    })).rejects.toThrow(/too little printable area/);
+  });
+});
+
+describe('form filling and flattening', () => {
+  async function createFormPdf(): Promise<Uint8Array> {
+    const document = await PDFDocument.create();
+    const page = document.addPage();
+    const form = document.getForm();
+    form.createTextField('applicant.name').addToPage(page, {
+      x: 40, y: 700, width: 220, height: 24
+    });
+    form.createCheckBox('applicant.confirmed').addToPage(page, {
+      x: 40, y: 650, width: 16, height: 16
+    });
+    return document.save();
+  }
+
+  it('inspects and fills supported interactive fields', async () => {
+    const source = await createFormPdf();
+    const fields = await inspectPdfFormFields(source);
+    expect(fields.map((field) => field.type)).toEqual(['PDFTextField', 'PDFCheckBox']);
+
+    const output = await fillPdfForm(source, {
+      'applicant.name': 'Ada Lovelace',
+      'applicant.confirmed': true
+    });
+    const document = await PDFDocument.load(output);
+    expect(document.getForm().getTextField('applicant.name').getText()).toBe('Ada Lovelace');
+    expect(document.getForm().getCheckBox('applicant.confirmed').isChecked()).toBe(true);
+  });
+
+  it('flattens only on explicit request', async () => {
+    const source = await createFormPdf();
+    const output = await fillPdfForm(source, { 'applicant.name': 'Ada' }, true);
+    const document = await PDFDocument.load(output);
+    expect(document.getForm().getFields()).toHaveLength(0);
+    await expect(flattenPdfForms(source)).resolves.toBeInstanceOf(Uint8Array);
+  });
+});
+
+describe('metadata and bookmarks', () => {
+  it('reopens updated standard metadata fields', async () => {
+    const output = await updatePdfMetadata(await createPdf(), {
+      title: 'Test document',
+      author: 'PDF Utils',
+      subject: 'Metadata verification',
+      keywords: 'test, verification',
+      language: 'en-GB'
+    });
+    await expect(readPdfMetadata(output)).resolves.toMatchObject({
+      title: 'Test document',
+      author: 'PDF Utils',
+      subject: 'Metadata verification',
+      keywords: 'test, verification',
+      language: 'en-GB'
+    });
+  });
+
+  it('writes page destinations for ordered top-level bookmarks', async () => {
+    const output = await replacePdfBookmarks(await createPdf(), [
+      { title: 'Introduction', pageNumber: 1 }
+    ]);
+    const document = await PDFDocument.load(output);
+    const root = document.catalog.lookup(PDFName.of('Outlines'), PDFDict);
+    expect(root.lookup(PDFName.of('Count'), PDFNumber).asNumber()).toBe(1);
+    expect(root.lookup(PDFName.of('First'))).toBeTruthy();
+  });
+
+  it('removes the outline tree when given an empty list', async () => {
+    const withBookmark = await replacePdfBookmarks(await createPdf(), [
+      { title: 'Start', pageNumber: 1 }
+    ]);
+    const output = await replacePdfBookmarks(withBookmark, []);
+    const document = await PDFDocument.load(output);
+    expect(document.catalog.has(PDFName.of('Outlines'))).toBe(false);
+    expect(document.getPageCount()).toBe(1);
+  });
+});
+
+describe('batch processing', () => {
+  afterEach(() => {
+    // Keep this suite deterministic and avoid retaining generated PDF data.
+  });
+
+  it('continues after a failed file and reports per-file progress', async () => {
+    const source = await createPdf();
+    const progress: string[] = [];
+    const results = await processPdfBatch([
+      { name: 'good.pdf', bytes: source },
+      { name: 'bad.pdf', bytes: new Uint8Array([1, 2, 3, 4]) },
+      { name: 'also-good.pdf', bytes: source }
+    ], async (bytes) => updatePdfMetadata(bytes, { title: 'Batch result' }),
+    (_completed, _total, name) => progress.push(name));
+
+    expect(results.map((result) => result.error === null)).toEqual([true, false, true]);
+    expect(progress).toEqual(['good.pdf', 'bad.pdf', 'also-good.pdf']);
+    expect(results[0].bytes).toBeInstanceOf(Uint8Array);
+    expect(results[1].error).toMatch(/readable PDF/);
+  });
+});
