@@ -29,7 +29,8 @@
     "tailwindcss": "4.3.5",
     "@tailwindcss/vite": "4.3.5",
     "@playwright/test": "1.65.1",
-    "@types/node": "26.6.11"
+    "@types/node": "26.6.11",
+    "axe-core": "4.14.1"
   },
   "dependencies": {
     "pdfjs-dist": "6.5.438",
