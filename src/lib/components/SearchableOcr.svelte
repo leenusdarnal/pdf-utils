@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { asset } from '$app/paths';
+  import { resolve } from '$app/paths';
   import { hasPdfHeader } from '$lib/pdf/viewer-utils';
   import { getPdfPageCount } from '$lib/pdf/split-pdf';
   import {
@@ -101,7 +101,7 @@
     try {
       const result = await createSearchableOcrPdf(
         sourceFile,
-        { assetBasePath: asset('tesseract/worker.min.js').replace(/\/tesseract\/worker\.min\.js$/, ''), signal: abortController.signal },
+        { assetBasePath: resolve(''), signal: abortController.signal },
         handleProgress
       );
 

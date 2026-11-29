@@ -14,7 +14,7 @@ export default defineConfig({
       paths: {
         // GitHub Pages hosts this project under /pdf-utils; local development
         // and ordinary builds use the site root.
-        base: process.env.BASE_PATH ?? ''
+        base: (process.env.BASE_PATH ?? '') as '' | `/${string}`
       },
       preprocess: vitePreprocess()
     })
