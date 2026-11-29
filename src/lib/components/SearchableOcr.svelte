@@ -203,6 +203,7 @@
         type="file"
         accept="application/pdf,.pdf"
         onchange={handlePick}
+        aria-label="Select a PDF file"
       />
       <button
         type="button"

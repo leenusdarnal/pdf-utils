@@ -178,6 +178,7 @@
         accept="application/pdf,.pdf"
         disabled={isRepairing}
         onchange={handlePick}
+        aria-label="Select a PDF file"
       />
       <div
         class="mx-auto mb-3 grid size-10 place-items-center rounded-xl bg-surface text-[12px] font-bold text-brand-700"

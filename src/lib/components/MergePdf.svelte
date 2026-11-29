@@ -164,6 +164,7 @@
         accept="application/pdf,.pdf"
         multiple
         onchange={handlePick}
+        aria-label="Select PDF files"
       />
       <button
         type="button"

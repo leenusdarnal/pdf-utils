@@ -85,3 +85,62 @@ test('imports a local two-page PDF and navigates selectable page text', async ({
 
   console.log(`[browser-compatibility] engine=${browserName} two_page_local_pdf=passed`);
 });
+
+test('exposes accessible names for upload controls and tool actions', async ({ page }) => {
+  await visitHome(page);
+
+  await expect(page.getByLabel('Choose a file to open')).toHaveCount(1);
+  await expect(page.getByLabel('Choose a PDF to organize')).toHaveCount(1);
+
+  const mergeButton = page.getByRole('button', { name: 'Open merge tool' });
+  const compareButton = page.getByRole('button', { name: 'Open PDF comparison tool' });
+  await expect(mergeButton).toBeVisible();
+  await expect(mergeButton).toHaveAccessibleName(/Open tool/);
+  await expect(compareButton).toBeVisible();
+  await expect(compareButton).toHaveAccessibleName(/Open tool/);
+});
+
+test('keeps muted and brand text above WCAG AA contrast in both themes', async ({ page }) => {
+  await visitHome(page);
+
+  const readContrast = () =>
+    page.evaluate(() => {
+      const styles = getComputedStyle(document.documentElement);
+      const readColor = (token: string) => {
+        const value = styles.getPropertyValue(token).trim();
+        const channels = value.match(/[0-9a-f]{2}/gi);
+        if (!channels || channels.length < 3) {
+          throw new Error(`Expected a hex colour for ${token}, received ${value}`);
+        }
+        return channels.slice(0, 3).map((channel) => {
+          const normalized = parseInt(channel, 16) / 255;
+          return normalized <= 0.04045
+            ? normalized / 12.92
+            : Math.pow((normalized + 0.055) / 1.055, 2.4);
+        });
+      };
+      const luminance = (channels: number[]) =>
+        channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+      const background = luminance(readColor('--color-canvas'));
+      const ratio = (foreground: number[]) => {
+        const light = Math.max(luminance(foreground), background);
+        const dark = Math.min(luminance(foreground), background);
+        return (light + 0.05) / (dark + 0.05);
+      };
+      return {
+        muted: ratio(readColor('--color-muted')),
+        brand: ratio(readColor('--color-brand-600'))
+      };
+    });
+
+  let contrast = await readContrast();
+  expect(contrast.muted).toBeGreaterThanOrEqual(4.5);
+  expect(contrast.brand).toBeGreaterThanOrEqual(4.5);
+
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await expect(page.locator('header button[aria-pressed]')).toHaveAttribute('aria-pressed', 'true');
+
+  contrast = await readContrast();
+  expect(contrast.muted).toBeGreaterThanOrEqual(4.5);
+  expect(contrast.brand).toBeGreaterThanOrEqual(4.5);
+});
