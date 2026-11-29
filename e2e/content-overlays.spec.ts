@@ -121,7 +121,7 @@ test('previews and exports a PNG image on a new PDF copy', async ({ page }) => {
     mimeType: 'image/png',
     buffer: imageBytes
   });
-  await expect(page.getByRole('group', { name: /Image overlay 1/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Image overlay 1/ })).toBeVisible();
   await page.getByLabel('Selected image width (% of page)').fill('20');
   await page.getByLabel('X from left (%)').fill('10');
   await page.getByLabel('Y from bottom (%)').fill('10');
@@ -155,7 +155,7 @@ test('moves overlays with the pointer and arrow keys and resizes images proporti
     buffer: imageBytes
   });
 
-  const overlay = page.getByRole('group', { name: /Image overlay 1/ });
+  const overlay = page.getByRole('button', { name: /Image overlay 1/ });
   await expect(overlay).toBeVisible();
   const initialX = Number(await page.getByLabel('X from left (%)').inputValue());
   const initialBox = await overlay.boundingBox();
@@ -168,7 +168,7 @@ test('moves overlays with the pointer and arrow keys and resizes images proporti
   const movedX = Number(await page.getByLabel('X from left (%)').inputValue());
   expect(movedX).toBeGreaterThan(initialX);
 
-  const resizeHandle = page.getByRole('button', { name: 'Resize selected image overlay' });
+  const resizeHandle = overlay.locator('[data-overlay-resize="true"]');
   const handleBox = await resizeHandle.boundingBox();
   if (!handleBox) throw new Error('The image resize handle is not visible.');
   await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
