@@ -29,11 +29,14 @@ test('crop exports a separate PDF copy and reports its non-redaction boundary', 
   await expect(page.getByText(/does not erase hidden content/)).toBeVisible();
 
   await page.getByLabel('Top (%)').fill('5');
-  const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Process PDF' }).click();
+  await expect(page.getByRole('heading', { name: 'Ready to download' })).toBeVisible();
+  await expect(page.getByRole('status').last()).toContainText('original file has not been changed');
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Download PDF' }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('fixture-updated.pdf');
-  await expect(page.getByRole('status').last()).toContainText('original file has not been changed');
 });
 
 test('batch workflow isolates a bad PDF from other selected files', async ({ page }) => {
