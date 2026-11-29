@@ -92,7 +92,7 @@ The application uses SvelteKit, Svelte 5, TypeScript, Tailwind CSS v4, and Vite.
 
 ## Development
 
-**Requirements:** Node.js 22.20.7 or newer (PDF.js 6.5.438 requirement).
+**Requirements:** Node.js 22.17.0 or newer (PDF.js 6.5.438 requirement).
 
 ```bash
 npm install
