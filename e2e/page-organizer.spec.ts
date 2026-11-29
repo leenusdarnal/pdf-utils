@@ -1,0 +1,73 @@
+import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
+
+async function createThreePagePdf(): Promise<Buffer> {
+  const document = await PDFDocument.create();
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  for (const label of ['PAGE ONE SENTINEL', 'PAGE TWO SENTINEL', 'PAGE THREE SENTINEL']) {
+    const page = document.addPage([612, 792]);
+    page.drawText(label, { x: 48, y: 720, size: 20, font });
+  }
+  return Buffer.from(await document.save());
+}
+
+test('organizes, rotates, duplicates, deletes and exports pages in the requested order', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.locator('input[type="file"]').nth(1).setInputFiles({
+    name: 'page-organization-source.pdf',
+    mimeType: 'application/pdf',
+    buffer: await createThreePagePdf()
+  });
+
+  await expect(page.getByRole('heading', { name: 'Organize pages' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('group', { name: 'Page 3' })).toBeVisible({ timeout: 20_000 });
+
+  await page.getByRole('button', { name: 'Move page 1 down' }).click();
+  await page.getByRole('button', { name: 'Rotate page 1 90 degrees clockwise' }).click();
+
+  await page.getByRole('checkbox', { name: 'Select page 2' }).check();
+  await page.getByRole('button', { name: 'Duplicate', exact: true }).click();
+  await expect(page.getByRole('group', { name: 'Page 4' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Select all', exact: true }).click();
+  await page.getByRole('button', { name: 'Clear selection', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Select page 4' }).check();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByText('3 pages in output')).toBeVisible();
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download PDF', exact: true }).click()
+  ]);
+  expect(download.suggestedFilename()).toBe('page-organization-source-organized.pdf');
+  const downloadPath = await download.path();
+  if (!downloadPath) throw new Error('The organized PDF was not available to the test.');
+
+  const outputBytes = new Uint8Array(await readFile(downloadPath));
+  const output = await PDFDocument.load(outputBytes);
+  expect(output.getPageCount()).toBe(3);
+  expect(output.getPage(0).getRotation().angle).toBe(90);
+
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const loadingTask = pdfjs.getDocument({ data: outputBytes.slice() });
+  const reopened = await loadingTask.promise;
+  try {
+    const pageTexts: string[] = [];
+    for (let pageNumber = 1; pageNumber <= reopened.numPages; pageNumber += 1) {
+      const outputPage = await reopened.getPage(pageNumber);
+      const text = (await outputPage.getTextContent()).items
+        .filter((item) => 'str' in item)
+        .map((item) => item.str)
+        .join(' ');
+      pageTexts.push(text);
+    }
+    expect(pageTexts[0]).toContain('PAGE TWO SENTINEL');
+    expect(pageTexts[1]).toContain('PAGE ONE SENTINEL');
+    expect(pageTexts[2]).toContain('PAGE ONE SENTINEL');
+    expect(pageTexts.join(' ')).not.toContain('PAGE THREE SENTINEL');
+  } finally {
+    await loadingTask.destroy();
+  }
+});

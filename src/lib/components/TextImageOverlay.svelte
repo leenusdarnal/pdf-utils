@@ -28,6 +28,7 @@
     overlay: PdfContentOverlay;
     imageFile?: File;
     imagePreviewUrl?: string;
+    label?: string;
   }
 
   interface PointerGesture {
@@ -53,13 +54,17 @@
   let isRotatedPage = false;
   let canExport = false;
   let canAddText = false;
-  let overlayType: 'text' | 'image' = 'text';
+  let overlayType: 'text' | 'image' | 'signature' | 'stamp' = 'text';
   let text = 'Your text';
   let fontSize = 24;
   let textColor = '#c62828';
   let xPercent = 10;
   let yPercent = 10;
   let imageWidthPercent = 25;
+  let signatureCanvas: HTMLCanvasElement;
+  let signatureDrawing = false;
+  let signatureHasInk = false;
+  let stampPreset = 'APPROVED';
   let fileInput: HTMLInputElement;
   let previewCanvas: HTMLCanvasElement;
   let previewDocument: PdfDocument | null = null;
@@ -85,7 +90,6 @@
     !isLoading &&
     !isRendering &&
     !isExporting &&
-    !isRotatedPage &&
     text.trim().length > 0
   );
   $: canExport = Boolean(
@@ -97,7 +101,6 @@
     overlayDrafts.every((draft) =>
       draft.overlay.pageNumber >= 1 &&
       draft.overlay.pageNumber <= pageInfos.length &&
-      pageInfos[draft.overlay.pageNumber - 1]?.rotation === 0 &&
       (draft.overlay.type !== 'image' || Boolean(draft.imageFile))
     )
   );
@@ -317,15 +320,15 @@
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
-    if (!file) return;
+    if (file) await addImageOverlayFile(file);
+  }
+
+  async function addImageOverlayFile(file: File, label = 'Image overlay') {
+    if (!sourceFile || isLoading || isExporting) return;
     resetOutput();
 
     if (file.size === 0 || file.size > MAX_CONTENT_OVERLAY_IMAGE_BYTES) {
       errorMessage = 'Choose a non-empty PNG or JPEG image under 25 MB.';
-      return;
-    }
-    if (isRotatedPage) {
-      errorMessage = 'Rotate this page to 0° before adding an overlay.';
       return;
     }
 
@@ -344,6 +347,7 @@
 
     const draft: OverlayDraft = {
       id: nextOverlayId++,
+      label,
       overlay: {
         type: 'image',
         pageNumber,
@@ -360,7 +364,113 @@
     selectedOverlayId = draft.id;
     overlayType = 'image';
     errorMessage = '';
-    statusMessage = 'Image overlay added. Drag it to move or use the corner handle to resize.';
+    statusMessage = label + ' added. Drag it to move or use the corner handle to resize.';
+  }
+
+  function signaturePoint(event: PointerEvent) {
+    const rect = signatureCanvas.getBoundingClientRect();
+    return {
+      x: ((event.clientX - rect.left) / Math.max(1, rect.width)) * signatureCanvas.width,
+      y: ((event.clientY - rect.top) / Math.max(1, rect.height)) * signatureCanvas.height
+    };
+  }
+
+  function startSignatureDrawing(event: PointerEvent) {
+    if (!signatureCanvas || event.button !== 0 || !sourceFile || isExporting) return;
+    const context = signatureCanvas.getContext('2d');
+    if (!context) return;
+    event.preventDefault();
+    signatureDrawing = true;
+    try {
+      signatureCanvas.setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture is optional in embedded browsers.
+    }
+    const point = signaturePoint(event);
+    context.beginPath();
+    context.moveTo(point.x, point.y);
+    context.lineTo(point.x + 0.1, point.y + 0.1);
+    context.strokeStyle = textColor;
+    context.lineWidth = 6;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.stroke();
+    signatureHasInk = true;
+    resetOutput();
+  }
+
+  function continueSignatureDrawing(event: PointerEvent) {
+    if (!signatureDrawing || !signatureCanvas) return;
+    const context = signatureCanvas.getContext('2d');
+    if (!context) return;
+    const point = signaturePoint(event);
+    context.lineTo(point.x, point.y);
+    context.stroke();
+    resetOutput();
+  }
+
+  function finishSignatureDrawing() {
+    signatureDrawing = false;
+  }
+
+  function clearSignature() {
+    if (!signatureCanvas) return;
+    const context = signatureCanvas.getContext('2d');
+    context?.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+    signatureHasInk = false;
+    resetOutput();
+  }
+
+  function canvasToPngFile(canvas: HTMLCanvasElement, filename: string): Promise<File> {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          reject(new Error('The image could not be created. Try drawing it again.'));
+          return;
+        }
+        resolve(new File([blob], filename, { type: 'image/png' }));
+      }, 'image/png');
+    });
+  }
+
+  async function addSignatureOverlay() {
+    if (!signatureCanvas || !signatureHasInk) return;
+    try {
+      const file = await canvasToPngFile(signatureCanvas, 'signature.png');
+      clearSignature();
+      await addImageOverlayFile(file, 'Signature');
+    } catch (error) {
+      errorMessage = error instanceof Error ? error.message : 'The signature could not be added.';
+    }
+  }
+
+  async function addStampOverlay() {
+    if (!sourceFile || isExporting) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 800;
+    canvas.height = 220;
+    const context = canvas.getContext('2d');
+    if (!context) {
+      errorMessage = 'Stamp rendering is not available in this browser.';
+      return;
+    }
+
+    context.strokeStyle = textColor;
+    context.fillStyle = textColor;
+    context.lineWidth = 14;
+    context.strokeRect(12, 12, 776, 196);
+    const fontSize = Math.min(84, 560 / Math.max(1, stampPreset.length * 0.62));
+    context.font = '700 ' + fontSize + 'px Arial, sans-serif';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText(stampPreset, 400, 110, 700);
+
+    try {
+      const file = await canvasToPngFile(canvas, stampPreset.toLowerCase() + '-stamp.png');
+      await addImageOverlayFile(file, stampPreset + ' stamp');
+    } catch (error) {
+      errorMessage = error instanceof Error ? error.message : 'The stamp could not be added.';
+    }
   }
 
   function clampNumber(value: number, min: number, max: number): number {
@@ -574,7 +684,7 @@
   }
 
   function getOverlayTitle(draft: OverlayDraft): string {
-    return draft.overlay.type === 'text' ? 'Text overlay' : 'Image overlay';
+    return draft.label ?? (draft.overlay.type === 'text' ? 'Text overlay' : 'Image overlay');
   }
 
   onDestroy(() => {
@@ -700,8 +810,8 @@
           <p class="mt-2 text-[10px] text-muted" role="status">Rendering page preview…</p>
         {/if}
         {#if isRotatedPage}
-          <p class="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[10px] leading-[1.6] text-amber-900" role="status">
-            This page is rotated {selectedPageInfo?.rotation}°. Adding overlays to rotated pages is not supported yet. Select an unrotated page to continue.
+          <p class="mt-3 rounded-lg border border-info-200 bg-info-50 px-3 py-2 text-[10px] leading-[1.6] text-info-900" role="status">
+            This page is rotated {selectedPageInfo?.rotation}°. Overlay positions follow the visible page orientation, and inserted content remains upright in the exported PDF.
           </p>
         {/if}
       {/if}
@@ -738,12 +848,14 @@
     <aside class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
       <div>
         <h2 class="m-0 text-[12px] font-bold text-ink">Add or edit overlays</h2>
-        <p class="mb-0 mt-1 text-[10px] leading-[1.6] text-muted">Positions are percentages of the visible page, measured from its bottom-left corner.</p>
+        <p class="mb-0 mt-1 text-[10px] leading-[1.6] text-muted">Positions are percentages of the visible page, measured from its bottom-left corner, including rotated pages.</p>
       </div>
 
       <div class="grid grid-cols-2 gap-2" role="group" aria-label="New overlay type">
         <button type="button" class={overlayType === 'text' ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800' : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'} aria-pressed={overlayType === 'text'} onclick={() => (overlayType = 'text')}>Text</button>
         <button type="button" class={overlayType === 'image' ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800' : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'} aria-pressed={overlayType === 'image'} onclick={() => (overlayType = 'image')}>Image</button>
+        <button type="button" class={overlayType === 'signature' ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800' : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'} aria-pressed={overlayType === 'signature'} onclick={() => (overlayType = 'signature')}>Signature</button>
+        <button type="button" class={overlayType === 'stamp' ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800' : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'} aria-pressed={overlayType === 'stamp'} onclick={() => (overlayType = 'stamp')}>Stamp</button>
       </div>
 
       {#if overlayType === 'text'}
@@ -775,12 +887,47 @@
           >Update selected text overlay</button>
         {/if}
         <p class="m-0 text-[9px] leading-[1.5] text-muted">Uses Helvetica. Standard fonts support a limited Latin character set; unsupported characters are rejected on export.</p>
-      {:else}
+      {:else if overlayType === 'image'}
         <label class="grid gap-1 text-[10px] font-semibold text-muted">
           Add an image
-          <input class="block w-full text-[10px] text-muted file:mr-2 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-[10px] file:font-semibold file:text-brand-800" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" onchange={handleImagePick} disabled={!sourceFile || isLoading || isExporting || isRotatedPage} />
+          <input class="block w-full text-[10px] text-muted file:mr-2 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-[10px] file:font-semibold file:text-brand-800" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" onchange={handleImagePick} disabled={!sourceFile || isLoading || isExporting} />
         </label>
         <p class="m-0 text-[9px] leading-[1.5] text-muted">PNG and JPEG only, up to 25 MB each. Every selected image becomes its own overlay.</p>
+      {:else if overlayType === 'signature'}
+        <p class="m-0 text-[9px] leading-[1.5] text-muted">Draw with a mouse, pen or finger. The signature is converted to a transparent PNG and inserted as a separate image layer.</p>
+        <canvas
+          bind:this={signatureCanvas}
+          width="640"
+          height="190"
+          class="w-full touch-none rounded-lg border border-line bg-white"
+          aria-label="Signature drawing area"
+          onpointerdown={startSignatureDrawing}
+          onpointermove={continueSignatureDrawing}
+          onpointerup={finishSignatureDrawing}
+          onpointercancel={finishSignatureDrawing}
+          onlostpointercapture={finishSignatureDrawing}
+        ></canvas>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="min-h-9 rounded-lg border border-line bg-surface px-3 text-[10px] font-semibold text-ink" onclick={clearSignature}>Clear signature</button>
+          <button type="button" class="min-h-9 rounded-lg bg-brand-700 px-3 text-[10px] font-bold text-white disabled:opacity-45" disabled={!sourceFile || !signatureHasInk || isExporting} onclick={addSignatureOverlay}>Add signature</button>
+        </div>
+      {:else}
+        <label class="grid gap-1 text-[10px] font-semibold text-muted">
+          Stamp preset
+          <select class="h-9 rounded-lg border border-line bg-surface px-2 text-[11px] text-ink" bind:value={stampPreset}>
+            <option value="APPROVED">Approved</option>
+            <option value="DRAFT">Draft</option>
+            <option value="CONFIDENTIAL">Confidential</option>
+            <option value="RECEIVED">Received</option>
+            <option value="COPY">Copy</option>
+          </select>
+        </label>
+        <label class="grid gap-1 text-[10px] font-semibold text-muted">
+          Stamp color
+          <input class="h-9 w-full rounded-lg border border-line bg-surface p-1" type="color" aria-label="Stamp color" bind:value={textColor} />
+        </label>
+        <button type="button" class="min-h-9 rounded-lg bg-brand-700 px-3 text-[10px] font-bold text-white disabled:opacity-45" disabled={!sourceFile || isLoading || isExporting} onclick={addStampOverlay}>Add stamp</button>
+        <p class="m-0 text-[9px] leading-[1.5] text-muted">Stamps are generated locally as image overlays. They are visual labels, not cryptographic signatures or document certification.</p>
       {/if}
 
       <div class="grid grid-cols-2 gap-2">

@@ -16,12 +16,12 @@ const ONE_PIXEL_PNG = new Uint8Array([
   174, 66, 96, 130
 ]);
 
-async function createSourcePdf(rotated = false, pageCount = 1): Promise<Blob> {
+async function createSourcePdf(rotation: number | boolean = false, pageCount = 1): Promise<Blob> {
   const document = await PDFDocument.create();
   for (let index = 0; index < pageCount; index += 1) {
     const page = document.addPage([612, 792]);
     page.setCropBox(24, 30, 560, 720);
-    if (rotated) page.setRotation(degrees(90));
+    if (rotation) page.setRotation(degrees(typeof rotation === 'number' ? rotation : 90));
   }
   const bytes = await document.save();
   const blobBuffer = new ArrayBuffer(bytes.byteLength);
@@ -114,12 +114,79 @@ describe('addPdfContentOverlays', () => {
     expect(result).toMatchObject({ pageNumber: 1, overlayCount: 1 });
   });
 
-  it('rejects rotated pages until visible-coordinate transforms are implemented', async () => {
-    const source = await createSourcePdf(true);
+  it.each([90, 180, 270])(
+    'keeps text upright and positioned on a %i-degree rotated crop box',
+    async (rotation) => {
+      const source = await createSourcePdf(rotation);
+      const output = await addPdfContentOverlays(source, [{
+        ...textOverlay,
+        xPercent: 12,
+        yPercent: 18,
+        text: 'ROTATED OVERLAY SENTINEL'
+      }]);
 
-    await expect(addPdfContentOverlays(source, [textOverlay])).rejects.toThrow(
-      'Rotated-page placement is not supported yet.'
-    );
+      const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+      const loadingTask = pdfjs.getDocument({ data: output.bytes.slice() });
+      const reopened = await loadingTask.promise;
+
+      try {
+        const page = await reopened.getPage(1);
+        const [left, bottom, right, top] = page.view;
+        const cropWidth = right - left;
+        const cropHeight = top - bottom;
+        const xOffset = 0.12 * (rotation === 90 || rotation === 270 ? cropHeight : cropWidth);
+        const yOffset = 0.18 * (rotation === 90 || rotation === 270 ? cropWidth : cropHeight);
+        let pdfX = left + xOffset;
+        let pdfY = bottom + yOffset;
+
+        if (rotation === 90) {
+          pdfX = right - yOffset;
+          pdfY = bottom + xOffset;
+        } else if (rotation === 180) {
+          pdfX = right - xOffset;
+          pdfY = top - yOffset;
+        } else if (rotation === 270) {
+          pdfX = left + yOffset;
+          pdfY = top - xOffset;
+        }
+
+        const expected = [pdfX, pdfY];
+        const textItems = (await page.getTextContent()).items.filter((item) => 'str' in item);
+        const textItem = textItems.find((item) => item.str.includes('ROTATED OVERLAY SENTINEL'));
+
+        expect(textItem).toBeDefined();
+        if (!textItem || !('transform' in textItem)) {
+          throw new Error('The rotated overlay text could not be located.');
+        }
+
+        expect(
+          Math.hypot(textItem.transform[4] - expected[0], textItem.transform[5] - expected[1]),
+          'Position mismatch: ' + JSON.stringify({
+            actual: [textItem.transform[4], textItem.transform[5]],
+            expected,
+            transform: textItem.transform
+          })
+        ).toBeLessThan(1.5);
+
+        const displayRotation = (rotation * Math.PI) / 180;
+        expect(textItem.transform[0]).toBeCloseTo(Math.cos(displayRotation) * 24, 5);
+        expect(textItem.transform[1]).toBeCloseTo(Math.sin(displayRotation) * 24, 5);
+        expect(textItem.transform[2]).toBeCloseTo(-Math.sin(displayRotation) * 24, 5);
+        expect(textItem.transform[3]).toBeCloseTo(Math.cos(displayRotation) * 24, 5);
+      } finally {
+        await loadingTask.destroy();
+      }
+    }
+  );
+
+  it.each([90, 180, 270])('embeds image overlays on a %i-degree rotated page', async (rotation) => {
+    const source = await createSourcePdf(rotation);
+    const result = await addPdfContentOverlays(source, [imageOverlay]);
+    const output = await PDFDocument.load(result.bytes);
+
+    expect(output.getPageCount()).toBe(1);
+    expect(output.getPage(0).getRotation().angle).toBe(rotation);
+    expect(result.overlayCount).toBe(1);
   });
 
   it('rejects text or images that extend beyond the visible crop box', async () => {
