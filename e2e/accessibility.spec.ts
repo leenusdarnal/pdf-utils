@@ -58,9 +58,11 @@ test('axe scans all PDF tools in light and dark themes', async ({ page }) => {
   await auditCurrentScreen(page, 'homepage-dark');
   await setTheme(page, 'light');
 
-  const toolNames = await page.locator(TOOL_BUTTONS).evaluateAll((buttons) =>
-    buttons.map((button) => button.getAttribute('aria-label') ?? 'Unnamed tool')
-  );
+  const toolNames = await page
+    .locator(TOOL_BUTTONS)
+    .evaluateAll((buttons) =>
+      buttons.map((button) => button.getAttribute('aria-label') ?? 'Unnamed tool')
+    );
   expect(toolNames.length).toBeGreaterThan(0);
 
   for (let index = 0; index < toolNames.length; index += 1) {
