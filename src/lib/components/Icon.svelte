@@ -2,7 +2,7 @@
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   type IconName =
-    | 'brand-file'
+    'brand-file'
     | 'view'
     | 'organize'
     | 'merge'
@@ -16,12 +16,29 @@
     | 'watermark'
     | 'sun'
     | 'moon'
-    | 'shield';
+    | 'shield'
+    | 'compress'
+    | 'ocr'
+    | 'chevron-left'
+    | 'chevron-right'
+    | 'plus'
+    | 'minus'
+    | 'x';
 
   export let name: IconName;
   export let className = 'size-5';
 </script>
 
-<svg class={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<svg
+  class={className}
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  focusable="false"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
   <use href={`${basePath}/icons.svg#icon-${name}`} />
 </svg>
