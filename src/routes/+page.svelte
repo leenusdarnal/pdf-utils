@@ -181,8 +181,6 @@
   />
 </svelte:head>
 
-
-
 <div class="mx-auto w-full max-w-[1440px] px-[7.1%] max-[760px]:px-[5%]">
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header
