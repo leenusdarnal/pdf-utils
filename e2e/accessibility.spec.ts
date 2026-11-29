@@ -28,7 +28,11 @@ async function auditCurrentScreen(page: Page, screen: string) {
       id: violation.id,
       impact: violation.impact,
       help: violation.help,
-      targets: violation.nodes.slice(0, 12).map((node) => ({\n        target: node.target,\n        failureSummary: node.failureSummary,\n        html: node.html\n      }))
+      targets: violation.nodes.slice(0, 12).map((node) => ({
+        target: node.target,
+        failureSummary: node.failureSummary,
+        html: node.html
+      }))
     }));
   });
 
