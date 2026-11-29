@@ -197,7 +197,7 @@
       batchProgress = { completed: index, total: batchFiles.length, current: item.name };
       status = 'Processing ' + (index + 1) + ' of ' + batchFiles.length + ': ' + item.name;
       try {
-        let current = new Uint8Array(await item.arrayBuffer());
+        let current: Uint8Array<ArrayBufferLike> = new Uint8Array(await item.arrayBuffer());
         const selectedPages = pageNumbersFromInput(pageSelection);
         for (const step of steps) current = await applyStep(current, step, selectedPages);
         addResult(item.name.replace(/\.pdf$/i, '') + '-processed.pdf', current);
