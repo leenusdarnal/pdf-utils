@@ -396,7 +396,7 @@
             <span
               class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eaf4ff] text-[#285f91]"
             >
-              <Icon name="nup" className="size-[22px]" />
+              <Icon name="reorder" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Organize pages</h3>
@@ -698,7 +698,7 @@
           >
             <span class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91] text-[11px] font-bold"
             >
-              <Icon name="organize" className="size-[22px]" />
+              <Icon name="nup" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">N-up PDF layout</h3>
