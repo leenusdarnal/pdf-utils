@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '#lib/components/Icon.svelte';
   import { onDestroy } from 'svelte';
   import {
     convertImagesToPdf,
@@ -277,23 +278,7 @@
           class="mb-3 grid size-[44px] place-items-center rounded-xl bg-brand-50 text-brand-600"
           aria-hidden="true"
         >
-          <svg class="size-6" viewBox="0 0 24 24" fill="none">
-            <rect
-              x="3.5"
-              y="4"
-              width="17"
-              height="16"
-              rx="2"
-              stroke="currentColor"
-              stroke-width="1.6"
-            /><circle cx="8.5" cy="9" r="1.4" stroke="currentColor" stroke-width="1.4" /><path
-              d="m5 17 4.3-4.3 3.1 3.1 2.6-2.6L19 17"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <Icon name="image-stack" className="size-6" />
         </span>
         <strong class="text-[13px] font-bold text-ink">Add images to create a PDF</strong>
         <p class="mb-4 mt-1 max-w-[350px] text-[10px] leading-[1.6] text-muted">
