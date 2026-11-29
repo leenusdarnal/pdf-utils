@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import Icon from '#lib/components/Icon.svelte';
   import type { Component } from 'svelte';
   import { onMount } from 'svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
@@ -180,22 +181,7 @@
   />
 </svelte:head>
 
-<svg class="sr-only" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-  <defs>
-    <symbol id="icon-brand-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h7l4.25 4.25v12.25H7zM14 3.75V8h4.25M9.5 13h6M9.5 16h4"/></symbol>
-    <symbol id="icon-view" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
-    <symbol id="icon-organize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
-    <symbol id="icon-merge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v4a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v4M18 4v4a4 4 0 0 1-4 4h-2M14 16l4 4 4-4"/></symbol>
-    <symbol id="icon-split" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v4a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v4M18 4l-4 4 4 4"/></symbol>
-    <symbol id="icon-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14M12 5v14M8 19h8"/></symbol>
-    <symbol id="icon-images" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m5 17 5-4 3 2 3-4 3 3"/></symbol>
-    <symbol id="icon-extract" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5M15 17l2 2 4-4"/></symbol>
-    <symbol id="icon-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM7 16l4-5 3 3 3-4M7 8h.01"/></symbol>
-    <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
-    <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.8 8.8 0 1 0 20.2 15.1Z"/></symbol>
-    <symbol id="icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></symbol>
-  </defs>
-</svg>
+
 
 <div class="mx-auto w-full max-w-[1440px] px-[7.1%] max-[760px]:px-[5%]">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -210,7 +196,7 @@
         class="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-brand-700 text-white max-[480px]:size-[30px]"
         aria-hidden="true"
       >
-<svg class="size-[21px]" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-brand-file" /></svg>
+<Icon name="brand-file" className="size-[21px]" />
       </span>
       <span>pdf<span class="font-medium text-muted">utils</span></span>
     </a>
@@ -248,9 +234,9 @@
       onclick={toggleTheme}
     >
       {#if isDarkMode}
-        <svg class="size-[18px]" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-sun" /></svg>
+        <Icon name="sun" className="size-[18px]" />
       {:else}
-        <svg class="size-[18px]" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-moon" /></svg>
+        <Icon name="moon" className="size-[18px]" />
       {/if}
     </button>
   </header>
@@ -351,7 +337,7 @@
             </p>
           {/if}
           <div class="mt-[27px] border-t border-[#eef0f3] pt-[15px] text-[10px] text-muted">
-            <span class="align-[-1px] text-success-600"><svg class="inline size-3.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-shield" /></svg></span> Private by design
+            <span class="align-[-1px] text-success-600"><Icon name="shield" className="inline size-3.5" /></span> Private by design
             <span class="mx-2">·</span> No account required
           </div>
         </div>
@@ -394,7 +380,7 @@
             <span
               class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-brand-100 text-brand-600"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-view" /></svg>
+              <Icon name="view" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">View & read</h3>
@@ -414,7 +400,7 @@
             <span
               class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eaf4ff] text-[#4f8fce]"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-organize" /></svg>
+              <Icon name="organize" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Organize pages</h3>
@@ -437,7 +423,7 @@
               class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce]"
               aria-hidden="true"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-merge" /></svg>
+              <Icon name="merge" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Merge PDFs</h3>
@@ -464,7 +450,7 @@
               class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#944c2b]"
               aria-hidden="true"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-split" /></svg>
+              <Icon name="split" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Split PDF</h3>
@@ -490,7 +476,7 @@
             <span
               class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff5e5] text-[#c18a36]"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-text" /></svg>
+              <Icon name="text" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Annotate</h3>
@@ -536,7 +522,7 @@
             <span
               class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d]"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-images" /></svg>
+              <Icon name="images" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">PDF to images</h3>
@@ -563,7 +549,7 @@
               class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce]"
               aria-hidden="true"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-extract" /></svg>
+              <Icon name="extract" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Images to PDF</h3>
@@ -590,7 +576,7 @@
               class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#c77c4f]"
               aria-hidden="true"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-watermark" /></svg>
+              <Icon name="watermark" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Compress PDF</h3>
@@ -617,7 +603,7 @@
               class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d]"
               aria-hidden="true"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-images" /></svg>
+              <Icon name="images" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Extract embedded images</h3>

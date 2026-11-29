@@ -47,12 +47,7 @@ async function setTheme(page: Page, theme: 'light' | 'dark') {
     await button.click();
   }
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-      )
-  );
+  await page.waitForTimeout(250);
 }
 
 test('axe scans all PDF tools in light and dark themes', async ({ page }) => {
@@ -111,11 +106,6 @@ test('axe scans all PDF tools in light and dark themes', async ({ page }) => {
   await page.evaluate(() => {
     document.documentElement.dataset.theme = 'dark';
   });
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-      )
-  );
+  await page.waitForTimeout(250);
   await auditCurrentScreen(page, 'unlock-pdf-dark');
 });

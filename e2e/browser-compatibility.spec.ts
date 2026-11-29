@@ -146,17 +146,21 @@ test('keeps muted and brand text above WCAG AA contrast in both themes', async (
 });
 
 
-test('tool icon sprite renders all referenced symbols with decorative semantics', async ({ page }) => {
+test('homepage uses the shared SVG icon sprite for all tool cards', async ({ page }) => {
   await page.goto('/');
   const icons = page.locator('#tools article svg use');
   const iconCount = await icons.count();
   expect(iconCount).toBeGreaterThanOrEqual(9);
-  const missingReferences = await icons.evaluateAll((nodes) =>
-    nodes.filter((node) => {
-      const href = node.getAttribute('href');
-      return !href || !document.querySelector(href);
-    }).length
+  const references = await icons.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute('href'))
   );
-  expect(missingReferences).toBe(0);
+  expect(references.every((href) => href?.includes('/icons.svg#icon-'))).toBe(true);
+  const sprite = await page.request.get('/icons.svg');
+  expect(sprite.ok()).toBe(true);
+  const markup = await sprite.text();
+  for (const reference of references) {
+    const id = reference?.split('#').at(-1);
+    expect(id && markup.includes(`id="${id}"`)).toBe(true);
+  }
   await expect(page.locator('#tools article svg[aria-hidden="true"]')).toHaveCount(iconCount);
 });
