@@ -131,7 +131,6 @@ describe('addPdfContentOverlays', () => {
 
       try {
         const page = await reopened.getPage(1);
-        const viewport = page.getViewport({ scale: 1 });
         const [left, bottom, right, top] = page.view;
         const cropWidth = right - left;
         const cropHeight = top - bottom;
@@ -151,7 +150,7 @@ describe('addPdfContentOverlays', () => {
           pdfY = top - xOffset;
         }
 
-        const expected = viewport.convertToViewportPoint(pdfX, pdfY);
+        const expected = [pdfX, pdfY];
         const textItems = (await page.getTextContent()).items.filter((item) => 'str' in item);
         const textItem = textItems.find((item) => item.str.includes('ROTATED OVERLAY SENTINEL'));
 
@@ -168,8 +167,12 @@ describe('addPdfContentOverlays', () => {
             transform: textItem.transform
           })
         ).toBeLessThan(1.5);
-        expect(Math.abs(textItem.transform[1])).toBeLessThan(0.1);
-        expect(Math.abs(textItem.transform[2])).toBeLessThan(0.1);
+
+        const counterRotation = (-rotation * Math.PI) / 180;
+        expect(textItem.transform[0]).toBeCloseTo(Math.cos(counterRotation) * 24, 5);
+        expect(textItem.transform[1]).toBeCloseTo(Math.sin(counterRotation) * 24, 5);
+        expect(textItem.transform[2]).toBeCloseTo(-Math.sin(counterRotation) * 24, 5);
+        expect(textItem.transform[3]).toBeCloseTo(Math.cos(counterRotation) * 24, 5);
       } finally {
         await loadingTask.destroy();
       }
