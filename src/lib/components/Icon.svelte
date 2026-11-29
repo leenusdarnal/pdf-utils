@@ -27,7 +27,11 @@
     | 'pdf-text'
     | 'compare'
     | 'repair'
-    | 'unlock';
+    | 'unlock'
+    | 'annotate'
+    | 'reorder'
+    | 'nup'
+    | 'text-image';
 
   export let name: IconName;
   export let className = 'size-5';
