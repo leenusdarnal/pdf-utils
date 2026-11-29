@@ -101,7 +101,7 @@
     try {
       const result = await createSearchableOcrPdf(
         sourceFile,
-        { assetBasePath: resolve(''), signal: abortController.signal },
+        { assetBasePath: resolve('/'), signal: abortController.signal },
         handleProgress
       );
 

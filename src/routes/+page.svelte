@@ -179,7 +179,7 @@
 <div class="mx-auto w-full max-w-[1440px] px-[7.1%] max-[760px]:px-[5%]">
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="flex h-[88px] items-center gap-[52px] border-b border-[#e9ebef] max-[760px]:h-[70px] max-[760px]:gap-[22px] max-[480px]:gap-[15px]">
-    <a class="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-[22px] font-extrabold leading-none tracking-[-1.1px] no-underline max-[480px]:text-[19px]" href={`${resolve('')}/`} aria-label="PDF Utils home">
+    <a class="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-[22px] font-extrabold leading-none tracking-[-1.1px] no-underline max-[480px]:text-[19px]" href={resolve('/')} aria-label="PDF Utils home">
       <span class="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-brand-700 text-white max-[480px]:size-[30px]" aria-hidden="true">
         <svg class="size-[21px]" viewBox="0 0 24 24" fill="none"><path d="M6.5 3.75h7l4 4v12.5H6.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.5 3.75v4h4M8.75 13h6.5M8.75 16h4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </span>
