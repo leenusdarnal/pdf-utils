@@ -403,23 +403,23 @@
 
   function updateText(event: Event) {
     text = (event.currentTarget as HTMLTextAreaElement).value;
-    if (selectedOverlay?.overlay.type === 'text') {
-      updateDraft(selectedOverlay.id, { text });
-    }
+    resetOutput();
   }
 
   function updateFontSize(event: Event) {
     fontSize = Number((event.currentTarget as HTMLInputElement).value);
-    if (selectedOverlay?.overlay.type === 'text') {
-      updateDraft(selectedOverlay.id, { fontSize });
-    }
+    resetOutput();
   }
 
   function updateTextColor(event: Event) {
     textColor = (event.currentTarget as HTMLInputElement).value;
-    if (selectedOverlay?.overlay.type === 'text') {
-      updateDraft(selectedOverlay.id, { color: textColor });
-    }
+    resetOutput();
+  }
+
+  function applySelectedTextChanges() {
+    if (selectedOverlay?.overlay.type !== 'text') return;
+    updateDraft(selectedOverlay.id, { text, fontSize, color: textColor });
+    statusMessage = 'Selected text overlay updated.';
   }
 
   function updateX(event: Event) {
@@ -504,12 +504,14 @@
   }
 
   function handleOverlayKeydown(event: KeyboardEvent, id: number) {
+    const draft = overlayDrafts.find((item) => item.id === id);
+    if (!draft) return;
     const step = event.shiftKey ? 5 : 1;
     let patch: Partial<PdfContentOverlay> | null = null;
-    if (event.key === 'ArrowLeft') patch = { xPercent: clampPercent((selectedOverlay?.overlay.xPercent ?? 0) - step) };
-    if (event.key === 'ArrowRight') patch = { xPercent: clampPercent((selectedOverlay?.overlay.xPercent ?? 0) + step) };
-    if (event.key === 'ArrowDown') patch = { yPercent: clampPercent((selectedOverlay?.overlay.yPercent ?? 0) - step) };
-    if (event.key === 'ArrowUp') patch = { yPercent: clampPercent((selectedOverlay?.overlay.yPercent ?? 0) + step) };
+    if (event.key === 'ArrowLeft') patch = { xPercent: clampPercent(draft.overlay.xPercent - step) };
+    if (event.key === 'ArrowRight') patch = { xPercent: clampPercent(draft.overlay.xPercent + step) };
+    if (event.key === 'ArrowDown') patch = { yPercent: clampPercent(draft.overlay.yPercent - step) };
+    if (event.key === 'ArrowUp') patch = { yPercent: clampPercent(draft.overlay.yPercent + step) };
     if (!patch) return;
     event.preventDefault();
     selectOverlay(id);
@@ -658,10 +660,9 @@
                 style={draft.overlay.type === 'text'
                   ? 'left:' + draft.overlay.xPercent + '%;bottom:' + draft.overlay.yPercent + '%;font-size:' + (draft.overlay.fontSize * previewScale) + 'px;line-height:1.2;color:' + draft.overlay.color + ';white-space:pre-wrap;'
                   : 'left:' + draft.overlay.xPercent + '%;bottom:' + draft.overlay.yPercent + '%;width:' + draft.overlay.widthPercent + '%;'}
-                role="button"
+                role="group"
                 tabindex="0"
                 aria-label={getOverlayTitle(draft) + ' ' + (index + 1) + ', page ' + draft.overlay.pageNumber + '. Use arrow keys to move.'}
-                aria-pressed={draft.id === selectedOverlayId}
                 onclick={() => selectOverlay(draft.id)}
                 onkeydown={(event) => handleOverlayKeydown(event, draft.id)}
                 onpointerdown={(event) => startPointerGesture(event, draft.id, 'move')}
@@ -768,7 +769,14 @@
           class="inline-flex min-h-9 items-center justify-center rounded-lg border border-brand-300 bg-brand-50 px-3 text-[10px] font-bold text-brand-800 hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-45"
           disabled={!canAddText}
           onclick={addTextOverlay}
-        >Add another text overlay</button>
+        >Add text overlay</button>
+        {#if selectedOverlay?.overlay.type === 'text'}
+          <button
+            type="button"
+            class="inline-flex min-h-9 items-center justify-center rounded-lg border border-line bg-surface px-3 text-[10px] font-semibold text-ink hover:border-brand-300"
+            onclick={applySelectedTextChanges}
+          >Update selected text overlay</button>
+        {/if}
         <p class="m-0 text-[9px] leading-[1.5] text-muted">Uses Helvetica. Standard fonts support a limited Latin character set; unsupported characters are rejected on export.</p>
       {:else}
         <label class="grid gap-1 text-[10px] font-semibold text-muted">
