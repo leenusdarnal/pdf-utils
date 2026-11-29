@@ -45,7 +45,7 @@ async function setTheme(page: Page, theme: 'light' | 'dark') {
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 }
 
-test('passes axe-core on the homepage and every in-place tool in both themes', async ({ page }) => {
+test('axe scans all PDF tools in light and dark themes', async ({ page }) => {
   test.setTimeout(180_000);
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
