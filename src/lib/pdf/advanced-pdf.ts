@@ -209,6 +209,11 @@ export async function resizePdfPages(
   return document.save();
 }
 
+export async function readPdfPageCount(bytes: Uint8Array): Promise<number> {
+  const document = await loadPdf(bytes);
+  return document.getPageCount();
+}
+
 export async function readPdfMetadata(bytes: Uint8Array): Promise<PdfMetadata> {
   const document = await loadPdf(bytes);
   return {
@@ -218,7 +223,7 @@ export async function readPdfMetadata(bytes: Uint8Array): Promise<PdfMetadata> {
     keywords: document.getKeywords() ?? '',
     creator: document.getCreator() ?? '',
     producer: document.getProducer() ?? '',
-    language: document.getLanguage() ?? ''
+    language: (document.catalog.get(PDFName.of('Lang')) as unknown as { decodeText?: () => string } | undefined)?.decodeText?.() ?? ''
   };
 }
 
