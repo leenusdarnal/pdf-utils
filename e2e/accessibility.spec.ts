@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import axe from 'axe-core';
 
-const AXE_CORE_URL = 'https://cdn.jsdelivr.net/npm/axe-core@4.14.1/axe.min.js';
 const TOOL_BUTTONS = '#tools button[aria-label$="Open tool"]';
 
 type AxeResult = {
@@ -15,7 +15,7 @@ type AxeApi = {
 };
 
 async function injectAxe(page: Page) {
-  await page.addScriptTag({ url: AXE_CORE_URL });
+  await page.addScriptTag({ content: axe.source });
 }
 
 async function auditCurrentScreen(page: Page, screen: string) {
@@ -100,7 +100,12 @@ test('axe scans all PDF tools in light and dark themes', async ({ page }) => {
   const fileChooser = await fileChooserPromise;
   expect(fileChooser.isMultiple()).toBe(false);
 
+});
+
+
+test('axe scans the unlock PDF page in light and dark themes', async ({ page }) => {
   await page.goto('/unlock-pdf');
+  await expect(page.locator('body')).toBeVisible();
   await injectAxe(page);
   await auditCurrentScreen(page, 'unlock-pdf-light');
   await page.evaluate(() => {
