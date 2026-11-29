@@ -165,7 +165,11 @@ test('homepage uses the shared SVG icon sprite for all tool cards', async ({ pag
 });
 
 function relativeLuminance(color: string): number {
-  const channels = color.match(/[\d.]+/g)?.slice(0, 3).map(Number) ?? [];
+  const channels =
+    color
+      .match(/[\d.]+/g)
+      ?.slice(0, 3)
+      .map(Number) ?? [];
   if (channels.length !== 3) {
     throw new Error(`Expected an RGB colour, received ${color}`);
   }
