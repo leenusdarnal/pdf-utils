@@ -3,11 +3,15 @@ import { expect, test, type Page } from '@playwright/test';
 const AXE_CORE_URL = 'https://cdn.jsdelivr.net/npm/axe-core@4.14.1/axe.min.js';
 const TOOL_BUTTONS = '#tools button[aria-label$="Open tool"]';
 
-type AxeViolationSummary = {
+type AxeResult = {
   id: string;
   impact: string | null;
   help: string;
-  targets: string[][];
+  nodes: Array<{ target: string[] }>;
+};
+
+type AxeApi = {
+  run: (context: Document) => Promise<{ violations: AxeResult[] }>;
 };
 
 async function injectAxe(page: Page) {
@@ -16,17 +20,7 @@ async function injectAxe(page: Page) {
 
 async function auditCurrentScreen(page: Page, screen: string) {
   const violations = await page.evaluate(async () => {
-    type AxeResult = {
-      id: string;
-      impact: string | null;
-      help: string;
-      nodes: Array<{ target: string[] }>;
-    };
-    const axe = (
-      window as Window & {
-        axe?: { run: (context: Document) => Promise<{ violations: AxeResult[] }> };
-      }
-    ).axe;
+    const axe = (window as Window & { axe?: AxeApi }).axe;
     if (!axe) throw new Error('axe-core did not load in the browser.');
 
     const result = await axe.run(document);
@@ -51,9 +45,7 @@ async function setTheme(page: Page, theme: 'light' | 'dark') {
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 }
 
-test('passes axe-core on the homepage and every in-place tool in both themes', async ({
-  page
-}) => {
+test('passes axe-core on the homepage and every in-place tool in both themes', async ({ page }) => {
   test.setTimeout(180_000);
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
