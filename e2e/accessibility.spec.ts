@@ -48,7 +48,10 @@ async function setTheme(page: Page, theme: 'light' | 'dark') {
   }
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
   await page.evaluate(
-    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      )
   );
 }
 
