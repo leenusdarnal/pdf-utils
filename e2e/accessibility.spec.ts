@@ -90,6 +90,30 @@ test('the app favicon resolves to a local SVG asset', async ({ page }) => {
   expect(await response.text()).toContain('viewBox="0 0 64 64"');
 });
 
+test('every tool card uses a local SVG sprite icon', async ({ page }) => {
+  await page.goto('/');
+  const cards = page.locator('#tools article');
+  await expect(cards).toHaveCount(17);
+
+  const firstIcon = cards.first().locator('svg use');
+  const firstHref = await firstIcon.getAttribute('href');
+  expect(firstHref).toMatch(/icons\.svg#icon-[a-z-]+$/);
+
+  const spriteUrl = new URL(firstHref!.split('#')[0], page.url()).toString();
+  const spriteResponse = await page.request.get(spriteUrl);
+  expect(spriteResponse.ok()).toBeTruthy();
+  const sprite = await spriteResponse.text();
+
+  for (let index = 0; index < (await cards.count()); index += 1) {
+    const icon = cards.nth(index).locator('svg use');
+    await expect(icon).toHaveAttribute('href', /icons\.svg#icon-[a-z-]+$/);
+    const href = await icon.getAttribute('href');
+    const symbolId = href?.split('#')[1];
+    expect(symbolId).toBeTruthy();
+    expect(sprite).toContain(`id="${symbolId}"`);
+  }
+});
+
 test('axe scans the homepage in light and dark themes', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
