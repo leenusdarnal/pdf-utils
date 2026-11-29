@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '#lib/components/Icon.svelte';
   import { onDestroy } from 'svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import {
@@ -259,15 +260,7 @@
           class="mb-3 grid size-[44px] place-items-center rounded-xl bg-brand-50 text-brand-600"
           aria-hidden="true"
         >
-          <svg class="size-6" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <Icon name="compress" className="size-6" />
         </span>
         <strong class="text-[13px] font-bold text-ink">Choose a PDF to compress</strong>
         <p class="mb-4 mt-1 max-w-[350px] text-[10px] leading-[1.6] text-muted">

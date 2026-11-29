@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '#lib/components/Icon.svelte';
   import { onDestroy } from 'svelte';
   import { resolve } from '$app/paths';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
@@ -249,21 +250,7 @@
           class="mb-3 grid size-[44px] place-items-center rounded-xl bg-brand-50 text-brand-600"
           aria-hidden="true"
         >
-          <svg class="size-6" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M5 4h14v16H5zM8 9h8M8 13h5M8 17h3"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            /><path
-              d="m15.5 13.5 1.5 1.5 3-3"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <Icon name="ocr" className="size-6" />
         </span>
         <strong class="text-[13px] font-bold text-ink">Choose a scanned PDF</strong>
         <p class="mb-4 mt-1 max-w-[360px] text-[10px] leading-[1.6] text-muted">

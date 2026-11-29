@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '#lib/components/Icon.svelte';
   import { onMount } from 'svelte';
   import ThumbnailSidebar from '#lib/components/ThumbnailSidebar.svelte';
   import PdfContinuousViewer from '#lib/components/PdfContinuousViewer.svelte';
@@ -1212,13 +1213,7 @@
           disabled={isLoading || targetPage <= 1}
           onclick={() => goToPage(targetPage - 1)}
         >
-          <svg
-            class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path d="m14.5 5-7 7 7 7" />
-          </svg>
+          <Icon name="chevron-left" className="size-4 shrink-0" />
         </button>
         <span
           class="flex min-w-[52px] items-center justify-center gap-1.5 text-[11px] text-[#7c8290]"
@@ -1235,13 +1230,7 @@
           disabled={isLoading || targetPage >= totalPages}
           onclick={() => goToPage(targetPage + 1)}
         >
-          <svg
-            class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path d="m9.5 5 7 7-7 7" />
-          </svg>
+          <Icon name="chevron-right" className="size-4 shrink-0" />
         </button>
       </div>
 
@@ -1258,13 +1247,7 @@
           disabled={isLoading || zoom <= 0.5}
           onclick={() => changeZoom(-0.25)}
         >
-          <svg
-            class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14" />
-          </svg>
+          <Icon name="minus" className="size-4 shrink-0" />
         </button>
         <span
           class="min-w-[43px] text-center text-[10px] text-[#6d7380] [font-variant-numeric:tabular-nums]"
@@ -1280,13 +1263,7 @@
           disabled={isLoading || zoom >= 3}
           onclick={() => changeZoom(0.25)}
         >
-          <svg
-            class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path d="M12 5v14M5 12h14" />
-          </svg>
+          <Icon name="plus" className="size-4 shrink-0" />
         </button>
         <button
           type="button"
@@ -1336,13 +1313,7 @@
       disabled={isExportingAnnotations}
       onclick={onClose}
     >
-      <svg
-        class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path d="m6 6 12 12M18 6 6 18" />
-      </svg>
+      <Icon name="x" className="size-4 shrink-0" />
       <span>Close</span>
     </button>
   </header>

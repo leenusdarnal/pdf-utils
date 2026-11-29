@@ -77,6 +77,19 @@ async function openToolWorkspace(page: Page, buttonName: string) {
   });
 }
 
+test('the app favicon resolves to a local SVG asset', async ({ page }) => {
+  await page.goto('/');
+  const favicon = page.locator('link[rel="icon"][type="image/svg+xml"]');
+  await expect(favicon).toHaveAttribute('href', /favicon\.svg$/);
+
+  const href = await favicon.getAttribute('href');
+  expect(href).toBeTruthy();
+  const response = await page.request.get(new URL(href!, page.url()).toString());
+  expect(response.ok()).toBeTruthy();
+  expect(response.headers()['content-type']).toContain('image/svg+xml');
+  expect(await response.text()).toContain('viewBox="0 0 64 64"');
+});
+
 test('axe scans the homepage in light and dark themes', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
