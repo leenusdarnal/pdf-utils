@@ -2,6 +2,7 @@
   import { resolve } from '$app/paths';
   import { onDestroy, onMount } from 'svelte';
   import {
+    ADVANCED_PDF_LIMITS,
     cropPdfPages,
     fillPdfForm,
     inspectPdfFormFields,
@@ -102,6 +103,9 @@
     clearResults();
     file = nextFile;
     try {
+      if (nextFile.size > ADVANCED_PDF_LIMITS.maxInputBytes) {
+        throw new Error('This PDF exceeds the 150 MB processing limit.');
+      }
       const bytes = new Uint8Array(await nextFile.arrayBuffer());
       pageCount = await readPdfPageCount(bytes);
       metadata = await readPdfMetadata(bytes);
@@ -136,6 +140,9 @@
     } else if (totalBytes > 500 * 1024 * 1024) {
       error = 'The combined batch selection must be 500 MB or smaller.';
       batchFiles = [];
+    } else if (batchFiles.some((item) => item.size > ADVANCED_PDF_LIMITS.maxInputBytes)) {
+      error = 'Each PDF in the batch must be 150 MB or smaller.';
+      batchFiles = [];
     }
   }
 
@@ -158,7 +165,8 @@
     clearResults();
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const selectedPages = pageNumbersFromInput(pageSelection);
+      const selectedPages =
+        mode === 'crop' || mode === 'resize' ? pageNumbersFromInput(pageSelection) : [];
       let output: Uint8Array;
       if (mode === 'crop') output = await cropPdfPages(bytes, cropMargins, selectedPages);
       else if (mode === 'resize') {
@@ -365,9 +373,104 @@
           </label>
         </div>
       </fieldset>
+      <div class="mb-5 grid gap-4 sm:grid-cols-2">
+        <label class="text-sm font-medium text-ink" for="batch-pages">
+          Pages (blank = all pages)
+          <input
+            id="batch-pages"
+            class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+            bind:value={pageSelection}
+            placeholder="1, 3-5"
+          />
+        </label>
+        <label class="text-sm font-medium text-ink" for="batch-size">
+          Output page size
+          <select
+            id="batch-size"
+            class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+            bind:value={pageSize}
+          >
+            <option value="a4">A4</option>
+            <option value="a3">A3</option>
+            <option value="letter">US Letter</option>
+            <option value="legal">US Legal</option>
+          </select>
+        </label>
+        <label class="text-sm font-medium text-ink" for="batch-orientation">
+          Orientation
+          <select
+            id="batch-orientation"
+            class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+            bind:value={orientation}
+          >
+            <option value="match">Match each source</option>
+            <option value="portrait">Portrait</option>
+            <option value="landscape">Landscape</option>
+          </select>
+        </label>
+        <label class="text-sm font-medium text-ink" for="batch-fit">
+          Content fitting
+          <select
+            id="batch-fit"
+            class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+            bind:value={fit}
+          >
+            <option value="contain">Contain (preserve proportions)</option>
+            <option value="stretch">Stretch (may distort)</option>
+          </select>
+        </label>
+      </div>
+      <fieldset class="mb-5 rounded-xl border border-line p-4">
+        <legend class="px-1 text-sm font-semibold text-ink">Crop margins (%)</legend>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <label class="text-xs font-medium text-muted" for="batch-crop-top">
+            Top
+            <input id="batch-crop-top" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" type="number" min="0" max="45" bind:value={cropMargins.top} />
+          </label>
+          <label class="text-xs font-medium text-muted" for="batch-crop-right">
+            Right
+            <input id="batch-crop-right" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" type="number" min="0" max="45" bind:value={cropMargins.right} />
+          </label>
+          <label class="text-xs font-medium text-muted" for="batch-crop-bottom">
+            Bottom
+            <input id="batch-crop-bottom" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" type="number" min="0" max="45" bind:value={cropMargins.bottom} />
+          </label>
+          <label class="text-xs font-medium text-muted" for="batch-crop-left">
+            Left
+            <input id="batch-crop-left" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" type="number" min="0" max="45" bind:value={cropMargins.left} />
+          </label>
+        </div>
+      </fieldset>
+      <fieldset class="mb-5 rounded-xl border border-line p-4">
+        <legend class="px-1 text-sm font-semibold text-ink">Metadata to apply to each file</legend>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="text-xs font-medium text-muted" for="batch-meta-title">Title
+            <input id="batch-meta-title" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.title} />
+          </label>
+          <label class="text-xs font-medium text-muted" for="batch-meta-author">Author
+            <input id="batch-meta-author" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.author} />
+          </label>
+          <label class="text-xs font-medium text-muted" for="batch-meta-subject">Subject
+            <input id="batch-meta-subject" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.subject} />
+          </label>
+          <label class="text-xs font-medium text-muted" for="batch-meta-keywords">Keywords
+            <input id="batch-meta-keywords" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.keywords} />
+          </label>
+          <label class="text-xs font-medium text-muted" for="batch-meta-creator">Creator
+            <input id="batch-meta-creator" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.creator} />
+          </label>
+          <label class="text-xs font-medium text-muted" for="batch-meta-producer">Producer
+            <input id="batch-meta-producer" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.producer} />
+          </label>
+          <label class="text-xs font-medium text-muted" for="batch-meta-language">Language tag
+            <input id="batch-meta-language" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.language} />
+          </label>
+        </div>
+      </fieldset>
       <p class="mb-3 text-xs text-muted">
         The same selected page range, dimensions, crop margins and metadata are applied to each
-        file. Form flattening is irreversible in the exported copy.
+        file. Each source PDF is opened, transformed and released one at a time. Form flattening is
+        irreversible in the exported copy.
       </p>
       {#if hasSavedWorkflow}
         <button
@@ -465,6 +568,15 @@
           Page content and annotations are scaled with the selected page boxes. Proportional fit
           preserves aspect ratio; stretch fills the target but may distort content.
         </p>
+        <label class="mb-4 block text-sm font-medium text-ink" for="resize-pages">
+          Pages (blank = all pages)
+          <input
+            id="resize-pages"
+            class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+            bind:value={pageSelection}
+            placeholder="1, 3-5"
+          />
+        </label>
         <div class="grid gap-4 sm:grid-cols-3">
           <label class="text-sm font-medium text-ink">
             Page size<select
