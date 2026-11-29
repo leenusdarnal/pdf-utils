@@ -27,7 +27,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit
 
       - name: Configure GitHub Pages
         id: pages

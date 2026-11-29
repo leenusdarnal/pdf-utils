@@ -28,7 +28,8 @@
     "@sveltejs/adapter-static": "4.0.1",
     "tailwindcss": "4.3.5",
     "@tailwindcss/vite": "4.3.5",
-    "@playwright/test": "1.65.1"
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.11"
   },
   "dependencies": {
     "pdfjs-dist": "6.5.438",
