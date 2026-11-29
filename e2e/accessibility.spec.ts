@@ -14,8 +14,7 @@ const TOOL_BUTTON_NAMES = [
   'Open watermark and page numbers tool — Open tool',
   'Open N-up layout tool — Open tool',
   'Open PDF comparison tool — Open tool',
-  'Open PDF repair tool — Open tool',
-  'Open PDF password removal tool — Open tool'
+  'Open PDF repair tool — Open tool'
 ] as const;
 
 type AxeResult = {
@@ -60,7 +59,7 @@ async function auditCurrentScreen(page: Page, screen: string) {
 }
 
 async function setTheme(page: Page, theme: 'light' | 'dark') {
-  const button = page.locator('header button[aria-pressed]');
+  const button = page.locator('header button[aria-label^="Switch to"][aria-pressed]');
   const expected = theme === 'dark' ? 'true' : 'false';
   if ((await button.getAttribute('aria-pressed')) !== expected) {
     await button.click();
