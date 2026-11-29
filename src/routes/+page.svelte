@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import Icon from '#lib/components/Icon.svelte';
   import type { Component } from 'svelte';
   import { onMount } from 'svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
@@ -193,19 +194,7 @@
         class="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-brand-700 text-white max-[480px]:size-[30px]"
         aria-hidden="true"
       >
-        <svg class="size-[21px]" viewBox="0 0 24 24" fill="none">
-          <path
-            d="M6.5 3.75h7l4 4v12.5H6.5z"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linejoin="round"
-          /><path
-            d="M13.5 3.75v4h4M8.75 13h6.5M8.75 16h4.5"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-          />
-        </svg>
+        <Icon name="brand-file" className="size-[21px]" />
       </span>
       <span>pdf<span class="font-medium text-muted">utils</span></span>
     </a>
@@ -229,37 +218,23 @@
       </nav>
     {/if}
     <div
-      class="ml-auto flex items-center gap-2 rounded-full border border-[#e2e5ea] bg-white px-[13px] py-[9px] text-[11px] font-semibold text-[#626977] max-[760px]:px-[10px] max-[760px]:py-2 max-[760px]:text-[0px] max-[480px]:hidden"
+      class="ml-auto flex items-center gap-2 rounded-full border border-[#e2e5ea] bg-white px-[13px] py-[9px] text-[11px] font-semibold text-muted max-[760px]:px-[10px] max-[760px]:py-2 max-[760px]:text-[0px] max-[480px]:hidden"
     >
       <span class="size-1.5 rounded-full bg-success-500 max-[760px]:size-[7px]"></span> Files stay on
       your device
     </div>
     <button
       type="button"
-      class="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[#e2e5ea] bg-white text-[#535b69] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 max-[480px]:size-9"
+      class="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[#e2e5ea] bg-white text-ink transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 max-[480px]:size-9"
       aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
       aria-pressed={isDarkMode}
       title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
       onclick={toggleTheme}
     >
       {#if isDarkMode}
-        <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7" /><path
-            d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-          />
-        </svg>
+        <Icon name="sun" className="size-[18px]" />
       {:else}
-        <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.8 8.8 0 1 0 20.2 15.1Z"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linejoin="round"
-          />
-        </svg>
+        <Icon name="moon" className="size-[18px]" />
       {/if}
     </button>
   </header>
@@ -297,7 +272,10 @@
         </p>
 
         <div
-          class={`relative mx-auto mt-[34px] min-h-[244px] max-w-[590px] rounded-[14px] border border-dashed border-[#c9cbd7] bg-white/80 px-5 pb-[19px] pt-[27px] transition-colors focus-within:outline focus-within:outline-[3px] focus-within:outline-brand-200 focus-within:outline-offset-[3px] max-[760px]:min-h-[230px] max-[480px]:px-[14px] max-[480px]:pb-[17px] max-[480px]:pt-[23px] ${isDragging ? 'border-brand-700 bg-brand-50' : ''}`}
+          class={[
+            'relative mx-auto mt-[34px] min-h-[244px] max-w-[590px] rounded-[14px] border border-dashed border-[#c9cbd7] bg-white/80 px-5 pb-[19px] pt-[27px] transition-colors focus-within:outline focus-within:outline-[3px] focus-within:outline-brand-200 focus-within:outline-offset-[3px] max-[760px]:min-h-[230px] max-[480px]:px-[14px] max-[480px]:pb-[17px] max-[480px]:pt-[23px]',
+            isDragging && 'border-brand-700 bg-brand-50'
+          ]}
           role="region"
           aria-label="Choose a PDF to open"
           ondragover={(event) => {
@@ -327,21 +305,13 @@
             class="mx-auto mb-3 grid size-[43px] place-items-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600"
             aria-hidden="true"
           >
-            <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            <Icon name="upload" className="size-[22px]" />
           </div>
           {#if isValidating}
-            <div class="mb-1.5 text-[15px] font-bold text-[#30333c]">Checking your PDF…</div>
+            <div class="mb-1.5 text-[15px] font-bold text-ink">Checking your PDF…</div>
             <div class="text-[12px] text-subtle">The file is checked locally on your device.</div>
           {:else}
-            <div class="mb-1.5 text-[15px] font-bold text-[#30333c]">Drop a PDF to get started</div>
+            <div class="mb-1.5 text-[15px] font-bold text-ink">Drop a PDF to get started</div>
             <div class="text-[12px] text-subtle">
               or <label
                 for="file-input"
@@ -360,7 +330,10 @@
             </p>
           {/if}
           <div class="mt-[27px] border-t border-[#eef0f3] pt-[15px] text-[10px] text-muted">
-            <span class="align-[-1px] text-[14px] text-[#6cba94]">⌑</span> Private by design
+            <span class="align-[-1px] text-success-600">
+              <Icon name="shield" className="inline size-3.5" />
+            </span>
+            Private by design
             <span class="mx-2">·</span> No account required
           </div>
         </div>
@@ -403,15 +376,7 @@
             <span
               class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-brand-100 text-brand-600"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M5 3.5h9l5 5v12H5zM14 3.5v5h5M8 13h8M8 16h6"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linejoin="round"
-                  stroke-linecap="round"
-                />
-              </svg>
+              <Icon name="view" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">View & read</h3>
@@ -429,16 +394,9 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eaf4ff] text-[#4f8fce]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eaf4ff] text-[#285f91]"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M4 5.5h6v6H4zM14 5.5h6v6h-6zM4 15.5h6v4H4zM14 15.5h6v4h-6z"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linejoin="round"
-                />
-              </svg>
+              <Icon name="organize" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Organize pages</h3>
@@ -458,18 +416,10 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91]"
               aria-hidden="true"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M8 7H4V3M4 7l5-5m7 15h4v4m0-4-5 5M5 12h14"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
+              <Icon name="merge" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Merge PDFs</h3>
@@ -493,18 +443,10 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#cc8052]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#944c2b]"
               aria-hidden="true"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M5 4v16M19 4v16M5 8h5m4 0h5M5 16h5m4 0h5M10 6l2 2-2 2m4 4-2 2 2 2"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
+              <Icon name="split" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Split PDF</h3>
@@ -528,16 +470,9 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff5e5] text-[#c18a36]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff5e5] text-[#85520e]"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="m4 17 9.8-9.8 3 3L7 20H4zM14.5 6.5l2-2a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2l-2 2"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linejoin="round"
-                />
-              </svg>
+              <Icon name="text" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Annotate</h3>
@@ -555,7 +490,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce] text-[10px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91] text-[10px] font-bold"
             >
               TXT
             </span>
@@ -581,17 +516,9 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50]"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M12 3.5v11m0 0 4-4m-4 4-4-4M5 15.5v3A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2v-3"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
+              <Icon name="file-image" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">PDF to images</h3>
@@ -615,18 +542,10 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91]"
               aria-hidden="true"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
+              <Icon name="image-stack" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Images to PDF</h3>
@@ -650,18 +569,10 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#c77c4f]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#8c4b2b]"
               aria-hidden="true"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M4 7h16M7 4v6m10-6v6M5 13h14v7H5zM8 16h8"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
+              <Icon name="watermark" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Compress PDF</h3>
@@ -685,18 +596,10 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50]"
               aria-hidden="true"
             >
-              <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M4 5h16v14H4zM8 9h.01M4 15l5-4 3 3 3-2 5 4"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
+              <Icon name="image-down" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Extract embedded images</h3>
@@ -720,7 +623,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91]"
             >
               TXT
             </span>
@@ -746,7 +649,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d] font-bold text-[11px]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50] font-bold text-[11px]"
             >
               OCR
             </span>
@@ -772,7 +675,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#c77c4f] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#8c4b2b] text-[11px] font-bold"
             >
               WM
             </span>
@@ -798,7 +701,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91] text-[11px] font-bold"
             >
               N-UP
             </span>
@@ -824,7 +727,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50] text-[11px] font-bold"
             >
               DIFF
             </span>
@@ -850,7 +753,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#c77c4f] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#8c4b2b] text-[11px] font-bold"
             >
               FIX
             </span>
@@ -876,7 +779,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50] text-[11px] font-bold"
             >
               UNLOCK
             </span>
@@ -905,22 +808,7 @@
           class="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#e4e1fa] text-brand-600"
           aria-hidden="true"
         >
-          <svg class="size-[21px]" viewBox="0 0 24 24" fill="none">
-            <rect
-              x="4"
-              y="10"
-              width="16"
-              height="11"
-              rx="2"
-              stroke="currentColor"
-              stroke-width="1.6"
-            /><path
-              d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-            />
-          </svg>
+          <Icon name="shield" className="size-[21px]" />
         </div>
         <div class="min-w-0">
           <h2 class="mb-1 font-display text-[14px] font-bold">Private by default</h2>

@@ -90,7 +90,7 @@ test('exposes accessible names for upload controls and tool actions', async ({ p
   await visitHome(page);
 
   await expect(page.getByLabel('Choose a file to open')).toHaveCount(1);
-  await expect(page.getByLabel('Choose a PDF to organize')).toHaveCount(1);
+  await expect(page.getByLabel('Choose a PDF to organize', { exact: true })).toHaveCount(1);
 
   const mergeButton = page.getByRole('button', { name: 'Open merge tool' });
   const compareButton = page.getByRole('button', { name: 'Open PDF comparison tool' });
@@ -143,4 +143,85 @@ test('keeps muted and brand text above WCAG AA contrast in both themes', async (
   contrast = await readContrast();
   expect(contrast.muted).toBeGreaterThanOrEqual(4.5);
   expect(contrast.brand).toBeGreaterThanOrEqual(4.5);
+});
+
+test('homepage uses the shared SVG icon sprite for all tool cards', async ({ page }) => {
+  await page.goto('/');
+  const icons = page.locator('#tools article svg use');
+  const iconCount = await icons.count();
+  expect(iconCount).toBeGreaterThanOrEqual(9);
+  const references = await icons.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute('href'))
+  );
+  expect(references.every((href) => href?.includes('/icons.svg#icon-'))).toBe(true);
+  const sprite = await page.request.get('/icons.svg');
+  expect(sprite.ok()).toBe(true);
+  const markup = await sprite.text();
+  for (const reference of references) {
+    const id = reference?.split('#').at(-1);
+    expect(id && markup.includes(`id="${id}"`)).toBe(true);
+  }
+  await expect(page.locator('#tools article svg[aria-hidden="true"]')).toHaveCount(iconCount);
+});
+
+function relativeLuminance(color: string): number {
+  const channels =
+    color
+      .match(/[\d.]+/g)
+      ?.slice(0, 3)
+      .map(Number) ?? [];
+  if (channels.length !== 3) {
+    throw new Error(`Expected an RGB colour, received ${color}`);
+  }
+
+  const [red, green, blue] = channels.map((channel) => {
+    const normalized = channel / 255;
+    return normalized <= 0.04045 ? normalized / 12.92 : Math.pow((normalized + 0.055) / 1.055, 2.4);
+  });
+
+  return red * 0.2126 + green * 0.7152 + blue * 0.0722;
+}
+
+function contrastRatio(foreground: string, background: string): number {
+  const values = [relativeLuminance(foreground), relativeLuminance(background)].sort(
+    (first, second) => second - first
+  );
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
+test('tool icon and category chip colours meet WCAG contrast thresholds', async ({ page }) => {
+  await visitHome(page);
+
+  const measure = async () => {
+    const badges = await page
+      .locator('#tools article span[class*="size-[42px]"]')
+      .evaluateAll((elements) =>
+        elements.map((element) => {
+          const style = getComputedStyle(element);
+          return {
+            label: element.textContent?.trim() ?? '',
+            foreground: style.color,
+            background: style.backgroundColor
+          };
+        })
+      );
+
+    return badges.map((badge) => ({
+      label: badge.label,
+      contrast: contrastRatio(badge.foreground, badge.background)
+    }));
+  };
+
+  const assertContrast = async () => {
+    const results = await measure();
+    for (const result of results) {
+      expect(result.contrast).toBeGreaterThanOrEqual(result.label ? 4.5 : 3);
+    }
+  };
+
+  await assertContrast();
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  const themeButton = page.locator('header button[aria-pressed]');
+  await expect(themeButton).toHaveAttribute('aria-pressed', 'true');
+  await assertContrast();
 });

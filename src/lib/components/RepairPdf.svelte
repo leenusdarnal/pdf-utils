@@ -169,7 +169,7 @@
   </header>
 
   <div class="space-y-5 p-6 max-[600px]:p-4">
-    <div class="rounded-xl border border-dashed border-brand-300 bg-brand-50/50 p-5 text-center">
+    <div class="rounded-xl border border-dashed border-brand-300 bg-surface-muted p-5 text-center">
       <input
         bind:this={fileInput}
         id="repair-pdf-input"

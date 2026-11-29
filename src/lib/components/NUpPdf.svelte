@@ -237,7 +237,7 @@
         />
         <button
           type="button"
-          class="flex min-h-[106px] w-full flex-col items-center justify-center rounded-xl border border-dashed border-brand-300 bg-brand-50/70 px-4 py-5 text-center transition-colors hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
+          class="flex min-h-[106px] w-full flex-col items-center justify-center rounded-xl border border-dashed border-brand-300 bg-surface-muted px-4 py-5 text-center transition-colors hover:border-brand-400 hover:bg-surface focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
           onclick={() => fileInput?.click()}
           ondragover={(event) => event.preventDefault()}
           ondrop={handleDrop}
