@@ -305,7 +305,7 @@
             class="mx-auto mb-3 grid size-[43px] place-items-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600"
             aria-hidden="true"
           >
-            <Icon name="images" className="size-[22px]" />
+            <Icon name="upload" className="size-[22px]" />
           </div>
           {#if isValidating}
             <div class="mb-1.5 text-[15px] font-bold text-ink">Checking your PDF…</div>
@@ -394,7 +394,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eaf4ff] text-[#4f8fce]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eaf4ff] text-[#285f91]"
             >
               <Icon name="organize" className="size-[22px]" />
             </span>
@@ -416,7 +416,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91]"
               aria-hidden="true"
             >
               <Icon name="merge" className="size-[22px]" />
@@ -470,7 +470,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff5e5] text-[#c18a36]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff5e5] text-[#85520e]"
             >
               <Icon name="text" className="size-[22px]" />
             </span>
@@ -490,7 +490,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce] text-[10px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91] text-[10px] font-bold"
             >
               TXT
             </span>
@@ -516,9 +516,9 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50]"
             >
-              <Icon name="images" className="size-[22px]" />
+              <Icon name="file-image" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">PDF to images</h3>
@@ -542,10 +542,10 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91]"
               aria-hidden="true"
             >
-              <Icon name="extract" className="size-[22px]" />
+              <Icon name="image-stack" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Images to PDF</h3>
@@ -569,7 +569,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#c77c4f]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#8c4b2b]"
               aria-hidden="true"
             >
               <Icon name="watermark" className="size-[22px]" />
@@ -596,10 +596,10 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50]"
               aria-hidden="true"
             >
-              <Icon name="images" className="size-[22px]" />
+              <Icon name="image-down" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Extract embedded images</h3>
@@ -623,7 +623,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91]"
             >
               TXT
             </span>
@@ -649,7 +649,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d] font-bold text-[11px]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50] font-bold text-[11px]"
             >
               OCR
             </span>
@@ -675,7 +675,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#c77c4f] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#8c4b2b] text-[11px] font-bold"
             >
               WM
             </span>
@@ -701,7 +701,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91] text-[11px] font-bold"
             >
               N-UP
             </span>
@@ -727,7 +727,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50] text-[11px] font-bold"
             >
               DIFF
             </span>
@@ -753,7 +753,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#c77c4f] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#8c4b2b] text-[11px] font-bold"
             >
               FIX
             </span>
@@ -779,7 +779,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50] text-[11px] font-bold"
             >
               UNLOCK
             </span>

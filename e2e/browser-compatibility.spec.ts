@@ -163,3 +163,50 @@ test('homepage uses the shared SVG icon sprite for all tool cards', async ({ pag
   }
   await expect(page.locator('#tools article svg[aria-hidden="true"]')).toHaveCount(iconCount);
 });
+
+test('tool icon and category chip colours meet WCAG contrast thresholds', async ({ page }) => {
+  await visitHome(page);
+
+  const measure = () =>
+    page.locator('#tools article span[class*="size-[42px]"]').evaluateAll((elements) =>
+      elements.map((element) => {
+        const style = getComputedStyle(element);
+        const channels = (value: string) =>
+          value.match(/[\d.]+/g)?.slice(0, 3).map(Number) ?? [];
+        const linear = (value: number) => {
+          const normalized = value / 255;
+          return normalized <= 0.04045
+            ? normalized / 12.92
+            : Math.pow((normalized + 0.055) / 1.055, 2.4);
+        };
+        const luminance = (value: string) => {
+          const [red, green, blue] = channels(value).map(linear);
+          return red * 0.2126 + green * 0.7152 + blue * 0.0722;
+        };
+        const foreground = luminance(style.color);
+        const background = luminance(style.backgroundColor);
+        const lighter = Math.max(foreground, background);
+        const darker = Math.min(foreground, background);
+        return {
+          label: element.textContent?.trim() ?? '',
+          contrast: (lighter + 0.05) / (darker + 0.05)
+        };
+      })
+    );
+
+  let results = await measure();
+  for (const result of results) {
+    expect(result.contrast, result.label || 'decorative icon').toBeGreaterThanOrEqual(
+      result.label ? 4.5 : 3
+    );
+  }
+
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await expect(page.locator('header button[aria-pressed]')).toHaveAttribute('aria-pressed', 'true');
+  results = await measure();
+  for (const result of results) {
+    expect(result.contrast, result.label || 'decorative icon').toBeGreaterThanOrEqual(
+      result.label ? 4.5 : 3
+    );
+  }
+});
