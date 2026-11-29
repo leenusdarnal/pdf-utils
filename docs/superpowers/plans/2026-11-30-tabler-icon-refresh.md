@@ -1,10 +1,13 @@
 # Tabler-Style Icon Refresh Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (\`- [ ]\`) syntax for tracking.
+> **For agentic workers:** Use superpowers:executing-plans to implement this plan task-by-task.
+> Steps use checkbox syntax (- [ ]) for tracking.
 
 **Goal:** Give every PDF Utils homepage tool card a clear, consistent local SVG icon.
 
-**Architecture:** Keep the existing Svelte icon component and local SVG sprite. Replace generic shapes with a curated Tabler-style 24px outline set, add semantic icons for previously text-only cards, and verify all references in Playwright.
+**Architecture:** Keep the existing Svelte icon component and local SVG sprite. Replace generic shapes
+with a curated Tabler-style 24px outline set, add semantic icons for previously text-only cards, and
+verify all references in Playwright.
 
 **Tech Stack:** SvelteKit, TypeScript, static SVG sprite, Playwright, Vitest.
 
@@ -33,7 +36,8 @@
 
 **Interfaces:**
 - Consumes: Existing Icon API with name and className props.
-- Produces: New semantic compare, repair, unlock, and pdf-text icon names; all symbol IDs remain icon-<name>.
+- Produces: Semantic compare, repair, unlock, and pdf-text icon names; symbol IDs remain
+  icon-<name>.
 
 - [ ] Update icon sprite paths to the consistent outline family and add missing symbols.
 - [ ] Synchronize the IconName union with the sprite IDs.
@@ -49,7 +53,7 @@
 - Consumes: Task 1 icon names and existing shared component.
 - Produces: All 17 homepage tool cards use local SVG icons; no text abbreviation badges remain.
 
-- [ ] Add a Playwright regression that checks every card's local sprite URL and referenced symbol.
+- [ ] Add a Playwright regression that checks each card's local sprite URL and referenced symbol.
 - [ ] Replace text badges and mismatched icon assignments with the appropriate semantic icon.
 - [ ] Run the browser regression in the normal CI workflow.
 
@@ -58,5 +62,6 @@
 **Files:**
 - Modify: PROJECT_PLAN.md
 
-- [ ] Run Prettier, Svelte/type checks, unit tests, Playwright, production build, and GitHub Pages base-path build in CI.
+- [ ] Run Prettier, Svelte/type checks, unit tests, Playwright, production build, and GitHub Pages
+  base-path build in CI.
 - [ ] Update FND-04 with the semantic icon coverage and verification result.
