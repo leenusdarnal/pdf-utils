@@ -660,12 +660,17 @@
                 style={draft.overlay.type === 'text'
                   ? 'left:' + draft.overlay.xPercent + '%;bottom:' + draft.overlay.yPercent + '%;font-size:' + (draft.overlay.fontSize * previewScale) + 'px;line-height:1.2;color:' + draft.overlay.color + ';white-space:pre-wrap;'
                   : 'left:' + draft.overlay.xPercent + '%;bottom:' + draft.overlay.yPercent + '%;width:' + draft.overlay.widthPercent + '%;'}
-                role="group"
+                role="button"
                 tabindex="0"
                 aria-label={getOverlayTitle(draft) + ' ' + (index + 1) + ', page ' + draft.overlay.pageNumber + '. Use arrow keys to move.'}
+                aria-pressed={draft.id === selectedOverlayId}
                 onclick={() => selectOverlay(draft.id)}
                 onkeydown={(event) => handleOverlayKeydown(event, draft.id)}
-                onpointerdown={(event) => startPointerGesture(event, draft.id, 'move')}
+                onpointerdown={(event) => {
+                  const target = event.target;
+                  const resize = target instanceof Element && Boolean(target.closest('[data-overlay-resize]'));
+                  startPointerGesture(event, draft.id, resize ? 'resize' : 'move');
+                }}
                 onpointermove={handlePointerMove}
                 onpointerup={handlePointerEnd}
                 onpointercancel={handlePointerEnd}
@@ -680,19 +685,11 @@
                     class="pointer-events-none block h-auto w-full object-contain"
                   />
                   {#if draft.id === selectedOverlayId}
-                    <button
-                      type="button"
-                      class="absolute -bottom-2 -right-2 size-5 touch-none rounded-full border-2 border-white bg-brand-700 shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-300"
-                      aria-label="Resize selected image overlay"
-                      title="Drag to resize"
-                      onpointerdown={(event) => {
-                        event.stopPropagation();
-                        startPointerGesture(event, draft.id, 'resize');
-                      }}
-                      onpointermove={handlePointerMove}
-                      onpointerup={handlePointerEnd}
-                      onpointercancel={handlePointerEnd}
-                    ></button>
+                    <span
+                      data-overlay-resize="true"
+                      aria-hidden="true"
+                      class="absolute -bottom-2 -right-2 size-5 cursor-nwse-resize touch-none rounded-full border-2 border-white bg-brand-700 shadow"
+                    ></span>
                   {/if}
                 {/if}
               </div>
