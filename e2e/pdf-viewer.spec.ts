@@ -437,9 +437,12 @@ test('renders a 120-page PDF on demand and releases off-screen canvases', async 
         .locator(`[data-pdf-continuous-page="${previousPageNumber}"]`)
         .locator('canvas');
       await expect
-        .poll(() => previousCanvas.evaluate((canvas) => (canvas as HTMLCanvasElement).style.width), {
-          timeout: 15_000
-        })
+        .poll(
+          () => previousCanvas.evaluate((canvas) => (canvas as HTMLCanvasElement).style.width),
+          {
+            timeout: 15_000
+          }
+        )
         .toBe('0px');
     }
 
