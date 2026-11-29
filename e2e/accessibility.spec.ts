@@ -97,7 +97,7 @@ test('every tool card uses a local SVG sprite icon', async ({ page }) => {
 
   const firstIcon = cards.first().locator('svg use');
   const firstHref = await firstIcon.getAttribute('href');
-  expect(firstHref).toMatch(/icons\\.svg(?:\\?v=\\d+)?#icon-[a-z-]+$/);
+  expect(firstHref).toMatch(/icons\.svg(?:\?v=\d+)?#icon-[a-z-]+$/);
 
   const spriteUrl = new URL(firstHref!.split('#')[0], page.url()).toString();
   const spriteResponse = await page.request.get(spriteUrl);
@@ -106,7 +106,7 @@ test('every tool card uses a local SVG sprite icon', async ({ page }) => {
 
   for (let index = 0; index < (await cards.count()); index += 1) {
     const icon = cards.nth(index).locator('svg use');
-    await expect(icon).toHaveAttribute('href', /icons\\.svg(?:\\?v=\\d+)?#icon-[a-z-]+$/);
+    await expect(icon).toHaveAttribute('href', /icons\.svg(?:\?v=\d+)?#icon-[a-z-]+$/);
     const href = await icon.getAttribute('href');
     const symbolId = href?.split('#')[1];
     expect(symbolId).toBeTruthy();
