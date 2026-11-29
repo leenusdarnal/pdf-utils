@@ -312,7 +312,8 @@
             class="sr-only"
             type="file"
             accept="application/pdf,.pdf"
-            onchange={handlePick} aria-label="Choose a file to open"
+            onchange={handlePick}
+Choose a file to open
           />
           <input
             class="sr-only"

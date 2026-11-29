@@ -279,7 +279,8 @@
           class="sr-only"
           type="file"
           accept="application/pdf,.pdf"
-          onchange={handlePick} aria-label="Select a PDF file"
+          onchange={handlePick}
+Select a PDF file
         />
         <button
           type="button"
@@ -330,7 +331,8 @@
           class="sr-only"
           type="file"
           accept="application/pdf,.pdf"
-          onchange={handlePick} aria-label="Select a PDF file"
+          onchange={handlePick}
+Select a PDF file
         />
 
         <div

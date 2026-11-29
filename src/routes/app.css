@@ -195,7 +195,6 @@ html[data-theme='dark'] ::selection {
   outline-offset: 3px;
 }
 
-
 /* Bring legacy muted text into the accessible semantic palette. */
 :where(
   [class*='text-[#878d99]'],
