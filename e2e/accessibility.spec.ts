@@ -120,8 +120,10 @@ test('organize pages opens a single-file chooser', async ({ page }) => {
 test('axe scans the unlock PDF page in light and dark themes', async ({ page }) => {
   await page.goto('/unlock-pdf');
   await expect(page.locator('body')).toBeVisible();
-  await setTheme(page, 'light');
   await auditCurrentScreen(page, 'unlock-pdf-light');
-  await setTheme(page, 'dark');
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'dark';
+  });
+  await page.waitForTimeout(250);
   await auditCurrentScreen(page, 'unlock-pdf-dark');
 });
