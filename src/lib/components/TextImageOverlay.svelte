@@ -975,7 +975,7 @@
         <button
           type="button"
           class={overlayType === 'text'
-            ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800'
+            ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-700'
             : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'}
           aria-pressed={overlayType === 'text'}
           onclick={() => (overlayType = 'text')}
@@ -985,7 +985,7 @@
         <button
           type="button"
           class={overlayType === 'image'
-            ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800'
+            ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-700'
             : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'}
           aria-pressed={overlayType === 'image'}
           onclick={() => (overlayType = 'image')}
@@ -995,7 +995,7 @@
         <button
           type="button"
           class={overlayType === 'signature'
-            ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800'
+            ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-700'
             : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'}
           aria-pressed={overlayType === 'signature'}
           onclick={() => (overlayType = 'signature')}
@@ -1005,7 +1005,7 @@
         <button
           type="button"
           class={overlayType === 'stamp'
-            ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-800'
+            ? 'min-h-9 rounded-lg border border-brand-500 bg-brand-50 px-2 text-[10px] font-semibold text-brand-700'
             : 'min-h-9 rounded-lg border border-line bg-surface px-2 text-[10px] font-semibold text-muted'}
           aria-pressed={overlayType === 'stamp'}
           onclick={() => (overlayType = 'stamp')}
