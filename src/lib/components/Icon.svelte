@@ -59,6 +59,6 @@
   stroke-linejoin="round"
 >
   <g transform={iconsWithoutScale.has(name) ? undefined : 'translate(2 2) scale(0.83)'}>
-    <use href={`${basePath}/icons.svg#icon-${name}`} />
+    <use href={`${basePath}/icons.svg?v=2#icon-${name}`} />
   </g>
 </svg>
