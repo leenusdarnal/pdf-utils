@@ -157,6 +157,7 @@ test('moves overlays with the pointer and arrow keys and resizes images proporti
 
   const overlay = page.getByRole('button', { name: /Image overlay 1/ });
   await expect(overlay).toBeVisible();
+  await overlay.scrollIntoViewIfNeeded();
   const initialX = Number(await page.getByLabel('X from left (%)').inputValue());
   const initialBox = await overlay.boundingBox();
   if (!initialBox) throw new Error('The image overlay is not positioned in the preview.');
