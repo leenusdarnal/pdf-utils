@@ -140,9 +140,14 @@ for (const buttonName of TOOL_BUTTON_NAMES) {
 test('axe scans the advanced PDF workspace in light and dark themes', async ({ page }) => {
   await page.goto('/advanced');
   await expect(page.getByRole('heading', { name: 'Advanced PDF workspace' })).toBeVisible();
-  await setTheme(page, 'light');
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'light';
+  });
   await auditCurrentScreen(page, 'advanced-workspace-light');
-  await setTheme(page, 'dark');
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'dark';
+  });
+  await page.waitForTimeout(250);
   await auditCurrentScreen(page, 'advanced-workspace-dark');
 });
 
