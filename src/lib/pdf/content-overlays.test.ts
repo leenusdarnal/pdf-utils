@@ -9,11 +9,9 @@ import {
 } from './content-overlays';
 
 const ONE_PIXEL_PNG = new Uint8Array([
-  137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82,
-  0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0, 144, 119, 83, 222,
-  0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 248, 207, 192, 0, 0,
-  3, 1, 1, 0, 201, 254, 146, 239, 0, 0, 0, 0, 73, 69, 78, 68,
-  174, 66, 96, 130
+  137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0,
+  0, 144, 119, 83, 222, 0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 248, 207, 192, 0, 0, 3, 1, 1, 0,
+  201, 254, 146, 239, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130
 ]);
 
 async function createSourcePdf(rotation: number | boolean = false, pageCount = 1): Promise<Blob> {
@@ -118,12 +116,14 @@ describe('addPdfContentOverlays', () => {
     'keeps text upright and positioned on a %i-degree rotated crop box',
     async (rotation) => {
       const source = await createSourcePdf(rotation);
-      const output = await addPdfContentOverlays(source, [{
-        ...textOverlay,
-        xPercent: 12,
-        yPercent: 18,
-        text: 'ROTATED OVERLAY SENTINEL'
-      }]);
+      const output = await addPdfContentOverlays(source, [
+        {
+          ...textOverlay,
+          xPercent: 12,
+          yPercent: 18,
+          text: 'ROTATED OVERLAY SENTINEL'
+        }
+      ]);
 
       const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
       const loadingTask = pdfjs.getDocument({ data: output.bytes.slice() });
@@ -161,11 +161,12 @@ describe('addPdfContentOverlays', () => {
 
         expect(
           Math.hypot(textItem.transform[4] - expected[0], textItem.transform[5] - expected[1]),
-          'Position mismatch: ' + JSON.stringify({
-            actual: [textItem.transform[4], textItem.transform[5]],
-            expected,
-            transform: textItem.transform
-          })
+          'Position mismatch: ' +
+            JSON.stringify({
+              actual: [textItem.transform[4], textItem.transform[5]],
+              expected,
+              transform: textItem.transform
+            })
         ).toBeLessThan(1.5);
 
         const displayRotation = (rotation * Math.PI) / 180;
@@ -192,34 +193,50 @@ describe('addPdfContentOverlays', () => {
   it('rejects text or images that extend beyond the visible crop box', async () => {
     const source = await createSourcePdf();
 
-    await expect(addPdfContentOverlays(source, [{
-      ...textOverlay,
-      xPercent: 99,
-      yPercent: 95,
-      text: 'Text outside page',
-      fontSize: 48
-    }])).rejects.toThrow('extends beyond the visible page');
+    await expect(
+      addPdfContentOverlays(source, [
+        {
+          ...textOverlay,
+          xPercent: 99,
+          yPercent: 95,
+          text: 'Text outside page',
+          fontSize: 48
+        }
+      ])
+    ).rejects.toThrow('extends beyond the visible page');
 
-    await expect(addPdfContentOverlays(source, [{
-      ...imageOverlay,
-      xPercent: 85,
-      widthPercent: 30
-    }])).rejects.toThrow('extends beyond the visible page');
+    await expect(
+      addPdfContentOverlays(source, [
+        {
+          ...imageOverlay,
+          xPercent: 85,
+          widthPercent: 30
+        }
+      ])
+    ).rejects.toThrow('extends beyond the visible page');
   });
 
   it('rejects invalid image size and invalid page selections', async () => {
     const source = await createSourcePdf();
 
-    await expect(addPdfContentOverlays(source, [{
-      ...imageOverlay,
-      imageBytes: new Uint8Array(MAX_CONTENT_OVERLAY_IMAGE_BYTES + 1)
-    }])).rejects.toThrow('25 MB limit');
+    await expect(
+      addPdfContentOverlays(source, [
+        {
+          ...imageOverlay,
+          imageBytes: new Uint8Array(MAX_CONTENT_OVERLAY_IMAGE_BYTES + 1)
+        }
+      ])
+    ).rejects.toThrow('25 MB limit');
 
-    await expect(addPdfContentOverlays(source, [{
-      ...textOverlay,
-      pageNumber: 2,
-      text: 'Out of range'
-    }])).rejects.toThrow('outside the document.');
+    await expect(
+      addPdfContentOverlays(source, [
+        {
+          ...textOverlay,
+          pageNumber: 2,
+          text: 'Out of range'
+        }
+      ])
+    ).rejects.toThrow('outside the document.');
   });
 
   it('rejects empty overlay lists and excessive overlay counts', async () => {

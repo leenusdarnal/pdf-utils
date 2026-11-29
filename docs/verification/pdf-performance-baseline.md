@@ -23,13 +23,13 @@ Timing is environment-dependent. Compare runs on the same GitHub-hosted runner c
 
 Recorded from [GitHub Actions run 45932075817](https://github.com/leenusdarnal/pdf-utils/actions/runs/45932075817) on the `ubuntu-latest` Chromium job at a 1365 × 900 viewport:
 
-| Measurement | Result |
-| --- | ---: |
-| Fixture | 120 pages, 27,051 bytes |
-| Upload to first-page render | 1,096 ms |
-| Active canvases at first page | 2 |
-| Scroll to final-page render | 139 ms |
-| Active canvases at final page | 2 |
+| Measurement                   |                  Result |
+| ----------------------------- | ----------------------: |
+| Fixture                       | 120 pages, 27,051 bytes |
+| Upload to first-page render   |                1,096 ms |
+| Active canvases at first page |                       2 |
+| Scroll to final-page render   |                  139 ms |
+| Active canvases at final page |                       2 |
 
 This is the first recorded run, not a statistical performance guarantee. Use repeated runs on the same runner class to establish normal variance before setting tighter timing thresholds.
 

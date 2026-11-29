@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import PdfContinuousPage from '$lib/components/PdfContinuousPage.svelte';
-  import type { PdfDocument } from '$lib/pdf/pdfjs-client';
+  import PdfContinuousPage from '#lib/components/PdfContinuousPage.svelte';
+  import type { PdfDocument } from '#lib/pdf/pdfjs-client.ts';
 
   export let pdfDocument: PdfDocument;
   export let totalPages: number;

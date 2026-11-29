@@ -45,16 +45,26 @@ function createPdfBlob(bytes: Uint8Array): Blob {
 describe('resolveNUpGrid', () => {
   it('resolves 2-up and 6-up to useful rows and columns for each sheet orientation', () => {
     expect(resolveNUpGrid('2-up', 'auto')).toMatchObject({
-      rows: 1, columns: 2, orientation: 'landscape', pagesPerSheet: 2
+      rows: 1,
+      columns: 2,
+      orientation: 'landscape',
+      pagesPerSheet: 2
     });
     expect(resolveNUpGrid('2-up', 'portrait')).toMatchObject({
-      rows: 2, columns: 1, orientation: 'portrait', pagesPerSheet: 2
+      rows: 2,
+      columns: 1,
+      orientation: 'portrait',
+      pagesPerSheet: 2
     });
     expect(resolveNUpGrid('6-up', 'landscape')).toMatchObject({
-      rows: 2, columns: 3, pagesPerSheet: 6
+      rows: 2,
+      columns: 3,
+      pagesPerSheet: 6
     });
     expect(resolveNUpGrid('6-up', 'portrait')).toMatchObject({
-      rows: 3, columns: 2, pagesPerSheet: 6
+      rows: 3,
+      columns: 2,
+      pagesPerSheet: 6
     });
   });
 
@@ -63,7 +73,10 @@ describe('resolveNUpGrid', () => {
     expect(resolveNUpGrid('9-up', 'auto').pagesPerSheet).toBe(9);
     expect(resolveNUpGrid('16-up', 'auto').pagesPerSheet).toBe(16);
     expect(resolveNUpGrid('custom', 'auto', 2, 3)).toMatchObject({
-      rows: 2, columns: 3, orientation: 'landscape', pagesPerSheet: 6
+      rows: 2,
+      columns: 3,
+      orientation: 'landscape',
+      pagesPerSheet: 6
     });
     expect(() => resolveNUpGrid('custom', 'auto', 0, 3)).toThrow('A custom grid must contain');
     expect(() => resolveNUpGrid('custom', 'auto', 4, 5)).toThrow('A custom grid must contain');
@@ -87,10 +100,12 @@ describe('sheet and cell geometry', () => {
   });
 
   it('rejects margins and gutters that leave no printable area', () => {
-    expect(() => calculateNUpCells(100, 100, { rows: 2, columns: 2 }, 25, 20))
-      .toThrow('no room for the page grid');
-    expect(() => calculateNUpCells(600, 800, { rows: 2, columns: 2 }, 26, 2))
-      .toThrow('between 0 and 25 mm');
+    expect(() => calculateNUpCells(100, 100, { rows: 2, columns: 2 }, 25, 20)).toThrow(
+      'no room for the page grid'
+    );
+    expect(() => calculateNUpCells(600, 800, { rows: 2, columns: 2 }, 26, 2)).toThrow(
+      'between 0 and 25 mm'
+    );
   });
 });
 
@@ -170,14 +185,17 @@ describe('createNUpPdf', () => {
     thirdPage.drawText('N-UP SOURCE PAGE THREE', { x: 50, y: 700, size: 18, font });
 
     const source = createPdfBlob(await sourceDocument.save());
-    const result = await createNUpPdf(source, defaultOptions({
-      layout: '2-up',
-      orientation: 'landscape',
-      pageSize: 'a4',
-      marginMm: 10,
-      gutterMm: 4,
-      pageNumbers: [1, 2, 3]
-    }));
+    const result = await createNUpPdf(
+      source,
+      defaultOptions({
+        layout: '2-up',
+        orientation: 'landscape',
+        pageSize: 'a4',
+        marginMm: 10,
+        gutterMm: 4,
+        pageNumbers: [1, 2, 3]
+      })
+    );
 
     expect(result.sourcePages).toBe(3);
     expect(result.outputPages).toBe(2);
@@ -220,12 +238,15 @@ describe('createNUpPdf', () => {
 
   it('supports a final partially-filled sheet and a reversed page sequence', async () => {
     const source = createPdfBlob(await createSourcePdf(5));
-    const result = await createNUpPdf(source, defaultOptions({
-      layout: '2-up',
-      orientation: 'landscape',
-      pageNumbers: [1, 2, 3, 4, 5],
-      reverseOrder: true
-    }));
+    const result = await createNUpPdf(
+      source,
+      defaultOptions({
+        layout: '2-up',
+        orientation: 'landscape',
+        pageNumbers: [1, 2, 3, 4, 5],
+        reverseOrder: true
+      })
+    );
     const output = await PDFDocument.load(result.bytes);
 
     expect(result.outputPages).toBe(3);
@@ -253,10 +274,12 @@ describe('createNUpPdf', () => {
 
   it('rejects unsupported page selections and invalid spacing', async () => {
     const source = createPdfBlob(await createSourcePdf(2));
-    await expect(createNUpPdf(source, defaultOptions({ pageNumbers: [1, 3] })))
-      .rejects.toThrow('outside the document');
-    await expect(createNUpPdf(source, defaultOptions({ marginMm: 26 })))
-      .rejects.toThrow('between 0 and 25 mm');
+    await expect(createNUpPdf(source, defaultOptions({ pageNumbers: [1, 3] }))).rejects.toThrow(
+      'outside the document'
+    );
+    await expect(createNUpPdf(source, defaultOptions({ marginMm: 26 }))).rejects.toThrow(
+      'between 0 and 25 mm'
+    );
   });
 
   it('sanitizes output names', () => {

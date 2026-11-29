@@ -97,7 +97,9 @@ function getVisiblePage(document: PDFDocument, pageNumber: number) {
 
   const rotation = ((page.getRotation().angle % 360) + 360) % 360;
   if (![0, 90, 180, 270].includes(rotation)) {
-    throw new Error('This page uses an unsupported rotation. Use a 0°, 90°, 180°, or 270° page rotation.');
+    throw new Error(
+      'This page uses an unsupported rotation. Use a 0°, 90°, 180°, or 270° page rotation.'
+    );
   }
 
   const crop = page.getCropBox();
@@ -151,7 +153,10 @@ async function drawTextOverlay(
   document: PDFDocument,
   overlay: Extract<PdfContentOverlay, { type: 'text' }>
 ): Promise<void> {
-  const { page, crop, rotation, visibleWidth, visibleHeight } = getVisiblePage(document, overlay.pageNumber);
+  const { page, crop, rotation, visibleWidth, visibleHeight } = getVisiblePage(
+    document,
+    overlay.pageNumber
+  );
   const font = await document.embedFont(StandardFonts.Helvetica);
   const lines = getTextLines(overlay.text);
 
@@ -163,13 +168,17 @@ async function drawTextOverlay(
     );
   }
 
-  const widestLine = Math.max(...lines.map((line) => font.widthOfTextAtSize(line, overlay.fontSize)));
+  const widestLine = Math.max(
+    ...lines.map((line) => font.widthOfTextAtSize(line, overlay.fontSize))
+  );
   const blockHeight = overlay.fontSize * Math.max(1, lines.length) * 1.2;
   const xOffset = (overlay.xPercent / 100) * visibleWidth;
   const yOffset = (overlay.yPercent / 100) * visibleHeight;
 
   if (xOffset + widestLine > visibleWidth || yOffset + blockHeight > visibleHeight) {
-    throw new Error('The text overlay extends beyond the visible page. Move it or reduce the text size.');
+    throw new Error(
+      'The text overlay extends beyond the visible page. Move it or reduce the text size.'
+    );
   }
 
   const point = toPdfPoint(crop, rotation, overlay.xPercent, overlay.yPercent);
@@ -187,12 +196,16 @@ async function drawImageOverlay(
   document: PDFDocument,
   overlay: Extract<PdfContentOverlay, { type: 'image' }>
 ): Promise<void> {
-  const { page, crop, rotation, visibleWidth, visibleHeight } = getVisiblePage(document, overlay.pageNumber);
+  const { page, crop, rotation, visibleWidth, visibleHeight } = getVisiblePage(
+    document,
+    overlay.pageNumber
+  );
   let image;
   try {
-    image = overlay.imageType === 'png'
-      ? await document.embedPng(overlay.imageBytes)
-      : await document.embedJpg(overlay.imageBytes);
+    image =
+      overlay.imageType === 'png'
+        ? await document.embedPng(overlay.imageBytes)
+        : await document.embedJpg(overlay.imageBytes);
   } catch {
     throw new Error('The selected image could not be decoded. Choose a valid PNG or JPEG file.');
   }
@@ -203,7 +216,9 @@ async function drawImageOverlay(
   const yOffset = (overlay.yPercent / 100) * visibleHeight;
 
   if (xOffset + width > visibleWidth || yOffset + height > visibleHeight) {
-    throw new Error('The image overlay extends beyond the visible page. Move it or reduce its width.');
+    throw new Error(
+      'The image overlay extends beyond the visible page. Move it or reduce its width.'
+    );
   }
 
   const point = toPdfPoint(crop, rotation, overlay.xPercent, overlay.yPercent);

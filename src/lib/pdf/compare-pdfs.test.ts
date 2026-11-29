@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  calculatePixelDifferencePercent,
-  normalizeComparisonText
-} from './compare-pdfs';
+import { calculatePixelDifferencePercent, normalizeComparisonText } from './compare-pdfs';
 
 describe('normalizeComparisonText', () => {
   it('collapses layout whitespace while preserving punctuation and case', () => {
@@ -17,22 +14,13 @@ describe('normalizeComparisonText', () => {
 
 describe('calculatePixelDifferencePercent', () => {
   it('returns zero for identical rendered pages', () => {
-    const pixels = new Uint8ClampedArray([
-      255, 255, 255, 255,
-      0, 0, 0, 255
-    ]);
+    const pixels = new Uint8ClampedArray([255, 255, 255, 255, 0, 0, 0, 255]);
     expect(calculatePixelDifferencePercent(pixels, new Uint8ClampedArray(pixels))).toBe(0);
   });
 
   it('counts pixels that differ beyond the antialiasing threshold', () => {
-    const baseline = new Uint8ClampedArray([
-      255, 255, 255, 255,
-      0, 0, 0, 255
-    ]);
-    const updated = new Uint8ClampedArray([
-      255, 255, 255, 255,
-      200, 0, 0, 255
-    ]);
+    const baseline = new Uint8ClampedArray([255, 255, 255, 255, 0, 0, 0, 255]);
+    const updated = new Uint8ClampedArray([255, 255, 255, 255, 200, 0, 0, 255]);
     expect(calculatePixelDifferencePercent(baseline, updated)).toBe(50);
   });
 
@@ -44,7 +32,10 @@ describe('calculatePixelDifferencePercent', () => {
 
   it('rejects incompatible image data', () => {
     expect(() =>
-      calculatePixelDifferencePercent(new Uint8ClampedArray([0, 0, 0, 255]), new Uint8ClampedArray())
+      calculatePixelDifferencePercent(
+        new Uint8ClampedArray([0, 0, 0, 255]),
+        new Uint8ClampedArray()
+      )
     ).toThrow('incompatible pixel buffers');
   });
 });

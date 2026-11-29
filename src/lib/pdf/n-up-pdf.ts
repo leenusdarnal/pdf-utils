@@ -97,12 +97,17 @@ export function resolveNUpGrid(
       customColumns > 4 ||
       customRows * customColumns < 2
     ) {
-      throw new Error('A custom grid must contain between 2 and 16 cells, with 1–4 rows and columns.');
+      throw new Error(
+        'A custom grid must contain between 2 and 16 cells, with 1–4 rows and columns.'
+      );
     }
 
-    const resolvedOrientation = orientation === 'auto'
-      ? customColumns > customRows ? 'landscape' : 'portrait'
-      : orientation;
+    const resolvedOrientation =
+      orientation === 'auto'
+        ? customColumns > customRows
+          ? 'landscape'
+          : 'portrait'
+        : orientation;
     return {
       rows: customRows,
       columns: customColumns,
@@ -114,9 +119,12 @@ export function resolveNUpGrid(
   const isPreset = ['2-up', '4-up', '6-up', '9-up', '16-up'].includes(layout);
   if (!isPreset) throw new Error('Choose a supported N-up layout.');
 
-  const resolvedOrientation = orientation === 'auto'
-    ? layout === '2-up' || layout === '6-up' ? 'landscape' : 'portrait'
-    : orientation;
+  const resolvedOrientation =
+    orientation === 'auto'
+      ? layout === '2-up' || layout === '6-up'
+        ? 'landscape'
+        : 'portrait'
+      : orientation;
 
   let rows = 2;
   let columns = 2;
@@ -155,12 +163,7 @@ export function resolveNUpSheetSize(
   let [width, height] = dimensions;
   if (orientation === 'landscape' && width < height) [width, height] = [height, width];
   if (orientation === 'portrait' && width > height) [width, height] = [height, width];
-  if (
-    width > MAX_PAGE_SIDE_POINTS ||
-    height > MAX_PAGE_SIDE_POINTS ||
-    width <= 0 ||
-    height <= 0
-  ) {
+  if (width > MAX_PAGE_SIDE_POINTS || height > MAX_PAGE_SIDE_POINTS || width <= 0 || height <= 0) {
     throw new Error('The selected paper size is outside the supported range.');
   }
   return { width, height };
@@ -218,7 +221,9 @@ export function calculateNUpPlacement(
   cell: NUpCell
 ): NUpPlacement {
   if (
-    ![pageWidth, pageHeight, rotation, cell.x, cell.y, cell.width, cell.height].every(Number.isFinite) ||
+    ![pageWidth, pageHeight, rotation, cell.x, cell.y, cell.width, cell.height].every(
+      Number.isFinite
+    ) ||
     pageWidth <= 0 ||
     pageHeight <= 0 ||
     cell.width <= 0 ||
@@ -227,7 +232,7 @@ export function calculateNUpPlacement(
     throw new Error('A source page or layout cell has invalid dimensions.');
   }
 
-  const normalizedRotation = ((Math.round(rotation / 90) * 90) % 360 + 360) % 360;
+  const normalizedRotation = (((Math.round(rotation / 90) * 90) % 360) + 360) % 360;
   const swapsDimensions = normalizedRotation === 90 || normalizedRotation === 270;
   const visualWidth = swapsDimensions ? pageHeight : pageWidth;
   const visualHeight = swapsDimensions ? pageWidth : pageHeight;
@@ -408,7 +413,9 @@ export async function createNUpPdf(
         });
       } catch {
         throw new Error(
-          'Page ' + sourcePageNumber + ' could not be embedded. The document may contain unsupported page content.'
+          'Page ' +
+            sourcePageNumber +
+            ' could not be embedded. The document may contain unsupported page content.'
         );
       }
 

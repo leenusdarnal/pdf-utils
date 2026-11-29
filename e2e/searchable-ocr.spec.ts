@@ -41,7 +41,9 @@ test('opens the local searchable OCR workspace and explains its limits', async (
   await expect(page.getByRole('button', { name: 'Make searchable' })).toBeDisabled();
 });
 
-test('runs the self-hosted English OCR engine and downloads a searchable PDF copy', async ({ page }) => {
+test('runs the self-hosted English OCR engine and downloads a searchable PDF copy', async ({
+  page
+}) => {
   test.setTimeout(120_000);
 
   await page.goto('/', { waitUntil: 'networkidle' });

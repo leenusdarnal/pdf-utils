@@ -2,10 +2,8 @@ import { createHash } from 'node:crypto';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 
 const PASSWORD_PADDING = Buffer.from([
-  0x28, 0xbf, 0x4e, 0x5e, 0x4e, 0x75, 0x8a, 0x41,
-  0x64, 0x00, 0x4e, 0x56, 0xff, 0xfa, 0x01, 0x08,
-  0x2e, 0x2e, 0x00, 0xb6, 0xd0, 0x68, 0x3e, 0x80,
-  0x2f, 0x0c, 0xa9, 0xfe, 0x64, 0x53, 0x69, 0x7a
+  0x28, 0xbf, 0x4e, 0x5e, 0x4e, 0x75, 0x8a, 0x41, 0x64, 0x00, 0x4e, 0x56, 0xff, 0xfa, 0x01, 0x08,
+  0x2e, 0x2e, 0x00, 0xb6, 0xd0, 0x68, 0x3e, 0x80, 0x2f, 0x0c, 0xa9, 0xfe, 0x64, 0x53, 0x69, 0x7a
 ]);
 
 function md5(value: Buffer): Buffer {
@@ -74,11 +72,12 @@ function assemblePdf(objects: Buffer[], fileId: Buffer, encryptObjectNumber?: nu
   });
 
   const crossReferenceOffset = byteOffset;
-  const crossReference = [
-    `xref\n0 ${objects.length + 1}`,
-    '0000000000 65535 f ',
-    ...offsets.slice(1).map((offset) => `${String(offset).padStart(10, '0')} 00000 n `)
-  ].join('\n') + '\n';
+  const crossReference =
+    [
+      `xref\n0 ${objects.length + 1}`,
+      '0000000000 65535 f ',
+      ...offsets.slice(1).map((offset) => `${String(offset).padStart(10, '0')} 00000 n `)
+    ].join('\n') + '\n';
 
   let trailer = `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R`;
   if (encryptObjectNumber) trailer += ` /Encrypt ${encryptObjectNumber} 0 R`;
@@ -135,12 +134,9 @@ export function createPasswordProtectedPdf(): Buffer {
 
   const ownerKey = md5(padPassword(ownerPassword)).subarray(0, 5);
   const ownerEntry = rc4(ownerKey, padPassword(userPassword));
-  const fileKey = md5(Buffer.concat([
-    padPassword(userPassword),
-    ownerEntry,
-    permissions,
-    fileId
-  ])).subarray(0, 5);
+  const fileKey = md5(
+    Buffer.concat([padPassword(userPassword), ownerEntry, permissions, fileId])
+  ).subarray(0, 5);
   const userEntry = rc4(fileKey, PASSWORD_PADDING);
 
   const content = Buffer.from(
@@ -153,7 +149,7 @@ export function createPasswordProtectedPdf(): Buffer {
     Buffer.from('<< /Type /Pages /Kids [3 0 R] /Count 1 >>', 'ascii'),
     Buffer.from(
       '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] ' +
-      '/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+        '/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
       'ascii'
     ),
     Buffer.from('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', 'ascii'),
@@ -164,7 +160,7 @@ export function createPasswordProtectedPdf(): Buffer {
     ]),
     Buffer.from(
       `<< /Filter /Standard /V 1 /R 2 /Length 40 /O <${ownerEntry.toString('hex')}> ` +
-      `/U <${userEntry.toString('hex')}> /P -4 >>`,
+        `/U <${userEntry.toString('hex')}> /P -4 >>`,
       'ascii'
     )
   ];
@@ -175,9 +171,9 @@ export function createPasswordProtectedPdf(): Buffer {
 export function createTruncatedPdf(): Buffer {
   return Buffer.from(
     '%PDF-1.7\n' +
-    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n' +
-    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n' +
-    '%%EOF\n',
+      '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n' +
+      '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n' +
+      '%%EOF\n',
     'ascii'
   );
 }

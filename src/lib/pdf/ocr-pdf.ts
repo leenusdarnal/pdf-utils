@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, type PDFFont } from 'pdf-lib';
-import { createWorker } from 'tesseract.js';
+type OcrWorker = Awaited<ReturnType<(typeof import('tesseract.js'))['createWorker']>>;
 import { createPdfDocumentTask, type PdfPage } from './pdfjs-client';
 import {
   getOcrFontSize,
@@ -15,11 +15,7 @@ const MAX_CANVAS_PIXELS = 35_000_000;
 const OCR_RENDER_SCALE = 2;
 
 export type SearchableOcrStage =
-  | 'checking'
-  | 'loading-engine'
-  | 'rendering'
-  | 'recognizing'
-  | 'saving';
+  'checking' | 'loading-engine' | 'rendering' | 'recognizing' | 'saving';
 
 export interface SearchableOcrProgress {
   stage: SearchableOcrStage;
@@ -119,7 +115,7 @@ export async function createSearchableOcrPdf(
   }
 
   const loadingTask = await createPdfDocumentTask(source);
-  let worker: Awaited<ReturnType<typeof createWorker>> | null = null;
+  let worker: OcrWorker | null = null;
   let workerTerminated = false;
   let font: PDFFont | null = null;
   let searchablePages = 0;
@@ -139,7 +135,9 @@ export async function createSearchableOcrPdf(
   try {
     const pdf = await loadingTask.promise;
     if (pdf.numPages !== totalPages) {
-      throw new Error('The PDF page count could not be read consistently. Please try another copy.');
+      throw new Error(
+        'The PDF page count could not be read consistently. Please try another copy.'
+      );
     }
 
     const assetRoot = getAssetRoot(options.assetBasePath);
@@ -179,6 +177,7 @@ export async function createSearchableOcrPdf(
           });
 
           try {
+            const { createWorker } = await import('tesseract.js');
             worker = await createWorker('eng', 1, {
               workerPath: assetRoot + '/worker.min.js',
               corePath: assetRoot + '/core',
@@ -218,7 +217,9 @@ export async function createSearchableOcrPdf(
           width * height > MAX_CANVAS_PIXELS
         ) {
           throw new Error(
-            'Page ' + pageNumber + ' is too large to OCR safely. Split the PDF or use a smaller scan.'
+            'Page ' +
+              pageNumber +
+              ' is too large to OCR safely. Split the PDF or use a smaller scan.'
           );
         }
 

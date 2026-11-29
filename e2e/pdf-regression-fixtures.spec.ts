@@ -26,7 +26,9 @@ async function visitHome(page: import('@playwright/test').Page): Promise<void> {
   await expect(page.locator('#file-input')).toHaveCount(1);
 }
 
-test('renders selectable text and an embedded image, including rotated crop-box geometry', async ({ page }) => {
+test('renders selectable text and an embedded image, including rotated crop-box geometry', async ({
+  page
+}) => {
   await visitHome(page);
   const fixture = await createImageAndPageBoxesPdf(await createSolidRedPng(page));
 
@@ -39,17 +41,16 @@ test('renders selectable text and an embedded image, including rotated crop-box 
   await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible({ timeout: 20_000 });
   const firstPage = page.locator('[data-pdf-continuous-page="1"]');
   const firstCanvas = firstPage.locator('canvas');
-  await expect(firstPage.locator('.textLayer')).toContainText(
-    'TEXT AND IMAGE REGRESSION FIXTURE',
-    { timeout: 20_000 }
-  );
+  await expect(firstPage.locator('.textLayer')).toContainText('TEXT AND IMAGE REGRESSION FIXTURE', {
+    timeout: 20_000
+  });
 
   const imagePixel = await firstCanvas.evaluate((element) => {
     const canvas = element as HTMLCanvasElement;
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Rendered PDF canvas has no 2D context.');
-    const x = Math.round(150 * canvas.width / 612);
-    const y = Math.round((792 - 450) * canvas.height / 792);
+    const x = Math.round((150 * canvas.width) / 612);
+    const y = Math.round(((792 - 450) * canvas.height) / 792);
     return Array.from(context.getImageData(x, y, 1, 1).data);
   });
   expect(imagePixel[0]).toBeGreaterThan(180);

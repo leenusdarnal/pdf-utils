@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "pdfjs-dist/web/pdf_viewer.css";
+@import 'tailwindcss';
+@import 'pdfjs-dist/web/pdf_viewer.css';
 
 /*
  * PDF Utils design tokens
@@ -8,8 +8,9 @@
  * foundations and reusable design tokens rather than page-specific styling.
  */
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    'DM Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
 
   --color-canvas: #f7f8fa;
   --color-surface: #ffffff;
@@ -78,7 +79,6 @@
     scroll-behavior: auto;
   }
 }
-
 
 /* User-selectable dark theme. Semantic tokens cover new UI; targeted utility
    overrides keep older tool components readable without rewriting every view. */
@@ -171,7 +171,6 @@ html[data-theme='dark'] ::selection {
   color: #ffffff;
   background: #5b50bc;
 }
-
 
 /* Keep the skip target available without adding a tab stop to the page flow. */
 .skip-link {

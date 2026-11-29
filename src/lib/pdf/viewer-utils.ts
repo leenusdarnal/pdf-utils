@@ -63,7 +63,10 @@ export function getVisiblePageRange(
   );
   const endPage = Math.min(
     pageCount,
-    Math.max(startPage, Math.ceil((safeScrollTop + safeViewportHeight) / safeRowHeight) + safeOverscan)
+    Math.max(
+      startPage,
+      Math.ceil((safeScrollTop + safeViewportHeight) / safeRowHeight) + safeOverscan
+    )
   );
 
   return { startPage, endPage };

@@ -44,21 +44,21 @@ The PDF workspace is browser-first and runs its document operations locally. CI 
 
 ## Planned capabilities
 
-| Area | Planned scope |
-| --- | --- |
-| View | Text layer, search, page navigation, zoom, fit modes, document info, print, and local TXT/Markdown text export |
-| Organize | Merge PDFs, split by custom page ranges into separate files, reorder/rotate/duplicate/delete pages, and extract selected pages |
-| Edit | Highlights, notes, freehand/shape drawing, and vector/text export to a new PDF copy are implemented; local draft recovery and editing existing PDF text/images remain planned |
-| Transform | Lossy raster-based compression and visible watermark/page-number overlays and vector-based N-up sheet layouts are implemented locally |
-| Convert | Images to PDF, PDF pages to PNG/JPEG, and supported embedded-image object extraction are implemented locally; assess office-document conversion later |
-| Secure | Password handling where browser libraries support it; redaction only with true content removal and verification |
-| Quality | Validate PDFs, inspect metadata, compare file size, optimize output |
+| Area      | Planned scope                                                                                                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| View      | Text layer, search, page navigation, zoom, fit modes, document info, print, and local TXT/Markdown text export                                                                |
+| Organize  | Merge PDFs, split by custom page ranges into separate files, reorder/rotate/duplicate/delete pages, and extract selected pages                                                |
+| Edit      | Highlights, notes, freehand/shape drawing, and vector/text export to a new PDF copy are implemented; local draft recovery and editing existing PDF text/images remain planned |
+| Transform | Lossy raster-based compression and visible watermark/page-number overlays and vector-based N-up sheet layouts are implemented locally                                         |
+| Convert   | Images to PDF, PDF pages to PNG/JPEG, and supported embedded-image object extraction are implemented locally; assess office-document conversion later                         |
+| Secure    | Password handling where browser libraries support it; redaction only with true content removal and verification                                                               |
+| Quality   | Validate PDFs, inspect metadata, compare file size, optimize output                                                                                                           |
 
 Redaction must never be implemented as a visual overlay. Features will be gated by browser support, document fidelity, and security testing.
 
 ## Architecture
 
-The application uses SvelteKit, Svelte 5, TypeScript, Tailwind CSS v4, and Vite. Tailwind is integrated through `@tailwindcss/vite`; shared palette and typography tokens live in `src/routes/app.css`, while component styling uses utility classes. The visual system follows the principles in *Refactoring UI*: clear hierarchy, deliberate spacing, restrained color, readable type, and minimal decorative borders.
+The application uses SvelteKit, Svelte 5, TypeScript, Tailwind CSS v4, and Vite. Tailwind is integrated through `@tailwindcss/vite`; shared palette and typography tokens live in `src/routes/app.css`, while component styling uses utility classes. The visual system follows the principles in _Refactoring UI_: clear hierarchy, deliberate spacing, restrained color, readable type, and minimal decorative borders.
 
 - **PDF.js adapter:** `src/lib/pdf/pdfjs-client.ts` loads PDF.js only in the browser and configures the worker from the same pinned package.
 - **Searchable OCR:** `src/lib/pdf/ocr-pdf.ts` renders only scanned pages with PDF.js, recognizes English words using Tesseract.js, maps word boxes back into PDF coordinates, and adds an invisible text layer to a new PDF copy. The worker, WebAssembly core, and English language model are copied from pinned npm packages into the static build; document bytes are not sent to an OCR service.
@@ -92,7 +92,7 @@ The application uses SvelteKit, Svelte 5, TypeScript, Tailwind CSS v4, and Vite.
 
 ## Development
 
-**Requirements:** Node.js 22.13.0 or newer (PDF.js 6.5.438 requirement).
+**Requirements:** Node.js 22.17.0 or newer (PDF.js 6.5.438 requirement).
 
 ```bash
 npm install

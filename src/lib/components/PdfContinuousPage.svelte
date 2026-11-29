@@ -1,7 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { createPdfTextLayerTask } from '$lib/pdf/pdfjs-client';
-  import type { PdfDocument, PdfPage, PdfRenderTask, PdfTextLayerTask } from '$lib/pdf/pdfjs-client';
+  import { createPdfTextLayerTask } from '#lib/pdf/pdfjs-client.ts';
+  import type {
+    PdfDocument,
+    PdfPage,
+    PdfRenderTask,
+    PdfTextLayerTask
+  } from '#lib/pdf/pdfjs-client.ts';
 
   export let pdfDocument: PdfDocument;
   export let pageNumber: number;
@@ -173,7 +178,11 @@
       hasRendered = true;
     } catch (error) {
       const errorName = error instanceof Error ? error.name : '';
-      if (!destroyed && sequence === renderSequence && errorName !== 'RenderingCancelledException') {
+      if (
+        !destroyed &&
+        sequence === renderSequence &&
+        errorName !== 'RenderingCancelledException'
+      ) {
         renderError = 'This page could not be rendered.';
       }
     } finally {
@@ -220,9 +229,16 @@
     style={`width:${pageWidth}px;height:${pageHeight}px;`}
   >
     {#if isLoading}
-      <div class="absolute inset-0 grid place-items-center bg-white text-[11px] text-[#9298a4]">Loading page {pageNumber}…</div>
+      <div class="absolute inset-0 grid place-items-center bg-white text-[11px] text-[#9298a4]">
+        Loading page {pageNumber}…
+      </div>
     {:else if renderError}
-      <div class="absolute inset-0 grid place-items-center bg-white px-4 text-center text-[11px] text-[#a44747]" role="alert">{renderError}</div>
+      <div
+        class="absolute inset-0 grid place-items-center bg-white px-4 text-center text-[11px] text-[#a44747]"
+        role="alert"
+      >
+        {renderError}
+      </div>
     {/if}
     <canvas
       bind:this={canvasElement}

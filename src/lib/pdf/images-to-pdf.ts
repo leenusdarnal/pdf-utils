@@ -51,7 +51,8 @@ export async function detectImageFormat(source: Blob): Promise<SupportedImageFor
     bytes[5] === 0x0a &&
     bytes[6] === 0x1a &&
     bytes[7] === 0x0a
-  ) return 'png';
+  )
+    return 'png';
 
   if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
     return 'jpeg';
@@ -61,7 +62,8 @@ export async function detectImageFormat(source: Blob): Promise<SupportedImageFor
     bytes.length >= 12 &&
     String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' &&
     String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP'
-  ) return 'webp';
+  )
+    return 'webp';
 
   return null;
 }
@@ -99,11 +101,9 @@ export function resolveImagePdfPageSize(
   } else {
     [width, height] = PAGE_SIZE_POINTS[pageSize];
     const shouldBeLandscape =
-      orientation === 'landscape' ||
-      (orientation === 'auto' && imageWidth > imageHeight);
+      orientation === 'landscape' || (orientation === 'auto' && imageWidth > imageHeight);
     const shouldBePortrait =
-      orientation === 'portrait' ||
-      (orientation === 'auto' && imageWidth <= imageHeight);
+      orientation === 'portrait' || (orientation === 'auto' && imageWidth <= imageHeight);
 
     if (shouldBeLandscape && width < height) [width, height] = [height, width];
     if (shouldBePortrait && width > height) [width, height] = [height, width];
@@ -189,7 +189,9 @@ async function embedWebpAsPng(
   file: File
 ): Promise<Awaited<ReturnType<PDFDocument['embedPng']>>> {
   if (typeof createImageBitmap !== 'function') {
-    throw new Error('This browser cannot decode WebP images. Try converting the image to PNG first.');
+    throw new Error(
+      'This browser cannot decode WebP images. Try converting the image to PNG first.'
+    );
   }
 
   let bitmap: ImageBitmap;
@@ -260,9 +262,8 @@ export async function convertImagesToPdf(
         embeddedImage = await embedWebpAsPng(output, file);
       } else {
         const bytes = new Uint8Array(await file.arrayBuffer());
-        embeddedImage = format === 'png'
-          ? await output.embedPng(bytes)
-          : await output.embedJpg(bytes);
+        embeddedImage =
+          format === 'png' ? await output.embedPng(bytes) : await output.embedJpg(bytes);
       }
     } catch (error) {
       if (error instanceof Error && error.message) throw error;

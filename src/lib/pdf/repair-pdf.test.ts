@@ -173,15 +173,9 @@ describe('repair preservation helpers', () => {
   });
 
   it('calculates the percentage of visibly changed pixels', () => {
-    const original = new Uint8ClampedArray([
-      255, 255, 255, 255,
-      0, 0, 0, 255
-    ]);
+    const original = new Uint8ClampedArray([255, 255, 255, 255, 0, 0, 0, 255]);
     const same = new Uint8ClampedArray(original);
-    const changed = new Uint8ClampedArray([
-      255, 255, 255, 255,
-      220, 10, 10, 255
-    ]);
+    const changed = new Uint8ClampedArray([255, 255, 255, 255, 220, 10, 10, 255]);
     expect(calculateRepairPixelDifferencePercent(original, same)).toBe(0);
     expect(calculateRepairPixelDifferencePercent(original, changed)).toBe(50);
   });
@@ -194,7 +188,10 @@ describe('repair preservation helpers', () => {
       )
     ).toBe(0);
     expect(() =>
-      calculateRepairPixelDifferencePercent(new Uint8ClampedArray([0, 0, 0, 255]), new Uint8ClampedArray())
+      calculateRepairPixelDifferencePercent(
+        new Uint8ClampedArray([0, 0, 0, 255]),
+        new Uint8ClampedArray()
+      )
     ).toThrow('incompatible dimensions');
   });
 
@@ -311,9 +308,7 @@ describe('repairPdfStructure service', () => {
     const rebuilt = createTask([rebuiltPage]);
     const { repairPdfStructure } = await loadRepairService(original.task, rebuilt.task);
 
-    await expect(repairPdfStructure(source)).rejects.toThrow(
-      'visual content changed by 100%'
-    );
+    await expect(repairPdfStructure(source)).rejects.toThrow('visual content changed by 100%');
 
     expect(originalPage.cleanup).toHaveBeenCalledOnce();
     expect(rebuiltPage.cleanup).toHaveBeenCalledOnce();

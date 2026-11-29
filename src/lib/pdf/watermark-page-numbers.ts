@@ -1,12 +1,27 @@
-export type PageNumberPosition = 'bottom-left' | 'bottom-center' | 'bottom-right' | 'top-left' | 'top-center' | 'top-right';
+export type PageNumberPosition =
+  'bottom-left' | 'bottom-center' | 'bottom-right' | 'top-left' | 'top-center' | 'top-right';
 export type PageNumberFormat = 'number' | 'page' | 'page-of-total';
-export interface PageBounds { x: number; y: number; width: number; height: number; }
-export interface VisualPageSize { width: number; height: number; }
-export interface TextOverlayPlacement { x: number; y: number; rotation: number; centerX: number; centerY: number; }
+export interface PageBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+export interface VisualPageSize {
+  width: number;
+  height: number;
+}
+export interface TextOverlayPlacement {
+  x: number;
+  y: number;
+  rotation: number;
+  centerX: number;
+  centerY: number;
+}
 
 export function normalizePageRotation(rotation: number): number {
   if (!Number.isFinite(rotation)) return 0;
-  return ((Math.round(rotation / 90) * 90) % 360 + 360) % 360;
+  return (((Math.round(rotation / 90) * 90) % 360) + 360) % 360;
 }
 
 export function getVisualPageSize(bounds: PageBounds, rotation: number): VisualPageSize {
@@ -47,7 +62,7 @@ export function getTextOverlayPlacement(
   displayAngle = 0
 ): TextOverlayPlacement {
   const normalizedRotation = normalizePageRotation(pageRotation);
-  const localRotation = ((displayAngle + normalizedRotation) % 360 + 360) % 360;
+  const localRotation = (((displayAngle + normalizedRotation) % 360) + 360) % 360;
   const centerPdf = visualPointToPdf(bounds, normalizedRotation, center);
   const radians = (localRotation * Math.PI) / 180;
   const offsetX = (textWidth / 2) * Math.cos(radians) - (fontSize / 2) * Math.sin(radians);
@@ -61,7 +76,11 @@ export function getTextOverlayPlacement(
   };
 }
 
-export function getPageNumberLabel(pageNumber: number, totalPages: number, format: PageNumberFormat): string {
+export function getPageNumberLabel(
+  pageNumber: number,
+  totalPages: number,
+  format: PageNumberFormat
+): string {
   if (format === 'page-of-total') return 'Page ' + pageNumber + ' of ' + totalPages;
   if (format === 'page') return 'Page ' + pageNumber;
   return String(pageNumber);

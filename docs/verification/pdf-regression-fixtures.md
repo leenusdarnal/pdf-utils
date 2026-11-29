@@ -2,11 +2,11 @@
 
 These fixtures are generated deterministically during Playwright tests so the repository does not need opaque binary samples for every structural case.
 
-| Fixture builder | PDF characteristics | Expected regression |
-| --- | --- | --- |
-| `createImageAndPageBoxesPdf` | Selectable text, embedded red PNG, two pages, custom media/crop box, second page rotated 90° | Text-layer content is extractable; rendered canvas contains the expected image pixels; rotated page keeps the crop-box aspect ratio |
+| Fixture builder              | PDF characteristics                                                                                        | Expected regression                                                                                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createImageAndPageBoxesPdf` | Selectable text, embedded red PNG, two pages, custom media/crop box, second page rotated 90°               | Text-layer content is extractable; rendered canvas contains the expected image pixels; rotated page keeps the crop-box aspect ratio                            |
 | `createPasswordProtectedPdf` | Valid PDF 1.4 with the Standard Security Handler revision 2 (40-bit RC4); test user password `user-secret` | PDF parsing identifies the file as encrypted; viewer displays its safe password-protected error because password entry/authorized unlocking is not implemented |
-| `createTruncatedPdf` | PDF header and partial catalog/page tree, but missing page object and cross-reference/trailer completion | Import passes header screening, parsing fails safely, and the user can return to the tool landing page |
+| `createTruncatedPdf`         | PDF header and partial catalog/page tree, but missing page object and cross-reference/trailer completion   | Import passes header screening, parsing fails safely, and the user can return to the tool landing page                                                         |
 
 ## Fixture integrity
 

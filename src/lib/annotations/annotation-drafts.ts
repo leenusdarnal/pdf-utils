@@ -48,8 +48,7 @@ export async function createAnnotationDraftKey(file: File): Promise<string> {
     file.slice(endStart, file.size).arrayBuffer()
   ]);
   const metadata = new TextEncoder().encode(
-    'pdf-utils-annotation-draft-v1\0' +
-    file.name + '\0' + file.size + '\0'
+    'pdf-utils-annotation-draft-v1\0' + file.name + '\0' + file.size + '\0'
   );
   const sampleLength = sampleBuffers.reduce((total, buffer) => total + buffer.byteLength, 0);
   const fingerprintInput = new Uint8Array(metadata.byteLength + sampleLength);
@@ -99,7 +98,10 @@ export function isValidAnnotationDraft(value: unknown): value is AnnotationDraft
   let geometryElements = 0;
   for (const annotation of value.annotations) {
     if (!isPdfAnnotation(annotation)) return false;
-    if (annotation.type === 'text-note' && annotation.text.length > ANNOTATION_DRAFT_LIMITS.maxNoteCharacters) {
+    if (
+      annotation.type === 'text-note' &&
+      annotation.text.length > ANNOTATION_DRAFT_LIMITS.maxNoteCharacters
+    ) {
       return false;
     }
     if (annotation.type === 'freehand') geometryElements += annotation.points.length;
@@ -109,8 +111,10 @@ export function isValidAnnotationDraft(value: unknown): value is AnnotationDraft
   }
 
   try {
-    return new TextEncoder().encode(JSON.stringify(value)).byteLength <=
-      ANNOTATION_DRAFT_LIMITS.maxSerializedBytes;
+    return (
+      new TextEncoder().encode(JSON.stringify(value)).byteLength <=
+      ANNOTATION_DRAFT_LIMITS.maxSerializedBytes
+    );
   } catch {
     return false;
   }
@@ -134,43 +138,52 @@ function openDatabase(): Promise<IDBDatabase> {
       database.onversionchange = () => database.close();
       resolve(database);
     };
-    request.onerror = () => reject(request.error ?? new Error('Unable to open local draft storage.'));
-    request.onblocked = () => reject(new Error('Local draft storage is busy in another tab. Close other PDF Utils tabs and try again.'));
+    request.onerror = () =>
+      reject(request.error ?? new Error('Unable to open local draft storage.'));
+    request.onblocked = () =>
+      reject(
+        new Error(
+          'Local draft storage is busy in another tab. Close other PDF Utils tabs and try again.'
+        )
+      );
   });
 }
 
 function writeTransaction(operation: (store: IDBObjectStore) => void): Promise<void> {
-  return openDatabase().then((database) => new Promise<void>((resolve, reject) => {
-    let transaction: IDBTransaction;
-    try {
-      transaction = database.transaction(STORE_NAME, 'readwrite');
-    } catch (error) {
-      database.close();
-      reject(error);
-      return;
-    }
+  return openDatabase().then(
+    (database) =>
+      new Promise<void>((resolve, reject) => {
+        let transaction: IDBTransaction;
+        try {
+          transaction = database.transaction(STORE_NAME, 'readwrite');
+        } catch (error) {
+          database.close();
+          reject(error);
+          return;
+        }
 
-    transaction.oncomplete = () => {
-      database.close();
-      resolve();
-    };
-    transaction.onerror = () => {
-      database.close();
-      reject(transaction.error ?? new Error('Unable to update local draft storage.'));
-    };
-    transaction.onabort = () => {
-      database.close();
-      reject(transaction.error ?? new Error('The local draft update was cancelled.'));
-    };
+        transaction.oncomplete = () => {
+          database.close();
+          resolve();
+        };
+        transaction.onerror = () => {
+          database.close();
+          reject(transaction.error ?? new Error('Unable to update local draft storage.'));
+        };
+        transaction.onabort = () => {
+          database.close();
+          reject(transaction.error ?? new Error('The local draft update was cancelled.'));
+        };
 
-    try {
-      operation(transaction.objectStore(STORE_NAME));
-    } catch (error) {
-      transaction.abort();
-      database.close();
-      reject(error);
-    }
-  }));
+        try {
+          operation(transaction.objectStore(STORE_NAME));
+        } catch (error) {
+          transaction.abort();
+          database.close();
+          reject(error);
+        }
+      })
+  );
 }
 
 export async function saveAnnotationDraft(draft: AnnotationDraft): Promise<void> {
@@ -219,10 +232,13 @@ export async function loadAnnotationDraft(key: string): Promise<AnnotationDraft 
       request.onsuccess = () => {
         storedValue = request.result ?? null;
       };
-      request.onerror = () => reject(request.error ?? new Error('Unable to read the saved annotation draft.'));
+      request.onerror = () =>
+        reject(request.error ?? new Error('Unable to read the saved annotation draft.'));
       transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error ?? new Error('Unable to read local draft storage.'));
-      transaction.onabort = () => reject(transaction.error ?? new Error('Reading the local draft was cancelled.'));
+      transaction.onerror = () =>
+        reject(transaction.error ?? new Error('Unable to read local draft storage.'));
+      transaction.onabort = () =>
+        reject(transaction.error ?? new Error('Reading the local draft was cancelled.'));
     });
   } finally {
     database.close();

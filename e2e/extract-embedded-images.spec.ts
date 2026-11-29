@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
 
-test('extracts an embedded image resource rather than a rendered page screenshot', async ({ page }) => {
+test('extracts an embedded image resource rather than a rendered page screenshot', async ({
+  page
+}) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open extract embedded images tool' }).click();

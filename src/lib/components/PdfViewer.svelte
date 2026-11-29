@@ -1,11 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import ThumbnailSidebar from '$lib/components/ThumbnailSidebar.svelte';
-  import PdfContinuousViewer from '$lib/components/PdfContinuousViewer.svelte';
-  import { createPdfDocumentTask, createPdfTextLayerTask } from '$lib/pdf/pdfjs-client';
-  import type { PdfDocument, PdfDocumentTask, PdfPage, PdfRenderTask, PdfTextLayerTask } from '$lib/pdf/pdfjs-client';
-  import { clampPageNumber, clampZoom } from '$lib/pdf/viewer-utils';
-  import { findTextMatches, type PdfTextMatch } from '$lib/pdf/pdf-search';
+  import ThumbnailSidebar from '#lib/components/ThumbnailSidebar.svelte';
+  import PdfContinuousViewer from '#lib/components/PdfContinuousViewer.svelte';
+  import { createPdfDocumentTask, createPdfTextLayerTask } from '#lib/pdf/pdfjs-client.ts';
+  import type {
+    PdfDocument,
+    PdfDocumentTask,
+    PdfPage,
+    PdfRenderTask,
+    PdfTextLayerTask
+  } from '#lib/pdf/pdfjs-client.ts';
+  import { clampPageNumber, clampZoom } from '#lib/pdf/viewer-utils.ts';
+  import { findTextMatches, type PdfTextMatch } from '#lib/pdf/pdf-search.ts';
   import {
     AnnotationHistory,
     type NormalizedPoint,
@@ -13,22 +19,22 @@
     type PdfAnnotation,
     type PdfHighlightAnnotation,
     type PdfTextNoteAnnotation
-  } from '$lib/annotations/annotations';
+  } from '#lib/annotations/annotations.ts';
   import {
     normalizedPointToViewport,
     normalizedRectToViewport,
     viewportPointToNormalized,
     viewportRectToNormalized,
     type PdfViewportTransform
-  } from '$lib/annotations/annotation-geometry';
-  import { exportAnnotatedPdf } from '$lib/pdf/export-annotations';
+  } from '#lib/annotations/annotation-geometry.ts';
+  import { exportAnnotatedPdf } from '#lib/pdf/export-annotations.ts';
   import {
     createAnnotationDraftKey,
     deleteAnnotationDraft,
     loadAnnotationDraft,
     saveAnnotationDraft,
     type AnnotationDraft
-  } from '$lib/annotations/annotation-drafts';
+  } from '#lib/annotations/annotation-drafts.ts';
 
   export let file: File;
   export let onClose: () => void;
@@ -80,7 +86,8 @@
   let availableAnnotationDraft: AnnotationDraft | null = null;
   let saveAnnotationDrafts = false;
   let isCheckingAnnotationDraft = false;
-  let annotationDraftStatus = 'Local draft recovery is off. Enable it to save annotations on this device.';
+  let annotationDraftStatus =
+    'Local draft recovery is off. Enable it to save annotations on this device.';
   let draftSaveQueue: Promise<void> = Promise.resolve();
   let draftSaveSequence = 0;
   let draftLookupSequence = 0;
@@ -89,7 +96,12 @@
   let pendingHighlightRects: NormalizedRect[] = [];
   let isAddingNote = false;
   let drawingTool: 'rectangle' | 'arrow' | 'freehand' | null = null;
-  let drawingStart: { pointerId: number; tool: 'rectangle' | 'arrow' | 'freehand'; point: NormalizedPoint; points: NormalizedPoint[] } | null = null;
+  let drawingStart: {
+    pointerId: number;
+    tool: 'rectangle' | 'arrow' | 'freehand';
+    point: NormalizedPoint;
+    points: NormalizedPoint[];
+  } | null = null;
   let drawingPreviewEnd: NormalizedPoint | null = null;
   let editingNoteId: string | null = null;
   let newNoteId: string | null = null;
@@ -171,7 +183,8 @@
       } catch {
         if (destroyed) return;
         isLoading = false;
-        errorMessage = 'This PDF could not be opened. It may be damaged, unsupported, or password-protected.';
+        errorMessage =
+          'This PDF could not be opened. It may be damaged, unsupported, or password-protected.';
         statusText = 'Unable to open document';
       }
     };
@@ -251,7 +264,10 @@
 
       const pageAtDefaultScale = page.getViewport({ scale: 1 });
       if (recalculateFit || fitToWidth) {
-        const availableWidth = Math.max(240, (viewerViewport?.clientWidth ?? pageAtDefaultScale.width) - 52);
+        const availableWidth = Math.max(
+          240,
+          (viewerViewport?.clientWidth ?? pageAtDefaultScale.width) - 52
+        );
         zoom = clampZoom(availableWidth / pageAtDefaultScale.width);
       }
 
@@ -421,7 +437,8 @@
     fitToWidth = false;
     zoom = clampZoom(zoom + amount);
     if (!continuousMode) void renderPage(targetPage);
-    else statusText = `Page ${currentPage} of ${totalPages} · ${Math.round(zoom * 100)}% · Scroll to read`;
+    else
+      statusText = `Page ${currentPage} of ${totalPages} · ${Math.round(zoom * 100)}% · Scroll to read`;
   }
 
   function fitPageToWidth() {
@@ -461,7 +478,8 @@
         if (searchResults.length === 0) searchError = 'No matches found in this document.';
       }
     } catch {
-      if (!destroyed && sequence === searchSequence) searchError = 'Text search could not complete for this document.';
+      if (!destroyed && sequence === searchSequence)
+        searchError = 'Text search could not complete for this document.';
     } finally {
       if (!destroyed && sequence === searchSequence) isSearching = false;
     }
@@ -516,9 +534,10 @@
         : 'Local draft recovery is off. Enable it to save annotations on this device.';
     } catch (error) {
       if (destroyed || sequence !== draftLookupSequence) return;
-      annotationDraftStatus = error instanceof Error
-        ? error.message
-        : 'Local annotation drafts are unavailable in this browser.';
+      annotationDraftStatus =
+        error instanceof Error
+          ? error.message
+          : 'Local annotation drafts are unavailable in this browser.';
     } finally {
       if (!destroyed && sequence === draftLookupSequence) isCheckingAnnotationDraft = false;
     }
@@ -529,40 +548,46 @@
     const sequence = ++draftSaveSequence;
     const snapshot = [...annotationHistory.annotations];
     const key = annotationDraftKey;
-    draftSaveQueue = draftSaveQueue.catch(() => undefined).then(async () => {
-      if (!saveAnnotationDrafts || destroyed || sequence !== draftSaveSequence) return;
-      if (snapshot.length === 0) {
-        await deleteAnnotationDraft(key);
-        if (!destroyed && sequence === draftSaveSequence) {
-          annotationDraftStatus = 'No annotations to save. Draft recovery remains enabled.';
+    draftSaveQueue = draftSaveQueue
+      .catch(() => undefined)
+      .then(async () => {
+        if (!saveAnnotationDrafts || destroyed || sequence !== draftSaveSequence) return;
+        if (snapshot.length === 0) {
+          await deleteAnnotationDraft(key);
+          if (!destroyed && sequence === draftSaveSequence) {
+            annotationDraftStatus = 'No annotations to save. Draft recovery remains enabled.';
+          }
+          return;
         }
-        return;
-      }
-      annotationDraftStatus = 'Saving annotations on this device…';
-      await saveAnnotationDraft({
-        key,
-        fileName: file.name,
-        fileSize: file.size,
-        fileLastModified: file.lastModified,
-        updatedAt: Date.now(),
-        annotations: snapshot
+        annotationDraftStatus = 'Saving annotations on this device…';
+        await saveAnnotationDraft({
+          key,
+          fileName: file.name,
+          fileSize: file.size,
+          fileLastModified: file.lastModified,
+          updatedAt: Date.now(),
+          annotations: snapshot
+        });
+        if (!destroyed && sequence === draftSaveSequence) {
+          annotationDraftStatus = 'Saved on this device. The PDF itself is not stored.';
+        }
+      })
+      .catch((error: unknown) => {
+        if (!destroyed && sequence === draftSaveSequence) {
+          saveAnnotationDrafts = false;
+          annotationDraftStatus =
+            error instanceof Error
+              ? error.message
+              : 'The annotation draft could not be saved on this device.';
+        }
       });
-      if (!destroyed && sequence === draftSaveSequence) {
-        annotationDraftStatus = 'Saved on this device. The PDF itself is not stored.';
-      }
-    }).catch((error: unknown) => {
-      if (!destroyed && sequence === draftSaveSequence) {
-        saveAnnotationDrafts = false;
-        annotationDraftStatus = error instanceof Error
-          ? error.message
-          : 'The annotation draft could not be saved on this device.';
-      }
-    });
   }
 
   function restoreAvailableAnnotationDraft() {
     if (!availableAnnotationDraft) return;
-    if (availableAnnotationDraft.annotations.some((annotation) => annotation.pageNumber > totalPages)) {
+    if (
+      availableAnnotationDraft.annotations.some((annotation) => annotation.pageNumber > totalPages)
+    ) {
       annotationDraftStatus = 'The saved draft does not match this document and was not restored.';
       return;
     }
@@ -575,7 +600,8 @@
       noteDraft = '';
       refreshAnnotationState();
       saveAnnotationDrafts = true;
-      annotationDraftStatus = 'Draft restored. Future annotation changes will be saved on this device.';
+      annotationDraftStatus =
+        'Draft restored. Future annotation changes will be saved on this device.';
       queueAnnotationDraftSave();
     } catch {
       annotationDraftStatus = 'The saved annotation draft could not be restored.';
@@ -592,9 +618,10 @@
       if (key) await deleteAnnotationDraft(key);
       annotationDraftStatus = 'Saved annotation draft discarded from this device.';
     } catch (error) {
-      annotationDraftStatus = error instanceof Error
-        ? error.message
-        : 'The saved annotation draft could not be discarded.';
+      annotationDraftStatus =
+        error instanceof Error
+          ? error.message
+          : 'The saved annotation draft could not be discarded.';
     }
   }
 
@@ -612,16 +639,17 @@
     await draftSaveQueue.catch(() => undefined);
     try {
       if (annotationDraftKey) await deleteAnnotationDraft(annotationDraftKey);
-      annotationDraftStatus = 'Local draft saving is off. The saved draft was removed from this device.';
+      annotationDraftStatus =
+        'Local draft saving is off. The saved draft was removed from this device.';
     } catch (error) {
-      annotationDraftStatus = error instanceof Error
-        ? error.message
-        : 'The saved annotation draft could not be removed.';
+      annotationDraftStatus =
+        error instanceof Error ? error.message : 'The saved annotation draft could not be removed.';
     }
   }
 
   function captureHighlightSelection() {
-    if (!textLayerElement || !canvasElement || !renderedPageViewport || !unrotatedPageViewport) return;
+    if (!textLayerElement || !canvasElement || !renderedPageViewport || !unrotatedPageViewport)
+      return;
     const selection = window.getSelection();
     if (!selection || selection.isCollapsed || selection.rangeCount === 0) return;
     const range = selection.getRangeAt(0);
@@ -718,7 +746,8 @@
       !canvasElement ||
       !renderedPageViewport ||
       !unrotatedPageViewport
-    ) return;
+    )
+      return;
     const target = event.target;
     if (target instanceof HTMLElement && target.closest('[data-annotation-id]')) return;
 
@@ -846,12 +875,8 @@
   }
 
   function beginAnnotationDrag(event: PointerEvent, annotation: PdfAnnotation) {
-    if (
-      event.button !== 0 ||
-      !canvasElement ||
-      !renderedPageViewport ||
-      !unrotatedPageViewport
-    ) return;
+    if (event.button !== 0 || !canvasElement || !renderedPageViewport || !unrotatedPageViewport)
+      return;
     // Existing annotations should be moved/selected, not treated as new drawing gestures.
     event.stopPropagation();
     const pageBounds = canvasElement.getBoundingClientRect();
@@ -893,7 +918,10 @@
       drawingPreviewEnd = point;
       if (drawingStart.tool === 'freehand') {
         const last = drawingStart.points[drawingStart.points.length - 1];
-        if (Math.hypot(point.x - last.x, point.y - last.y) >= 0.001 && drawingStart.points.length < 10_000) {
+        if (
+          Math.hypot(point.x - last.x, point.y - last.y) >= 0.001 &&
+          drawingStart.points.length < 10_000
+        ) {
           drawingStart.points = [...drawingStart.points, point];
         }
       }
@@ -906,7 +934,8 @@
       !canvasElement ||
       !renderedPageViewport ||
       !unrotatedPageViewport
-    ) return;
+    )
+      return;
     const distance = Math.hypot(
       event.clientX - dragState.startClientX,
       event.clientY - dragState.startClientY
@@ -1101,11 +1130,15 @@
       anchor.click();
       anchor.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
-      statusText = 'Exported ' + annotations.length + ' annotation(s) to a new PDF. The original is unchanged.';
+      statusText =
+        'Exported ' +
+        annotations.length +
+        ' annotation(s) to a new PDF. The original is unchanged.';
     } catch (error) {
-      errorMessage = error instanceof Error
-        ? error.message
-        : 'The annotated PDF could not be exported. Try a smaller or different document.';
+      errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'The annotated PDF could not be exported. Try a smaller or different document.';
       statusText = 'Annotation export failed';
     } finally {
       isExportingAnnotations = false;
@@ -1129,49 +1162,150 @@
   onpointercancel={cancelAnnotationDrag}
 />
 
-<section class="mx-auto my-7 mb-10 flex min-h-[min(78vh,900px)] w-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_12px_34px_rgb(29_35_51_/_0.05)] max-[760px]:my-[18px] max-[760px]:mb-[30px] max-[760px]:min-h-[74vh]" aria-label="PDF viewer">
-  <header class="flex min-h-[76px] items-center justify-between gap-[18px] border-b border-[#e9ebf0] bg-white px-[18px] py-3 max-[760px]:flex-wrap max-[760px]:gap-3 max-[760px]:p-3 max-[420px]:p-[10px]">
+<section
+  class="mx-auto my-7 mb-10 flex min-h-[min(78vh,900px)] w-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_12px_34px_rgb(29_35_51_/_0.05)] max-[760px]:my-[18px] max-[760px]:mb-[30px] max-[760px]:min-h-[74vh]"
+  aria-label="PDF viewer"
+>
+  <header
+    class="flex min-h-[76px] items-center justify-between gap-[18px] border-b border-[#e9ebf0] bg-white px-[18px] py-3 max-[760px]:flex-wrap max-[760px]:gap-3 max-[760px]:p-3 max-[420px]:p-[10px]"
+  >
     <div class="flex min-w-0 items-center gap-[11px] max-[760px]:basis-[calc(100%-100px)]">
-      <span class="grid size-[42px] shrink-0 place-items-center rounded-lg border border-brand-200 bg-brand-50 text-[9px] font-extrabold tracking-[.3px] text-brand-600" aria-hidden="true">PDF</span>
+      <span
+        class="grid size-[42px] shrink-0 place-items-center rounded-lg border border-brand-200 bg-brand-50 text-[9px] font-extrabold tracking-[.3px] text-brand-600"
+        aria-hidden="true"
+      >
+        PDF
+      </span>
       <div class="flex min-w-0 flex-col gap-1">
-        <strong class="max-w-[260px] overflow-hidden text-ellipsis whitespace-nowrap text-[12px] font-semibold text-[#292d38] max-[760px]:max-w-[min(58vw,360px)]" title={file.name}>{file.name}</strong>
-        <span class="text-[10px] text-subtle">{formatFileSize(file.size)} · {totalPages > 0 ? `${totalPages} pages` : 'Local document'}</span>
+        <strong
+          class="max-w-[260px] overflow-hidden text-ellipsis whitespace-nowrap text-[12px] font-semibold text-[#292d38] max-[760px]:max-w-[min(58vw,360px)]"
+          title={file.name}
+        >
+          {file.name}
+        </strong>
+        <span class="text-[10px] text-subtle">
+          {formatFileSize(file.size)} · {totalPages > 0 ? `${totalPages} pages` : 'Local document'}
+        </span>
       </div>
     </div>
 
-    <div class="flex items-center justify-center gap-[14px] max-[760px]:order-3 max-[760px]:w-full max-[760px]:flex-wrap max-[760px]:justify-between max-[760px]:gap-x-2 max-[760px]:gap-y-2 max-[760px]:border-t max-[760px]:border-[#f0f1f4] max-[760px]:pt-[10px]" aria-label="PDF controls">
-      <button
-      type="button"
-      class="hidden min-h-[34px] items-center justify-center rounded-lg border border-line bg-white px-[10px] text-[11px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 max-[760px]:inline-flex"
-      aria-label={thumbnailsOpen ? 'Hide pages' : 'Show pages'}
-      aria-expanded={thumbnailsOpen}
-      aria-controls="pdf-thumbnails"
-      onclick={() => (thumbnailsOpen = !thumbnailsOpen)}
+    <div
+      class="flex items-center justify-center gap-[14px] max-[760px]:order-3 max-[760px]:w-full max-[760px]:flex-wrap max-[760px]:justify-between max-[760px]:gap-x-2 max-[760px]:gap-y-2 max-[760px]:border-t max-[760px]:border-[#f0f1f4] max-[760px]:pt-[10px]"
+      aria-label="PDF controls"
     >
-      {thumbnailsOpen ? 'Hide pages' : 'Show pages'}
-    </button>
-    <div class="flex items-center gap-[7px] max-[420px]:gap-[3px]" aria-label="Page navigation">
-        <button type="button" class="inline-flex size-[34px] shrink-0 items-center justify-center rounded-lg border border-line bg-white p-0 text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]" aria-label="Previous page" title="Previous page" disabled={isLoading || targetPage <= 1} onclick={() => goToPage(targetPage - 1)}>
-          <svg class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
+      <button
+        type="button"
+        class="hidden min-h-[34px] items-center justify-center rounded-lg border border-line bg-white px-[10px] text-[11px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 max-[760px]:inline-flex"
+        aria-label={thumbnailsOpen ? 'Hide pages' : 'Show pages'}
+        aria-expanded={thumbnailsOpen}
+        aria-controls="pdf-thumbnails"
+        onclick={() => (thumbnailsOpen = !thumbnailsOpen)}
+      >
+        {thumbnailsOpen ? 'Hide pages' : 'Show pages'}
+      </button>
+      <div class="flex items-center gap-[7px] max-[420px]:gap-[3px]" aria-label="Page navigation">
+        <button
+          type="button"
+          class="inline-flex size-[34px] shrink-0 items-center justify-center rounded-lg border border-line bg-white p-0 text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]"
+          aria-label="Previous page"
+          title="Previous page"
+          disabled={isLoading || targetPage <= 1}
+          onclick={() => goToPage(targetPage - 1)}
+        >
+          <svg
+            class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="m14.5 5-7 7 7 7" />
+          </svg>
         </button>
-        <span class="flex min-w-[52px] items-center justify-center gap-1.5 text-[11px] text-[#7c8290]"><strong class="font-semibold text-[#303541] [font-variant-numeric:tabular-nums]">{totalPages ? currentPage : '—'}</strong><span>/</span>{totalPages || '—'}</span>
-        <button type="button" class="inline-flex size-[34px] shrink-0 items-center justify-center rounded-lg border border-line bg-white p-0 text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]" aria-label="Next page" title="Next page" disabled={isLoading || targetPage >= totalPages} onclick={() => goToPage(targetPage + 1)}>
-          <svg class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg>
+        <span
+          class="flex min-w-[52px] items-center justify-center gap-1.5 text-[11px] text-[#7c8290]"
+        >
+          <strong class="font-semibold text-[#303541] [font-variant-numeric:tabular-nums]">
+            {totalPages ? currentPage : '—'}
+          </strong><span>/</span>{totalPages || '—'}
+        </span>
+        <button
+          type="button"
+          class="inline-flex size-[34px] shrink-0 items-center justify-center rounded-lg border border-line bg-white p-0 text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]"
+          aria-label="Next page"
+          title="Next page"
+          disabled={isLoading || targetPage >= totalPages}
+          onclick={() => goToPage(targetPage + 1)}
+        >
+          <svg
+            class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="m9.5 5 7 7-7 7" />
+          </svg>
         </button>
       </div>
 
       <span class="h-6 w-px bg-[#e7e9ee] max-[760px]:hidden" aria-hidden="true"></span>
 
-      <div class="flex items-center gap-[7px] max-[420px]:gap-[3px] max-[760px]:w-full max-[760px]:justify-end">
-        <button type="button" class="inline-flex size-[34px] shrink-0 items-center justify-center rounded-lg border border-line bg-white p-0 text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]" aria-label="Zoom out" title="Zoom out" disabled={isLoading || zoom <= 0.5} onclick={() => changeZoom(-0.25)}>
-          <svg class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+      <div
+        class="flex items-center gap-[7px] max-[420px]:gap-[3px] max-[760px]:w-full max-[760px]:justify-end"
+      >
+        <button
+          type="button"
+          class="inline-flex size-[34px] shrink-0 items-center justify-center rounded-lg border border-line bg-white p-0 text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]"
+          aria-label="Zoom out"
+          title="Zoom out"
+          disabled={isLoading || zoom <= 0.5}
+          onclick={() => changeZoom(-0.25)}
+        >
+          <svg
+            class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14" />
+          </svg>
         </button>
-        <span class="min-w-[43px] text-center text-[10px] text-[#6d7380] [font-variant-numeric:tabular-nums]" aria-live="off">{Math.round(zoom * 100)}%</span>
-        <button type="button" class="inline-flex size-[34px] shrink-0 items-center justify-center rounded-lg border border-line bg-white p-0 text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]" aria-label="Zoom in" title="Zoom in" disabled={isLoading || zoom >= 3} onclick={() => changeZoom(0.25)}>
-          <svg class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <span
+          class="min-w-[43px] text-center text-[10px] text-[#6d7380] [font-variant-numeric:tabular-nums]"
+          aria-live="off"
+        >
+          {Math.round(zoom * 100)}%
+        </span>
+        <button
+          type="button"
+          class="inline-flex size-[34px] shrink-0 items-center justify-center rounded-lg border border-line bg-white p-0 text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]"
+          aria-label="Zoom in"
+          title="Zoom in"
+          disabled={isLoading || zoom >= 3}
+          onclick={() => changeZoom(0.25)}
+        >
+          <svg
+            class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
         </button>
-        <button type="button" class={`inline-flex min-h-[30px] items-center justify-center rounded-lg border border-line bg-white px-[9px] text-[10px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf] max-[420px]:px-[7px] ${fitToWidth ? "border-brand-200 bg-brand-50 text-brand-600" : ""}` } aria-pressed={fitToWidth} disabled={isLoading} onclick={fitPageToWidth}>Fit width</button>
-        <button type="button" class="inline-flex min-h-[30px] items-center justify-center rounded-lg border border-line bg-white px-[9px] text-[10px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2" aria-label={continuousMode ? 'Switch to page tools' : 'Switch to continuous scroll'} disabled={isLoading} onclick={toggleViewerMode}>{continuousMode ? 'Page tools' : 'Scroll view'}</button>
+        <button
+          type="button"
+          class={`inline-flex min-h-[30px] items-center justify-center rounded-lg border border-line bg-white px-[9px] text-[10px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf] max-[420px]:px-[7px] ${fitToWidth ? 'border-brand-200 bg-brand-50 text-brand-600' : ''}`}
+          aria-pressed={fitToWidth}
+          disabled={isLoading}
+          onclick={fitPageToWidth}
+        >
+          Fit width
+        </button>
+        <button
+          type="button"
+          class="inline-flex min-h-[30px] items-center justify-center rounded-lg border border-line bg-white px-[9px] text-[10px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
+          aria-label={continuousMode ? 'Switch to page tools' : 'Switch to continuous scroll'}
+          disabled={isLoading}
+          onclick={toggleViewerMode}
+        >
+          {continuousMode ? 'Page tools' : 'Scroll view'}
+        </button>
       </div>
     </div>
 
@@ -1182,7 +1316,9 @@
       title="Open the original PDF in a new tab to print"
       disabled={isLoading}
       onclick={openPdfForPrinting}
-    >Print</button>
+    >
+      Print
+    </button>
     <button
       type="button"
       class="inline-flex min-h-[34px] shrink-0 items-center justify-center gap-[7px] rounded-lg border border-line bg-white px-[10px] text-[11px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]"
@@ -1190,9 +1326,23 @@
       aria-expanded={isInfoOpen}
       aria-controls="pdf-document-info"
       onclick={() => (isInfoOpen = !isInfoOpen)}
-    >Info</button>
-    <button type="button" class="inline-flex min-h-[34px] shrink-0 items-center justify-center gap-[7px] rounded-lg border border-line bg-white px-[10px] text-[11px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf] max-[760px]:ml-auto max-[420px]:min-h-8" aria-label="Close document" disabled={isExportingAnnotations} onclick={onClose}>
-      <svg class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+    >
+      Info
+    </button>
+    <button
+      type="button"
+      class="inline-flex min-h-[34px] shrink-0 items-center justify-center gap-[7px] rounded-lg border border-line bg-white px-[10px] text-[11px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf] max-[760px]:ml-auto max-[420px]:min-h-8"
+      aria-label="Close document"
+      disabled={isExportingAnnotations}
+      onclick={onClose}
+    >
+      <svg
+        class="size-4 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path d="m6 6 12 12M18 6 6 18" />
+      </svg>
       <span>Close</span>
     </button>
   </header>
@@ -1209,153 +1359,407 @@
       </div>
       <dl class="grid grid-cols-2 gap-x-6 gap-y-3 max-[480px]:gap-x-3">
         <div class="min-w-0">
-          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">File name</dt>
-          <dd class="m-0 overflow-hidden text-ellipsis text-[11px] text-[#3e4450]" title={file.name}>{file.name}</dd>
+          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">
+            File name
+          </dt>
+          <dd
+            class="m-0 overflow-hidden text-ellipsis text-[11px] text-[#3e4450]"
+            title={file.name}
+          >
+            {file.name}
+          </dd>
         </div>
         <div>
-          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">File size</dt>
+          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">
+            File size
+          </dt>
           <dd class="m-0 text-[11px] text-[#3e4450]">{formatFileSize(file.size)}</dd>
         </div>
         <div>
-          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">Pages</dt>
+          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">
+            Pages
+          </dt>
           <dd class="m-0 text-[11px] text-[#3e4450]">{totalPages}</dd>
         </div>
         <div>
-          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">PDF version</dt>
-          <dd class="m-0 text-[11px] text-[#3e4450]">{documentInfo.pdfVersion || 'Not available'}</dd>
+          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">
+            PDF version
+          </dt>
+          <dd class="m-0 text-[11px] text-[#3e4450]">
+            {documentInfo.pdfVersion || 'Not available'}
+          </dd>
         </div>
         <div>
-          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">Title</dt>
-          <dd class="m-0 break-words text-[11px] text-[#3e4450]">{documentInfo.title || 'Not specified'}</dd>
+          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">
+            Title
+          </dt>
+          <dd class="m-0 break-words text-[11px] text-[#3e4450]">
+            {documentInfo.title || 'Not specified'}
+          </dd>
         </div>
         <div>
-          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">Author</dt>
-          <dd class="m-0 break-words text-[11px] text-[#3e4450]">{documentInfo.author || 'Not specified'}</dd>
+          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">
+            Author
+          </dt>
+          <dd class="m-0 break-words text-[11px] text-[#3e4450]">
+            {documentInfo.author || 'Not specified'}
+          </dd>
         </div>
         <div>
-          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">Subject</dt>
-          <dd class="m-0 break-words text-[11px] text-[#3e4450]">{documentInfo.subject || 'Not specified'}</dd>
+          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">
+            Subject
+          </dt>
+          <dd class="m-0 break-words text-[11px] text-[#3e4450]">
+            {documentInfo.subject || 'Not specified'}
+          </dd>
         </div>
         <div>
-          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">Creator</dt>
-          <dd class="m-0 break-words text-[11px] text-[#3e4450]">{documentInfo.creator || 'Not specified'}</dd>
+          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">
+            Creator
+          </dt>
+          <dd class="m-0 break-words text-[11px] text-[#3e4450]">
+            {documentInfo.creator || 'Not specified'}
+          </dd>
         </div>
         <div class="col-span-2 max-[480px]:col-span-2">
-          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">Producer</dt>
-          <dd class="m-0 break-words text-[11px] text-[#3e4450]">{documentInfo.producer || 'Not specified'}</dd>
+          <dt class="mb-1 text-[9px] font-semibold uppercase tracking-[.08em] text-subtle">
+            Producer
+          </dt>
+          <dd class="m-0 break-words text-[11px] text-[#3e4450]">
+            {documentInfo.producer || 'Not specified'}
+          </dd>
         </div>
       </dl>
     </section>
   {/if}
-  <form class="flex flex-wrap items-center gap-[9px] border-b border-[#e9ebf0] bg-white px-4 py-3 max-[480px]:p-[10px]" onsubmit={(event) => { event.preventDefault(); void searchDocument(); }}>
-    <label class="text-[11px] font-bold text-[#535a68] max-[480px]:w-full" for="pdf-search-input">Find in document</label>
+  <form
+    class="flex flex-wrap items-center gap-[9px] border-b border-[#e9ebf0] bg-white px-4 py-3 max-[480px]:p-[10px]"
+    onsubmit={(event) => {
+      event.preventDefault();
+      void searchDocument();
+    }}
+  >
+    <label class="text-[11px] font-bold text-[#535a68] max-[480px]:w-full" for="pdf-search-input">
+      Find in document
+    </label>
     <div class="flex min-w-[min(100%,260px)] flex-1 items-center gap-[7px] max-[480px]:min-w-0">
-      <input class="h-[34px] min-w-0 flex-1 rounded-lg border border-[#e0e3ea] bg-[#fbfcfe] px-[10px] text-[12px] text-[#303541] outline-none placeholder:text-[#8a909c] focus-visible:border-brand-300 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-1 disabled:bg-[#f6f7f9] disabled:text-[#9da2ad]" id="pdf-search-input" type="search" value={searchQuery} placeholder="Search text…" autocomplete="off" disabled={isLoading || !pdfDocument} oninput={(event) => (searchQuery = (event.currentTarget as HTMLInputElement).value)} />
-      <button type="submit" class="inline-flex min-h-[34px] shrink-0 items-center justify-center gap-[7px] rounded-lg border border-line bg-white px-[10px] text-[11px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]" disabled={isLoading || isSearching || !searchQuery.trim()}>Find</button>
-      {#if searchQuery}<button type="button" class="inline-flex min-h-[34px] shrink-0 items-center justify-center gap-[7px] rounded-lg border border-line bg-white px-[10px] text-[11px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]" onclick={clearSearch} aria-label="Clear search">Clear</button>{/if}
+      <input
+        class="h-[34px] min-w-0 flex-1 rounded-lg border border-[#e0e3ea] bg-[#fbfcfe] px-[10px] text-[12px] text-[#303541] outline-none placeholder:text-[#8a909c] focus-visible:border-brand-300 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-1 disabled:bg-[#f6f7f9] disabled:text-[#9da2ad]"
+        id="pdf-search-input"
+        type="search"
+        value={searchQuery}
+        placeholder="Search text…"
+        autocomplete="off"
+        disabled={isLoading || !pdfDocument}
+        oninput={(event) => (searchQuery = (event.currentTarget as HTMLInputElement).value)}
+      />
+      <button
+        type="submit"
+        class="inline-flex min-h-[34px] shrink-0 items-center justify-center gap-[7px] rounded-lg border border-line bg-white px-[10px] text-[11px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]"
+        disabled={isLoading || isSearching || !searchQuery.trim()}
+      >
+        Find
+      </button>
+      {#if searchQuery}<button
+          type="button"
+          class="inline-flex min-h-[34px] shrink-0 items-center justify-center gap-[7px] rounded-lg border border-line bg-white px-[10px] text-[11px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]"
+          onclick={clearSearch}
+          aria-label="Clear search"
+        >
+          Clear
+        </button>{/if}
     </div>
   </form>
   {#if continuousMode}
-    <div class="border-b border-[#e9ebf0] bg-[#fbfbfd] px-4 py-2 text-[10px] text-subtle max-[480px]:px-[10px]">Continuous reading view · Switch to Page tools to annotate.</div>
+    <div
+      class="border-b border-[#e9ebf0] bg-[#fbfbfd] px-4 py-2 text-[10px] text-subtle max-[480px]:px-[10px]"
+    >
+      Continuous reading view · Switch to Page tools to annotate.
+    </div>
   {:else}
-  <section class="flex flex-col gap-2 border-b border-[#e9ebf0] bg-[#fbfbfd] px-4 py-3 max-[480px]:px-[10px]" aria-label="Annotation tools">
-    <div class="flex flex-wrap items-center gap-2" data-annotation-group="utility" role="group" aria-label="Annotation history actions">
-      <span class="mr-1 text-[10px] font-semibold uppercase tracking-[.06em] text-[#858b98]">History</span>
-      <button type="button" class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]" aria-label="Undo annotation" disabled={!canUndoAnnotations} onclick={undoAnnotation}>Undo</button>
-      <button type="button" class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]" aria-label="Redo annotation" disabled={!canRedoAnnotations} onclick={redoAnnotation}>Redo</button>
-      <button type="button" class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]" aria-label="Delete selected annotation" disabled={!selectedAnnotationId} onclick={deleteSelectedAnnotation}>Delete</button>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-2" data-annotation-group="primary" role="group" aria-label="Annotation creation tools">
-      <span class="mr-1 text-[11px] font-bold text-[#535a68]">Annotate</span>
-      <button
-        type="button"
-        class={"inline-flex min-h-[32px] items-center justify-center rounded-lg border px-3 text-[11px] font-semibold transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf] " + (isAddingNote ? 'border-brand-300 bg-brand-50 text-brand-700' : 'border-line bg-white text-[#454b59] hover:border-brand-300 hover:bg-brand-50')}
-        aria-label="Place note"
-        aria-pressed={isAddingNote}
-        disabled={isLoading}
-        onclick={toggleNotePlacement}
-      >{isAddingNote ? 'Click on page…' : 'Place note'}</button>
-      <button
-        type="button"
-        class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]"
-        aria-label="Highlight selection"
-        disabled={isLoading || pendingHighlightRects.length === 0}
-        onclick={addHighlightFromSelection}
-      >Highlight selection</button>
-      <button type="button" class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2" aria-label="Draw freehand" aria-pressed={drawingTool === 'freehand'} disabled={isLoading} onclick={() => toggleDrawingTool('freehand')}>Draw</button>
-      <button type="button" class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2" aria-label="Draw rectangle" aria-pressed={drawingTool === 'rectangle'} disabled={isLoading} onclick={() => toggleDrawingTool('rectangle')}>Rectangle</button>
-      <button type="button" class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2" aria-label="Draw arrow" aria-pressed={drawingTool === 'arrow'} disabled={isLoading} onclick={() => toggleDrawingTool('arrow')}>Arrow</button>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-2" data-annotation-group="export" role="group" aria-label="Annotation export">
-      <button
-        type="button"
-        class="inline-flex min-h-[32px] items-center justify-center rounded-lg bg-brand-600 px-3 text-[11px] font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#c8c5dc] disabled:text-white"
-        aria-label="Export annotations into a new PDF"
-        disabled={isLoading || isExportingAnnotations || annotations.length === 0 || editingNoteId !== null || newNoteId !== null}
-        onclick={exportAnnotations}
-      >{isExportingAnnotations ? 'Exporting…' : 'Export annotated PDF (' + annotations.length + ')'}</button>
-      <span class="text-[10px] text-[#858b98]">Adds vector/text overlays to a new copy; the source PDF is unchanged.</span>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-2" data-annotation-group="draft-recovery" role="group" aria-label="Local annotation draft recovery">
-      <label class="inline-flex min-h-[32px] items-center gap-2 text-[10px] font-semibold text-[#535a68]" for="pdf-annotation-draft-toggle">
-        <input
-          id="pdf-annotation-draft-toggle"
-          type="checkbox"
-          class="size-4 accent-brand-600 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-          checked={saveAnnotationDrafts}
-          disabled={isLoading || isCheckingAnnotationDraft || !annotationDraftKey || availableAnnotationDraft !== null}
-          onchange={(event) => void toggleAnnotationDraftSaving(event)}
-        />
-        Save annotation drafts on this device
-      </label>
-      {#if isCheckingAnnotationDraft}
-        <span class="text-[10px] text-[#858b98]" role="status">Checking this device for a saved draft…</span>
-      {:else if availableAnnotationDraft}
-        <span class="text-[10px] text-[#858b98]" role="status">A saved draft has {availableAnnotationDraft.annotations.length} annotation(s).</span>
-        <button type="button" class="inline-flex min-h-[30px] items-center rounded-lg border border-brand-200 bg-brand-50 px-3 text-[10px] font-semibold text-brand-700 hover:bg-brand-100 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2" onclick={restoreAvailableAnnotationDraft}>Restore saved draft</button>
-        <button type="button" class="inline-flex min-h-[30px] items-center rounded-lg border border-line bg-white px-3 text-[10px] font-semibold text-[#555b68] hover:border-danger-300 hover:text-danger-600 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2" onclick={() => void discardAvailableAnnotationDraft()}>Discard saved draft</button>
-      {:else}
-        <span class="text-[10px] text-[#858b98]" role="status">{annotationDraftStatus}</span>
-      {/if}
-      <span class="basis-full text-[9px] text-[#969ba6]">Opt-in storage uses this browser’s local database. Only annotations are saved; your PDF is never stored.</span>
-    </div>
-
-    {#if isAddingNote}
-      <span class="text-[10px] text-brand-700" role="status">Select a point on the page to place a note.</span>
-    {:else if drawingTool}
-      <span class="text-[10px] text-brand-700" role="status">{drawingTool === 'freehand' ? 'Drag on the page to draw freehand.' : `Drag on the page to draw a ${drawingTool}.`}</span>
-    {:else if pendingHighlightRects.length > 0}
-      <span class="text-[10px] text-brand-700" role="status">Text selected. Add a highlight to save it.</span>
-    {/if}
-  </section>
-  {#if editingNoteId}
-    <form class="grid gap-2 border-b border-[#e9ebf0] bg-white px-4 py-3 max-[480px]:px-[10px]" aria-label="Text note editor" onsubmit={(event) => { event.preventDefault(); saveNote(); }}>
-      <label for="pdf-note-editor" class="text-[11px] font-bold text-[#535a68]">Note text</label>
-      <textarea id="pdf-note-editor" class="min-h-[76px] w-full resize-y rounded-lg border border-[#e0e3ea] bg-[#fbfcfe] px-3 py-2 text-[12px] text-[#303541] outline-none placeholder:text-[#8a909c] focus-visible:border-brand-300 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-1" aria-label="Note text" value={noteDraft} oninput={(event) => { noteDraft = (event.currentTarget as HTMLTextAreaElement).value; noteError = ''; }} placeholder="Write a note about this page…"></textarea>
-      {#if noteError}<p class="m-0 text-[10px] text-danger-600" role="alert">{noteError}</p>{/if}
-      <div class="flex flex-wrap gap-2">
-        <button type="submit" class="inline-flex min-h-[32px] items-center justify-center rounded-lg bg-brand-600 px-3 text-[11px] font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2">Save note</button>
-        <button type="button" class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2" onclick={cancelNoteEditing}>Cancel</button>
-        {#if !newNoteId}<button type="button" class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-danger-600 hover:border-danger-600 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2" onclick={deleteSelectedAnnotation}>Delete note</button>{/if}
+    <section
+      class="flex flex-col gap-2 border-b border-[#e9ebf0] bg-[#fbfbfd] px-4 py-3 max-[480px]:px-[10px]"
+      aria-label="Annotation tools"
+    >
+      <div
+        class="flex flex-wrap items-center gap-2"
+        data-annotation-group="utility"
+        role="group"
+        aria-label="Annotation history actions"
+      >
+        <span class="mr-1 text-[10px] font-semibold uppercase tracking-[.06em] text-[#858b98]">
+          History
+        </span>
+        <button
+          type="button"
+          class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]"
+          aria-label="Undo annotation"
+          disabled={!canUndoAnnotations}
+          onclick={undoAnnotation}
+        >
+          Undo
+        </button>
+        <button
+          type="button"
+          class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]"
+          aria-label="Redo annotation"
+          disabled={!canRedoAnnotations}
+          onclick={redoAnnotation}
+        >
+          Redo
+        </button>
+        <button
+          type="button"
+          class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]"
+          aria-label="Delete selected annotation"
+          disabled={!selectedAnnotationId}
+          onclick={deleteSelectedAnnotation}
+        >
+          Delete
+        </button>
       </div>
-    </form>
-  {/if}
+
+      <div
+        class="flex flex-wrap items-center gap-2"
+        data-annotation-group="primary"
+        role="group"
+        aria-label="Annotation creation tools"
+      >
+        <span class="mr-1 text-[11px] font-bold text-[#535a68]">Annotate</span>
+        <button
+          type="button"
+          class={'inline-flex min-h-[32px] items-center justify-center rounded-lg border px-3 text-[11px] font-semibold transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf] ' +
+            (isAddingNote
+              ? 'border-brand-300 bg-brand-50 text-brand-700'
+              : 'border-line bg-white text-[#454b59] hover:border-brand-300 hover:bg-brand-50')}
+          aria-label="Place note"
+          aria-pressed={isAddingNote}
+          disabled={isLoading}
+          onclick={toggleNotePlacement}
+        >
+          {isAddingNote ? 'Click on page…' : 'Place note'}
+        </button>
+        <button
+          type="button"
+          class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]"
+          aria-label="Highlight selection"
+          disabled={isLoading || pendingHighlightRects.length === 0}
+          onclick={addHighlightFromSelection}
+        >
+          Highlight selection
+        </button>
+        <button
+          type="button"
+          class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
+          aria-label="Draw freehand"
+          aria-pressed={drawingTool === 'freehand'}
+          disabled={isLoading}
+          onclick={() => toggleDrawingTool('freehand')}
+        >
+          Draw
+        </button>
+        <button
+          type="button"
+          class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
+          aria-label="Draw rectangle"
+          aria-pressed={drawingTool === 'rectangle'}
+          disabled={isLoading}
+          onclick={() => toggleDrawingTool('rectangle')}
+        >
+          Rectangle
+        </button>
+        <button
+          type="button"
+          class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
+          aria-label="Draw arrow"
+          aria-pressed={drawingTool === 'arrow'}
+          disabled={isLoading}
+          onclick={() => toggleDrawingTool('arrow')}
+        >
+          Arrow
+        </button>
+      </div>
+
+      <div
+        class="flex flex-wrap items-center gap-2"
+        data-annotation-group="export"
+        role="group"
+        aria-label="Annotation export"
+      >
+        <button
+          type="button"
+          class="inline-flex min-h-[32px] items-center justify-center rounded-lg bg-brand-600 px-3 text-[11px] font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#c8c5dc] disabled:text-white"
+          aria-label="Export annotations into a new PDF"
+          disabled={isLoading ||
+            isExportingAnnotations ||
+            annotations.length === 0 ||
+            editingNoteId !== null ||
+            newNoteId !== null}
+          onclick={exportAnnotations}
+        >
+          {isExportingAnnotations
+            ? 'Exporting…'
+            : 'Export annotated PDF (' + annotations.length + ')'}
+        </button>
+        <span class="text-[10px] text-[#858b98]">
+          Adds vector/text overlays to a new copy; the source PDF is unchanged.
+        </span>
+      </div>
+
+      <div
+        class="flex flex-wrap items-center gap-2"
+        data-annotation-group="draft-recovery"
+        role="group"
+        aria-label="Local annotation draft recovery"
+      >
+        <label
+          class="inline-flex min-h-[32px] items-center gap-2 text-[10px] font-semibold text-[#535a68]"
+          for="pdf-annotation-draft-toggle"
+        >
+          <input
+            id="pdf-annotation-draft-toggle"
+            type="checkbox"
+            class="size-4 accent-brand-600 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
+            checked={saveAnnotationDrafts}
+            disabled={isLoading ||
+              isCheckingAnnotationDraft ||
+              !annotationDraftKey ||
+              availableAnnotationDraft !== null}
+            onchange={(event) => void toggleAnnotationDraftSaving(event)}
+          />
+          Save annotation drafts on this device
+        </label>
+        {#if isCheckingAnnotationDraft}
+          <span class="text-[10px] text-[#858b98]" role="status">
+            Checking this device for a saved draft…
+          </span>
+        {:else if availableAnnotationDraft}
+          <span class="text-[10px] text-[#858b98]" role="status">
+            A saved draft has {availableAnnotationDraft.annotations.length} annotation(s).
+          </span>
+          <button
+            type="button"
+            class="inline-flex min-h-[30px] items-center rounded-lg border border-brand-200 bg-brand-50 px-3 text-[10px] font-semibold text-brand-700 hover:bg-brand-100 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
+            onclick={restoreAvailableAnnotationDraft}
+          >
+            Restore saved draft
+          </button>
+          <button
+            type="button"
+            class="inline-flex min-h-[30px] items-center rounded-lg border border-line bg-white px-3 text-[10px] font-semibold text-[#555b68] hover:border-danger-300 hover:text-danger-600 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
+            onclick={() => void discardAvailableAnnotationDraft()}
+          >
+            Discard saved draft
+          </button>
+        {:else}
+          <span class="text-[10px] text-[#858b98]" role="status">{annotationDraftStatus}</span>
+        {/if}
+        <span class="basis-full text-[9px] text-[#969ba6]">
+          Opt-in storage uses this browser’s local database. Only annotations are saved; your PDF is
+          never stored.
+        </span>
+      </div>
+
+      {#if isAddingNote}
+        <span class="text-[10px] text-brand-700" role="status">
+          Select a point on the page to place a note.
+        </span>
+      {:else if drawingTool}
+        <span class="text-[10px] text-brand-700" role="status">
+          {drawingTool === 'freehand'
+            ? 'Drag on the page to draw freehand.'
+            : `Drag on the page to draw a ${drawingTool}.`}
+        </span>
+      {:else if pendingHighlightRects.length > 0}
+        <span class="text-[10px] text-brand-700" role="status">
+          Text selected. Add a highlight to save it.
+        </span>
+      {/if}
+    </section>
+    {#if editingNoteId}
+      <form
+        class="grid gap-2 border-b border-[#e9ebf0] bg-white px-4 py-3 max-[480px]:px-[10px]"
+        aria-label="Text note editor"
+        onsubmit={(event) => {
+          event.preventDefault();
+          saveNote();
+        }}
+      >
+        <label for="pdf-note-editor" class="text-[11px] font-bold text-[#535a68]">Note text</label>
+        <textarea
+          id="pdf-note-editor"
+          class="min-h-[76px] w-full resize-y rounded-lg border border-[#e0e3ea] bg-[#fbfcfe] px-3 py-2 text-[12px] text-[#303541] outline-none placeholder:text-[#8a909c] focus-visible:border-brand-300 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-1"
+          aria-label="Note text"
+          value={noteDraft}
+          oninput={(event) => {
+            noteDraft = (event.currentTarget as HTMLTextAreaElement).value;
+            noteError = '';
+          }}
+          placeholder="Write a note about this page…"></textarea>
+        {#if noteError}<p class="m-0 text-[10px] text-danger-600" role="alert">{noteError}</p>{/if}
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="submit"
+            class="inline-flex min-h-[32px] items-center justify-center rounded-lg bg-brand-600 px-3 text-[11px] font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
+          >
+            Save note
+          </button>
+          <button
+            type="button"
+            class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-[#454b59] hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
+            onclick={cancelNoteEditing}
+          >
+            Cancel
+          </button>
+          {#if !newNoteId}<button
+              type="button"
+              class="inline-flex min-h-[32px] items-center justify-center rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-danger-600 hover:border-danger-600 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
+              onclick={deleteSelectedAnnotation}
+            >
+              Delete note
+            </button>{/if}
+        </div>
+      </form>
+    {/if}
   {/if}
   {#if isSearching || searchResults.length > 0 || searchError}
-    <section class="max-h-[250px] overflow-auto border-b border-[#e9ebf0] bg-[#fbfbfd]" aria-label="Search results" aria-live="polite">
+    <section
+      class="max-h-[250px] overflow-auto border-b border-[#e9ebf0] bg-[#fbfbfd]"
+      aria-label="Search results"
+      aria-live="polite"
+    >
       {#if isSearching}
         <p class="m-0 px-4 py-[10px] text-[11px] text-[#858b98]">Searching document text…</p>
       {:else if searchResults.length > 0}
-        <p class="m-0 px-4 py-[10px] text-[11px] text-[#858b98]">{searchResults.length === 100 ? "100+ matches (showing first 100)" : `${searchResults.length} ${searchResults.length === 1 ? "match" : "matches"} found`}</p>
+        <p class="m-0 px-4 py-[10px] text-[11px] text-[#858b98]">
+          {searchResults.length === 100
+            ? '100+ matches (showing first 100)'
+            : `${searchResults.length} ${searchResults.length === 1 ? 'match' : 'matches'} found`}
+        </p>
         <ol class="grid list-none gap-0.5 px-2 pb-2">
           {#each searchResults as result, index (`${result.pageNumber}-${result.index}-${index}`)}
-            <li><button type="button" class="flex w-full items-start gap-3 rounded-lg border border-transparent bg-transparent px-2 py-[9px] text-left text-[#515765] hover:border-brand-100 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-1 max-[480px]:gap-[7px] max-[480px]:px-[5px] max-[480px]:py-2" onclick={() => goToPage(result.pageNumber)}>
-              <span class="w-[54px] shrink-0 text-[10px] font-bold text-brand-600 max-[480px]:w-12">Page {result.pageNumber}</span>
-              <span class="min-w-0 text-[11px] leading-[1.5] text-[#6d7380] [overflow-wrap:anywhere]">{result.snippet.slice(0, result.matchStart)}<mark class="rounded-sm bg-brand-100 px-px text-brand-900">{result.matchText}</mark>{result.snippet.slice(result.matchStart + result.matchText.length)}</span>
-            </button></li>
+            <li>
+              <button
+                type="button"
+                class="flex w-full items-start gap-3 rounded-lg border border-transparent bg-transparent px-2 py-[9px] text-left text-[#515765] hover:border-brand-100 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-1 max-[480px]:gap-[7px] max-[480px]:px-[5px] max-[480px]:py-2"
+                onclick={() => goToPage(result.pageNumber)}
+              >
+                <span
+                  class="w-[54px] shrink-0 text-[10px] font-bold text-brand-600 max-[480px]:w-12"
+                >
+                  Page {result.pageNumber}
+                </span>
+                <span
+                  class="min-w-0 text-[11px] leading-[1.5] text-[#6d7380] [overflow-wrap:anywhere]"
+                >
+                  {result.snippet.slice(0, result.matchStart)}<mark
+                    class="rounded-sm bg-brand-100 px-px text-brand-900"
+                  >
+                    {result.matchText}
+                  </mark>{result.snippet.slice(result.matchStart + result.matchText.length)}
+                </span>
+              </button>
+            </li>
           {/each}
         </ol>
       {:else}
@@ -1363,18 +1767,37 @@
       {/if}
     </section>
   {/if}
-  <div class="flex min-h-[35px] items-center justify-center gap-2 border-b border-[#e9ebf0] bg-[#fbfbfd] text-[10px] text-subtle [font-variant-numeric:tabular-nums]" role="status" aria-live="polite" aria-atomic="true">
+  <div
+    class="flex min-h-[35px] items-center justify-center gap-2 border-b border-[#e9ebf0] bg-[#fbfbfd] text-[10px] text-subtle [font-variant-numeric:tabular-nums]"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >
     {#if isLoading}
-      <span class="size-[15px] animate-spin rounded-full border-2 border-brand-100 border-t-brand-600 motion-reduce:animate-none" aria-hidden="true"></span>
+      <span
+        class="size-[15px] animate-spin rounded-full border-2 border-brand-100 border-t-brand-600 motion-reduce:animate-none"
+        aria-hidden="true"
+      ></span>
     {/if}
     {statusText}
   </div>
 
   {#if errorMessage}
-    <div class="flex min-h-[320px] flex-1 flex-col items-center justify-center px-5 py-9 text-center" role="alert">
+    <div
+      class="flex min-h-[320px] flex-1 flex-col items-center justify-center px-5 py-9 text-center"
+      role="alert"
+    >
       <strong class="text-[14px] font-bold text-[#343946]">Unable to display this document</strong>
-      <p class="mb-[18px] mt-2 max-w-[420px] text-[12px] leading-[1.6] text-[#7d8491]">{errorMessage}</p>
-      <button type="button" class="inline-flex min-h-[34px] shrink-0 items-center justify-center gap-[7px] rounded-lg border border-line bg-white px-[10px] text-[11px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]" onclick={onClose}>Return to tools</button>
+      <p class="mb-[18px] mt-2 max-w-[420px] text-[12px] leading-[1.6] text-[#7d8491]">
+        {errorMessage}
+      </p>
+      <button
+        type="button"
+        class="inline-flex min-h-[34px] shrink-0 items-center justify-center gap-[7px] rounded-lg border border-line bg-white px-[10px] text-[11px] font-semibold text-[#454b59] transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#f8f9fb] disabled:text-[#b2b6bf]"
+        onclick={onClose}
+      >
+        Return to tools
+      </button>
     </div>
   {:else}
     <div class="flex min-h-[520px] min-w-0 flex-1 max-[760px]:min-h-[460px] max-[760px]:w-full">
@@ -1392,11 +1815,16 @@
           />
         </div>
       {/if}
-      <div class="flex min-h-[520px] min-w-0 w-full flex-1 flex-col items-center overflow-auto overscroll-contain bg-[#eef0f4] p-[26px] max-h-[78vh] max-[760px]:min-h-[460px] max-[760px]:max-h-[70vh] max-[760px]:items-start max-[760px]:p-3 max-[420px]:min-h-[390px] max-[420px]:p-[8px]" bind:this={viewerViewport} role="region" aria-label="Document page area">
+      <div
+        class="flex min-h-[520px] min-w-0 w-full flex-1 flex-col items-center overflow-auto overscroll-contain bg-[#eef0f4] p-[26px] max-h-[78vh] max-[760px]:min-h-[460px] max-[760px]:max-h-[70vh] max-[760px]:items-start max-[760px]:p-3 max-[420px]:min-h-[390px] max-[420px]:p-[8px]"
+        bind:this={viewerViewport}
+        role="region"
+        aria-label="Document page area"
+      >
         {#if continuousMode && pdfDocument && totalPages > 0}
           <PdfContinuousViewer
             bind:this={continuousViewer}
-            pdfDocument={pdfDocument}
+            {pdfDocument}
             {totalPages}
             {zoom}
             scrollRoot={viewerViewport}
@@ -1404,55 +1832,188 @@
             onPageChange={handleContinuousPageChange}
           />
         {:else}
-        {#if isLoading}
-          <div class="m-auto flex min-h-[180px] flex-col items-center justify-center gap-2 text-center text-[#5e6471]">
-            <span class="size-7 animate-spin rounded-full border-[3px] border-brand-100 border-t-brand-600 motion-reduce:animate-none" aria-hidden="true"></span>
-            <strong class="mt-1.5 text-[13px] font-bold text-[#343946]">Opening your PDF</strong>
-            <p class="m-0 text-[11px] text-[#89909d]">Your document is being processed on this device.</p>
-          </div>
-        {/if}
-        <div data-page-surface role="group" aria-label="PDF page surface" class={`relative my-auto flex-none bg-white shadow-[0_4px_18px_rgb(29_35_51_/_0.13)] ${isRendering ? "opacity-80" : ""} ${isAddingNote || drawingTool ? "touch-none" : ""}` } style:cursor={isAddingNote || drawingTool ? 'crosshair' : undefined} onpointerdown={handlePagePointerDown}>
-          <canvas bind:this={canvasElement} class="relative z-0 block max-w-none bg-white" aria-label={`Page ${currentPage} of ${totalPages || 'document'}`}></canvas>
+          {#if isLoading}
+            <div
+              class="m-auto flex min-h-[180px] flex-col items-center justify-center gap-2 text-center text-[#5e6471]"
+            >
+              <span
+                class="size-7 animate-spin rounded-full border-[3px] border-brand-100 border-t-brand-600 motion-reduce:animate-none"
+                aria-hidden="true"
+              ></span>
+              <strong class="mt-1.5 text-[13px] font-bold text-[#343946]">Opening your PDF</strong>
+              <p class="m-0 text-[11px] text-[#89909d]">
+                Your document is being processed on this device.
+              </p>
+            </div>
+          {/if}
           <div
-            bind:this={textLayerElement}
-            class={`textLayer absolute left-0 top-0 z-10 ${isAddingNote || drawingTool ? "pointer-events-none select-none" : "select-text"}`}
+            data-page-surface
             role="group"
-            aria-label={`Selectable text for page ${currentPage}`}
-          ></div>
-          {#if renderedPageViewport && unrotatedPageViewport}
-            <div class="pointer-events-none absolute inset-0 z-20" aria-label="PDF annotations">
-              {#if drawingStart && drawingPreviewEnd}
-                {@const previewStart = normalizedPointToViewport(drawingStart.point, unrotatedPageViewport, renderedPageViewport)}
-                {@const previewEnd = normalizedPointToViewport(drawingPreviewEnd, unrotatedPageViewport, renderedPageViewport)}
-                {#if drawingStart.tool === 'freehand'}
-                  {@const previewPoints = [...drawingStart.points, drawingPreviewEnd].map((point) => normalizedPointToViewport(point, unrotatedPageViewport!, renderedPageViewport!)).map((point) => `${point.x},${point.y}`).join(' ')}
-                  <svg class="absolute inset-0 h-full w-full" viewBox={`0 0 ${renderedPageViewport.width} ${renderedPageViewport.height}`} aria-hidden="true">
-                    <polyline points={previewPoints} fill="none" stroke="#2463eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                {:else if drawingStart.tool === 'rectangle'}
-                  <div
-                    class="absolute border-2 border-dashed border-blue-600 bg-blue-500/10"
-                    style={`left:${Math.min(previewStart.x, previewEnd.x)}px;top:${Math.min(previewStart.y, previewEnd.y)}px;width:${Math.abs(previewEnd.x - previewStart.x)}px;height:${Math.abs(previewEnd.y - previewStart.y)}px;`}
-                  ></div>
-                {:else}
-                  <svg class="absolute inset-0 h-full w-full" viewBox={`0 0 ${renderedPageViewport.width} ${renderedPageViewport.height}`} aria-hidden="true">
-                    <line x1={previewStart.x} y1={previewStart.y} x2={previewEnd.x} y2={previewEnd.y} stroke="#2463eb" stroke-width="2.5" stroke-dasharray="6 4" />
-                  </svg>
-                {/if}
-              {/if}
-              {#each visibleAnnotations as annotation (annotation.id)}
-                {@const displayed = getDisplayedAnnotation(annotation)}
-                {#if displayed.type === 'highlight'}
-                  {#each displayed.rects as rect, rectIndex (annotation.id + '-' + rectIndex)}
-                    {@const mapped = normalizedRectToViewport(rect, unrotatedPageViewport, renderedPageViewport)}
+            aria-label="PDF page surface"
+            class={`relative my-auto flex-none bg-white shadow-[0_4px_18px_rgb(29_35_51_/_0.13)] ${isRendering ? 'opacity-80' : ''} ${isAddingNote || drawingTool ? 'touch-none' : ''}`}
+            style:cursor={isAddingNote || drawingTool ? 'crosshair' : undefined}
+            onpointerdown={handlePagePointerDown}
+          >
+            <canvas
+              bind:this={canvasElement}
+              class="relative z-0 block max-w-none bg-white"
+              aria-label={`Page ${currentPage} of ${totalPages || 'document'}`}
+            ></canvas>
+            <div
+              bind:this={textLayerElement}
+              class={`textLayer absolute left-0 top-0 z-10 ${isAddingNote || drawingTool ? 'pointer-events-none select-none' : 'select-text'}`}
+              role="group"
+              aria-label={`Selectable text for page ${currentPage}`}
+            ></div>
+            {#if renderedPageViewport && unrotatedPageViewport}
+              <div class="pointer-events-none absolute inset-0 z-20" aria-label="PDF annotations">
+                {#if drawingStart && drawingPreviewEnd}
+                  {@const previewStart = normalizedPointToViewport(
+                    drawingStart.point,
+                    unrotatedPageViewport,
+                    renderedPageViewport
+                  )}
+                  {@const previewEnd = normalizedPointToViewport(
+                    drawingPreviewEnd,
+                    unrotatedPageViewport,
+                    renderedPageViewport
+                  )}
+                  {#if drawingStart.tool === 'freehand'}
+                    {@const previewPoints = [...drawingStart.points, drawingPreviewEnd]
+                      .map((point) =>
+                        normalizedPointToViewport(
+                          point,
+                          unrotatedPageViewport!,
+                          renderedPageViewport!
+                        )
+                      )
+                      .map((point) => `${point.x},${point.y}`)
+                      .join(' ')}
+                    <svg
+                      class="absolute inset-0 h-full w-full"
+                      viewBox={`0 0 ${renderedPageViewport.width} ${renderedPageViewport.height}`}
+                      aria-hidden="true"
+                    >
+                      <polyline
+                        points={previewPoints}
+                        fill="none"
+                        stroke="#2463eb"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  {:else if drawingStart.tool === 'rectangle'}
                     <div
-                      class="pointer-events-auto absolute cursor-move rounded-[2px] border border-transparent select-none"
+                      class="absolute border-2 border-dashed border-blue-600 bg-blue-500/10"
+                      style={`left:${Math.min(previewStart.x, previewEnd.x)}px;top:${Math.min(previewStart.y, previewEnd.y)}px;width:${Math.abs(previewEnd.x - previewStart.x)}px;height:${Math.abs(previewEnd.y - previewStart.y)}px;`}
+                    ></div>
+                  {:else}
+                    <svg
+                      class="absolute inset-0 h-full w-full"
+                      viewBox={`0 0 ${renderedPageViewport.width} ${renderedPageViewport.height}`}
+                      aria-hidden="true"
+                    >
+                      <line
+                        x1={previewStart.x}
+                        y1={previewStart.y}
+                        x2={previewEnd.x}
+                        y2={previewEnd.y}
+                        stroke="#2463eb"
+                        stroke-width="2.5"
+                        stroke-dasharray="6 4"
+                      />
+                    </svg>
+                  {/if}
+                {/if}
+                {#each visibleAnnotations as annotation (annotation.id)}
+                  {@const displayed = getDisplayedAnnotation(annotation)}
+                  {#if displayed.type === 'highlight'}
+                    {#each displayed.rects as rect, rectIndex (annotation.id + '-' + rectIndex)}
+                      {@const mapped = normalizedRectToViewport(
+                        rect,
+                        unrotatedPageViewport,
+                        renderedPageViewport
+                      )}
+                      <div
+                        class="pointer-events-auto absolute cursor-move rounded-[2px] border border-transparent select-none"
+                        data-annotation-id={annotation.id}
+                        data-annotation-type="highlight"
+                        style={'left:' +
+                          mapped.x +
+                          'px;top:' +
+                          mapped.y +
+                          'px;width:' +
+                          mapped.width +
+                          'px;height:' +
+                          mapped.height +
+                          'px;background:' +
+                          annotation.color +
+                          ';opacity:' +
+                          annotation.opacity +
+                          ';outline:' +
+                          (selectedAnnotationId === annotation.id ? '2px solid #7165d5' : 'none') +
+                          ';outline-offset:1px;'}
+                        role="button"
+                        tabindex="0"
+                        aria-label="Select highlight"
+                        aria-pressed={selectedAnnotationId === annotation.id}
+                        onpointerdown={(event) => beginAnnotationDrag(event, annotation)}
+                        onclick={() => selectAnnotation(annotation)}
+                        onkeydown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            selectAnnotation(annotation);
+                          }
+                        }}
+                      ></div>
+                    {/each}
+                  {:else if displayed.type === 'freehand'}
+                    {@const mappedPoints = displayed.points.map((point) =>
+                      normalizedPointToViewport(
+                        point,
+                        unrotatedPageViewport!,
+                        renderedPageViewport!
+                      )
+                    )}
+                    {@const pathPoints = mappedPoints
+                      .map((point) => `${point.x},${point.y}`)
+                      .join(' ')}
+                    <svg
+                      class="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+                      viewBox={`0 0 ${renderedPageViewport.width} ${renderedPageViewport.height}`}
                       data-annotation-id={annotation.id}
-                      data-annotation-type="highlight"
-                      style={"left:" + mapped.x + "px;top:" + mapped.y + "px;width:" + mapped.width + "px;height:" + mapped.height + "px;background:" + annotation.color + ";opacity:" + annotation.opacity + ";outline:" + (selectedAnnotationId === annotation.id ? "2px solid #7165d5" : "none") + ";outline-offset:1px;"}
+                      data-annotation-type="freehand"
+                      aria-label="Freehand annotation"
+                    >
+                      <polyline
+                        points={pathPoints}
+                        fill="none"
+                        stroke={displayed.color}
+                        stroke-width={Math.max(
+                          2,
+                          displayed.strokeWidth *
+                            Math.min(renderedPageViewport.width, renderedPageViewport.height)
+                        )}
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        opacity={displayed.opacity}
+                      />
+                    </svg>
+                  {:else if displayed.type === 'rectangle'}
+                    {@const mapped = normalizedRectToViewport(
+                      displayed.rect,
+                      unrotatedPageViewport,
+                      renderedPageViewport
+                    )}
+                    <div
+                      class="pointer-events-auto absolute touch-none cursor-move border-2 border-blue-600 bg-blue-500/10"
+                      data-annotation-id={annotation.id}
+                      data-annotation-type="rectangle"
+                      style={`left:${mapped.x}px;top:${mapped.y}px;width:${mapped.width}px;height:${mapped.height}px;opacity:${displayed.opacity};outline:${selectedAnnotationId === annotation.id ? '2px solid #7165d5' : 'none'};outline-offset:2px;`}
                       role="button"
                       tabindex="0"
-                      aria-label="Select highlight"
+                      aria-label="Select rectangle annotation"
                       aria-pressed={selectedAnnotationId === annotation.id}
                       onpointerdown={(event) => beginAnnotationDrag(event, annotation)}
                       onclick={() => selectAnnotation(annotation)}
@@ -1463,65 +2024,104 @@
                         }
                       }}
                     ></div>
-                  {/each}
-                {:else if displayed.type === 'freehand'}
-                  {@const mappedPoints = displayed.points.map((point) => normalizedPointToViewport(point, unrotatedPageViewport!, renderedPageViewport!))}
-                  {@const pathPoints = mappedPoints.map((point) => `${point.x},${point.y}`).join(' ')}
-                  <svg
-                    class="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-                    viewBox={`0 0 ${renderedPageViewport.width} ${renderedPageViewport.height}`}
-                    data-annotation-id={annotation.id}
-                    data-annotation-type="freehand"
-                    aria-label="Freehand annotation"
-                  >
-                    <polyline points={pathPoints} fill="none" stroke={displayed.color} stroke-width={Math.max(2, displayed.strokeWidth * Math.min(renderedPageViewport.width, renderedPageViewport.height))} stroke-linecap="round" stroke-linejoin="round" opacity={displayed.opacity} />
-                  </svg>
-                {:else if displayed.type === 'rectangle'}
-                  {@const mapped = normalizedRectToViewport(displayed.rect, unrotatedPageViewport, renderedPageViewport)}
-                  <div class="pointer-events-auto absolute touch-none cursor-move border-2 border-blue-600 bg-blue-500/10" data-annotation-id={annotation.id} data-annotation-type="rectangle" style={`left:${mapped.x}px;top:${mapped.y}px;width:${mapped.width}px;height:${mapped.height}px;opacity:${displayed.opacity};outline:${selectedAnnotationId === annotation.id ? '2px solid #7165d5' : 'none'};outline-offset:2px;`} role="button" tabindex="0" aria-label="Select rectangle annotation" aria-pressed={selectedAnnotationId === annotation.id} onpointerdown={(event) => beginAnnotationDrag(event, annotation)} onclick={() => selectAnnotation(annotation)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectAnnotation(annotation); } }}></div>
-                {:else if displayed.type === 'arrow'}
-                  {@const start = normalizedPointToViewport(displayed.start, unrotatedPageViewport, renderedPageViewport)}
-                  {@const end = normalizedPointToViewport(displayed.end, unrotatedPageViewport, renderedPageViewport)}
-                  <svg
-                    class="pointer-events-auto absolute inset-0 h-full w-full overflow-visible touch-none"
-                    viewBox={`0 0 ${renderedPageViewport.width} ${renderedPageViewport.height}`}
-                    data-annotation-id={annotation.id}
-                    data-annotation-type="arrow"
-                    role="button"
-                    tabindex="0"
-                    aria-label="Select arrow annotation"
-                    aria-pressed={selectedAnnotationId === annotation.id}
-                    onpointerdown={(event) => beginAnnotationDrag(event, annotation)}
-                    onclick={() => selectAnnotation(annotation)}
-                    onkeydown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        selectAnnotation(annotation);
-                      }
-                    }}
-                  >
-                    <defs><marker id={`arrowhead-${annotation.id}`} markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L6,3 z" fill={displayed.color} /></marker></defs>
-                    <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} stroke="transparent" stroke-width="20" stroke-linecap="round" pointer-events="stroke" />
-                    <line class="pointer-events-none" x1={start.x} y1={start.y} x2={end.x} y2={end.y} stroke={displayed.color} stroke-width={Math.max(2, displayed.strokeWidth * Math.min(renderedPageViewport.width, renderedPageViewport.height))} marker-end={`url(#arrowhead-${annotation.id})`} opacity={displayed.opacity} />
-                  </svg>
-                {:else if displayed.type === 'text-note'}
-                  {@const mapped = normalizedPointToViewport(displayed.anchor, unrotatedPageViewport, renderedPageViewport)}
-                  <button
-                    type="button"
-                    class="pointer-events-auto absolute touch-none grid size-7 place-items-center rounded-full border-2 border-white bg-[#2463eb] text-[11px] font-bold text-white shadow-[0_2px_7px_rgb(22_35_66_/_0.25)] transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 cursor-move"
-                    data-annotation-id={annotation.id}
-                    data-annotation-type="text-note"
-                    style={"left:" + mapped.x + "px;top:" + mapped.y + "px;transform:translate(-50%,-50%);outline:" + (selectedAnnotationId === annotation.id ? "2px solid #7165d5" : "none") + ";outline-offset:2px;"}
-                    aria-label={"Note: " + (displayed.text || "Untitled note")}
-                    title={displayed.text || 'Untitled note'}
-                    onpointerdown={(event) => beginAnnotationDrag(event, annotation)}
-                    onclick={() => selectAnnotation(annotation)}
-                  >N</button>
-                {/if}
-              {/each}
-            </div>
-          {/if}
-        </div>
+                  {:else if displayed.type === 'arrow'}
+                    {@const start = normalizedPointToViewport(
+                      displayed.start,
+                      unrotatedPageViewport,
+                      renderedPageViewport
+                    )}
+                    {@const end = normalizedPointToViewport(
+                      displayed.end,
+                      unrotatedPageViewport,
+                      renderedPageViewport
+                    )}
+                    <svg
+                      class="pointer-events-auto absolute inset-0 h-full w-full overflow-visible touch-none"
+                      viewBox={`0 0 ${renderedPageViewport.width} ${renderedPageViewport.height}`}
+                      data-annotation-id={annotation.id}
+                      data-annotation-type="arrow"
+                      role="button"
+                      tabindex="0"
+                      aria-label="Select arrow annotation"
+                      aria-pressed={selectedAnnotationId === annotation.id}
+                      onpointerdown={(event) => beginAnnotationDrag(event, annotation)}
+                      onclick={() => selectAnnotation(annotation)}
+                      onkeydown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          selectAnnotation(annotation);
+                        }
+                      }}
+                    >
+                      <defs>
+                        <marker
+                          id={`arrowhead-${annotation.id}`}
+                          markerWidth="8"
+                          markerHeight="8"
+                          refX="6"
+                          refY="3"
+                          orient="auto"
+                          markerUnits="strokeWidth"
+                        >
+                          <path d="M0,0 L0,6 L6,3 z" fill={displayed.color} />
+                        </marker>
+                      </defs>
+                      <line
+                        x1={start.x}
+                        y1={start.y}
+                        x2={end.x}
+                        y2={end.y}
+                        stroke="transparent"
+                        stroke-width="20"
+                        stroke-linecap="round"
+                        pointer-events="stroke"
+                      />
+                      <line
+                        class="pointer-events-none"
+                        x1={start.x}
+                        y1={start.y}
+                        x2={end.x}
+                        y2={end.y}
+                        stroke={displayed.color}
+                        stroke-width={Math.max(
+                          2,
+                          displayed.strokeWidth *
+                            Math.min(renderedPageViewport.width, renderedPageViewport.height)
+                        )}
+                        marker-end={`url(#arrowhead-${annotation.id})`}
+                        opacity={displayed.opacity}
+                      />
+                    </svg>
+                  {:else if displayed.type === 'text-note'}
+                    {@const mapped = normalizedPointToViewport(
+                      displayed.anchor,
+                      unrotatedPageViewport,
+                      renderedPageViewport
+                    )}
+                    <button
+                      type="button"
+                      class="pointer-events-auto absolute touch-none grid size-7 place-items-center rounded-full border-2 border-white bg-[#2463eb] text-[11px] font-bold text-white shadow-[0_2px_7px_rgb(22_35_66_/_0.25)] transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 cursor-move"
+                      data-annotation-id={annotation.id}
+                      data-annotation-type="text-note"
+                      style={'left:' +
+                        mapped.x +
+                        'px;top:' +
+                        mapped.y +
+                        'px;transform:translate(-50%,-50%);outline:' +
+                        (selectedAnnotationId === annotation.id ? '2px solid #7165d5' : 'none') +
+                        ';outline-offset:2px;'}
+                      aria-label={'Note: ' + (displayed.text || 'Untitled note')}
+                      title={displayed.text || 'Untitled note'}
+                      onpointerdown={(event) => beginAnnotationDrag(event, annotation)}
+                      onclick={() => selectAnnotation(annotation)}
+                    >
+                      N
+                    </button>
+                  {/if}
+                {/each}
+              </div>
+            {/if}
+          </div>
         {/if}
       </div>
     </div>

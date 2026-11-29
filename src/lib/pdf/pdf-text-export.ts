@@ -21,22 +21,27 @@ export function formatPdfTextExport(
 ): string {
   const sortedPages = [...pages].sort((a, b) => a.pageNumber - b.pageNumber);
   if (format === 'md') {
-    const safeTitle = title.replace(/[\r\n#]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Extracted PDF text';
-    return [
-      '# ' + safeTitle,
-      '',
-      ...sortedPages.flatMap((page) => [
-        '## Page ' + page.pageNumber,
+    const safeTitle =
+      title
+        .replace(/[\r\n#]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim() || 'Extracted PDF text';
+    return (
+      [
+        '# ' + safeTitle,
         '',
-        page.text.trim(),
-        ''
-      ])
-    ].join('\n').trimEnd() + '\n';
+        ...sortedPages.flatMap((page) => ['## Page ' + page.pageNumber, '', page.text.trim(), ''])
+      ]
+        .join('\n')
+        .trimEnd() + '\n'
+    );
   }
 
-  return sortedPages
-    .map((page) => '--- Page ' + page.pageNumber + ' ---\n\n' + page.text.trim())
-    .join('\n\n') + '\n';
+  return (
+    sortedPages
+      .map((page) => '--- Page ' + page.pageNumber + ' ---\n\n' + page.text.trim())
+      .join('\n\n') + '\n'
+  );
 }
 
 export function getTextExportFileName(sourceName: string, format: TextExportFormat): string {

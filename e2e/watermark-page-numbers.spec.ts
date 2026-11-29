@@ -8,7 +8,9 @@ async function createTwoPagePdf(): Promise<Buffer> {
   return Buffer.from(await document.save());
 }
 
-test('adds watermark and page numbers to selected pages and downloads a new PDF', async ({ page }) => {
+test('adds watermark and page numbers to selected pages and downloads a new PDF', async ({
+  page
+}) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open watermark and page numbers tool' }).click();

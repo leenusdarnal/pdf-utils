@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import PdfThumbnail from '$lib/components/PdfThumbnail.svelte';
-  import type { PdfDocument } from '$lib/pdf/pdfjs-client';
-  import { getVisiblePageRange } from '$lib/pdf/viewer-utils';
+  import PdfThumbnail from '#lib/components/PdfThumbnail.svelte';
+  import type { PdfDocument } from '#lib/pdf/pdfjs-client.ts';
+  import { getVisiblePageRange } from '#lib/pdf/viewer-utils.ts';
 
   export let document: PdfDocument;
   export let totalPages: number;
@@ -59,8 +59,13 @@
   });
 </script>
 
-<aside class="flex w-[164px] min-w-0 shrink-0 flex-col border-r border-[#e5e7ed] bg-[#f8f9fb] max-[760px]:w-[116px] max-[420px]:w-[88px]" aria-label="Page navigation">
-  <div class="flex shrink-0 items-center justify-between border-b border-[#e8eaf0] px-[14px] py-[13px] text-[10px] text-[#535a68] max-[760px]:px-2.5 max-[760px]:py-2.5">
+<aside
+  class="flex w-[164px] min-w-0 shrink-0 flex-col border-r border-[#e5e7ed] bg-[#f8f9fb] max-[760px]:w-[116px] max-[420px]:w-[88px]"
+  aria-label="Page navigation"
+>
+  <div
+    class="flex shrink-0 items-center justify-between border-b border-[#e8eaf0] px-[14px] py-[13px] text-[10px] text-[#535a68] max-[760px]:px-2.5 max-[760px]:py-2.5"
+  >
     <strong class="text-[11px] font-bold text-[#343946]">Pages</strong>
     <span class="text-subtle [font-variant-numeric:tabular-nums]">{totalPages}</span>
   </div>
@@ -78,12 +83,14 @@
         >
           <button
             type="button"
-            class={`flex h-[118px] w-full flex-col items-center justify-center gap-1 rounded-lg border border-transparent bg-transparent px-[7px] py-[5px] text-[#727987] transition-colors hover:border-[#e0def3] hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-1 max-[760px]:px-1 max-[420px]:p-[3px] ${pageNumber === currentPage ? "border-brand-200 bg-brand-100 text-brand-600" : ""}` }
+            class={`flex h-[118px] w-full flex-col items-center justify-center gap-1 rounded-lg border border-transparent bg-transparent px-[7px] py-[5px] text-[#727987] transition-colors hover:border-[#e0def3] hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-1 max-[760px]:px-1 max-[420px]:p-[3px] ${pageNumber === currentPage ? 'border-brand-200 bg-brand-100 text-brand-600' : ''}`}
             aria-label={`Go to page ${pageNumber}`}
             aria-current={pageNumber === currentPage ? 'page' : undefined}
             onclick={() => onSelectPage(pageNumber)}
           >
-            <span class="flex h-[88px] w-full items-center justify-center overflow-hidden rounded border border-[#e5e7ed] bg-white max-[760px]:h-[84px]">
+            <span
+              class="flex h-[88px] w-full items-center justify-center overflow-hidden rounded border border-[#e5e7ed] bg-white max-[760px]:h-[84px]"
+            >
               <PdfThumbnail {document} {pageNumber} />
             </span>
             <span class="text-[9px] leading-[13px]">Page {pageNumber}</span>

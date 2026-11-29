@@ -53,13 +53,11 @@ function createTwoPagePdf(rotation = 0): Buffer {
   return Buffer.from(pdf, 'binary');
 }
 
-
 async function createPdfWithPageSizes(pageSizes: Array<[number, number]>): Promise<Buffer> {
   const document = await PDFDocument.create();
   for (const [width, height] of pageSizes) document.addPage([width, height]);
   return Buffer.from(await document.save());
 }
-
 
 async function createLargePdf(pageCount: number): Promise<Buffer> {
   const document = await PDFDocument.create();
@@ -100,7 +98,9 @@ async function openTestPdf(page: Page, rotation = 0, mode: 'page' | 'scroll' = '
     const firstPage = page.locator('[data-pdf-continuous-page="1"]');
     await expect(firstPage).toBeVisible();
     await expect(firstPage.locator('canvas[aria-label^="Page "]')).toBeVisible();
-    await expect(firstPage.locator('.textLayer')).toContainText('PDF Utils browser test first page');
+    await expect(firstPage.locator('.textLayer')).toContainText(
+      'PDF Utils browser test first page'
+    );
     return;
   }
 
@@ -162,16 +162,23 @@ test('opens a PDF and supports page navigation, local search, and zoom', async (
   await page.locator('[aria-label="Search results"] button').click();
   await expect(page.locator('[role="status"]').last()).toContainText('Page 2 of 2');
 
-  const widthBeforeZoom = await page.locator('canvas[aria-label^="Page "]').evaluate(
-    (canvas) => (canvas as HTMLCanvasElement).style.width
-  );
+  const widthBeforeZoom = await page
+    .locator('canvas[aria-label^="Page "]')
+    .evaluate((canvas) => (canvas as HTMLCanvasElement).style.width);
   await page.getByRole('button', { name: 'Zoom in' }).click();
-  await expect.poll(async () =>
-    page.locator('canvas[aria-label^="Page "]').evaluate((canvas) => (canvas as HTMLCanvasElement).style.width)
-  ).not.toBe(widthBeforeZoom);
+  await expect
+    .poll(async () =>
+      page
+        .locator('canvas[aria-label^="Page "]')
+        .evaluate((canvas) => (canvas as HTMLCanvasElement).style.width)
+    )
+    .not.toBe(widthBeforeZoom);
 
   await page.getByRole('button', { name: 'Fit width' }).click();
-  await expect(page.getByRole('button', { name: 'Fit width' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Fit width' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
 
   await page.getByRole('button', { name: 'Close document' }).click();
   await expect(page.locator('[aria-label="PDF viewer"]')).toBeHidden();
@@ -229,8 +236,12 @@ test('keeps rotated-page highlights within the page and stable after zooming', a
   const pageAfter = await page.locator('canvas[aria-label^="Page "]').boundingBox();
   expect(highlightAfter).not.toBeNull();
   expect(pageAfter).not.toBeNull();
-  expect(Math.abs((highlightAfter!.x - pageAfter!.x) / pageAfter!.width - before.x)).toBeLessThan(0.02);
-  expect(Math.abs((highlightAfter!.y - pageAfter!.y) / pageAfter!.height - before.y)).toBeLessThan(0.02);
+  expect(Math.abs((highlightAfter!.x - pageAfter!.x) / pageAfter!.width - before.x)).toBeLessThan(
+    0.02
+  );
+  expect(Math.abs((highlightAfter!.y - pageAfter!.y) / pageAfter!.height - before.y)).toBeLessThan(
+    0.02
+  );
   expect(Math.abs(highlightAfter!.width / pageAfter!.width - before.width)).toBeLessThan(0.02);
   expect(Math.abs(highlightAfter!.height / pageAfter!.height - before.height)).toBeLessThan(0.02);
 });
@@ -248,7 +259,9 @@ test('opens the original local PDF in a new tab for native printing', async ({ p
   });
 
   await page.getByRole('button', { name: 'Open PDF for printing' }).click();
-  const calls = await page.evaluate(() => (window as any).__printOpenCalls as Array<{url: string; target: string}>);
+  const calls = await page.evaluate(
+    () => (window as any).__printOpenCalls as Array<{ url: string; target: string }>
+  );
   expect(calls).toHaveLength(1);
   expect(calls[0].url).toMatch(/^blob:/);
   expect(calls[0].target).toBe('_blank');
@@ -359,11 +372,12 @@ test('renders a 120-page PDF on demand and releases off-screen canvases', async 
 
   await expect.poll(() => isCanvasRendered(firstCanvas), { timeout: 15_000 }).toBe(true);
   const firstPageRenderMs = Date.now() - importStartedAt;
-  const initialRenderedCanvases = await viewport.locator('canvas').evaluateAll((canvases) =>
-    canvases.filter((canvas) => {
-      const width = (canvas as HTMLCanvasElement).style.width;
-      return width.length > 0 && width !== '0px';
-    }).length
+  const initialRenderedCanvases = await viewport.locator('canvas').evaluateAll(
+    (canvases) =>
+      canvases.filter((canvas) => {
+        const width = (canvas as HTMLCanvasElement).style.width;
+        return width.length > 0 && width !== '0px';
+      }).length
   );
   expect(initialRenderedCanvases).toBeGreaterThan(0);
   expect(initialRenderedCanvases).toBeLessThanOrEqual(6);
@@ -372,28 +386,27 @@ test('renders a 120-page PDF on demand and releases off-screen canvases', async 
   const lastCanvas = lastPage.locator('canvas');
   const scrollStartedAt = Date.now();
   await viewport.evaluate((root, targetPage) => {
-    const target = root.querySelector<HTMLElement>(
-      `[data-pdf-continuous-page="${targetPage}"]`
-    );
+    const target = root.querySelector<HTMLElement>(`[data-pdf-continuous-page="${targetPage}"]`);
     if (!target) throw new Error('The final page fixture element is missing.');
     root.scrollTop =
-      target.getBoundingClientRect().top -
-      root.getBoundingClientRect().top +
-      root.scrollTop;
+      target.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
   }, pageCount);
 
   await expect(lastPage).toBeInViewport();
   await expect.poll(() => isCanvasRendered(lastCanvas), { timeout: 15_000 }).toBe(true);
-  await expect.poll(() => firstCanvas.evaluate((canvas) =>
-    (canvas as HTMLCanvasElement).style.width
-  ), { timeout: 15_000 }).toBe('0px');
+  await expect
+    .poll(() => firstCanvas.evaluate((canvas) => (canvas as HTMLCanvasElement).style.width), {
+      timeout: 15_000
+    })
+    .toBe('0px');
 
   const lastPageRenderMs = Date.now() - scrollStartedAt;
-  const finalRenderedCanvases = await viewport.locator('canvas').evaluateAll((canvases) =>
-    canvases.filter((canvas) => {
-      const width = (canvas as HTMLCanvasElement).style.width;
-      return width.length > 0 && width !== '0px';
-    }).length
+  const finalRenderedCanvases = await viewport.locator('canvas').evaluateAll(
+    (canvases) =>
+      canvases.filter((canvas) => {
+        const width = (canvas as HTMLCanvasElement).style.width;
+        return width.length > 0 && width !== '0px';
+      }).length
   );
   expect(finalRenderedCanvases).toBeGreaterThan(0);
   expect(finalRenderedCanvases).toBeLessThanOrEqual(6);
@@ -440,7 +453,9 @@ test('splits a PDF into separate page-range downloads', async ({ page }) => {
   const firstPath = await firstDownload.path();
   expect(firstPath).not.toBeNull();
   const firstOutput = await PDFDocument.load(await readFile(firstPath!));
-  expect(firstOutput.getPages().map((pdfPage) => [pdfPage.getWidth(), pdfPage.getHeight()])).toEqual([
+  expect(
+    firstOutput.getPages().map((pdfPage) => [pdfPage.getWidth(), pdfPage.getHeight()])
+  ).toEqual([
     [100, 200],
     [110, 210]
   ]);
@@ -452,7 +467,9 @@ test('splits a PDF into separate page-range downloads', async ({ page }) => {
   const secondPath = await secondDownload.path();
   expect(secondPath).not.toBeNull();
   const secondOutput = await PDFDocument.load(await readFile(secondPath!));
-  expect(secondOutput.getPages().map((pdfPage) => [pdfPage.getWidth(), pdfPage.getHeight()])).toEqual([
+  expect(
+    secondOutput.getPages().map((pdfPage) => [pdfPage.getWidth(), pdfPage.getHeight()])
+  ).toEqual([
     [310, 410],
     [300, 400]
   ]);
@@ -462,7 +479,12 @@ test('rejects invalid split page ranges before producing output files', async ({
   await visitHome(page);
   await page.getByRole('button', { name: 'Open split tool' }).click();
 
-  const sourcePdf = await createPdfWithPageSizes([[100, 200], [110, 210], [300, 400], [310, 410]]);
+  const sourcePdf = await createPdfWithPageSizes([
+    [100, 200],
+    [110, 210],
+    [300, 400],
+    [310, 410]
+  ]);
   await page.locator('#split-file-input').setInputFiles({
     name: 'invalid-range-source.pdf',
     mimeType: 'application/pdf',
@@ -482,7 +504,9 @@ test('rejects invalid split page ranges before producing output files', async ({
   await expect(page.locator('[data-split-output]')).toHaveCount(0);
 });
 
-test('merges multiple PDFs in the selected order and downloads the combined document', async ({ page }) => {
+test('merges multiple PDFs in the selected order and downloads the combined document', async ({
+  page
+}) => {
   await visitHome(page);
   await page.getByRole('button', { name: 'Open merge tool' }).click();
   await expect(page.getByRole('heading', { name: 'Merge PDFs' })).toBeVisible();
@@ -570,8 +594,10 @@ test('creates, moves, edits, and deletes page-relative text notes', async ({ pag
   const pageBeforeZoom = await page.locator('canvas[aria-label^="Page "]').boundingBox();
   expect(noteBeforeZoom).not.toBeNull();
   expect(pageBeforeZoom).not.toBeNull();
-  const relativeX = (noteBeforeZoom!.x + noteBeforeZoom!.width / 2 - pageBeforeZoom!.x) / pageBeforeZoom!.width;
-  const relativeY = (noteBeforeZoom!.y + noteBeforeZoom!.height / 2 - pageBeforeZoom!.y) / pageBeforeZoom!.height;
+  const relativeX =
+    (noteBeforeZoom!.x + noteBeforeZoom!.width / 2 - pageBeforeZoom!.x) / pageBeforeZoom!.width;
+  const relativeY =
+    (noteBeforeZoom!.y + noteBeforeZoom!.height / 2 - pageBeforeZoom!.y) / pageBeforeZoom!.height;
 
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect(page.locator('[role="status"]').last()).toContainText('Page 1 of 2');
@@ -579,8 +605,10 @@ test('creates, moves, edits, and deletes page-relative text notes', async ({ pag
   const pageAfterZoom = await page.locator('canvas[aria-label^="Page "]').boundingBox();
   expect(noteAfterZoom).not.toBeNull();
   expect(pageAfterZoom).not.toBeNull();
-  const zoomedRelativeX = (noteAfterZoom!.x + noteAfterZoom!.width / 2 - pageAfterZoom!.x) / pageAfterZoom!.width;
-  const zoomedRelativeY = (noteAfterZoom!.y + noteAfterZoom!.height / 2 - pageAfterZoom!.y) / pageAfterZoom!.height;
+  const zoomedRelativeX =
+    (noteAfterZoom!.x + noteAfterZoom!.width / 2 - pageAfterZoom!.x) / pageAfterZoom!.width;
+  const zoomedRelativeY =
+    (noteAfterZoom!.y + noteAfterZoom!.height / 2 - pageAfterZoom!.y) / pageAfterZoom!.height;
   expect(Math.abs(zoomedRelativeX - relativeX)).toBeLessThan(0.02);
   expect(Math.abs(zoomedRelativeY - relativeY)).toBeLessThan(0.02);
 
@@ -628,9 +656,16 @@ test('draws rectangle and arrow annotations and supports undo/redo', async ({ pa
 
   const rectangleBeforeMove = await rectangle.boundingBox();
   expect(rectangleBeforeMove).not.toBeNull();
-  await page.mouse.move(rectangleBeforeMove!.x + rectangleBeforeMove!.width / 2, rectangleBeforeMove!.y + rectangleBeforeMove!.height / 2);
+  await page.mouse.move(
+    rectangleBeforeMove!.x + rectangleBeforeMove!.width / 2,
+    rectangleBeforeMove!.y + rectangleBeforeMove!.height / 2
+  );
   await page.mouse.down();
-  await page.mouse.move(rectangleBeforeMove!.x + rectangleBeforeMove!.width / 2 + 24, rectangleBeforeMove!.y + rectangleBeforeMove!.height / 2 + 18, { steps: 4 });
+  await page.mouse.move(
+    rectangleBeforeMove!.x + rectangleBeforeMove!.width / 2 + 24,
+    rectangleBeforeMove!.y + rectangleBeforeMove!.height / 2 + 18,
+    { steps: 4 }
+  );
   await page.mouse.up();
   const rectangleAfterMove = await rectangle.boundingBox();
   expect(rectangleAfterMove).not.toBeNull();
@@ -659,8 +694,9 @@ test('draws rectangle and arrow annotations and supports undo/redo', async ({ pa
   await expect(arrow).toHaveCount(0);
 });
 
-
-test('accepts touch pointer events for shape drawing on a mobile-sized viewport', async ({ page }) => {
+test('accepts touch pointer events for shape drawing on a mobile-sized viewport', async ({
+  page
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await visitHome(page);
   await openTestPdf(page);
@@ -680,37 +716,43 @@ test('accepts touch pointer events for shape drawing on a mobile-sized viewport'
     const endY = bounds.top + 220;
     const pointerId = 42;
 
-    element.dispatchEvent(new PointerEvent('pointerdown', {
-      bubbles: true,
-      cancelable: true,
-      pointerId,
-      pointerType: 'touch',
-      isPrimary: true,
-      button: 0,
-      buttons: 1,
-      clientX: startX,
-      clientY: startY
-    }));
-    window.dispatchEvent(new PointerEvent('pointermove', {
-      bubbles: true,
-      pointerId,
-      pointerType: 'touch',
-      isPrimary: true,
-      button: -1,
-      buttons: 1,
-      clientX: endX,
-      clientY: endY
-    }));
-    window.dispatchEvent(new PointerEvent('pointerup', {
-      bubbles: true,
-      pointerId,
-      pointerType: 'touch',
-      isPrimary: true,
-      button: 0,
-      buttons: 0,
-      clientX: endX,
-      clientY: endY
-    }));
+    element.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        cancelable: true,
+        pointerId,
+        pointerType: 'touch',
+        isPrimary: true,
+        button: 0,
+        buttons: 1,
+        clientX: startX,
+        clientY: startY
+      })
+    );
+    window.dispatchEvent(
+      new PointerEvent('pointermove', {
+        bubbles: true,
+        pointerId,
+        pointerType: 'touch',
+        isPrimary: true,
+        button: -1,
+        buttons: 1,
+        clientX: endX,
+        clientY: endY
+      })
+    );
+    window.dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        pointerId,
+        pointerType: 'touch',
+        isPrimary: true,
+        button: 0,
+        buttons: 0,
+        clientX: endX,
+        clientY: endY
+      })
+    );
 
     return getComputedStyle(element).touchAction;
   });
@@ -734,7 +776,10 @@ test('rejects a file that does not contain a PDF signature', async ({ page }) =>
 test('keeps the viewer usable and lets mobile users collapse page thumbnails', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await visitHome(page);
-  await expect(page.getByRole('heading', { name: /Your documents/ })).toHaveCSS('font-size', '43px');
+  await expect(page.getByRole('heading', { name: /Your documents/ })).toHaveCSS(
+    'font-size',
+    '43px'
+  );
 
   await openTestPdf(page);
 
@@ -747,7 +792,9 @@ test('keeps the viewer usable and lets mobile users collapse page thumbnails', a
   const collapsedLayout = await page.evaluate(() => ({
     viewportWidth: window.innerWidth,
     documentWidth: document.documentElement.scrollWidth,
-    sidebarWidth: document.querySelector('aside[aria-label="Page navigation"]')?.getBoundingClientRect().width ?? 0
+    sidebarWidth:
+      document.querySelector('aside[aria-label="Page navigation"]')?.getBoundingClientRect()
+        .width ?? 0
   }));
   expect(collapsedLayout.documentWidth).toBeLessThanOrEqual(collapsedLayout.viewportWidth);
   expect(collapsedLayout.sidebarWidth).toBe(0);
@@ -757,7 +804,9 @@ test('keeps the viewer usable and lets mobile users collapse page thumbnails', a
   await expect(hidePages).toHaveAttribute('aria-expanded', 'true');
   await expect(thumbnails).toBeVisible();
 
-  const expandedSidebarWidth = await thumbnails.evaluate((element) => element.getBoundingClientRect().width);
+  const expandedSidebarWidth = await thumbnails.evaluate(
+    (element) => element.getBoundingClientRect().width
+  );
   expect(expandedSidebarWidth).toBeLessThanOrEqual(90);
   expect(expandedSidebarWidth).toBeGreaterThan(0);
 
@@ -781,8 +830,11 @@ test('keeps the viewer usable and lets mobile users collapse page thumbnails', a
     const groups = await page.evaluate(() => {
       const utility = document.querySelector('[data-annotation-group="utility"]');
       const primary = document.querySelector('[data-annotation-group="primary"]');
-      const pageStatus = document.querySelector('div[role="status"][aria-live="polite"][aria-atomic="true"]');
-      if (!utility || !primary || !pageStatus) throw new Error('Annotation groups or page status are missing');
+      const pageStatus = document.querySelector(
+        'div[role="status"][aria-live="polite"][aria-atomic="true"]'
+      );
+      if (!utility || !primary || !pageStatus)
+        throw new Error('Annotation groups or page status are missing');
 
       const utilityBounds = utility.getBoundingClientRect();
       const primaryBounds = primary.getBoundingClientRect();
@@ -796,8 +848,12 @@ test('keeps the viewer usable and lets mobile users collapse page thumbnails', a
         utilityScrollWidth: utility.scrollWidth,
         primaryWidth: primary.clientWidth,
         primaryScrollWidth: primary.scrollWidth,
-        utilityButtons: Array.from(utility.querySelectorAll('button')).map((button) => button.getAttribute('aria-label')),
-        primaryButtons: Array.from(primary.querySelectorAll('button')).map((button) => button.getAttribute('aria-label')),
+        utilityButtons: Array.from(utility.querySelectorAll('button')).map((button) =>
+          button.getAttribute('aria-label')
+        ),
+        primaryButtons: Array.from(primary.querySelectorAll('button')).map((button) =>
+          button.getAttribute('aria-label')
+        ),
         documentWidth: document.documentElement.scrollWidth,
         viewportWidth: window.innerWidth
       };

@@ -4,7 +4,7 @@ import {
   assertValidAnnotation,
   type NormalizedPoint,
   type PdfAnnotation
-} from '$lib/annotations/annotations';
+} from '#lib/annotations/annotations.ts';
 
 export const MAX_ANNOTATION_EXPORT_INPUT_BYTES = 150 * 1024 * 1024;
 export const MAX_ANNOTATION_EXPORT_PAGES = 500;
@@ -94,7 +94,11 @@ function wrapText(value: string, font: PDFFont, fontSize: number, maxWidth: numb
   return output.length ? output : [''];
 }
 
-function drawHighlight(page: PDFPage, annotation: Extract<PdfAnnotation, { type: 'highlight' }>, bounds: PageBounds) {
+function drawHighlight(
+  page: PDFPage,
+  annotation: Extract<PdfAnnotation, { type: 'highlight' }>,
+  bounds: PageBounds
+) {
   const color = parseColor(annotation.color);
   for (const rect of annotation.rects) {
     page.drawRectangle({
@@ -108,7 +112,11 @@ function drawHighlight(page: PDFPage, annotation: Extract<PdfAnnotation, { type:
   }
 }
 
-function drawFreehand(page: PDFPage, annotation: Extract<PdfAnnotation, { type: 'freehand' }>, bounds: PageBounds) {
+function drawFreehand(
+  page: PDFPage,
+  annotation: Extract<PdfAnnotation, { type: 'freehand' }>,
+  bounds: PageBounds
+) {
   const color = parseColor(annotation.color);
   const points = annotation.points.map((point) => toPdfPoint(point, bounds));
   const thickness = getStrokeWidth(annotation.strokeWidth, bounds);
@@ -131,7 +139,11 @@ function drawFreehand(page: PDFPage, annotation: Extract<PdfAnnotation, { type: 
   }
 }
 
-function drawRectangle(page: PDFPage, annotation: Extract<PdfAnnotation, { type: 'rectangle' }>, bounds: PageBounds) {
+function drawRectangle(
+  page: PDFPage,
+  annotation: Extract<PdfAnnotation, { type: 'rectangle' }>,
+  bounds: PageBounds
+) {
   const color = parseColor(annotation.color);
   page.drawRectangle({
     x: bounds.x + annotation.rect.x * bounds.width,
@@ -146,7 +158,11 @@ function drawRectangle(page: PDFPage, annotation: Extract<PdfAnnotation, { type:
   });
 }
 
-function drawArrow(page: PDFPage, annotation: Extract<PdfAnnotation, { type: 'arrow' }>, bounds: PageBounds) {
+function drawArrow(
+  page: PDFPage,
+  annotation: Extract<PdfAnnotation, { type: 'arrow' }>,
+  bounds: PageBounds
+) {
   const color = parseColor(annotation.color);
   const start = toPdfPoint(annotation.start, bounds);
   const end = toPdfPoint(annotation.end, bounds);
@@ -170,7 +186,12 @@ function drawArrow(page: PDFPage, annotation: Extract<PdfAnnotation, { type: 'ar
   page.drawLine({ start: end, end: right, color, thickness, opacity: annotation.opacity });
 }
 
-function drawTextNote(page: PDFPage, annotation: Extract<PdfAnnotation, { type: 'text-note' }>, bounds: PageBounds, font: PDFFont) {
+function drawTextNote(
+  page: PDFPage,
+  annotation: Extract<PdfAnnotation, { type: 'text-note' }>,
+  bounds: PageBounds,
+  font: PDFFont
+) {
   const text = annotation.text.trim();
   if (!text) return;
 
@@ -286,7 +307,9 @@ export async function exportAnnotatedPdf(
   try {
     document = await PDFDocument.load(new Uint8Array(await source.arrayBuffer()));
   } catch {
-    throw new Error('This PDF could not be opened for annotation export. It may be damaged, encrypted, or unsupported.');
+    throw new Error(
+      'This PDF could not be opened for annotation export. It may be damaged, encrypted, or unsupported.'
+    );
   }
 
   const pages = document.getPages();

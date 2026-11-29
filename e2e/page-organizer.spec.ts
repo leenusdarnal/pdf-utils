@@ -12,16 +12,23 @@ async function createThreePagePdf(): Promise<Buffer> {
   return Buffer.from(await document.save());
 }
 
-test('organizes, rotates, duplicates, deletes and exports pages in the requested order', async ({ page }) => {
+test('organizes, rotates, duplicates, deletes and exports pages in the requested order', async ({
+  page
+}) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
-  await page.locator('input[type="file"]').nth(1).setInputFiles({
-    name: 'page-organization-source.pdf',
-    mimeType: 'application/pdf',
-    buffer: await createThreePagePdf()
-  });
+  await page
+    .locator('input[type="file"]')
+    .nth(1)
+    .setInputFiles({
+      name: 'page-organization-source.pdf',
+      mimeType: 'application/pdf',
+      buffer: await createThreePagePdf()
+    });
 
-  await expect(page.getByRole('heading', { name: 'Organize pages' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: 'Organize pages' })).toBeVisible({
+    timeout: 20_000
+  });
   await expect(page.getByRole('group', { name: 'Page 3' })).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole('button', { name: 'Move page 1 down' }).click();
