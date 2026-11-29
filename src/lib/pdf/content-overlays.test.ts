@@ -171,8 +171,8 @@ describe('addPdfContentOverlays', () => {
         const displayRotation = (rotation * Math.PI) / 180;
         expect(textItem.transform[0]).toBeCloseTo(Math.cos(displayRotation) * 24, 5);
         expect(textItem.transform[1]).toBeCloseTo(Math.sin(displayRotation) * 24, 5);
-        expect(textItem.transform[2]).toBeCloseTo(-Math.sin(counterRotation) * 24, 5);
-        expect(textItem.transform[3]).toBeCloseTo(Math.cos(counterRotation) * 24, 5);
+        expect(textItem.transform[2]).toBeCloseTo(-Math.sin(displayRotation) * 24, 5);
+        expect(textItem.transform[3]).toBeCloseTo(Math.cos(displayRotation) * 24, 5);
       } finally {
         await loadingTask.destroy();
       }
