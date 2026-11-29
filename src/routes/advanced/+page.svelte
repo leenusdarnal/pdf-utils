@@ -1,17 +1,16 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import {
     cropPdfPages,
     fillPdfForm,
     inspectPdfFormFields,
-    processPdfBatch,
+    flattenPdfForms,
     readPdfMetadata,
     readPdfPageCount,
     replacePdfBookmarks,
     resizePdfPages,
     updatePdfMetadata,
-    type BatchFile,
     type PdfBookmark,
     type PdfFormFieldInfo,
     type PdfFormValues,
@@ -49,6 +48,14 @@
   };
   let batchProgress = { completed: 0, total: 0, current: '' };
   let hasSavedWorkflow = false;
+
+  onMount(() => {
+    try {
+      hasSavedWorkflow = Boolean(localStorage.getItem('pdf-utils-batch-workflow'));
+    } catch {
+      hasSavedWorkflow = false;
+    }
+  });
 
   onDestroy(() => {
     for (const result of results) URL.revokeObjectURL(result.url);
@@ -131,7 +138,7 @@
     if (step === 'crop') return cropPdfPages(bytes, cropMargins, selectedPages);
     if (step === 'resize') return resizePdfPages(bytes, pageSize, orientation, fit, selectedPages);
     if (step === 'metadata') return updatePdfMetadata(bytes, metadata);
-    return fillPdfForm(bytes, {}, true);
+    return flattenPdfForms(bytes);
   }
 
   async function runSingle() {
@@ -173,35 +180,27 @@
     status = '';
     clearResults();
     batchProgress = { completed: 0, total: batchFiles.length, current: '' };
-    try {
-      const inputs: BatchFile[] = [];
-      for (const item of batchFiles) {
-        inputs.push({ name: item.name, bytes: new Uint8Array(await item.arrayBuffer()) });
-      }
-      const outputs = await processPdfBatch(inputs, async (source) => {
-        let current = source;
+    let failed = 0;
+
+    // Read, transform and release one source file at a time to keep memory bounded.
+    for (let index = 0; index < batchFiles.length; index += 1) {
+      const item = batchFiles[index];
+      batchProgress = { completed: index, total: batchFiles.length, current: item.name };
+      status = 'Processing ' + (index + 1) + ' of ' + batchFiles.length + ': ' + item.name;
+      try {
+        let current = new Uint8Array(await item.arrayBuffer());
         const selectedPages = pageNumbersFromInput(pageSelection);
         for (const step of steps) current = await applyStep(current, step, selectedPages);
-        return current;
-      }, (completed, total, current) => {
-        batchProgress = { completed, total, current };
-        status = 'Processed ' + completed + ' of ' + total + ': ' + current;
-      });
-
-      let failed = 0;
-      for (const output of outputs) {
-        if (output.bytes) addResult(output.name.replace(/\.pdf$/i, '') + '-processed.pdf', output.bytes);
-        else {
-          failed += 1;
-          error += output.name + ': ' + output.error + '\n';
-        }
+        addResult(item.name.replace(/\\.pdf$/i, '') + '-processed.pdf', current);
+      } catch (cause) {
+        failed += 1;
+        error += item.name + ': ' + (cause instanceof Error ? cause.message : 'This file could not be processed.') + '\\n';
       }
-      status = 'Batch finished: ' + (outputs.length - failed) + ' succeeded, ' + failed + ' failed.';
-    } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'The batch could not be processed.';
-    } finally {
-      busy = false;
+      batchProgress = { completed: index + 1, total: batchFiles.length, current: item.name };
     }
+
+    status = 'Batch finished: ' + (batchFiles.length - failed) + ' succeeded, ' + failed + ' failed.';
+    busy = false;
   }
 
   function saveWorkflow() {
