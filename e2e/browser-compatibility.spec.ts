@@ -144,3 +144,19 @@ test('keeps muted and brand text above WCAG AA contrast in both themes', async (
   expect(contrast.muted).toBeGreaterThanOrEqual(4.5);
   expect(contrast.brand).toBeGreaterThanOrEqual(4.5);
 });
+
+
+test('tool icon sprite renders all referenced symbols with decorative semantics', async ({ page }) => {
+  await page.goto('/');
+  const icons = page.locator('#tools article svg use');
+  const iconCount = await icons.count();
+  expect(iconCount).toBeGreaterThanOrEqual(9);
+  const missingReferences = await icons.evaluateAll((nodes) =>
+    nodes.filter((node) => {
+      const href = node.getAttribute('href');
+      return !href || !document.querySelector(href);
+    }).length
+  );
+  expect(missingReferences).toBe(0);
+  await expect(page.locator('#tools article svg[aria-hidden="true"]')).toHaveCount(iconCount);
+});

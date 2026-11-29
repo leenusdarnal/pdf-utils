@@ -111,5 +111,11 @@ test('axe scans all PDF tools in light and dark themes', async ({ page }) => {
   await page.evaluate(() => {
     document.documentElement.dataset.theme = 'dark';
   });
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      )
+  );
   await auditCurrentScreen(page, 'unlock-pdf-dark');
 });

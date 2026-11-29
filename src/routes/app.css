@@ -31,6 +31,7 @@
   --color-brand-900: #3d327f;
 
   --color-success-500: #42ad7d;
+  --color-success-600: #216b51;
   --color-danger-600: #b54747;
 }
 
@@ -87,8 +88,8 @@ html[data-theme='dark'] {
   --color-canvas: #10131b;
   --color-surface: #191f2b;
   --color-ink: #e8ebf2;
-  --color-muted: #aab2c0;
-  --color-subtle: #aab2c0;
+  --color-muted: #c6cedb;
+  --color-subtle: #c6cedb;
   --color-line: #343c4b;
   --color-brand-600: #b8afff;
 }
@@ -152,6 +153,26 @@ html[data-theme='dark'] .text-subtle {
   color: var(--color-subtle);
 }
 
+html[data-theme='dark'] .text-brand-700 {
+  color: #c4bdff !important;
+}
+
+html[data-theme='dark'] .text-success-600 {
+  color: #8bd6af !important;
+}
+
+html[data-theme='dark'] .text-ink {
+  color: var(--color-ink) !important;
+}
+
+html[data-theme='dark'] .text-muted {
+  color: var(--color-muted);
+}
+
+html[data-theme='dark'] .text-subtle {
+  color: var(--color-subtle);
+}
+
 html[data-theme='dark'] .text-danger-600 {
   color: #ff9a9a;
 }
@@ -197,6 +218,8 @@ html[data-theme='dark'] ::selection {
 
 /* Bring legacy muted text into the accessible semantic palette. */
 :where(
+  [class*='text-[#626977]'],
+  [class*='text-[#535b69]'],
   [class*='text-[#878d99]'],
   [class*='text-[#969ba6]'],
   [class*='text-[#999eaa]'],
