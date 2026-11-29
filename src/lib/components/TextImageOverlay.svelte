@@ -101,7 +101,6 @@
     overlayDrafts.every((draft) =>
       draft.overlay.pageNumber >= 1 &&
       draft.overlay.pageNumber <= pageInfos.length &&
-      pageInfos[draft.overlay.pageNumber - 1]?.rotation === 0 &&
       (draft.overlay.type !== 'image' || Boolean(draft.imageFile))
     )
   );
