@@ -160,10 +160,14 @@ describe('addPdfContentOverlays', () => {
           throw new Error('The rotated overlay text could not be located.');
         }
 
-        expect(Math.hypot(
-          textItem.transform[4] - expected[0],
-          textItem.transform[5] - expected[1]
-        )).toBeLessThan(1.5);
+        expect(
+          Math.hypot(textItem.transform[4] - expected[0], textItem.transform[5] - expected[1]),
+          'Position mismatch: ' + JSON.stringify({
+            actual: [textItem.transform[4], textItem.transform[5]],
+            expected,
+            transform: textItem.transform
+          })
+        ).toBeLessThan(1.5);
         expect(Math.abs(textItem.transform[1])).toBeLessThan(0.1);
         expect(Math.abs(textItem.transform[2])).toBeLessThan(0.1);
       } finally {
