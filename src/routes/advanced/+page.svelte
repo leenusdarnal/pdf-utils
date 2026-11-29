@@ -425,45 +425,108 @@
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <label class="text-xs font-medium text-muted" for="batch-crop-top">
             Top
-            <input id="batch-crop-top" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" type="number" min="0" max="45" bind:value={cropMargins.top} />
+            <input
+              id="batch-crop-top"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              type="number"
+              min="0"
+              max="45"
+              bind:value={cropMargins.top}
+            />
           </label>
           <label class="text-xs font-medium text-muted" for="batch-crop-right">
             Right
-            <input id="batch-crop-right" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" type="number" min="0" max="45" bind:value={cropMargins.right} />
+            <input
+              id="batch-crop-right"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              type="number"
+              min="0"
+              max="45"
+              bind:value={cropMargins.right}
+            />
           </label>
           <label class="text-xs font-medium text-muted" for="batch-crop-bottom">
             Bottom
-            <input id="batch-crop-bottom" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" type="number" min="0" max="45" bind:value={cropMargins.bottom} />
+            <input
+              id="batch-crop-bottom"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              type="number"
+              min="0"
+              max="45"
+              bind:value={cropMargins.bottom}
+            />
           </label>
           <label class="text-xs font-medium text-muted" for="batch-crop-left">
             Left
-            <input id="batch-crop-left" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" type="number" min="0" max="45" bind:value={cropMargins.left} />
+            <input
+              id="batch-crop-left"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              type="number"
+              min="0"
+              max="45"
+              bind:value={cropMargins.left}
+            />
           </label>
         </div>
       </fieldset>
       <fieldset class="mb-5 rounded-xl border border-line p-4">
         <legend class="px-1 text-sm font-semibold text-ink">Metadata to apply to each file</legend>
         <div class="grid gap-3 sm:grid-cols-2">
-          <label class="text-xs font-medium text-muted" for="batch-meta-title">Title
-            <input id="batch-meta-title" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.title} />
+          <label class="text-xs font-medium text-muted" for="batch-meta-title">
+            Title
+            <input
+              id="batch-meta-title"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={metadata.title}
+            />
           </label>
-          <label class="text-xs font-medium text-muted" for="batch-meta-author">Author
-            <input id="batch-meta-author" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.author} />
+          <label class="text-xs font-medium text-muted" for="batch-meta-author">
+            Author
+            <input
+              id="batch-meta-author"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={metadata.author}
+            />
           </label>
-          <label class="text-xs font-medium text-muted" for="batch-meta-subject">Subject
-            <input id="batch-meta-subject" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.subject} />
+          <label class="text-xs font-medium text-muted" for="batch-meta-subject">
+            Subject
+            <input
+              id="batch-meta-subject"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={metadata.subject}
+            />
           </label>
-          <label class="text-xs font-medium text-muted" for="batch-meta-keywords">Keywords
-            <input id="batch-meta-keywords" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.keywords} />
+          <label class="text-xs font-medium text-muted" for="batch-meta-keywords">
+            Keywords
+            <input
+              id="batch-meta-keywords"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={metadata.keywords}
+            />
           </label>
-          <label class="text-xs font-medium text-muted" for="batch-meta-creator">Creator
-            <input id="batch-meta-creator" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.creator} />
+          <label class="text-xs font-medium text-muted" for="batch-meta-creator">
+            Creator
+            <input
+              id="batch-meta-creator"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={metadata.creator}
+            />
           </label>
-          <label class="text-xs font-medium text-muted" for="batch-meta-producer">Producer
-            <input id="batch-meta-producer" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.producer} />
+          <label class="text-xs font-medium text-muted" for="batch-meta-producer">
+            Producer
+            <input
+              id="batch-meta-producer"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={metadata.producer}
+            />
           </label>
-          <label class="text-xs font-medium text-muted" for="batch-meta-language">Language tag
-            <input id="batch-meta-language" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.language} />
+          <label class="text-xs font-medium text-muted" for="batch-meta-language">
+            Language tag
+            <input
+              id="batch-meta-language"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={metadata.language}
+            />
           </label>
         </div>
       </fieldset>
