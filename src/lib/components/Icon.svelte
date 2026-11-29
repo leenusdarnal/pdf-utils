@@ -23,7 +23,11 @@
     | 'chevron-right'
     | 'plus'
     | 'minus'
-    | 'x';
+    | 'x'
+    | 'pdf-text'
+    | 'compare'
+    | 'repair'
+    | 'unlock';
 
   export let name: IconName;
   export let className = 'size-5';
@@ -36,7 +40,7 @@
   focusable="false"
   fill="none"
   stroke="currentColor"
-  stroke-width="1.8"
+  stroke-width="2"
   stroke-linecap="round"
   stroke-linejoin="round"
 >
