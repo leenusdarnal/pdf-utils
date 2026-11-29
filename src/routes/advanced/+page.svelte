@@ -191,10 +191,10 @@
         let current = new Uint8Array(await item.arrayBuffer());
         const selectedPages = pageNumbersFromInput(pageSelection);
         for (const step of steps) current = await applyStep(current, step, selectedPages);
-        addResult(item.name.replace(/\\.pdf$/i, '') + '-processed.pdf', current);
+        addResult(item.name.replace(/\.pdf$/i, '') + '-processed.pdf', current);
       } catch (cause) {
         failed += 1;
-        error += item.name + ': ' + (cause instanceof Error ? cause.message : 'This file could not be processed.') + '\\n';
+        error += item.name + ': ' + (cause instanceof Error ? cause.message : 'This file could not be processed.') + '\n';
       }
       batchProgress = { completed: index + 1, total: batchFiles.length, current: item.name };
     }
