@@ -135,7 +135,7 @@
       <h1 class="m-0 font-display text-[23px] font-bold tracking-[-.7px] text-[#303542]">
         Merge PDFs
       </h1>
-      <p class="mb-0 mt-1 text-[11px] leading-[1.6] text-[#858b98]">
+      <p class="mb-0 mt-1 text-[11px] leading-[1.6] text-muted">
         Combine multiple PDF files into one document. Files stay on your device.
       </p>
     </div>
@@ -151,7 +151,7 @@
   <div
     class="flex flex-wrap items-center justify-between gap-3 border-b border-[#eceef2] bg-[#fbfcfe] px-5 py-3 max-[600px]:px-3"
   >
-    <div class="text-[10px] text-[#858b98]">
+    <div class="text-[10px] text-muted">
       {items.length}
       {items.length === 1 ? 'PDF' : 'PDFs'} in merge order
     </div>
@@ -211,7 +211,7 @@
           </svg>
         </span>
         <strong class="text-[13px] font-bold text-[#404655]">Add PDFs to combine</strong>
-        <p class="mb-4 mt-1 max-w-[330px] text-[10px] leading-[1.6] text-[#9298a4]">
+        <p class="mb-4 mt-1 max-w-[330px] text-[10px] leading-[1.6] text-muted">
           Choose two or more PDF files, then arrange them in the order you want them to appear.
         </p>
         <button
@@ -222,7 +222,7 @@
         >
           Choose PDF files
         </button>
-        <span class="mt-3 text-[9px] text-[#a0a5af]">You can also drop PDF files here.</span>
+        <span class="mt-3 text-[9px] text-muted">You can also drop PDF files here.</span>
       </div>
     {:else}
       <div class="mx-auto grid max-w-[760px] gap-2" role="list" aria-label="PDF merge order">
@@ -246,7 +246,7 @@
               <div class="truncate text-[11px] font-semibold text-[#414856]" title={item.file.name}>
                 {item.file.name}
               </div>
-              <div class="mt-0.5 text-[9px] text-[#969ba6]">{formatFileSize(item.file.size)}</div>
+              <div class="mt-0.5 text-[9px] text-muted">{formatFileSize(item.file.size)}</div>
             </div>
             <div class="flex shrink-0 items-center gap-1">
               <button
@@ -306,13 +306,13 @@
         {errorMessage}
       </p>
     {/if}
-    <p class="mb-0 mt-4 text-center text-[10px] text-[#858b98]" role="status" aria-live="polite">
+    <p class="mb-0 mt-4 text-center text-[10px] text-muted" role="status" aria-live="polite">
       {statusMessage}
     </p>
   </div>
 
   <footer
-    class="flex flex-wrap items-center justify-between gap-2 border-t border-[#eceef2] px-6 py-4 text-[10px] text-[#8a909c] max-[600px]:px-4"
+    class="flex flex-wrap items-center justify-between gap-2 border-t border-[#eceef2] px-6 py-4 text-[10px] text-muted max-[600px]:px-4"
   >
     <span>Processing happens locally in your browser.</span>
     <span>The merged PDF is a new file; your originals are unchanged.</span>

@@ -144,3 +144,50 @@ test('keeps muted and brand text above WCAG AA contrast in both themes', async (
   expect(contrast.muted).toBeGreaterThanOrEqual(4.5);
   expect(contrast.brand).toBeGreaterThanOrEqual(4.5);
 });
+
+test('keeps tool icon labels at WCAG AA contrast in light and dark themes', async ({ page }) => {
+  await visitHome(page);
+
+  const readIconContrasts = () =>
+    page.locator('#tools article > span:first-child').evaluateAll((icons) =>
+      icons.map((icon) => {
+        const foreground = getComputedStyle(icon).color.match(/[\\d.]+/g)?.map(Number) ?? [];
+        const background = getComputedStyle(icon).backgroundColor.match(/[\\d.]+/g)?.map(Number) ?? [];
+        const luminance = (channels: number[]) => {
+          const linear = channels.slice(0, 3).map((channel) => {
+            const value = channel / 255;
+            return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+          });
+          return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+        };
+        const light = Math.max(luminance(foreground), luminance(background));
+        const dark = Math.min(luminance(foreground), luminance(background));
+        return (light + 0.05) / (dark + 0.05);
+      })
+    );
+
+  let ratios = await readIconContrasts();
+  expect(ratios.length).toBeGreaterThan(0);
+  for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
+
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  ratios = await readIconContrasts();
+  for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
+});
+
+test('uses the accessible muted palette for Merge and Split helper text', async ({ page }) => {
+  await visitHome(page);
+
+  await page.getByRole('button', { name: 'Open merge tool' }).click();
+  await expect(page.getByText('Add PDFs to combine')).toBeVisible();
+  await expect(page.locator('footer')).toHaveClass(/text-muted/);
+  await expect(page.locator('p.mb-4')).toHaveClass(/text-muted/);
+  await expect(page.locator('span.mt-3')).toHaveClass(/text-muted/);
+
+  await page.getByRole('button', { name: /Back to tools/ }).click();
+  await page.getByRole('button', { name: 'Open split tool' }).click();
+  await expect(page.getByText('Choose a PDF to split')).toBeVisible();
+  await expect(page.locator('footer')).toHaveClass(/text-muted/);
+  await expect(page.locator('p.mb-4')).toHaveClass(/text-muted/);
+  await expect(page.locator('span.mt-3')).toHaveClass(/text-muted/);
+});

@@ -429,7 +429,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eaf4ff] text-[#4f8fce]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eaf4ff] text-[#245a91]"
             >
               <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
                 <path
@@ -458,7 +458,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#245a91]"
               aria-hidden="true"
             >
               <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
@@ -493,7 +493,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#cc8052]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#8a4b25]"
               aria-hidden="true"
             >
               <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
@@ -555,7 +555,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce] text-[10px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#245a91] text-[10px] font-bold"
             >
               TXT
             </span>
@@ -581,7 +581,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#216b51]"
             >
               <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
                 <path
@@ -615,7 +615,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#245a91]"
               aria-hidden="true"
             >
               <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
@@ -650,7 +650,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#c77c4f]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#8a4b25]"
               aria-hidden="true"
             >
               <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
@@ -685,7 +685,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#216b51]"
               aria-hidden="true"
             >
               <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
@@ -720,7 +720,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#245a91]"
             >
               TXT
             </span>
@@ -746,7 +746,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d] font-bold text-[11px]"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#216b51] font-bold text-[11px]"
             >
               OCR
             </span>
@@ -772,7 +772,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#c77c4f] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#8a4b25] text-[11px] font-bold"
             >
               WM
             </span>
@@ -798,7 +798,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#4f8fce] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#245a91] text-[11px] font-bold"
             >
               N-UP
             </span>
@@ -824,7 +824,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#216b51] text-[11px] font-bold"
             >
               DIFF
             </span>
@@ -850,7 +850,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#c77c4f] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff2e9] text-[#8a4b25] text-[11px] font-bold"
             >
               FIX
             </span>
@@ -876,7 +876,7 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
-              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#39a17d] text-[11px] font-bold"
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#216b51] text-[11px] font-bold"
             >
               UNLOCK
             </span>

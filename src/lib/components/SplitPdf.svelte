@@ -153,7 +153,7 @@
       <h1 class="m-0 font-display text-[23px] font-bold tracking-[-.7px] text-[#303542]">
         Split PDF
       </h1>
-      <p class="mb-0 mt-1 text-[11px] leading-[1.6] text-[#858b98]">
+      <p class="mb-0 mt-1 text-[11px] leading-[1.6] text-muted">
         Create separate PDF files from page ranges. Everything stays on your device.
       </p>
     </div>
@@ -169,7 +169,7 @@
   <div
     class="flex flex-wrap items-center justify-between gap-3 border-b border-[#eceef2] bg-[#fbfcfe] px-5 py-3 max-[600px]:px-3"
   >
-    <div class="min-w-0 text-[10px] text-[#858b98]">
+    <div class="min-w-0 text-[10px] text-muted">
       {#if sourceFile}
         <span class="font-semibold text-[#505867]">{sourceFile.name}</span>
         <span class="ml-1">· {pageCount} {pageCount === 1 ? 'page' : 'pages'}</span>
@@ -232,7 +232,7 @@
           </svg>
         </span>
         <strong class="text-[13px] font-bold text-[#404655]">Choose a PDF to split</strong>
-        <p class="mb-4 mt-1 max-w-[330px] text-[10px] leading-[1.6] text-[#9298a4]">
+        <p class="mb-4 mt-1 max-w-[330px] text-[10px] leading-[1.6] text-muted">
           Add a document, then define which pages should go into each output file.
         </p>
         <button
@@ -242,10 +242,10 @@
         >
           Choose PDF
         </button>
-        <span class="mt-3 text-[9px] text-[#a0a5af]">You can also drop a PDF here.</span>
+        <span class="mt-3 text-[9px] text-muted">You can also drop a PDF here.</span>
       </div>
     {:else if isLoading}
-      <div class="flex min-h-[230px] items-center justify-center text-[11px] text-[#858b98]">
+      <div class="flex min-h-[230px] items-center justify-center text-[11px] text-muted">
         Opening your PDF locally…
       </div>
     {:else}
@@ -253,7 +253,7 @@
         <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 class="mb-1 text-[13px] font-bold text-[#404655]">Output page ranges</h2>
-            <p class="mb-0 text-[10px] leading-[1.5] text-[#9298a4]">
+            <p class="mb-0 text-[10px] leading-[1.5] text-muted">
               Use a range such as 1-3 or a list such as 1, 3-5. Each row creates a separate PDF.
             </p>
           </div>
@@ -309,7 +309,7 @@
         </div>
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[9px] text-[#9298a4]">
+          <span class="text-[9px] text-muted">
             Pages are copied in the order entered. You can reuse a page in more than one output.
           </span>
           <button
@@ -335,7 +335,7 @@
                     <div class="text-[11px] font-semibold text-[#414856]">
                       Part {index + 1} · Pages {output.range}
                     </div>
-                    <div class="mt-0.5 text-[9px] text-[#9298a4]">
+                    <div class="mt-0.5 text-[9px] text-muted">
                       {output.pageNumbers.length}
                       {output.pageNumbers.length === 1 ? 'page' : 'pages'} · New PDF
                     </div>
@@ -364,13 +364,13 @@
         {errorMessage}
       </p>
     {/if}
-    <p class="mb-0 mt-4 text-center text-[10px] text-[#858b98]" role="status" aria-live="polite">
+    <p class="mb-0 mt-4 text-center text-[10px] text-muted" role="status" aria-live="polite">
       {statusMessage}
     </p>
   </div>
 
   <footer
-    class="flex flex-wrap items-center justify-between gap-2 border-t border-[#eceef2] px-6 py-4 text-[10px] text-[#8a909c] max-[600px]:px-4"
+    class="flex flex-wrap items-center justify-between gap-2 border-t border-[#eceef2] px-6 py-4 text-[10px] text-muted max-[600px]:px-4"
   >
     <span>Processing happens locally in your browser.</span>
     <span>Each output is a new PDF; your original is unchanged.</span>

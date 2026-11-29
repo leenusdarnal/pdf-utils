@@ -1,4 +1,4 @@
-# Project Plan and Implementation Tracker
+| QLT-01   | Quality            | Accessibility audit                                     | in-progress | First axe-core 4.14.1 live re-scan (29 Nov 2026) found three groups of serious light-theme contrast failures: tool-icon labels and muted helper/footer text in Merge and Split. Dark theme passed all reachable screens with zero violations; no critical, moderate, or minor findings and no runtime errors were observed. Fixed the reported light-theme colours with semantic palette tokens and added Playwright contrast regressions for every tool icon in both themes plus Merge/Split helper text. Remaining: repeat full axe-core scan, manually verify keyboard/screen-reader flows, and clarify the document-required prerequisite for seven tools whose workspaces cannot open without a selected PDF. |n and Implementation Tracker
 
 Last updated: 2026-11-29
 
