@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
+import { readFile } from 'node:fs/promises';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 
 async function createThreePagePdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
@@ -14,8 +15,6 @@ async function createThreePagePdf(): Promise<Buffer> {
 test('organizes, rotates, duplicates, deletes and exports pages in the requested order', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
-  await page.getByRole('heading', { name: 'Organize pages' }).waitFor({ state: 'visible' }).catch(() => undefined);
-
   await page.locator('input[type="file"]').nth(1).setInputFiles({
     name: 'page-organization-source.pdf',
     mimeType: 'application/pdf',
@@ -46,8 +45,7 @@ test('organizes, rotates, duplicates, deletes and exports pages in the requested
   const downloadPath = await download.path();
   if (!downloadPath) throw new Error('The organized PDF was not available to the test.');
 
-  const fs = await import('node:fs/promises');
-  const outputBytes = new Uint8Array(await fs.readFile(downloadPath));
+  const outputBytes = new Uint8Array(await readFile(downloadPath));
   const output = await PDFDocument.load(outputBytes);
   expect(output.getPageCount()).toBe(3);
   expect(output.getPage(0).getRotation().angle).toBe(90);
