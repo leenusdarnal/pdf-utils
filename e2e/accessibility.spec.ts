@@ -99,9 +99,7 @@ test('axe scans all PDF tools in light and dark themes', async ({ page }) => {
     .click();
   const fileChooser = await fileChooserPromise;
   expect(fileChooser.isMultiple()).toBe(false);
-
 });
-
 
 test('axe scans the unlock PDF page in light and dark themes', async ({ page }) => {
   await page.goto('/unlock-pdf');
