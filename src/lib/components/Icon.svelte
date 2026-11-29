@@ -2,7 +2,7 @@
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   type IconName =
-    'brand-file'
+    | 'brand-file'
     | 'view'
     | 'organize'
     | 'merge'
