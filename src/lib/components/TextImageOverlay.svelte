@@ -437,8 +437,8 @@
     if (!signatureCanvas || !signatureHasInk) return;
     try {
       const file = await canvasToPngFile(signatureCanvas, 'signature.png');
-      await addImageOverlayFile(file, 'Signature');
       clearSignature();
+      await addImageOverlayFile(file, 'Signature');
     } catch (error) {
       errorMessage = error instanceof Error ? error.message : 'The signature could not be added.';
     }
