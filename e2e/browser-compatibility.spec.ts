@@ -213,9 +213,7 @@ test('tool icon and category chip colours meet WCAG contrast thresholds', async 
   const assertContrast = async () => {
     const results = await measure();
     for (const result of results) {
-      expect(result.contrast, result.label || 'decorative icon').toBeGreaterThanOrEqual(
-        result.label ? 4.5 : 3
-      );
+      expect(result.contrast).toBeGreaterThanOrEqual(result.label ? 4.5 : 3);
     }
   };
 
