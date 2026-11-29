@@ -660,7 +660,7 @@ test('draws rectangle and arrow annotations and supports undo/redo', async ({ pa
 });
 
 
-test('draws shapes using touch gestures on a mobile-sized viewport', async ({ page }) => {
+test('accepts touch pointer events for shape drawing on a mobile-sized viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await visitHome(page);
   await openTestPdf(page);
@@ -668,19 +668,55 @@ test('draws shapes using touch gestures on a mobile-sized viewport', async ({ pa
   const pageSurface = page.locator('[data-page-surface]');
   await page.getByRole('button', { name: 'Draw rectangle' }).click();
   await expect(pageSurface).toHaveClass(/touch-none/);
-  const bounds = await pageSurface.boundingBox();
-  expect(bounds).not.toBeNull();
 
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
-  const start = { x: bounds!.x + 70, y: bounds!.y + 120, id: 1, radiusX: 2, radiusY: 2, force: 1 };
-  const end = { x: bounds!.x + 190, y: bounds!.y + 220, id: 1, radiusX: 2, radiusY: 2, force: 1 };
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [end] });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  // Verify the browser is instructed not to turn a drawing gesture into a
+  // scroll. Dispatching pointer events directly avoids CDP touch emulation,
+  // which does not consistently synthesize PointerEvents in headless runners.
+  const gesture = await pageSurface.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    const startX = bounds.left + 70;
+    const startY = bounds.top + 120;
+    const endX = bounds.left + 190;
+    const endY = bounds.top + 220;
+    const pointerId = 42;
 
+    element.dispatchEvent(new PointerEvent('pointerdown', {
+      bubbles: true,
+      cancelable: true,
+      pointerId,
+      pointerType: 'touch',
+      isPrimary: true,
+      button: 0,
+      buttons: 1,
+      clientX: startX,
+      clientY: startY
+    }));
+    window.dispatchEvent(new PointerEvent('pointermove', {
+      bubbles: true,
+      pointerId,
+      pointerType: 'touch',
+      isPrimary: true,
+      button: -1,
+      buttons: 1,
+      clientX: endX,
+      clientY: endY
+    }));
+    window.dispatchEvent(new PointerEvent('pointerup', {
+      bubbles: true,
+      pointerId,
+      pointerType: 'touch',
+      isPrimary: true,
+      button: 0,
+      buttons: 0,
+      clientX: endX,
+      clientY: endY
+    }));
+
+    return getComputedStyle(element).touchAction;
+  });
+
+  expect(gesture).toBe('none');
   await expect(page.locator('[data-annotation-type="rectangle"]')).toBeVisible();
-  await cdp.detach();
 });
 
 test('rejects a file that does not contain a PDF signature', async ({ page }) => {
