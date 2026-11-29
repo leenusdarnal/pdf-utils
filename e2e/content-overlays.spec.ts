@@ -209,12 +209,12 @@ test('adds rotated-page text, a drawn signature and a stamp to one PDF copy', as
   await page.mouse.up();
 
   await page.getByRole('button', { name: 'Add signature' }).click();
-  await expect(page.getByText('Signature', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Signature.*Page 1/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Stamp', exact: true }).click();
   await page.getByLabel('Stamp preset').selectOption('APPROVED');
   await page.getByRole('button', { name: 'Add stamp' }).click();
-  await expect(page.getByText('APPROVED stamp')).toBeVisible();
+  await expect(page.getByRole('button', { name: /APPROVED stamp.*Page 1/ })).toBeVisible();
 
   const exportedBytes = await exportAndReadDownload(page);
   const exportedDocument = await PDFDocument.load(exportedBytes);
