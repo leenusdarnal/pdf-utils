@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '#lib/components/Icon.svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import { getPdfPageCount, splitPdfByRanges, type SplitPdfOutput } from '#lib/pdf/split-pdf.ts';
 
@@ -221,15 +222,7 @@
           class="mb-3 grid size-[44px] place-items-center rounded-xl bg-brand-50 text-brand-600"
           aria-hidden="true"
         >
-          <svg class="size-6" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M5 4h9l5 5v11H5zM14 4v5h5M8 14h8M8 17h5"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <Icon name="split" className="size-6" />
         </span>
         <strong class="text-[13px] font-bold text-[#404655]">Choose a PDF to split</strong>
         <p class="mb-4 mt-1 max-w-[330px] text-[10px] leading-[1.6] text-muted">
