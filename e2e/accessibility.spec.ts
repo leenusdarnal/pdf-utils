@@ -1,7 +1,22 @@
 import { expect, test, type Page } from '@playwright/test';
 import axe from 'axe-core';
 
-const TOOL_BUTTONS = '#tools button[aria-label$="Open tool"]';
+const TOOL_BUTTON_NAMES = [
+  'Open merge tool — Open tool',
+  'Open split tool — Open tool',
+  'Open text and image overlay tool — Open tool',
+  'Open PDF to images tool — Open tool',
+  'Open images to PDF tool — Open tool',
+  'Open compress PDF tool — Open tool',
+  'Open extract embedded images tool — Open tool',
+  'Open PDF text export tool — Open tool',
+  'Open searchable OCR tool — Open tool',
+  'Open watermark and page numbers tool — Open tool',
+  'Open N-up layout tool — Open tool',
+  'Open PDF comparison tool — Open tool',
+  'Open PDF repair tool — Open tool',
+  'Open PDF password removal tool — Open tool'
+] as const;
 
 type AxeResult = {
   id: string;
@@ -15,15 +30,21 @@ type AxeApi = {
 };
 
 async function injectAxe(page: Page) {
-  await page.addScriptTag({ content: axe.source });
+  const axeIsLoaded = await page.evaluate(
+    () => Boolean((window as Window & { axe?: AxeApi }).axe)
+  );
+  if (!axeIsLoaded) {
+    await page.addScriptTag({ content: axe.source });
+  }
 }
 
 async function auditCurrentScreen(page: Page, screen: string) {
+  await injectAxe(page);
   const violations = await page.evaluate(async () => {
-    const axe = (window as Window & { axe?: AxeApi }).axe;
-    if (!axe) throw new Error('axe-core did not load in the browser.');
+    const axeApi = (window as Window & { axe?: AxeApi }).axe;
+    if (!axeApi) throw new Error('axe-core did not load in the browser.');
 
-    const result = await axe.run(document);
+    const result = await axeApi.run(document);
     return result.violations.map((violation) => ({
       id: violation.id,
       impact: violation.impact,
@@ -50,53 +71,48 @@ async function setTheme(page: Page, theme: 'light' | 'dark') {
   await page.waitForTimeout(250);
 }
 
-test('axe scans all PDF tools in light and dark themes', async ({ page }) => {
-  test.setTimeout(180_000);
+async function openToolWorkspace(page: Page, buttonName: string) {
+  await page.goto('/');
+  await expect(page.locator('#main-content')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: buttonName, exact: true }).click();
+  await expect(page.getByRole('button', { name: /Back to tools/ })).toBeVisible({
+    timeout: 20_000
+  });
+}
+
+test('axe scans the homepage in light and dark themes', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
   await expect(page.locator('#main-content')).toHaveAttribute('data-app-ready', 'true');
-  await injectAxe(page);
 
   await setTheme(page, 'light');
   await auditCurrentScreen(page, 'homepage-light');
   await setTheme(page, 'dark');
   await auditCurrentScreen(page, 'homepage-dark');
-  await setTheme(page, 'light');
+});
 
-  const toolNames = await page
-    .locator(TOOL_BUTTONS)
-    .evaluateAll((buttons) =>
-      buttons.map((button) => button.getAttribute('aria-label') ?? 'Unnamed tool')
-    );
-  expect(toolNames.length).toBeGreaterThan(0);
+for (const buttonName of TOOL_BUTTON_NAMES) {
+  const toolName = buttonName.replace(/^Open /, '').replace(/ — Open tool$/, '');
 
-  for (let index = 0; index < toolNames.length; index += 1) {
-    const toolName = toolNames[index];
-    await page.locator(TOOL_BUTTONS).nth(index).click();
-
-    const backButton = page.getByRole('button', { name: /Back to tools/ });
-    await expect(
-      backButton,
-      `${toolName} should open its workspace without a source file`
-    ).toBeVisible({ timeout: 20_000 });
-
+  test(`axe scans ${toolName} in light and dark themes`, async ({ page }) => {
+    await openToolWorkspace(page, buttonName);
     await setTheme(page, 'light');
     await auditCurrentScreen(page, `${toolName}-light`);
     await setTheme(page, 'dark');
     await auditCurrentScreen(page, `${toolName}-dark`);
-    await setTheme(page, 'light');
+  });
+}
 
-    await backButton.click();
-    await expect(page.locator('#tools')).toBeVisible();
-  }
+test('organize pages opens a single-file chooser', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#main-content')).toHaveAttribute('data-app-ready', 'true');
 
   const organizerCard = page
     .locator('#tools article')
     .filter({ has: page.getByRole('heading', { name: 'Organize pages' }) });
-  const fileChooserPromise = page.waitForEvent('filechooser');
-  await organizerCard
-    .getByRole('button', { name: 'Open tool — choose a PDF to organize pages' })
-    .click();
+  await expect(organizerCard).toBeVisible();
+  const fileChooserPromise = page.waitForEvent('filechooser', { timeout: 5_000 });
+  await organizerCard.getByRole('button', { name: 'Open tool', exact: true }).click();
   const fileChooser = await fileChooserPromise;
   expect(fileChooser.isMultiple()).toBe(false);
 });
@@ -104,11 +120,8 @@ test('axe scans all PDF tools in light and dark themes', async ({ page }) => {
 test('axe scans the unlock PDF page in light and dark themes', async ({ page }) => {
   await page.goto('/unlock-pdf');
   await expect(page.locator('body')).toBeVisible();
-  await injectAxe(page);
+  await setTheme(page, 'light');
   await auditCurrentScreen(page, 'unlock-pdf-light');
-  await page.evaluate(() => {
-    document.documentElement.dataset.theme = 'dark';
-  });
-  await page.waitForTimeout(250);
+  await setTheme(page, 'dark');
   await auditCurrentScreen(page, 'unlock-pdf-dark');
 });
