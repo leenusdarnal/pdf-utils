@@ -304,15 +304,7 @@
             class="mx-auto mb-3 grid size-[43px] place-items-center rounded-xl border border-brand-200 bg-brand-50 text-brand-600"
             aria-hidden="true"
           >
-            <svg class="size-[22px]" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            <Icon name="images" className="size-[22px]" />
           </div>
           {#if isValidating}
             <div class="mb-1.5 text-[15px] font-bold text-ink">Checking your PDF…</div>
@@ -812,22 +804,7 @@
           class="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#e4e1fa] text-brand-600"
           aria-hidden="true"
         >
-          <svg class="size-[21px]" viewBox="0 0 24 24" fill="none">
-            <rect
-              x="4"
-              y="10"
-              width="16"
-              height="11"
-              rx="2"
-              stroke="currentColor"
-              stroke-width="1.6"
-            /><path
-              d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-            />
-          </svg>
+          <Icon name="shield" className="size-[21px]" />
         </div>
         <div class="min-w-0">
           <h2 class="mb-1 font-display text-[14px] font-bold">Private by default</h2>

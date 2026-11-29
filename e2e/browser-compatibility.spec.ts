@@ -145,7 +145,6 @@ test('keeps muted and brand text above WCAG AA contrast in both themes', async (
   expect(contrast.brand).toBeGreaterThanOrEqual(4.5);
 });
 
-
 test('homepage uses the shared SVG icon sprite for all tool cards', async ({ page }) => {
   await page.goto('/');
   const icons = page.locator('#tools article svg use');
