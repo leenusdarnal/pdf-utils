@@ -411,10 +411,62 @@ test('renders a 120-page PDF on demand and releases off-screen canvases', async 
   expect(finalRenderedCanvases).toBeGreaterThan(0);
   expect(finalRenderedCanvases).toBeLessThanOrEqual(6);
 
+  // Sweep repeatedly across distant sections of the document. This catches
+  // regressions where old page canvases remain allocated after scrolling.
+  const checkpoints = [60, 20, 90, 1, pageCount];
+  const repeatRenderMs: number[] = [];
+  let previousPageNumber = pageCount;
+
+  for (const targetPageNumber of checkpoints) {
+    const targetPage = page.locator(`[data-pdf-continuous-page="${targetPageNumber}"]`);
+    const targetCanvas = targetPage.locator('canvas');
+    const repeatScrollStartedAt = Date.now();
+
+    await viewport.evaluate((root, target) => {
+      const element = root.querySelector<HTMLElement>(`[data-pdf-continuous-page="${target}"]`);
+      if (!element) throw new Error(`Page ${target} is missing from the continuous viewer.`);
+      root.scrollTop =
+        element.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
+    }, targetPageNumber);
+
+    await expect(targetPage).toBeInViewport();
+    await expect.poll(() => isCanvasRendered(targetCanvas), { timeout: 15_000 }).toBe(true);
+
+    if (previousPageNumber !== targetPageNumber) {
+      const previousCanvas = page
+        .locator(`[data-pdf-continuous-page="${previousPageNumber}"]`)
+        .locator('canvas');
+      await expect
+        .poll(
+          () => previousCanvas.evaluate((canvas) => (canvas as HTMLCanvasElement).style.width),
+          {
+            timeout: 15_000
+          }
+        )
+        .toBe('0px');
+    }
+
+    const activeCanvases = await viewport.locator('canvas').evaluateAll(
+      (canvases) =>
+        canvases.filter((canvas) => {
+          const width = (canvas as HTMLCanvasElement).style.width;
+          return width.length > 0 && width !== '0px';
+        }).length
+    );
+    expect(activeCanvases).toBeGreaterThan(0);
+    expect(activeCanvases).toBeLessThanOrEqual(6);
+    repeatRenderMs.push(Date.now() - repeatScrollStartedAt);
+    previousPageNumber = targetPageNumber;
+  }
+
+  const sortedRepeatRenderMs = [...repeatRenderMs].sort((a, b) => a - b);
+  const medianRepeatRenderMs = sortedRepeatRenderMs[Math.floor(sortedRepeatRenderMs.length / 2)];
+
   console.log(
     `[pdf-performance-baseline] fixture_pages=${pageCount} fixture_bytes=${fixture.length} ` +
       `upload_to_first_render_ms=${firstPageRenderMs} initial_rendered_canvases=${initialRenderedCanvases} ` +
-      `scroll_to_last_render_ms=${lastPageRenderMs} final_rendered_canvases=${finalRenderedCanvases}`
+      `scroll_to_last_render_ms=${lastPageRenderMs} final_rendered_canvases=${finalRenderedCanvases} ` +
+      `repeat_scroll_samples_ms=${repeatRenderMs.join(',')} median_repeat_scroll_ms=${medianRepeatRenderMs}`
   );
 });
 
