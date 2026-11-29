@@ -196,7 +196,7 @@
         class="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-brand-700 text-white max-[480px]:size-[30px]"
         aria-hidden="true"
       >
-<Icon name="brand-file" className="size-[21px]" />
+        <Icon name="brand-file" className="size-[21px]" />
       </span>
       <span>pdf<span class="font-medium text-muted">utils</span></span>
     </a>
@@ -329,7 +329,10 @@
             </p>
           {/if}
           <div class="mt-[27px] border-t border-[#eef0f3] pt-[15px] text-[10px] text-muted">
-            <span class="align-[-1px] text-success-600"><Icon name="shield" className="inline size-3.5" /></span> Private by design
+            <span class="align-[-1px] text-success-600">
+              <Icon name="shield" className="inline size-3.5" />
+            </span>
+            Private by design
             <span class="mx-2">·</span> No account required
           </div>
         </div>
