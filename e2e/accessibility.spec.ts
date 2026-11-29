@@ -7,7 +7,7 @@ type AxeResult = {
   id: string;
   impact: string | null;
   help: string;
-  nodes: Array<{ target: string[] }>;
+  nodes: Array<{ target: string[]; failureSummary?: string; html?: string }>;
 };
 
 type AxeApi = {
@@ -28,7 +28,7 @@ async function auditCurrentScreen(page: Page, screen: string) {
       id: violation.id,
       impact: violation.impact,
       help: violation.help,
-      targets: violation.nodes.slice(0, 12).map((node) => node.target)
+      targets: violation.nodes.slice(0, 12).map((node) => ({\n        target: node.target,\n        failureSummary: node.failureSummary,\n        html: node.html\n      }))
     }));
   });
 
@@ -42,7 +42,7 @@ async function setTheme(page: Page, theme: 'light' | 'dark') {
   if ((await button.getAttribute('aria-pressed')) !== expected) {
     await button.click();
   }
-  await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme);\n  await page.evaluate(\n    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))\n  );
 }
 
 test('axe scans all PDF tools in light and dark themes', async ({ page }) => {

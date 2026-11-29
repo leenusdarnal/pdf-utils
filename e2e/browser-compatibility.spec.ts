@@ -90,7 +90,7 @@ test('exposes accessible names for upload controls and tool actions', async ({ p
   await visitHome(page);
 
   await expect(page.getByLabel('Choose a file to open')).toHaveCount(1);
-  await expect(page.getByLabel('Choose a PDF to organize')).toHaveCount(1);
+  await expect(page.getByLabel('Choose a PDF to organize', { exact: true })).toHaveCount(1);
 
   const mergeButton = page.getByRole('button', { name: 'Open merge tool' });
   const compareButton = page.getByRole('button', { name: 'Open PDF comparison tool' });
