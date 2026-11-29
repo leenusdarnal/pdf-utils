@@ -26,7 +26,10 @@ describe('advanced PDF crop and resize', () => {
   it('maps visible crop margins through a 90-degree page rotation', async () => {
     const source = await createPdf();
     const output = await cropPdfPages(source, {
-      top: 10, right: 5, bottom: 5, left: 10
+      top: 10,
+      right: 5,
+      bottom: 5,
+      left: 10
     });
     const document = await PDFDocument.load(output);
     const crop = document.getPage(0).getCropBox();
@@ -48,9 +51,14 @@ describe('advanced PDF crop and resize', () => {
   });
 
   it('rejects crop margins that leave no usable page area', async () => {
-    await expect(cropPdfPages(await createPdf(), {
-      top: 45, right: 45, bottom: 45, left: 45
-    })).rejects.toThrow(/too little printable area/);
+    await expect(
+      cropPdfPages(await createPdf(), {
+        top: 45,
+        right: 45,
+        bottom: 45,
+        left: 45
+      })
+    ).rejects.toThrow(/too little printable area/);
   });
 });
 
@@ -60,10 +68,16 @@ describe('form filling and flattening', () => {
     const page = document.addPage();
     const form = document.getForm();
     form.createTextField('applicant.name').addToPage(page, {
-      x: 40, y: 700, width: 220, height: 24
+      x: 40,
+      y: 700,
+      width: 220,
+      height: 24
     });
     form.createCheckBox('applicant.confirmed').addToPage(page, {
-      x: 40, y: 650, width: 16, height: 16
+      x: 40,
+      y: 650,
+      width: 16,
+      height: 16
     });
     return document.save();
   }
@@ -138,12 +152,15 @@ describe('batch processing', () => {
   it('continues after a failed file and reports per-file progress', async () => {
     const source = await createPdf();
     const progress: string[] = [];
-    const results = await processPdfBatch([
-      { name: 'good.pdf', bytes: source },
-      { name: 'bad.pdf', bytes: new Uint8Array([1, 2, 3, 4]) },
-      { name: 'also-good.pdf', bytes: source }
-    ], async (bytes) => updatePdfMetadata(bytes, { title: 'Batch result' }),
-    (_completed, _total, name) => progress.push(name));
+    const results = await processPdfBatch(
+      [
+        { name: 'good.pdf', bytes: source },
+        { name: 'bad.pdf', bytes: new Uint8Array([1, 2, 3, 4]) },
+        { name: 'also-good.pdf', bytes: source }
+      ],
+      async (bytes) => updatePdfMetadata(bytes, { title: 'Batch result' }),
+      (_completed, _total, name) => progress.push(name)
+    );
 
     expect(results.map((result) => result.error === null)).toEqual([true, false, true]);
     expect(progress).toEqual(['good.pdf', 'bad.pdf', 'also-good.pdf']);

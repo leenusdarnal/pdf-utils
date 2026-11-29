@@ -1,11 +1,4 @@
-import {
-  PDFArray,
-  PDFDict,
-  PDFDocument,
-  PDFHexString,
-  PDFName,
-  PDFNumber
-} from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber } from 'pdf-lib';
 
 export const ADVANCED_PDF_LIMITS = {
   maxInputBytes: 150 * 1024 * 1024,
@@ -145,10 +138,10 @@ export async function cropPdfPages(
     const page = pages[index];
     const crop = page.getCropBox();
     const mapped = toPdfMargins(margins, page.getRotation().angle);
-    const left = crop.width * mapped.left / 100;
-    const right = crop.width * mapped.right / 100;
-    const top = crop.height * mapped.top / 100;
-    const bottom = crop.height * mapped.bottom / 100;
+    const left = (crop.width * mapped.left) / 100;
+    const right = (crop.width * mapped.right) / 100;
+    const top = (crop.height * mapped.top) / 100;
+    const bottom = (crop.height * mapped.bottom) / 100;
     const width = crop.width - left - right;
     const height = crop.height - top - bottom;
     if (width < 36 || height < 36) {
@@ -191,8 +184,8 @@ export async function resizePdfPages(
     const rotated = rotation === 90 || rotation === 270;
     const displayWidth = rotated ? media.height : media.width;
     const displayHeight = rotated ? media.width : media.height;
-    const landscape = orientation === 'landscape' ||
-      (orientation === 'match' && displayWidth > displayHeight);
+    const landscape =
+      orientation === 'landscape' || (orientation === 'match' && displayWidth > displayHeight);
     const displayTargetWidth = landscape ? longSide : shortSide;
     const displayTargetHeight = landscape ? shortSide : longSide;
     const targetWidth = rotated ? displayTargetHeight : displayTargetWidth;
@@ -246,7 +239,13 @@ export async function updatePdfMetadata(
   if (author !== undefined) document.setAuthor(author);
   if (subject !== undefined) document.setSubject(subject);
   if (keywords !== undefined) {
-    document.setKeywords(keywords.split(',').map((item) => item.trim()).filter(Boolean).slice(0, 30));
+    document.setKeywords(
+      keywords
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .slice(0, 30)
+    );
   }
   if (creator !== undefined) document.setCreator(creator);
   if (producer !== undefined) document.setProducer(producer);
@@ -283,7 +282,13 @@ export async function inspectPdfFormFields(bytes: Uint8Array): Promise<PdfFormFi
       type,
       value,
       options,
-      editable: ['PDFTextField', 'PDFCheckBox', 'PDFDropdown', 'PDFRadioGroup', 'PDFOptionList'].includes(type)
+      editable: [
+        'PDFTextField',
+        'PDFCheckBox',
+        'PDFDropdown',
+        'PDFRadioGroup',
+        'PDFOptionList'
+      ].includes(type)
     };
   });
 }
@@ -348,7 +353,11 @@ export async function replacePdfBookmarks(
   const normalized = bookmarks.map((bookmark) => {
     const title = bookmark.title.trim().slice(0, 200);
     if (!title) throw new Error('Every bookmark needs a title.');
-    if (!Number.isInteger(bookmark.pageNumber) || bookmark.pageNumber < 1 || bookmark.pageNumber > pages.length) {
+    if (
+      !Number.isInteger(bookmark.pageNumber) ||
+      bookmark.pageNumber < 1 ||
+      bookmark.pageNumber > pages.length
+    ) {
       throw new Error(`Bookmark page numbers must be between 1 and ${pages.length}.`);
     }
     return { title, pageNumber: bookmark.pageNumber };

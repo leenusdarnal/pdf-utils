@@ -16,7 +16,9 @@ test('advanced workspace is reachable from the homepage', async ({ page }) => {
   await expect(page.getByLabel('Choose a tool')).toHaveValue('crop');
 });
 
-test('crop exports a separate PDF copy and reports its non-redaction boundary', async ({ page }) => {
+test('crop exports a separate PDF copy and reports its non-redaction boundary', async ({
+  page
+}) => {
   await page.goto('/advanced');
   await page.getByLabel('Choose a PDF').setInputFiles({
     name: 'fixture.pdf',

@@ -25,6 +25,7 @@ Local inference frameworks can support summarization, translation and question a
 ## Manual quality exit checklist
 
 Automated Chromium, Firefox and Playwright WebKit checks do not substitute for:
+
 - Actual Firefox desktop and macOS/iOS Safari verification.
 - Real Android/iOS touch and rotation behavior on physical devices.
 - Manual keyboard-only and screen-reader walkthroughs.

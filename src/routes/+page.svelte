@@ -800,13 +800,16 @@
           <article
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
-            <span class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91]">
+            <span
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91]"
+            >
               <Icon name="organize" className="size-[22px]" />
             </span>
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Advanced PDF workspace</h3>
               <p class="mb-0 text-[11px] leading-[1.5] text-muted">
-                Crop and resize pages, fill forms, edit metadata and bookmarks, or batch-process files.
+                Crop and resize pages, fill forms, edit metadata and bookmarks, or batch-process
+                files.
               </p>
             </div>
             <a

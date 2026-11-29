@@ -39,12 +39,21 @@
   let orientation: ResizeOrientation = 'match';
   let fit: ResizeFit = 'contain';
   let metadata: PdfMetadata = {
-    title: '', author: '', subject: '', keywords: '', creator: '', producer: '', language: ''
+    title: '',
+    author: '',
+    subject: '',
+    keywords: '',
+    creator: '',
+    producer: '',
+    language: ''
   };
   let bookmarks: PdfBookmark[] = [];
   let results: { name: string; url: string; size: number }[] = [];
   let batchSteps: Record<BatchStep, boolean> = {
-    crop: false, resize: false, metadata: false, flatten: false
+    crop: false,
+    resize: false,
+    metadata: false,
+    flatten: false
   };
   let batchProgress = { completed: 0, total: 0, current: '' };
   let hasSavedWorkflow = false;
@@ -194,20 +203,34 @@
         addResult(item.name.replace(/\.pdf$/i, '') + '-processed.pdf', current);
       } catch (cause) {
         failed += 1;
-        error += item.name + ': ' + (cause instanceof Error ? cause.message : 'This file could not be processed.') + '\n';
+        error +=
+          item.name +
+          ': ' +
+          (cause instanceof Error ? cause.message : 'This file could not be processed.') +
+          '\n';
       }
       batchProgress = { completed: index + 1, total: batchFiles.length, current: item.name };
     }
 
-    status = 'Batch finished: ' + (batchFiles.length - failed) + ' succeeded, ' + failed + ' failed.';
+    status =
+      'Batch finished: ' + (batchFiles.length - failed) + ' succeeded, ' + failed + ' failed.';
     busy = false;
   }
 
   function saveWorkflow() {
     try {
-      localStorage.setItem('pdf-utils-batch-workflow', JSON.stringify({
-        batchSteps, cropMargins, pageSize, orientation, fit, pageSelection, metadata
-      }));
+      localStorage.setItem(
+        'pdf-utils-batch-workflow',
+        JSON.stringify({
+          batchSteps,
+          cropMargins,
+          pageSize,
+          orientation,
+          fit,
+          pageSelection,
+          metadata
+        })
+      );
       hasSavedWorkflow = true;
       status = 'Workflow settings saved on this device. No PDF documents are stored.';
     } catch {
@@ -230,8 +253,10 @@
       };
       if (saved.batchSteps) batchSteps = { ...batchSteps, ...saved.batchSteps };
       if (saved.cropMargins) cropMargins = { ...cropMargins, ...saved.cropMargins };
-      if (saved.pageSize && ['a4', 'a3', 'letter', 'legal'].includes(saved.pageSize)) pageSize = saved.pageSize;
-      if (saved.orientation && ['match', 'portrait', 'landscape'].includes(saved.orientation)) orientation = saved.orientation;
+      if (saved.pageSize && ['a4', 'a3', 'letter', 'legal'].includes(saved.pageSize))
+        pageSize = saved.pageSize;
+      if (saved.orientation && ['match', 'portrait', 'landscape'].includes(saved.orientation))
+        orientation = saved.orientation;
       if (saved.fit && ['contain', 'stretch'].includes(saved.fit)) fit = saved.fit;
       if (typeof saved.pageSelection === 'string') pageSelection = saved.pageSelection;
       if (saved.metadata) metadata = { ...metadata, ...saved.metadata };
@@ -260,22 +285,44 @@
 
 <svelte:head>
   <title>Advanced PDF tools — PDF Utils</title>
-  <meta name="description" content="Crop and resize pages, fill PDF forms, edit metadata and bookmarks, and run repeatable local batch workflows." />
+  <meta
+    name="description"
+    content="Crop and resize pages, fill PDF forms, edit metadata and bookmarks, and run repeatable local batch workflows."
+  />
 </svelte:head>
 
 <main class="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8">
   <header class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
     <div>
-      <a class="text-sm font-semibold text-brand-700 no-underline hover:underline" href={resolve('/')}>← All PDF tools</a>
+      <a
+        class="text-sm font-semibold text-brand-700 no-underline hover:underline"
+        href={resolve('/')}
+      >
+        ← All PDF tools
+      </a>
       <h1 class="mb-1 mt-3 text-3xl font-bold tracking-tight text-ink">Advanced PDF workspace</h1>
-      <p class="mb-0 max-w-2xl text-sm leading-6 text-muted">Local editing, form handling, document metadata, bookmarks, and repeatable batch workflows. Source PDFs are never overwritten.</p>
+      <p class="mb-0 max-w-2xl text-sm leading-6 text-muted">
+        Local editing, form handling, document metadata, bookmarks, and repeatable batch workflows.
+        Source PDFs are never overwritten.
+      </p>
     </div>
-    <span class="rounded-full border border-line bg-surface-muted px-3 py-1.5 text-xs font-semibold text-muted">Processed on this device</span>
+    <span
+      class="rounded-full border border-line bg-surface-muted px-3 py-1.5 text-xs font-semibold text-muted"
+    >
+      Processed on this device
+    </span>
   </header>
 
   <section class="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-7">
-    <label class="mb-2 block text-sm font-semibold text-ink" for="advanced-mode">Choose a tool</label>
-    <select id="advanced-mode" class="mb-6 w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink" value={mode} onchange={changeMode}>
+    <label class="mb-2 block text-sm font-semibold text-ink" for="advanced-mode">
+      Choose a tool
+    </label>
+    <select
+      id="advanced-mode"
+      class="mb-6 w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink"
+      value={mode}
+      onchange={changeMode}
+    >
       <option value="crop">Crop pages</option>
       <option value="resize">Resize page size</option>
       <option value="forms">Fill and flatten forms</option>
@@ -286,121 +333,404 @@
 
     {#if mode === 'batch'}
       <div class="mb-5">
-        <label class="mb-2 block text-sm font-semibold text-ink" for="batch-files">Choose PDFs (up to 100, 500 MB total)</label>
-        <input id="batch-files" class="block w-full rounded-lg border border-line bg-surface px-3 py-3 text-sm text-ink" type="file" accept="application/pdf,.pdf" multiple onchange={chooseBatch} />
-        <p class="mt-2 text-xs text-muted">{batchFiles.length} file(s) selected. Each output is processed independently.</p>
+        <label class="mb-2 block text-sm font-semibold text-ink" for="batch-files">
+          Choose PDFs (up to 100, 500 MB total)
+        </label>
+        <input
+          id="batch-files"
+          class="block w-full rounded-lg border border-line bg-surface px-3 py-3 text-sm text-ink"
+          type="file"
+          accept="application/pdf,.pdf"
+          multiple
+          onchange={chooseBatch}
+        />
+        <p class="mt-2 text-xs text-muted">
+          {batchFiles.length} file(s) selected. Each output is processed independently.
+        </p>
       </div>
       <fieldset class="mb-5 rounded-xl border border-line p-4">
         <legend class="px-1 text-sm font-semibold text-ink">Workflow steps (in this order)</legend>
         <div class="grid gap-3 sm:grid-cols-2">
-          <label class="flex items-center gap-2 text-sm text-ink"><input type="checkbox" bind:checked={batchSteps.crop} /> Crop selected pages</label>
-          <label class="flex items-center gap-2 text-sm text-ink"><input type="checkbox" bind:checked={batchSteps.resize} /> Resize pages</label>
-          <label class="flex items-center gap-2 text-sm text-ink"><input type="checkbox" bind:checked={batchSteps.metadata} /> Update metadata</label>
-          <label class="flex items-center gap-2 text-sm text-ink"><input type="checkbox" bind:checked={batchSteps.flatten} /> Flatten interactive forms</label>
+          <label class="flex items-center gap-2 text-sm text-ink">
+            <input type="checkbox" bind:checked={batchSteps.crop} /> Crop selected pages
+          </label>
+          <label class="flex items-center gap-2 text-sm text-ink">
+            <input type="checkbox" bind:checked={batchSteps.resize} /> Resize pages
+          </label>
+          <label class="flex items-center gap-2 text-sm text-ink">
+            <input type="checkbox" bind:checked={batchSteps.metadata} /> Update metadata
+          </label>
+          <label class="flex items-center gap-2 text-sm text-ink">
+            <input type="checkbox" bind:checked={batchSteps.flatten} /> Flatten interactive forms
+          </label>
         </div>
       </fieldset>
-      <p class="mb-3 text-xs text-muted">The same selected page range, dimensions, crop margins and metadata are applied to each file. Form flattening is irreversible in the exported copy.</p>
+      <p class="mb-3 text-xs text-muted">
+        The same selected page range, dimensions, crop margins and metadata are applied to each
+        file. Form flattening is irreversible in the exported copy.
+      </p>
       {#if hasSavedWorkflow}
-        <button class="mr-2 rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-muted" type="button" onclick={loadWorkflow}>Load saved preset</button>
+        <button
+          class="mr-2 rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-muted"
+          type="button"
+          onclick={loadWorkflow}
+        >
+          Load saved preset
+        </button>
       {/if}
-      <button class="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-muted" type="button" onclick={saveWorkflow}>Save workflow preset</button>
+      <button
+        class="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-muted"
+        type="button"
+        onclick={saveWorkflow}
+      >
+        Save workflow preset
+      </button>
     {:else}
       <div class="mb-5">
-        <label class="mb-2 block text-sm font-semibold text-ink" for="single-file">Choose a PDF</label>
-        <input id="single-file" class="block w-full rounded-lg border border-line bg-surface px-3 py-3 text-sm text-ink" type="file" accept="application/pdf,.pdf" onchange={chooseSingle} />
-        {#if file}<p class="mt-2 text-xs text-muted">{file.name} · {pageCount} page(s) · {(file.size / 1024 / 1024).toFixed(2)} MB</p>{/if}
+        <label class="mb-2 block text-sm font-semibold text-ink" for="single-file">
+          Choose a PDF
+        </label>
+        <input
+          id="single-file"
+          class="block w-full rounded-lg border border-line bg-surface px-3 py-3 text-sm text-ink"
+          type="file"
+          accept="application/pdf,.pdf"
+          onchange={chooseSingle}
+        />
+        {#if file}<p class="mt-2 text-xs text-muted">
+            {file.name} · {pageCount} page(s) · {(file.size / 1024 / 1024).toFixed(2)} MB
+          </p>{/if}
       </div>
 
       {#if mode === 'crop'}
         <h2 class="mb-2 text-lg font-semibold text-ink">Crop visible page area</h2>
-        <p class="mb-4 text-sm leading-6 text-muted">Crop margins are percentages of displayed edges and adapt to page rotation. This changes the visible CropBox only; it does not erase hidden content or securely redact information.</p>
-        <label class="mb-1 block text-sm font-medium text-ink" for="crop-pages">Pages (blank = all pages)</label>
-        <input id="crop-pages" class="mb-4 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={pageSelection} placeholder="1, 3-5" />
+        <p class="mb-4 text-sm leading-6 text-muted">
+          Crop margins are percentages of displayed edges and adapt to page rotation. This changes
+          the visible CropBox only; it does not erase hidden content or securely redact information.
+        </p>
+        <label class="mb-1 block text-sm font-medium text-ink" for="crop-pages">
+          Pages (blank = all pages)
+        </label>
+        <input
+          id="crop-pages"
+          class="mb-4 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+          bind:value={pageSelection}
+          placeholder="1, 3-5"
+        />
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <label class="text-xs font-medium text-muted" for="crop-top">Top (%)<input id="crop-top" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" type="number" min="0" max="45" bind:value={cropMargins.top} /></label>
-          <label class="text-xs font-medium text-muted" for="crop-right">Right (%)<input id="crop-right" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" type="number" min="0" max="45" bind:value={cropMargins.right} /></label>
-          <label class="text-xs font-medium text-muted" for="crop-bottom">Bottom (%)<input id="crop-bottom" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" type="number" min="0" max="45" bind:value={cropMargins.bottom} /></label>
-          <label class="text-xs font-medium text-muted" for="crop-left">Left (%)<input id="crop-left" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" type="number" min="0" max="45" bind:value={cropMargins.left} /></label>
+          <label class="text-xs font-medium text-muted" for="crop-top">
+            Top (%)<input
+              id="crop-top"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              type="number"
+              min="0"
+              max="45"
+              bind:value={cropMargins.top}
+            />
+          </label>
+          <label class="text-xs font-medium text-muted" for="crop-right">
+            Right (%)<input
+              id="crop-right"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              type="number"
+              min="0"
+              max="45"
+              bind:value={cropMargins.right}
+            />
+          </label>
+          <label class="text-xs font-medium text-muted" for="crop-bottom">
+            Bottom (%)<input
+              id="crop-bottom"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              type="number"
+              min="0"
+              max="45"
+              bind:value={cropMargins.bottom}
+            />
+          </label>
+          <label class="text-xs font-medium text-muted" for="crop-left">
+            Left (%)<input
+              id="crop-left"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              type="number"
+              min="0"
+              max="45"
+              bind:value={cropMargins.left}
+            />
+          </label>
         </div>
       {:else if mode === 'resize'}
         <h2 class="mb-2 text-lg font-semibold text-ink">Resize pages</h2>
-        <p class="mb-4 text-sm leading-6 text-muted">Page content and annotations are scaled with the selected page boxes. Proportional fit preserves aspect ratio; stretch fills the target but may distort content.</p>
+        <p class="mb-4 text-sm leading-6 text-muted">
+          Page content and annotations are scaled with the selected page boxes. Proportional fit
+          preserves aspect ratio; stretch fills the target but may distort content.
+        </p>
         <div class="grid gap-4 sm:grid-cols-3">
-          <label class="text-sm font-medium text-ink">Page size<select class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={pageSize}><option value="a4">A4</option><option value="a3">A3</option><option value="letter">US Letter</option><option value="legal">US Legal</option></select></label>
-          <label class="text-sm font-medium text-ink">Orientation<select class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={orientation}><option value="match">Match source</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
-          <label class="text-sm font-medium text-ink">Content fitting<select class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={fit}><option value="contain">Contain (keep proportions)</option><option value="stretch">Stretch (may distort)</option></select></label>
+          <label class="text-sm font-medium text-ink">
+            Page size<select
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={pageSize}
+            >
+              <option value="a4">A4</option><option value="a3">A3</option><option value="letter">
+                US Letter
+              </option><option value="legal">US Legal</option>
+            </select>
+          </label>
+          <label class="text-sm font-medium text-ink">
+            Orientation<select
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={orientation}
+            >
+              <option value="match">Match source</option><option value="portrait">
+                Portrait
+              </option><option value="landscape">Landscape</option>
+            </select>
+          </label>
+          <label class="text-sm font-medium text-ink">
+            Content fitting<select
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={fit}
+            >
+              <option value="contain">Contain (keep proportions)</option><option value="stretch">
+                Stretch (may distort)
+              </option>
+            </select>
+          </label>
         </div>
       {:else if mode === 'forms'}
         <h2 class="mb-2 text-lg font-semibold text-ink">Fill supported form fields</h2>
-        <p class="mb-4 text-sm leading-6 text-muted">Text, checkbox, dropdown, radio and option-list fields are supported. Digital signature fields are not signed by this tool.</p>
-        {#if file && formFields.length === 0}<p class="rounded-lg bg-surface-muted p-3 text-sm text-muted">No supported interactive form fields were found in this PDF.</p>{/if}
+        <p class="mb-4 text-sm leading-6 text-muted">
+          Text, checkbox, dropdown, radio and option-list fields are supported. Digital signature
+          fields are not signed by this tool.
+        </p>
+        {#if file && formFields.length === 0}<p
+            class="rounded-lg bg-surface-muted p-3 text-sm text-muted"
+          >
+            No supported interactive form fields were found in this PDF.
+          </p>{/if}
         <div class="grid gap-4 sm:grid-cols-2">
           {#each formFields as field}
             <div class="min-w-0">
-              <label class="mb-1 block text-sm font-medium text-ink" for={'field-' + field.name}>{field.name} <span class="font-normal text-muted">({field.type.replace('PDF', '')})</span></label>
+              <label class="mb-1 block text-sm font-medium text-ink" for={'field-' + field.name}>
+                {field.name}
+                <span class="font-normal text-muted">({field.type.replace('PDF', '')})</span>
+              </label>
               {#if field.type === 'PDFCheckBox'}
-                <input id={'field-' + field.name} type="checkbox" checked={Boolean(formValues[field.name])} onchange={(event) => formValues = { ...formValues, [field.name]: (event.currentTarget as HTMLInputElement).checked }} />
+                <input
+                  id={'field-' + field.name}
+                  type="checkbox"
+                  checked={Boolean(formValues[field.name])}
+                  onchange={(event) =>
+                    (formValues = {
+                      ...formValues,
+                      [field.name]: (event.currentTarget as HTMLInputElement).checked
+                    })}
+                />
               {:else if field.options.length > 0}
-                <select id={'field-' + field.name} class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" value={String(formValues[field.name] ?? '')} onchange={(event) => formValues = { ...formValues, [field.name]: (event.currentTarget as HTMLSelectElement).value }}>
+                <select
+                  id={'field-' + field.name}
+                  class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+                  value={String(formValues[field.name] ?? '')}
+                  onchange={(event) =>
+                    (formValues = {
+                      ...formValues,
+                      [field.name]: (event.currentTarget as HTMLSelectElement).value
+                    })}
+                >
                   <option value="">Choose an option</option>
                   {#each field.options as option}<option value={option}>{option}</option>{/each}
                 </select>
               {:else if field.editable}
-                <input id={'field-' + field.name} class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" type="text" value={String(formValues[field.name] ?? '')} onchange={(event) => formValues = { ...formValues, [field.name]: (event.currentTarget as HTMLInputElement).value }} />
+                <input
+                  id={'field-' + field.name}
+                  class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+                  type="text"
+                  value={String(formValues[field.name] ?? '')}
+                  onchange={(event) =>
+                    (formValues = {
+                      ...formValues,
+                      [field.name]: (event.currentTarget as HTMLInputElement).value
+                    })}
+                />
               {:else}<p class="text-xs text-muted">This field type is not editable here.</p>{/if}
             </div>
           {/each}
         </div>
-        <label class="mt-5 flex items-start gap-2 text-sm text-ink"><input type="checkbox" bind:checked={flattenAfterFill} /><span><strong>Flatten form fields after filling</strong><br /><span class="text-xs text-muted">Irreversible in the exported copy. Fields will no longer be interactive.</span></span></label>
+        <label class="mt-5 flex items-start gap-2 text-sm text-ink">
+          <input type="checkbox" bind:checked={flattenAfterFill} /><span>
+            <strong>Flatten form fields after filling</strong><br /><span
+              class="text-xs text-muted"
+            >
+              Irreversible in the exported copy. Fields will no longer be interactive.
+            </span>
+          </span>
+        </label>
       {:else if mode === 'metadata'}
         <h2 class="mb-2 text-lg font-semibold text-ink">Document metadata</h2>
-        <p class="mb-4 text-sm text-muted">Edits common PDF Info dictionary fields. Separate XMP metadata streams are not rewritten by this version.</p>
+        <p class="mb-4 text-sm text-muted">
+          Edits common PDF Info dictionary fields. Separate XMP metadata streams are not rewritten
+          by this version.
+        </p>
         <div class="grid gap-4 sm:grid-cols-2">
-          <label class="text-sm font-medium text-ink" for="meta-title">Title<input id="meta-title" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.title} /></label>
-          <label class="text-sm font-medium text-ink" for="meta-author">Author<input id="meta-author" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.author} /></label>
-          <label class="text-sm font-medium text-ink" for="meta-subject">Subject<input id="meta-subject" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.subject} /></label>
-          <label class="text-sm font-medium text-ink" for="meta-keywords">Keywords<input id="meta-keywords" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.keywords} /></label>
-          <label class="text-sm font-medium text-ink" for="meta-creator">Creator<input id="meta-creator" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.creator} /></label>
-          <label class="text-sm font-medium text-ink" for="meta-producer">Producer<input id="meta-producer" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.producer} /></label>
-          <label class="text-sm font-medium text-ink" for="meta-language">Language tag<input id="meta-language" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={metadata.language} /></label>
+          <label class="text-sm font-medium text-ink" for="meta-title">
+            Title<input
+              id="meta-title"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={metadata.title}
+            />
+          </label>
+          <label class="text-sm font-medium text-ink" for="meta-author">
+            Author<input
+              id="meta-author"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={metadata.author}
+            />
+          </label>
+          <label class="text-sm font-medium text-ink" for="meta-subject">
+            Subject<input
+              id="meta-subject"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={metadata.subject}
+            />
+          </label>
+          <label class="text-sm font-medium text-ink" for="meta-keywords">
+            Keywords<input
+              id="meta-keywords"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={metadata.keywords}
+            />
+          </label>
+          <label class="text-sm font-medium text-ink" for="meta-creator">
+            Creator<input
+              id="meta-creator"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={metadata.creator}
+            />
+          </label>
+          <label class="text-sm font-medium text-ink" for="meta-producer">
+            Producer<input
+              id="meta-producer"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={metadata.producer}
+            />
+          </label>
+          <label class="text-sm font-medium text-ink" for="meta-language">
+            Language tag<input
+              id="meta-language"
+              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+              bind:value={metadata.language}
+            />
+          </label>
         </div>
       {:else if mode === 'bookmarks'}
         <h2 class="mb-2 text-lg font-semibold text-ink">Replace top-level page bookmarks</h2>
-        <p class="mb-4 text-sm leading-6 text-muted">Creates an ordered list of page destinations. Existing outlines are replaced; nested bookmarks and named destinations are not preserved in this version.</p>
+        <p class="mb-4 text-sm leading-6 text-muted">
+          Creates an ordered list of page destinations. Existing outlines are replaced; nested
+          bookmarks and named destinations are not preserved in this version.
+        </p>
         <div class="space-y-3">
           {#each bookmarks as bookmark, index}
             <div class="grid gap-2 sm:grid-cols-[1fr_130px_auto]">
-              <label class="text-xs font-medium text-muted" for={'bookmark-title-' + index}>Bookmark title<input id={'bookmark-title-' + index} class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" bind:value={bookmark.title} /></label>
-              <label class="text-xs font-medium text-muted" for={'bookmark-page-' + index}>Page number<input id={'bookmark-page-' + index} class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink" type="number" min="1" max={pageCount || 500} bind:value={bookmark.pageNumber} /></label>
-              <button class="self-end rounded-lg border border-line px-3 py-2 text-sm text-ink hover:bg-surface-muted" type="button" aria-label={'Remove bookmark ' + (index + 1)} onclick={() => removeBookmark(index)}>Remove</button>
+              <label class="text-xs font-medium text-muted" for={'bookmark-title-' + index}>
+                Bookmark title<input
+                  id={'bookmark-title-' + index}
+                  class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+                  bind:value={bookmark.title}
+                />
+              </label>
+              <label class="text-xs font-medium text-muted" for={'bookmark-page-' + index}>
+                Page number<input
+                  id={'bookmark-page-' + index}
+                  class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+                  type="number"
+                  min="1"
+                  max={pageCount || 500}
+                  bind:value={bookmark.pageNumber}
+                />
+              </label>
+              <button
+                class="self-end rounded-lg border border-line px-3 py-2 text-sm text-ink hover:bg-surface-muted"
+                type="button"
+                aria-label={'Remove bookmark ' + (index + 1)}
+                onclick={() => removeBookmark(index)}
+              >
+                Remove
+              </button>
             </div>
           {/each}
         </div>
-        <button class="mt-3 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-ink hover:bg-surface-muted" type="button" onclick={addBookmark}>Add bookmark</button>
+        <button
+          class="mt-3 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-ink hover:bg-surface-muted"
+          type="button"
+          onclick={addBookmark}
+        >
+          Add bookmark
+        </button>
       {/if}
     {/if}
 
-    {#if error}<pre class="mt-5 whitespace-pre-wrap rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700" role="alert">{error}</pre>{/if}
-    {#if status}<p class="mt-5 rounded-lg border border-line bg-surface-muted p-3 text-sm text-ink" role="status" aria-live="polite">{status}</p>{/if}
-    {#if mode === 'batch' && batchProgress.total > 0}<p class="mt-2 text-xs tabular-nums text-muted">Progress: {batchProgress.completed}/{batchProgress.total} · {batchProgress.current}</p>{/if}
+    {#if error}<pre
+        class="mt-5 whitespace-pre-wrap rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700"
+        role="alert">{error}</pre>{/if}
+    {#if status}<p
+        class="mt-5 rounded-lg border border-line bg-surface-muted p-3 text-sm text-ink"
+        role="status"
+        aria-live="polite"
+      >
+        {status}
+      </p>{/if}
+    {#if mode === 'batch' && batchProgress.total > 0}<p
+        class="mt-2 text-xs tabular-nums text-muted"
+      >
+        Progress: {batchProgress.completed}/{batchProgress.total} · {batchProgress.current}
+      </p>{/if}
 
     <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
       {#if mode === 'batch'}
-        <button class="rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50" type="button" disabled={busy || batchFiles.length === 0} onclick={runBatch}>{busy ? 'Processing batch…' : 'Run batch workflow'}</button>
+        <button
+          class="rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
+          type="button"
+          disabled={busy || batchFiles.length === 0}
+          onclick={runBatch}
+        >
+          {busy ? 'Processing batch…' : 'Run batch workflow'}
+        </button>
       {:else}
-        <button class="rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50" type="button" disabled={busy || !file} onclick={runSingle}>{busy ? 'Processing…' : 'Process PDF'}</button>
+        <button
+          class="rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
+          type="button"
+          disabled={busy || !file}
+          onclick={runSingle}
+        >
+          {busy ? 'Processing…' : 'Process PDF'}
+        </button>
       {/if}
-      {#if busy}<span class="text-sm text-muted" role="status">Processing locally. Keep this tab open.</span>{/if}
+      {#if busy}<span class="text-sm text-muted" role="status">
+          Processing locally. Keep this tab open.
+        </span>{/if}
     </div>
 
     {#if results.length > 0}
       <section class="mt-7 border-t border-line pt-5" aria-labelledby="advanced-results-title">
-        <h2 id="advanced-results-title" class="mb-3 text-lg font-semibold text-ink">Ready to download</h2>
+        <h2 id="advanced-results-title" class="mb-3 text-lg font-semibold text-ink">
+          Ready to download
+        </h2>
         <ul class="space-y-2">
           {#each results as result}
-            <li class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3">
-              <div class="min-w-0"><p class="m-0 truncate text-sm font-semibold text-ink">{result.name}</p><p class="m-0 text-xs text-muted">{(result.size / 1024).toFixed(1)} KB</p></div>
-              <a class="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white no-underline hover:bg-brand-800" href={result.url} download={result.name}>Download PDF</a>
+            <li
+              class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3"
+            >
+              <div class="min-w-0">
+                <p class="m-0 truncate text-sm font-semibold text-ink">{result.name}</p>
+                <p class="m-0 text-xs text-muted">{(result.size / 1024).toFixed(1)} KB</p>
+              </div>
+              <a
+                class="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white no-underline hover:bg-brand-800"
+                href={result.url}
+                download={result.name}
+              >
+                Download PDF
+              </a>
             </li>
           {/each}
         </ul>
@@ -408,5 +738,9 @@
     {/if}
   </section>
 
-  <footer class="mt-6 text-xs leading-5 text-muted">Cropping only changes the visible page box and does not delete hidden content. Form flattening and metadata editing create new files; source PDFs remain unchanged. Advanced bookmark editing replaces the top-level outline only.</footer>
+  <footer class="mt-6 text-xs leading-5 text-muted">
+    Cropping only changes the visible page box and does not delete hidden content. Form flattening
+    and metadata editing create new files; source PDFs remain unchanged. Advanced bookmark editing
+    replaces the top-level outline only.
+  </footer>
 </main>
