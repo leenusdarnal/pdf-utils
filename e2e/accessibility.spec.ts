@@ -36,23 +36,38 @@ async function injectAxe(page: Page) {
 }
 
 async function auditCurrentScreen(page: Page, screen: string) {
-  await injectAxe(page);
-  const violations = await page.evaluate(async () => {
-    const axeApi = (window as Window & { axe?: AxeApi }).axe;
-    if (!axeApi) throw new Error('axe-core did not load in the browser.');
+  const runAudit = () =>
+    page.evaluate(async () => {
+      const axeApi = (window as Window & { axe?: AxeApi }).axe;
+      if (!axeApi) throw new Error('axe-core did not load in the browser.');
 
-    const result = await axeApi.run(document);
-    return result.violations.map((violation) => ({
-      id: violation.id,
-      impact: violation.impact,
-      help: violation.help,
-      targets: violation.nodes.slice(0, 12).map((node) => ({
-        target: node.target,
-        failureSummary: node.failureSummary,
-        html: node.html
-      }))
-    }));
-  });
+      const result = await axeApi.run(document);
+      return result.violations.map((violation) => ({
+        id: violation.id,
+        impact: violation.impact,
+        help: violation.help,
+        targets: violation.nodes.slice(0, 12).map((node) => ({
+          target: node.target,
+          failureSummary: node.failureSummary,
+          html: node.html
+        }))
+      }));
+    });
+
+  await injectAxe(page);
+  let violations: Awaited<ReturnType<typeof runAudit>>;
+  try {
+    violations = await runAudit();
+  } catch (cause) {
+    const message = cause instanceof Error ? cause.message : String(cause);
+    if (!message.includes('Execution context was destroyed')) throw cause;
+
+    // A tool route can finish navigating between injection and evaluation.
+    await page.waitForLoadState('domcontentloaded').catch(() => undefined);
+    await page.locator('body').waitFor({ state: 'visible' });
+    await injectAxe(page);
+    violations = await runAudit();
+  }
 
   console.log(`[axe-core] screen=${screen} violations=${JSON.stringify(violations)}`);
   expect(violations, `${screen} should have no axe-core violations`).toEqual([]);
