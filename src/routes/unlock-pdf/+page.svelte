@@ -1,12 +1,18 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import { onMount } from 'svelte';
   import {
     isPdfPasswordError,
     removePdfPassword,
     UNLOCK_PDF_MAX_BYTES
   } from '../../lib/pdf/unlock-pdf';
 
+  let appReady = false;
   let sourceFile: File | null = null;
+
+  onMount(() => {
+    appReady = true;
+  });
   let password = '';
   let busy = false;
   let progress = '';
@@ -16,8 +22,9 @@
 
   function chooseFile(event: Event) {
     const input = event.currentTarget as HTMLInputElement;
-    sourceFile = input.files?.[0] ?? null;
+    const selectedFile = input.files?.[0] ?? null;
     input.value = '';
+    sourceFile = selectedFile;
     password = '';
     output = null;
     error = '';
@@ -77,7 +84,7 @@
   />
 </svelte:head>
 
-<main class="mx-auto w-full max-w-3xl px-5 py-12">
+<main class="mx-auto w-full max-w-3xl px-5 py-12" data-app-ready={appReady}>
   <a class="text-sm font-semibold text-brand-700 hover:underline" href={resolve('/')}>
     ← All PDF tools
   </a>
