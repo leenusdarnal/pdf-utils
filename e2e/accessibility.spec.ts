@@ -193,7 +193,6 @@ test('organize pages opens a single-file chooser', async ({ page }) => {
   expect(fileChooser.isMultiple()).toBe(false);
 });
 
-
 test('axe scans the protect PDF page in light and dark themes', async ({ page }) => {
   await page.goto('/protect-pdf');
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
