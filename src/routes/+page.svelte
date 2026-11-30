@@ -786,7 +786,8 @@
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Protect PDF</h3>
               <p class="mb-0 text-[11px] leading-[1.5] text-muted">
-                Encrypt a local copy with AES-256 and optional printing, editing, and copy restrictions.
+                Encrypt a local copy with AES-256 and optional printing, editing, and copy
+                restrictions.
               </p>
             </div>
             <a
@@ -808,7 +809,8 @@
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Unlock PDF</h3>
               <p class="mb-0 text-[11px] leading-[1.5] text-muted">
-                Remove a known password locally while preserving selectable text and document structure.
+                Remove a known password locally while preserving selectable text and document
+                structure.
               </p>
             </div>
             <a
