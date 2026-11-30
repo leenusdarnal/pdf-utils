@@ -20,6 +20,7 @@ test('crop exports a separate PDF copy and reports its non-redaction boundary', 
   page
 }) => {
   await page.goto('/advanced');
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.locator('#single-file').setInputFiles({
     name: 'fixture.pdf',
     mimeType: 'application/pdf',
@@ -43,6 +44,7 @@ test('crop exports a separate PDF copy and reports its non-redaction boundary', 
 test('batch workflow isolates a bad PDF from other selected files', async ({ page }) => {
   const bytes = Buffer.from(await makePdf());
   await page.goto('/advanced');
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   const modeSelect = page.getByLabel('Choose a tool');
   await modeSelect.selectOption('batch');
   await expect(modeSelect).toHaveValue('batch');

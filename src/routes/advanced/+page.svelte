@@ -58,6 +58,7 @@
   };
   let batchProgress = { completed: 0, total: 0, current: '' };
   let hasSavedWorkflow = false;
+  let appReady = false;
 
   onMount(() => {
     try {
@@ -65,6 +66,7 @@
     } catch {
       hasSavedWorkflow = false;
     }
+    appReady = true;
   });
 
   onDestroy(() => {
@@ -302,7 +304,7 @@
   />
 </svelte:head>
 
-<main class="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8">
+<main class="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8" data-app-ready={appReady}>
   <header class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
     <div>
       <a

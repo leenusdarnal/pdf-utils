@@ -58,6 +58,15 @@ async function auditCurrentScreen(page: Page, screen: string) {
   expect(violations, `${screen} should have no axe-core violations`).toEqual([]);
 }
 
+async function settleVisualTransitions(page: Page) {
+  await page.evaluate(async () => {
+    const transitions = document
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);
+    await Promise.all(transitions.map((animation) => animation.finished.catch(() => undefined)));
+  });
+}
+
 async function setTheme(page: Page, theme: 'light' | 'dark') {
   const button = page.locator('header button[aria-label^="Switch to"][aria-pressed]');
   const expected = theme === 'dark' ? 'true' : 'false';
@@ -67,11 +76,7 @@ async function setTheme(page: Page, theme: 'light' | 'dark') {
   }
   await expect(button).toHaveAttribute('aria-pressed', expected);
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  await page.evaluate(async () => {
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => requestAnimationFrame(resolve));
-    });
-  });
+  await settleVisualTransitions(page);
 }
 
 async function openToolWorkspace(page: Page, buttonName: string) {
@@ -145,6 +150,7 @@ for (const buttonName of TOOL_BUTTON_NAMES) {
 
 test('axe scans the advanced PDF workspace in light and dark themes', async ({ page }) => {
   await page.goto('/advanced');
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await expect(page.getByRole('heading', { name: 'Advanced PDF workspace' })).toBeVisible();
   await page.evaluate(() => {
     document.documentElement.dataset.theme = 'light';
@@ -154,6 +160,7 @@ test('axe scans the advanced PDF workspace in light and dark themes', async ({ p
     document.documentElement.dataset.theme = 'dark';
   });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await settleVisualTransitions(page);
   await auditCurrentScreen(page, 'advanced-workspace-dark');
 });
 
@@ -179,5 +186,6 @@ test('axe scans the unlock PDF page in light and dark themes', async ({ page }) 
     document.documentElement.dataset.theme = 'dark';
   });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await settleVisualTransitions(page);
   await auditCurrentScreen(page, 'unlock-pdf-dark');
 });
