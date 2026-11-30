@@ -35,7 +35,7 @@ export async function removePdfPassword(
     throw new Error('Enter the PDF user or owner password.');
   }
 
-  const header = new TextDecoder('latin1').decode(bytes.subarray(0, Math.min(bytes.length, 1024)));
+  const header = new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
   if (!header.includes('%PDF-')) {
     throw new Error('Choose a readable PDF document.');
   }
@@ -51,9 +51,10 @@ export async function removePdfPassword(
 }
 
 export function isPdfPasswordError(reason: unknown): boolean {
+  if (!(reason instanceof Error)) return false;
+
   return (
-    reason instanceof Error &&
-    (reason.name === 'PdfPasswordError' ||
-      /invalid password|incorrect password/i.test(reason.message))
+    reason.name === 'PdfPasswordError' ||
+    /invalid password|incorrect password/i.test(reason.message)
   );
 }
