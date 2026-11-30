@@ -779,6 +779,28 @@
             class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
           >
             <span
+              class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eef4ff] text-[#285f91]"
+            >
+              <Icon name="shield" className="size-[22px]" />
+            </span>
+            <div class="min-w-0">
+              <h3 class="mb-[5px] text-[13px] font-bold">Protect PDF</h3>
+              <p class="mb-0 text-[11px] leading-[1.5] text-muted">
+                Encrypt a local copy with AES-256 and optional printing, editing, and copy restrictions.
+              </p>
+            </div>
+            <a
+              class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white no-underline transition-colors hover:bg-brand-800"
+              href="./protect-pdf"
+              aria-label="Open PDF protection tool — Open tool"
+            >
+              Open tool
+            </a>
+          </article>
+          <article
+            class="flex min-h-[102px] items-center gap-[14px] rounded-[11px] border border-[#e8eaf0] bg-white p-[19px] max-[480px]:gap-3 max-[480px]:p-[15px]"
+          >
+            <span
               class="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e9f8f1] text-[#246b50] text-[11px] font-bold"
             >
               <Icon name="unlock" className="size-[22px]" />
@@ -786,7 +808,7 @@
             <div class="min-w-0">
               <h3 class="mb-[5px] text-[13px] font-bold">Unlock PDF</h3>
               <p class="mb-0 text-[11px] leading-[1.5] text-muted">
-                Remove a known password locally and download an unlocked, image-based copy.
+                Remove a known password locally while preserving selectable text and document structure.
               </p>
             </div>
             <a
