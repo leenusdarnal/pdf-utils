@@ -95,11 +95,7 @@ export async function protectPdf(
 
   const info = await toolkit.getInfo(protectedBytes, { password: options.userPassword });
   const encryption = info.encryption;
-  if (
-    !info.encrypted ||
-    encryption?.bits !== 256 ||
-    !encryption.userPasswordMatched
-  ) {
+  if (!info.encrypted || encryption?.bits !== 256 || !encryption.userPasswordMatched) {
     throw new Error(
       'The output AES-256 encryption or open password could not be verified. ' +
         'The original is unchanged.'
@@ -108,10 +104,7 @@ export async function protectPdf(
 
   const actualPermissions = encryption.permissions;
   const requestedPermissions = options.permissions;
-  if (
-    requestedPermissions?.print === 'none' &&
-    actualPermissions.print
-  ) {
+  if (requestedPermissions?.print === 'none' && actualPermissions.print) {
     throw new Error('The output printing restriction could not be verified.');
   }
   if (
