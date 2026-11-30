@@ -235,16 +235,17 @@ export async function readPdfMetadata(bytes: Uint8Array): Promise<PdfMetadata> {
   };
 }
 
-async function readRawXmpMetadata(bytes: Uint8Array): Promise<string | null> {
-  const { createPdfDocumentTask } = await import('./pdfjs-client');
-  const task = await createPdfDocumentTask(new Blob([bytes.slice().buffer as ArrayBuffer]));
-  try {
-    const pdf = await task.promise;
-    const { metadata } = await pdf.getMetadata();
-    return metadata?.getRaw?.() ?? null;
-  } finally {
-    await task.destroy();
+function readRawXmpMetadata(document: PDFDocument): string | null {
+  const metadata = document.catalog.lookup(PDFName.of('Metadata')) as unknown as
+    | { dict: PDFDict; contents: Uint8Array }
+    | undefined;
+  if (!metadata) return null;
+  if (metadata.dict.has(PDFName.of('Filter'))) {
+    throw new Error(
+      'This PDF uses a filtered XMP stream that cannot be safely edited by this version.'
+    );
   }
+  return new TextDecoder('utf-8', { fatal: true }).decode(metadata.contents);
 }
 
 export async function updatePdfMetadata(
@@ -252,7 +253,7 @@ export async function updatePdfMetadata(
   metadata: Partial<PdfMetadata>
 ): Promise<Uint8Array> {
   const document = await loadPdf(bytes);
-  const rawXmp = await readRawXmpMetadata(bytes);
+  const rawXmp = readRawXmpMetadata(document);
   const updatedXmp = updateXmpMetadataXml(rawXmp, metadata);
   const clean = (value: string | undefined, limit = 500) =>
     typeof value === 'string' ? value.trim().slice(0, limit) : undefined;
