@@ -211,7 +211,7 @@ test('fills form fields and only removes interactivity after explicit flattening
   ]);
   let outputBytes = await downloadBytes(download);
   let output = await PDFDocument.load(outputBytes);
-  expect(output.getForm().getFields()).toHaveLength(2);
+  expect(output.getForm().getFields()).toHaveLength(4);
   expect(output.getForm().getTextField('applicant.name').getText()).toBe('Ada Lovelace');
   expect(output.getForm().getCheckBox('applicant.confirmed').isChecked()).toBe(true);
   expect(output.getForm().getDropdown('applicant.delivery').getSelected()).toEqual(['Express']);
