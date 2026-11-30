@@ -129,6 +129,7 @@ test('previews crop output beside the original before export', async ({ page }) 
 
   const preview = page.getByRole('region', { name: 'Before and after preview' });
   await expect(preview).toBeVisible();
+  await expect(preview).toHaveAttribute('data-preview-rendered', 'true');
   const before = page.locator('#preview-before');
   const after = page.locator('#preview-after');
   await expect
