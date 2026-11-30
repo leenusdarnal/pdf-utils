@@ -39,6 +39,48 @@ describe('mergePdfFiles', () => {
     ).rejects.toThrow('at least two PDF files');
   });
 
+  it('rejects selections above the aggregate input size before reading files', async () => {
+    const unread = {
+      size: 150 * 1024 * 1024 + 1,
+      arrayBuffer: () => {
+        throw new Error('The file should not be read.');
+      }
+    } as Blob;
+    await expect(mergePdfFiles([unread, unread])).rejects.toThrow(
+      'combined PDF input must be 150 MB or smaller'
+    );
+  });
+
+  it('rejects more than 50 source files', async () => {
+    const source = await createPdf([[100, 200]]);
+    const file = new Blob([source as BlobPart], { type: 'application/pdf' });
+    await expect(mergePdfFiles(Array.from({ length: 51 }, () => file))).rejects.toThrow(
+      'up to 50 PDF files'
+    );
+  });
+
+  it('rejects a merged document that would exceed 500 pages', async () => {
+    const source = await createPdf(Array.from({ length: 300 }, () => [100, 200] as [number, number]));
+    const file = new Blob([source as BlobPart], { type: 'application/pdf' });
+    await expect(mergePdfFiles([file, file])).rejects.toThrow('limited to 500 pages');
+  });
+
+  it('stops between source files when the caller cancels', async () => {
+    const source = await createPdf([[100, 200]]);
+    const controller = new AbortController();
+    const first = new Blob([source as BlobPart], { type: 'application/pdf' });
+    const second = {
+      size: source.byteLength,
+      arrayBuffer: async () => {
+        controller.abort();
+        return source.slice().buffer;
+      }
+    } as Blob;
+    await expect(mergePdfFiles([first, second], controller.signal)).rejects.toThrow(
+      'PDF merge cancelled'
+    );
+  });
+
   it('reports an unreadable source file without returning partial output', async () => {
     const first = await createPdf([[100, 200]]);
     await expect(
