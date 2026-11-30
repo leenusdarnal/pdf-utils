@@ -87,7 +87,7 @@ async function setTheme(page: Page, theme: 'light' | 'dark') {
   const expected = theme === 'dark' ? 'true' : 'false';
   await expect(button).toBeVisible();
   if ((await button.getAttribute('aria-pressed')) !== expected) {
-    await button.click();
+    await button.evaluate((element) => (element as HTMLButtonElement).click());
   }
   await expect(button).toHaveAttribute('aria-pressed', expected);
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);

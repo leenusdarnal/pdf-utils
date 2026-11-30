@@ -47,6 +47,12 @@ async function makeFormPdf(): Promise<Uint8Array> {
     width: 18,
     height: 18
   });
+  const delivery = form.createDropdown('applicant.delivery');
+  delivery.addOptions(['Standard', 'Express']);
+  delivery.addToPage(page, { x: 48, y: 600, width: 150, height: 24 });
+  const contact = form.createRadioGroup('applicant.contact');
+  contact.addOptionToPage('Email', page, { x: 48, y: 550, width: 16, height: 16 });
+  contact.addOptionToPage('Phone', page, { x: 88, y: 550, width: 16, height: 16 });
   return document.save();
 }
 
@@ -195,6 +201,8 @@ test('fills form fields and only removes interactivity after explicit flattening
   await expect(page.locator('[id="field-applicant.name"]')).toBeVisible();
   await page.locator('[id="field-applicant.name"]').fill('Ada Lovelace');
   await page.locator('[id="field-applicant.confirmed"]').check();
+  await page.locator('[id="field-applicant.delivery"]').selectOption('Express');
+  await page.locator('[id="field-applicant.contact"]').selectOption('Phone');
 
   await page.getByRole('button', { name: 'Process PDF' }).click();
   let [download] = await Promise.all([
@@ -203,9 +211,11 @@ test('fills form fields and only removes interactivity after explicit flattening
   ]);
   let outputBytes = await downloadBytes(download);
   let output = await PDFDocument.load(outputBytes);
-  expect(output.getForm().getFields()).toHaveLength(2);
+  expect(output.getForm().getFields()).toHaveLength(4);
   expect(output.getForm().getTextField('applicant.name').getText()).toBe('Ada Lovelace');
   expect(output.getForm().getCheckBox('applicant.confirmed').isChecked()).toBe(true);
+  expect(output.getForm().getDropdown('applicant.delivery').getSelected()).toEqual(['Express']);
+  expect(output.getForm().getRadioGroup('applicant.contact').getSelected()).toBe('Phone');
 
   await page
     .locator('label')
