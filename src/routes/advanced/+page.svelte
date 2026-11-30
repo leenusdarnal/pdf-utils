@@ -50,6 +50,7 @@
     language: ''
   };
   let bookmarks: PdfBookmark[] = [];
+  let bookmarkImportNotice = '';
   let results: { name: string; url: string; size: number }[] = [];
   let batchSteps: Record<BatchStep, boolean> = {
     crop: false,
@@ -183,12 +184,70 @@
       metadata = await readPdfMetadata(bytes);
       formFields = mode === 'forms' ? await inspectPdfFormFields(bytes) : [];
       formValues = Object.fromEntries(formFields.map((field) => [field.name, field.value]));
-      bookmarks = [{ title: 'Introduction', pageNumber: 1 }];
+      if (mode === 'bookmarks') {
+        const imported = await readTopLevelBookmarks(nextFile);
+        bookmarks = imported.bookmarks;
+        bookmarkImportNotice = imported.notice;
+      } else {
+        bookmarks = [];
+        bookmarkImportNotice = '';
+      }
       status = `${nextFile.name} · ${pageCount} pages loaded.`;
     } catch (cause) {
       file = null;
       pageCount = 0;
       error = cause instanceof Error ? cause.message : 'The selected PDF could not be opened.';
+    }
+  }
+
+  async function readTopLevelBookmarks(nextFile: File): Promise<{
+    bookmarks: PdfBookmark[];
+    notice: string;
+  }> {
+    const loadingTask = await createPdfDocumentTask(nextFile);
+    try {
+      const document = await loadingTask.promise;
+      const outline = await document.getOutline();
+      const imported: PdfBookmark[] = [];
+      let skipped = 0;
+      let nested = 0;
+
+      for (const item of outline ?? []) {
+        nested += item.items?.length ?? 0;
+        if (imported.length >= ADVANCED_PDF_LIMITS.maxBookmarks) {
+          skipped += 1;
+          continue;
+        }
+
+        try {
+          const destination =
+            typeof item.dest === 'string' ? await document.getDestination(item.dest) : item.dest;
+          if (!Array.isArray(destination) || !destination[0] || !item.title.trim()) {
+            skipped += 1;
+            continue;
+          }
+
+          const pageIndex = await document.getPageIndex(destination[0]);
+          if (pageIndex < 0 || pageIndex >= document.numPages) {
+            skipped += 1;
+            continue;
+          }
+
+          imported.push({
+            title: item.title.trim().slice(0, 200),
+            pageNumber: pageIndex + 1
+          });
+        } catch {
+          skipped += 1;
+        }
+      }
+
+      const notices = [];
+      if (nested) notices.push('Nested bookmarks are not imported.');
+      if (skipped) notices.push(`${skipped} unsupported or excess top-level bookmark(s) were skipped.`);
+      return { bookmarks: imported, notice: notices.join(' ') };
+    } finally {
+      await loadingTask.destroy().catch(() => undefined);
     }
   }
 
@@ -364,6 +423,14 @@
 
   function removeBookmark(index: number) {
     bookmarks = bookmarks.filter((_, current) => current !== index);
+  }
+
+  function moveBookmark(index: number, offset: -1 | 1) {
+    const target = index + offset;
+    if (target < 0 || target >= bookmarks.length) return;
+    const reordered = [...bookmarks];
+    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+    bookmarks = reordered;
   }
 </script>
 
@@ -895,14 +962,22 @@
           </label>
         </div>
       {:else if mode === 'bookmarks'}
-        <h2 class="mb-2 text-lg font-semibold text-ink">Replace top-level page bookmarks</h2>
+        <h2 class="mb-2 text-lg font-semibold text-ink">Edit top-level page bookmarks</h2>
         <p class="mb-4 text-sm leading-6 text-muted">
-          Creates an ordered list of page destinations. Existing outlines are replaced; nested
-          bookmarks and named destinations are not preserved in this version.
+          Existing top-level page bookmarks are imported. Edit, reorder, add, or remove entries;
+          exporting replaces the outline with this list. Nested bookmarks and external web links
+          are not imported.
         </p>
+        {#if bookmarkImportNotice}
+          <p class="mb-3 rounded-lg border border-line bg-surface-muted p-3 text-xs text-muted" role="status">
+            {bookmarkImportNotice}
+          </p>
+        {:else if bookmarks.length === 0}
+          <p class="mb-3 text-sm text-muted">No existing page bookmarks were found. Add one below.</p>
+        {/if}
         <div class="space-y-3">
           {#each bookmarks as bookmark, index}
-            <div class="grid gap-2 sm:grid-cols-[1fr_130px_auto]">
+            <div class="grid gap-2 sm:grid-cols-[1fr_130px_auto_auto_auto]">
               <label class="text-xs font-medium text-muted" for={'bookmark-title-' + index}>
                 Bookmark title<input
                   id={'bookmark-title-' + index}
@@ -921,6 +996,24 @@
                 />
               </label>
               <button
+                class="self-end rounded-lg border border-line px-3 py-2 text-sm text-ink hover:bg-surface-muted disabled:opacity-40"
+                type="button"
+                aria-label={'Move bookmark ' + (index + 1) + ' up'}
+                disabled={index === 0}
+                onclick={() => moveBookmark(index, -1)}
+              >
+                ↑
+              </button>
+              <button
+                class="self-end rounded-lg border border-line px-3 py-2 text-sm text-ink hover:bg-surface-muted disabled:opacity-40"
+                type="button"
+                aria-label={'Move bookmark ' + (index + 1) + ' down'}
+                disabled={index === bookmarks.length - 1}
+                onclick={() => moveBookmark(index, 1)}
+              >
+                ↓
+              </button>
+              <button
                 class="self-end rounded-lg border border-line px-3 py-2 text-sm text-ink hover:bg-surface-muted"
                 type="button"
                 aria-label={'Remove bookmark ' + (index + 1)}
@@ -935,6 +1028,7 @@
           class="mt-3 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-ink hover:bg-surface-muted"
           type="button"
           onclick={addBookmark}
+          disabled={bookmarks.length >= ADVANCED_PDF_LIMITS.maxBookmarks}
         >
           Add bookmark
         </button>
