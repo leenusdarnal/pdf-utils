@@ -59,6 +59,8 @@
     flatten: false
   };
   let batchProgress = { completed: 0, total: 0, current: '' };
+  let batchAbortController: AbortController | null = null;
+  const MAX_BATCH_OUTPUT_BYTES = 400 * 1024 * 1024;
   let hasSavedWorkflow = false;
   let appReady = false;
   let previewBusy = false;
@@ -79,6 +81,7 @@
   });
 
   onDestroy(() => {
+    batchAbortController?.abort();
     for (const result of results) URL.revokeObjectURL(result.url);
   });
 
@@ -345,35 +348,68 @@
     status = '';
     clearResults();
     batchProgress = { completed: 0, total: batchFiles.length, current: '' };
+    const controller = new AbortController();
+    batchAbortController = controller;
     let failed = 0;
+    let outputBytes = 0;
+    let cancelled = false;
 
-    // Read, transform and release one source file at a time to keep memory bounded.
-    for (let index = 0; index < batchFiles.length; index += 1) {
-      const item = batchFiles[index];
-      batchProgress = { completed: index, total: batchFiles.length, current: item.name };
-      status = 'Processing ' + (index + 1) + ' of ' + batchFiles.length + ': ' + item.name;
-      try {
-        let current: Uint8Array<ArrayBufferLike> = new Uint8Array(await item.arrayBuffer());
-        const selectedPages =
-          steps.includes('crop') || steps.includes('resize')
-            ? pageNumbersFromInput(pageSelection)
-            : [];
-        for (const step of steps) current = await applyStep(current, step, selectedPages);
-        addResult(item.name.replace(/\.pdf$/i, '') + '-processed.pdf', current);
-      } catch (cause) {
-        failed += 1;
-        error +=
-          item.name +
-          ': ' +
-          (cause instanceof Error ? cause.message : 'This file could not be processed.') +
-          '\n';
+    // Process one source at a time and cap retained output bytes to protect tab memory.
+    try {
+      for (let index = 0; index < batchFiles.length; index += 1) {
+        if (controller.signal.aborted) {
+          cancelled = true;
+          break;
+        }
+        const item = batchFiles[index];
+        batchProgress = { completed: index, total: batchFiles.length, current: item.name };
+        status = 'Processing ' + (index + 1) + ' of ' + batchFiles.length + ': ' + item.name;
+        try {
+          let current: Uint8Array<ArrayBufferLike> = new Uint8Array(await item.arrayBuffer());
+          const selectedPages =
+            steps.includes('crop') || steps.includes('resize')
+              ? pageNumbersFromInput(pageSelection)
+              : [];
+          for (const step of steps) {
+            if (controller.signal.aborted) throw new Error('Batch cancelled.');
+            current = await applyStep(current, step, selectedPages);
+            if (controller.signal.aborted) throw new Error('Batch cancelled.');
+          }
+          if (outputBytes + current.byteLength > MAX_BATCH_OUTPUT_BYTES) {
+            throw new Error('The combined batch output limit of 400 MB would be exceeded.');
+          }
+          outputBytes += current.byteLength;
+          addResult(item.name.replace(/\.pdf$/i, '') + '-processed.pdf', current);
+        } catch (cause) {
+          if (controller.signal.aborted) {
+            cancelled = true;
+            break;
+          }
+          failed += 1;
+          error +=
+            item.name +
+            ': ' +
+            (cause instanceof Error ? cause.message : 'This file could not be processed.') +
+            '\n';
+        }
+        batchProgress = { completed: index + 1, total: batchFiles.length, current: item.name };
       }
-      batchProgress = { completed: index + 1, total: batchFiles.length, current: item.name };
+    } finally {
+      batchAbortController = null;
+      busy = false;
     }
 
-    status =
-      'Batch finished: ' + (batchFiles.length - failed) + ' succeeded, ' + failed + ' failed.';
-    busy = false;
+    if (cancelled || controller.signal.aborted) {
+      status =
+        'Batch cancelled after ' +
+        batchProgress.completed +
+        ' of ' +
+        batchFiles.length +
+        ' files. Completed outputs remain available.';
+    } else {
+      status =
+        'Batch finished: ' + (batchFiles.length - failed) + ' succeeded, ' + failed + ' failed.';
+    }
   }
 
   function saveWorkflow() {
@@ -1235,6 +1271,18 @@
         >
           {busy ? 'Processing batch…' : 'Run batch workflow'}
         </button>
+        {#if busy && batchAbortController}
+          <button
+            class="rounded-lg border border-danger-300 px-5 py-2.5 text-sm font-semibold text-danger-700 hover:bg-danger-50"
+            type="button"
+            onclick={() => {
+              batchAbortController?.abort();
+              status = 'Cancellation requested. The current PDF operation will finish before stopping.';
+            }}
+          >
+            Cancel batch
+          </button>
+        {/if}
       {:else}
         <button
           class="rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
