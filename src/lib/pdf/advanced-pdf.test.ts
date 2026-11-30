@@ -130,9 +130,7 @@ describe('form filling and flattening', () => {
     const document = await PDFDocument.load(output);
     expect(document.getForm().getTextField('applicant.name').getText()).toBe('Ada Lovelace');
     expect(document.getForm().getCheckBox('applicant.confirmed').isChecked()).toBe(true);
-    expect(document.getForm().getDropdown('applicant.delivery').getSelected()).toEqual([
-      'Express'
-    ]);
+    expect(document.getForm().getDropdown('applicant.delivery').getSelected()).toEqual(['Express']);
     expect(document.getForm().getRadioGroup('applicant.contact').getSelected()).toBe('Phone');
   });
 
