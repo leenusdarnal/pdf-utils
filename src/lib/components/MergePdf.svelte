@@ -13,6 +13,7 @@
   let mergeInput: HTMLInputElement;
   let isChecking = false;
   let isMerging = false;
+  let mergeAbortController: AbortController | null = null;
   let errorMessage = '';
   let statusMessage = 'Add at least two PDF files to get started.';
 
@@ -28,18 +29,33 @@
     return (size / 1_048_576).toFixed(2) + ' MB';
   }
 
+  const MAX_MERGE_FILES = 50;
+  const MAX_MERGE_BYTES = 150 * 1024 * 1024;
+
   async function validateAndAdd(files: File[]) {
     if (files.length === 0 || isChecking || isMerging) return;
 
     isChecking = true;
     errorMessage = '';
+    const existingBytes = items.reduce((total, item) => total + item.file.size, 0);
     const accepted: MergeItem[] = [];
     const rejected: string[] = [];
 
+    let acceptedBytes = 0;
     for (const file of files) {
+      if (items.length + accepted.length >= MAX_MERGE_FILES) {
+        rejected.push(file.name + ' (50-file limit)');
+        continue;
+      }
+      if (existingBytes + acceptedBytes + file.size > MAX_MERGE_BYTES) {
+        rejected.push(file.name + ' (150 MB combined limit)');
+        continue;
+      }
       try {
-        if (await hasPdfHeader(file)) accepted.push({ id: createItemId(), file });
-        else rejected.push(file.name);
+        if (await hasPdfHeader(file)) {
+          accepted.push({ id: createItemId(), file });
+          acceptedBytes += file.size;
+        } else rejected.push(file.name);
       } catch {
         rejected.push(file.name);
       }
@@ -99,7 +115,12 @@
 
     try {
       const { mergePdfFiles } = await import('#lib/pdf/merge-pdfs.ts');
-      const mergedBytes = await mergePdfFiles(items.map((item) => item.file));
+      const controller = new AbortController();
+      mergeAbortController = controller;
+      const mergedBytes = await mergePdfFiles(
+        items.map((item) => item.file),
+        controller.signal
+      );
       const blob = new Blob([mergedBytes as BlobPart], { type: 'application/pdf' });
       const objectUrl = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
@@ -115,8 +136,11 @@
         error instanceof Error
           ? error.message
           : 'The PDFs could not be merged. Check the files and try again.';
-      statusMessage = 'Merge failed.';
+      statusMessage = error instanceof Error && error.message === 'PDF merge cancelled.'
+        ? 'Merge cancelled. No output was downloaded.'
+        : 'Merge failed.';
     } finally {
+      mergeAbortController = null;
       isMerging = false;
     }
   }
@@ -175,6 +199,15 @@
       >
         Add PDFs
       </button>
+      {#if isMerging}
+        <button
+          type="button"
+          class="inline-flex min-h-[34px] items-center justify-center rounded-lg border border-[#f0d8d8] bg-white px-3 text-[10px] font-semibold text-[#b14c4c] hover:bg-[#fff6f6]"
+          onclick={() => mergeAbortController?.abort()}
+        >
+          Cancel merge
+        </button>
+      {/if}
       <button
         type="button"
         class="inline-flex min-h-[34px] items-center justify-center rounded-lg bg-brand-700 px-4 text-[10px] font-bold text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45"
