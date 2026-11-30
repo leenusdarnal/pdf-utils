@@ -8,7 +8,10 @@ class MockWorker {
   terminated = false;
   postedMessage: unknown;
 
-  constructor(readonly scriptUrl: URL, readonly options: WorkerOptions) {
+  constructor(
+    readonly scriptUrl: URL,
+    readonly options: WorkerOptions
+  ) {
     MockWorker.latest = this;
   }
 
