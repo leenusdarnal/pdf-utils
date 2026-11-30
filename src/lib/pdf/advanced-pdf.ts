@@ -16,6 +16,8 @@ import { updateXmpMetadataXml } from './xmp-metadata';
 export const ADVANCED_PDF_LIMITS = {
   maxInputBytes: 150 * 1024 * 1024,
   maxPages: 500,
+  maxBatchInputBytes: 500 * 1024 * 1024,
+  maxBatchOutputBytes: 400 * 1024 * 1024,
   maxBookmarks: 200,
   maxBookmarkDepth: 8
 } as const;
@@ -499,20 +501,33 @@ export async function replacePdfBookmarks(
 export async function processPdfBatch(
   files: readonly BatchFile[],
   transform: (bytes: Uint8Array, file: BatchFile) => Promise<Uint8Array>,
-  onProgress?: (completed: number, total: number, fileName: string) => void
+  onProgress?: (completed: number, total: number, fileName: string) => void,
+  signal?: AbortSignal
 ): Promise<BatchResult[]> {
   if (files.length < 1 || files.length > 100) {
     throw new Error('Choose between 1 and 100 PDF files for a batch.');
   }
+  const totalInputBytes = files.reduce((total, file) => total + file.bytes.byteLength, 0);
+  if (totalInputBytes > ADVANCED_PDF_LIMITS.maxBatchInputBytes) {
+    throw new Error('The combined batch input must be 500 MB or smaller.');
+  }
 
   const results: BatchResult[] = [];
+  let totalOutputBytes = 0;
   for (let index = 0; index < files.length; index += 1) {
+    if (signal?.aborted) break;
     const file = files[index];
     try {
       assertPdfBytes(file.bytes);
       const bytes = await transform(file.bytes, file);
+      if (signal?.aborted) break;
+      if (totalOutputBytes + bytes.byteLength > ADVANCED_PDF_LIMITS.maxBatchOutputBytes) {
+        throw new Error('The combined batch output limit of 400 MB would be exceeded.');
+      }
+      totalOutputBytes += bytes.byteLength;
       results.push({ name: file.name, bytes, error: null });
     } catch (error) {
+      if (signal?.aborted) break;
       results.push({
         name: file.name,
         bytes: null,
