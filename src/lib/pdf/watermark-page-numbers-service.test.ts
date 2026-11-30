@@ -143,6 +143,7 @@ describe('addWatermarkAndPageNumbers', () => {
     try {
       const page = await reopened.getPage(2);
       const operators = await page.getOperatorList();
+      expect(operators.fnArray).toContain(pdfjs.OPS.constructPath);
       expect(operators.fnArray.length).toBeGreaterThan(10);
       const items = (await page.getTextContent()).items.filter((item) => 'str' in item);
       expect(items).toHaveLength(0);
