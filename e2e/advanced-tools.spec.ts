@@ -131,12 +131,18 @@ test('previews crop output beside the original before export', async ({ page }) 
   await expect(preview).toBeVisible();
   const before = page.locator('#preview-before');
   const after = page.locator('#preview-after');
-  await expect.poll(() => before.evaluate((canvas: HTMLCanvasElement) => canvas.height)).toBeGreaterThan(0);
-  await expect.poll(() => after.evaluate((canvas: HTMLCanvasElement) => canvas.height)).toBeGreaterThan(0);
+  await expect
+    .poll(() => before.evaluate((canvas: HTMLCanvasElement) => canvas.height))
+    .toBeGreaterThan(0);
+  await expect
+    .poll(() => after.evaluate((canvas: HTMLCanvasElement) => canvas.height))
+    .toBeGreaterThan(0);
   const beforeHeight = await before.evaluate((canvas: HTMLCanvasElement) => canvas.height);
   const afterHeight = await after.evaluate((canvas: HTMLCanvasElement) => canvas.height);
   expect(afterHeight).toBeLessThan(beforeHeight);
-  await expect(page.getByText(/Preview only — original file remains unchanged/)).toBeVisible();
+  await expect(
+    page.getByText(/Preview only — original file remains unchanged/)
+  ).toBeVisible();
 });
 
 test('resize preserves rotated-page content and leaves unselected pages unchanged', async ({
