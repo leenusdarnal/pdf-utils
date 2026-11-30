@@ -1,4 +1,5 @@
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber } from 'pdf-lib';
+import { updateXmpMetadataXml } from './xmp-metadata';
 
 export const ADVANCED_PDF_LIMITS = {
   maxInputBytes: 150 * 1024 * 1024,
@@ -234,11 +235,28 @@ export async function readPdfMetadata(bytes: Uint8Array): Promise<PdfMetadata> {
   };
 }
 
+function readRawXmpMetadata(document: PDFDocument): string | null {
+  const metadataReference = document.catalog.get(PDFName.of('Metadata'));
+  if (!metadataReference) return null;
+  const metadata = document.context.lookup(metadataReference) as unknown as {
+    dict: PDFDict;
+    contents: Uint8Array;
+  };
+  if (metadata.dict.has(PDFName.of('Filter'))) {
+    throw new Error(
+      'This PDF uses a filtered XMP stream that cannot be safely edited by this version.'
+    );
+  }
+  return new TextDecoder('utf-8', { fatal: true }).decode(metadata.contents);
+}
+
 export async function updatePdfMetadata(
   bytes: Uint8Array,
   metadata: Partial<PdfMetadata>
 ): Promise<Uint8Array> {
   const document = await loadPdf(bytes);
+  const rawXmp = readRawXmpMetadata(document);
+  const updatedXmp = updateXmpMetadataXml(rawXmp, metadata);
   const clean = (value: string | undefined, limit = 500) =>
     typeof value === 'string' ? value.trim().slice(0, limit) : undefined;
   const title = clean(metadata.title, 200);
@@ -265,6 +283,12 @@ export async function updatePdfMetadata(
   if (producer !== undefined) document.setProducer(producer);
   if (language !== undefined) document.setLanguage(language);
   document.setModificationDate(new Date());
+
+  const metadataStream = document.context.stream(updatedXmp, {
+    Type: 'Metadata',
+    Subtype: 'XML'
+  });
+  document.catalog.set(PDFName.of('Metadata'), document.context.register(metadataStream));
   return document.save();
 }
 

@@ -169,6 +169,27 @@ describe('metadata and bookmarks', () => {
     });
   });
 
+  it('updates XMP fields while preserving unrelated packet properties', async () => {
+    const source = await PDFDocument.load(await createPdf());
+    const packet =
+      '<?xml version="1.0"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:custom="https://example.test/ns/"><custom:Keep>preserve me</custom:Keep></rdf:Description></rdf:RDF></x:xmpmeta>';
+    const stream = source.context.stream(packet, { Type: 'Metadata', Subtype: 'XML' });
+    source.catalog.set(PDFName.of('Metadata'), source.context.register(stream));
+
+    const output = await updatePdfMetadata(await source.save(), {
+      title: 'Updated XMP title'
+    });
+    const reopened = await PDFDocument.load(output);
+    const metadata = reopened.catalog.lookup(PDFName.of('Metadata')) as unknown as {
+      contents: Uint8Array;
+    };
+    const xml = new TextDecoder().decode(metadata.contents);
+
+    expect(xml).toContain('<dc:title>');
+    expect(xml).toContain('Updated XMP title');
+    expect(xml).toContain('<custom:Keep>preserve me</custom:Keep>');
+  });
+
   it('writes page destinations for ordered top-level bookmarks', async () => {
     const output = await replacePdfBookmarks(await createPdf(), [
       { id: 'introduction', parentId: null, title: 'Introduction', pageNumber: 1 }
