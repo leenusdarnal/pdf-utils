@@ -25,6 +25,12 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Temporary Prettier formatting diagnostic
+        run: |
+          npx prettier --write src/routes/protect-pdf/+page.svelte
+          echo "BEGIN_PRETTIER_FORMATTED_PROTECT_PAGE"
+          cat src/routes/protect-pdf/+page.svelte
+          echo "END_PRETTIER_FORMATTED_PROTECT_PAGE"
       - name: Dependency audits
         run: npm run audit
       - name: Static checks, unit tests, and production builds
