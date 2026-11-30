@@ -38,12 +38,12 @@ describe('updateXmpMetadataXml', () => {
 
   it('removes XML 1.0 forbidden control characters while preserving valid Unicode', () => {
     const result = updateXmpMetadataXml(null, {
-      title: 'A\\u0000B\\u0001C\\tD\\n😀'
+      title: 'A\u0000B\u0001C\tD\n😀'
     });
 
-    expect(result).toContain('AB\\tD\\n😀');
-    expect(result).not.toContain('\\u0000');
-    expect(result).not.toContain('\\u0001');
+    expect(result).toContain('AB\tD\n😀');
+    expect(result).not.toContain('\u0000');
+    expect(result).not.toContain('\u0001');
   });
 
   it('creates a standards-based XMP packet when none exists', () => {
