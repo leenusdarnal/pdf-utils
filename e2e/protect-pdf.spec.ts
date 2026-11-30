@@ -122,6 +122,34 @@ test('uses the open password as the owner password when no separate owner passwo
   ).resolves.toBeInstanceOf(Uint8Array);
 });
 
+test('requires a distinct owner password when usage restrictions are selected', async ({
+  page
+}) => {
+  await selectFile(page, await createSourcePdf());
+  await page.getByLabel('Open password').fill('reader-secret-2026');
+  await page.getByLabel('Confirm open password').fill('reader-secret-2026');
+  await page.getByLabel('Printing').selectOption('none');
+  await page.getByRole('button', { name: 'Protect PDF' }).click();
+
+  await expect(page.getByRole('alert')).toContainText('different owner password');
+  await expect(page.getByRole('button', { name: 'Download protected PDF' })).toHaveCount(0);
+});
+
+test('rejects an owner password that matches the open password when restrictions are selected', async ({
+  page
+}) => {
+  await selectFile(page, await createSourcePdf());
+  await page.getByLabel('Open password').fill('reader-secret-2026');
+  await page.getByLabel('Confirm open password').fill('reader-secret-2026');
+  await page.getByLabel('Owner password').fill('reader-secret-2026');
+  await page.getByLabel('Confirm owner password').fill('reader-secret-2026');
+  await page.getByLabel('Printing').selectOption('none');
+  await page.getByRole('button', { name: 'Protect PDF' }).click();
+
+  await expect(page.getByRole('alert')).toContainText('different owner password');
+  await expect(page.getByRole('button', { name: 'Download protected PDF' })).toHaveCount(0);
+});
+
 test('rejects mismatched passwords and never exposes a download', async ({ page }) => {
   await selectFile(page, await createSourcePdf());
   await page.getByLabel('Open password').fill('reader-secret-2026');
