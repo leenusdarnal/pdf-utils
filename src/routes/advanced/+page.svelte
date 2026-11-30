@@ -1277,7 +1277,8 @@
             type="button"
             onclick={() => {
               batchAbortController?.abort();
-              status = 'Cancellation requested. The current PDF operation will finish before stopping.';
+              status =
+                'Cancellation requested. The current PDF operation will finish before stopping.';
             }}
           >
             Cancel batch
