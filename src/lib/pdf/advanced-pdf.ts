@@ -237,7 +237,7 @@ export async function readPdfMetadata(bytes: Uint8Array): Promise<PdfMetadata> {
 
 async function readRawXmpMetadata(bytes: Uint8Array): Promise<string | null> {
   const { createPdfDocumentTask } = await import('./pdfjs-client');
-  const task = await createPdfDocumentTask(new Blob([bytes]));
+  const task = await createPdfDocumentTask(new Blob([bytes.slice().buffer as ArrayBuffer]));
   try {
     const pdf = await task.promise;
     const { metadata } = await pdf.getMetadata();
