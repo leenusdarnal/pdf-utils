@@ -25,12 +25,6 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Temporary Protect PDF service formatting diagnostic
-        run: |
-          npx prettier --write src/lib/pdf/protect-pdf.ts
-          echo "BEGIN_PRETTIER_FORMATTED_PROTECT_SERVICE"
-          cat src/lib/pdf/protect-pdf.ts
-          echo "END_PRETTIER_FORMATTED_PROTECT_SERVICE"
       - name: Dependency audits
         run: npm run audit
       - name: Static checks, unit tests, and production builds
