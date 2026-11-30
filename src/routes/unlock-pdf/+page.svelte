@@ -1,6 +1,10 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import { isPdfPasswordError, removePdfPassword, UNLOCK_PDF_MAX_BYTES } from '$lib/pdf/unlock-pdf';
+  import {
+    isPdfPasswordError,
+    removePdfPassword,
+    UNLOCK_PDF_MAX_BYTES
+  } from '$lib/pdf/unlock-pdf';
 
   let sourceFile: File | null = null;
   let password = '';
@@ -38,7 +42,8 @@
       const unlocked = await removePdfPassword(bytes, password);
       output = new Blob([unlocked as BlobPart], { type: 'application/pdf' });
       outputName = sourceFile.name.replace(/\.pdf$/i, '') + '-unlocked.pdf';
-      progress = 'Password protection removed. The PDF structure and selectable content are preserved.';
+      progress =
+        'Password protection removed. The PDF structure and selectable content are preserved.';
     } catch (reason) {
       if (isPdfPasswordError(reason)) {
         error =
