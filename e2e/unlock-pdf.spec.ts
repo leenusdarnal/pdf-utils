@@ -51,11 +51,7 @@ async function extractFirstPageText(bytes: Uint8Array): Promise<string> {
   }
 }
 
-async function selectFile(
-  page: import('@playwright/test').Page,
-  bytes: Uint8Array,
-  name: string
-) {
+async function selectFile(page: import('@playwright/test').Page, bytes: Uint8Array, name: string) {
   await page.goto('/unlock-pdf');
   await expect(page.getByRole('heading', { name: 'Unlock PDF' })).toBeVisible();
   await page.locator('#unlock-file').setInputFiles({
@@ -76,9 +72,12 @@ test('removes AES-256 without flattening text or forms', async ({ page }) => {
   await selectFile(page, protectedPdf, 'structure-preservation.pdf');
   await page.getByLabel('PDF password').fill('reader-secret');
   await page.getByRole('button', { name: 'Unlock PDF' }).click();
-  await expect(page.getByRole('status')).toContainText('Selectable content and document structure', {
-    timeout: 30_000
-  });
+  await expect(page.getByRole('status')).toContainText(
+    'Selectable content and document structure',
+    {
+      timeout: 30_000
+    }
+  );
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),
