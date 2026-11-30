@@ -45,7 +45,7 @@ describe('mergePdfFiles', () => {
       arrayBuffer: () => {
         throw new Error('The file should not be read.');
       }
-    } as Blob;
+    } as unknown as Blob;
     await expect(mergePdfFiles([unread, unread])).rejects.toThrow(
       'combined PDF input must be 150 MB or smaller'
     );
@@ -77,7 +77,7 @@ describe('mergePdfFiles', () => {
         controller.abort();
         return source.slice().buffer as ArrayBuffer;
       }
-    } as Blob;
+    } as unknown as Blob;
     await expect(mergePdfFiles([first, second], controller.signal)).rejects.toThrow(
       'PDF merge cancelled'
     );
