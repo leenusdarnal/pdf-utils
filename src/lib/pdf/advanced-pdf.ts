@@ -1,4 +1,16 @@
-import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber } from 'pdf-lib';
+import {
+  PDFArray,
+  PDFCheckBox,
+  PDFDict,
+  PDFDocument,
+  PDFDropdown,
+  PDFHexString,
+  PDFName,
+  PDFNumber,
+  PDFOptionList,
+  PDFRadioGroup,
+  PDFTextField
+} from 'pdf-lib';
 import { updateXmpMetadataXml } from './xmp-metadata';
 
 export const ADVANCED_PDF_LIMITS = {
@@ -81,7 +93,7 @@ function assertPdfBytes(bytes: Uint8Array): void {
 
 async function loadPdf(bytes: Uint8Array): Promise<PDFDocument> {
   assertPdfBytes(bytes);
-  const document = await PDFDocument.load(bytes);
+  const document = await PDFDocument.load(bytes, { updateMetadata: false });
   if (document.getPageCount() < 1 || document.getPageCount() > ADVANCED_PDF_LIMITS.maxPages) {
     throw new Error('This tool supports PDFs with 1–500 pages.');
   }
@@ -298,21 +310,28 @@ export async function inspectPdfFormFields(bytes: Uint8Array): Promise<PdfFormFi
 
   return form.getFields().map((field) => {
     const name = field.getName();
-    const type = field.constructor.name;
-    const typed = field as unknown as {
-      getText?: () => string | undefined;
-      isChecked?: () => boolean;
-      getSelected?: () => string | undefined;
-      getOptions?: () => string[];
-    };
+    let type = 'Unsupported';
     let value: string | boolean = '';
     let options: string[] = [];
 
-    if (type === 'PDFTextField') value = typed.getText?.() ?? '';
-    else if (type === 'PDFCheckBox') value = typed.isChecked?.() ?? false;
-    else if (['PDFDropdown', 'PDFRadioGroup', 'PDFOptionList'].includes(type)) {
-      value = typed.getSelected?.() ?? '';
-      options = typed.getOptions?.() ?? [];
+    if (field instanceof PDFTextField) {
+      type = 'PDFTextField';
+      value = field.getText() ?? '';
+    } else if (field instanceof PDFCheckBox) {
+      type = 'PDFCheckBox';
+      value = field.isChecked();
+    } else if (field instanceof PDFDropdown) {
+      type = 'PDFDropdown';
+      value = field.getSelected().join(', ');
+      options = field.getOptions();
+    } else if (field instanceof PDFRadioGroup) {
+      type = 'PDFRadioGroup';
+      value = field.getSelected() ?? '';
+      options = field.getOptions();
+    } else if (field instanceof PDFOptionList) {
+      type = 'PDFOptionList';
+      value = field.getSelected().join(', ');
+      options = field.getOptions();
     }
 
     return {
@@ -320,13 +339,7 @@ export async function inspectPdfFormFields(bytes: Uint8Array): Promise<PdfFormFi
       type,
       value,
       options,
-      editable: [
-        'PDFTextField',
-        'PDFCheckBox',
-        'PDFDropdown',
-        'PDFRadioGroup',
-        'PDFOptionList'
-      ].includes(type)
+      editable: type !== 'Unsupported'
     };
   });
 }
@@ -343,25 +356,18 @@ export async function fillPdfForm(
     const name = field.getName();
     if (!Object.hasOwn(values, name) || values[name] === undefined) continue;
     const value = values[name];
-    switch (field.constructor.name) {
-      case 'PDFTextField':
-        form.getTextField(name).setText(String(value));
-        break;
-      case 'PDFCheckBox': {
-        const checkbox = form.getCheckBox(name);
-        if (value === true || value === 'true' || value === 'on') checkbox.check();
-        else checkbox.uncheck();
-        break;
-      }
-      case 'PDFDropdown':
-        form.getDropdown(name).select(String(value));
-        break;
-      case 'PDFRadioGroup':
-        form.getRadioGroup(name).select(String(value));
-        break;
-      case 'PDFOptionList':
-        form.getOptionList(name).select(String(value));
-        break;
+
+    if (field instanceof PDFTextField) {
+      field.setText(String(value));
+    } else if (field instanceof PDFCheckBox) {
+      if (value === true || value === 'true' || value === 'on') field.check();
+      else field.uncheck();
+    } else if (field instanceof PDFDropdown) {
+      field.select(String(value));
+    } else if (field instanceof PDFRadioGroup) {
+      field.select(String(value));
+    } else if (field instanceof PDFOptionList) {
+      field.select(String(value));
     }
   }
 
@@ -439,7 +445,6 @@ export async function replacePdfBookmarks(
 
   const roots = children.get(null) ?? [];
   if (normalized.length === 0) {
-    catalog.delete(PDFName.of('PageMode'));
     return document.save();
   }
 

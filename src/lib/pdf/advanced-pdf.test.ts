@@ -142,6 +142,37 @@ describe('form filling and flattening', () => {
     expect(document.getForm().getRadioGroup('applicant.contact').getSelected()).toBe('Phone');
   });
 
+  it('detects and fills fields even when constructor names are minified', async () => {
+    const source = await createFormPdf();
+    const document = await PDFDocument.load(source);
+    const prototype = Object.getPrototypeOf(
+      document.getForm().getTextField('applicant.name')
+    ) as object;
+    const originalConstructor = Object.getOwnPropertyDescriptor(prototype, 'constructor');
+
+    Object.defineProperty(prototype, 'constructor', {
+      configurable: true,
+      value: function MinifiedField() {}
+    });
+
+    try {
+      const fields = await inspectPdfFormFields(source);
+      expect(fields.find((field) => field.name === 'applicant.name')).toMatchObject({
+        type: 'PDFTextField',
+        editable: true,
+        value: ''
+      });
+
+      const output = await fillPdfForm(source, { 'applicant.name': 'Ada Lovelace' });
+      const filled = await PDFDocument.load(output, { updateMetadata: false });
+      expect(filled.getForm().getTextField('applicant.name').getText()).toBe('Ada Lovelace');
+    } finally {
+      if (originalConstructor) {
+        Object.defineProperty(prototype, 'constructor', originalConstructor);
+      }
+    }
+  });
+
   it('flattens only on explicit request', async () => {
     const source = await createFormPdf();
     const output = await fillPdfForm(source, { 'applicant.name': 'Ada' }, true);
@@ -167,6 +198,29 @@ describe('metadata and bookmarks', () => {
       keywords: 'test verification',
       language: 'en-GB'
     });
+  });
+
+  it('preserves original metadata during page transformations', async () => {
+    const sourceDocument = await PDFDocument.load(await createPdf(), {
+      updateMetadata: false
+    });
+    const originalDate = new Date('2020-01-02T03:04:05.000Z');
+    sourceDocument.setTitle('Original document title');
+    sourceDocument.setProducer('Original producer');
+    sourceDocument.setModificationDate(originalDate);
+    const source = await sourceDocument.save();
+
+    const output = await cropPdfPages(source, {
+      top: 1,
+      right: 1,
+      bottom: 1,
+      left: 1
+    });
+    const result = await PDFDocument.load(output, { updateMetadata: false });
+
+    expect(result.getTitle()).toBe('Original document title');
+    expect(result.getProducer()).toBe('Original producer');
+    expect(result.getModificationDate()?.toISOString()).toBe(originalDate.toISOString());
   });
 
   it('updates XMP fields while preserving unrelated packet properties', async () => {
@@ -227,6 +281,21 @@ describe('metadata and bookmarks', () => {
         { id: 'second', parentId: 'first', title: 'Second', pageNumber: 1 }
       ])
     ).rejects.toThrow('Bookmark hierarchy cannot contain a cycle.');
+  });
+
+  it('preserves the document PageMode when removing bookmarks', async () => {
+    const withBookmark = await replacePdfBookmarks(await createPdf(), [
+      { id: 'start', parentId: null, title: 'Start', pageNumber: 1 }
+    ]);
+    const document = await PDFDocument.load(withBookmark, { updateMetadata: false });
+    document.catalog.set(PDFName.of('PageMode'), PDFName.of('FullScreen'));
+
+    const output = await replacePdfBookmarks(await document.save(), []);
+    const reopened = await PDFDocument.load(output, { updateMetadata: false });
+
+    expect(reopened.catalog.get(PDFName.of('PageMode'))?.toString()).toBe(
+      PDFName.of('FullScreen').toString()
+    );
   });
 
   it('removes the outline tree when given an empty list', async () => {
