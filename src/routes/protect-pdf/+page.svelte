@@ -308,7 +308,8 @@
     >
       <strong class="text-ink">Please note:</strong> The file uses standard PDF AES-256 encryption. Some
       older PDF readers may not support this encryption revision. PDF permission flags are not a substitute
-      for controlling access to the password or the original document.
+      for controlling access to the password or the original document. Protecting a signed PDF can
+      invalidate its existing digital signatures; the original signed file is never modified.
     </aside>
   </section>
 </main>
