@@ -54,20 +54,30 @@ async function auditCurrentScreen(page: Page, screen: string) {
       }));
     });
 
-  await injectAxe(page);
-  let violations: Awaited<ReturnType<typeof runAudit>>;
-  try {
-    violations = await runAudit();
-  } catch (cause) {
-    const message = cause instanceof Error ? cause.message : String(cause);
-    if (!message.includes('Execution context was destroyed')) throw cause;
+  let violations: Awaited<ReturnType<typeof runAudit>> | undefined;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      // Include both script injection and the axe evaluation in the retry
+      // boundary: either browser command can lose its execution context when
+      // a lazy-loaded tool route finishes navigating.
+      await injectAxe(page);
+      violations = await runAudit();
+      break;
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : String(cause);
+      if (!message.includes('Execution context was destroyed') || attempt === 2) {
+        throw cause;
+      }
 
-    // A tool route can finish navigating between injection and evaluation.
-    await page.waitForLoadState('domcontentloaded').catch(() => undefined);
-    await page.locator('body').waitFor({ state: 'visible' });
-    await injectAxe(page);
-    violations = await runAudit();
+      console.warn(
+        `[axe-core] retrying screen=${screen} after document navigation (attempt ${attempt + 1})`
+      );
+      await page.waitForLoadState('domcontentloaded').catch(() => undefined);
+      await page.locator('body').waitFor({ state: 'visible' });
+    }
   }
+
+  if (!violations) throw new Error(`axe-core did not complete an audit for ${screen}.`);
 
   console.log(`[axe-core] screen=${screen} violations=${JSON.stringify(violations)}`);
   expect(violations, `${screen} should have no axe-core violations`).toEqual([]);
