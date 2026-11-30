@@ -20,6 +20,45 @@ async function makePdf(): Promise<Uint8Array> {
   return document.save();
 }
 
+async function makePdfWithBookmarks(): Promise<Uint8Array> {
+  const document = await PDFDocument.create();
+  const firstPage = document.addPage([612, 792]);
+  const secondPage = document.addPage([612, 792]);
+  const context = document.context;
+  const rootRef = context.register(PDFDict.withContext(context));
+  const firstRef = context.register(PDFDict.withContext(context));
+  const secondRef = context.register(PDFDict.withContext(context));
+  const root = context.lookup(rootRef, PDFDict);
+  root.set(PDFName.of('Type'), PDFName.of('Outlines'));
+  root.set(PDFName.of('Count'), PDFNumber.of(2));
+  root.set(PDFName.of('First'), firstRef);
+  root.set(PDFName.of('Last'), secondRef);
+
+  const addItem = (
+    ref: typeof firstRef,
+    title: string,
+    page: typeof firstPage,
+    previous?: typeof firstRef,
+    next?: typeof firstRef
+  ) => {
+    const item = context.lookup(ref, PDFDict);
+    item.set(PDFName.of('Title'), PDFHexString.fromText(title));
+    item.set(PDFName.of('Parent'), rootRef);
+    const destination = PDFArray.withContext(context);
+    destination.push(page.ref);
+    destination.push(PDFName.of('Fit'));
+    item.set(PDFName.of('Dest'), destination);
+    if (previous) item.set(PDFName.of('Prev'), previous);
+    if (next) item.set(PDFName.of('Next'), next);
+  };
+
+  addItem(firstRef, 'Overview', firstPage, undefined, secondRef);
+  addItem(secondRef, 'Appendix', secondPage, firstRef);
+  document.catalog.set(PDFName.of('Outlines'), rootRef);
+  document.catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
+  return document.save();
+}
+
 async function makeResizePdf(): Promise<Uint8Array> {
   const document = await PDFDocument.create();
   const font = await document.embedFont(StandardFonts.Helvetica);
@@ -259,6 +298,43 @@ test('updates metadata in a downloaded PDF copy', async ({ page }) => {
   expect(output.getKeywords()).toBe('pdf metadata regression');
 });
 
+test('imports existing bookmarks and allows reordering before export', async ({ page }) => {
+  await page.goto('/advanced');
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByLabel('Choose a tool').selectOption('bookmarks');
+  await page.locator('#single-file').setInputFiles({
+    name: 'existing-bookmarks.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(await makePdfWithBookmarks())
+  });
+
+  await expect(page.locator('#bookmark-title-0')).toHaveValue('Overview');
+  await expect(page.locator('#bookmark-page-0')).toHaveValue('1');
+  await expect(page.locator('#bookmark-title-1')).toHaveValue('Appendix');
+  await expect(page.locator('#bookmark-page-1')).toHaveValue('2');
+  await page.getByRole('button', { name: 'Move bookmark 2 up' }).click();
+  await expect(page.locator('#bookmark-title-0')).toHaveValue('Appendix');
+  await expect(page.locator('#bookmark-page-0')).toHaveValue('2');
+
+  await page.getByRole('button', { name: 'Process PDF' }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('link', { name: 'Download PDF' }).click()
+  ]);
+  const output = await PDFDocument.load(await downloadBytes(download));
+  const outlines = output.catalog.lookup(PDFName.of('Outlines'), PDFDict);
+  const first = outlines.lookup(PDFName.of('First'), PDFDict);
+  expect(first.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Appendix');
+  expect(first.lookup(PDFName.of('Dest'), PDFArray).get(0).toString()).toBe(
+    output.getPage(1).ref.toString()
+  );
+  const second = first.lookup(PDFName.of('Next'), PDFDict);
+  expect(second.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Overview');
+  expect(second.lookup(PDFName.of('Dest'), PDFArray).get(0).toString()).toBe(
+    output.getPage(0).ref.toString()
+  );
+});
+
 test('writes ordered bookmarks with valid page destinations', async ({ page }) => {
   await page.goto('/advanced');
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
@@ -268,6 +344,7 @@ test('writes ordered bookmarks with valid page destinations', async ({ page }) =
     mimeType: 'application/pdf',
     buffer: Buffer.from(await makePdf())
   });
+  await page.getByRole('button', { name: 'Add bookmark' }).click();
   await page.locator('#bookmark-title-0').fill('Overview');
   await page.getByRole('button', { name: 'Add bookmark' }).click();
   await page.locator('#bookmark-title-1').fill('Appendix');
