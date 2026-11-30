@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { readFile } from 'node:fs/promises';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { degrees, PDFDocument } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { addWatermarkAndPageNumbers } from './watermark-page-numbers-service';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('addWatermarkAndPageNumbers', () => {
   async function createSource(): Promise<Blob> {
@@ -106,6 +111,41 @@ describe('addWatermarkAndPageNumbers', () => {
       // PDF.js reports text anchors in PDF page coordinates, not rotated viewport coordinates.
       assertAnchorInsideCropBox(watermark);
       assertAnchorInsideCropBox(pageNumber);
+    } finally {
+      await loadingTask.destroy();
+    }
+  });
+
+  it('shapes a Devanagari watermark into vector outlines on selected pages', async () => {
+    const fontBytes = await readFile(
+      new URL('./fonts/NotoSansDevanagari.ttf', import.meta.url)
+    );
+    const fontBuffer = fontBytes.buffer.slice(
+      fontBytes.byteOffset,
+      fontBytes.byteOffset + fontBytes.byteLength
+    ) as ArrayBuffer;
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(fontBuffer)));
+
+    const result = await addWatermarkAndPageNumbers(await createSource(), {
+      pages: [2],
+      watermark: {
+        text: 'नेपाल PDF',
+        color: '#777777',
+        fontSize: 20,
+        opacity: 0.3,
+        angle: 0
+      }
+    });
+
+    expect(result.outlinedWatermarkPages).toBe(1);
+    const loadingTask = pdfjs.getDocument({ data: result.bytes.slice() });
+    const reopened = await loadingTask.promise;
+    try {
+      const page = await reopened.getPage(2);
+      const operators = await page.getOperatorList();
+      expect(operators.fnArray.length).toBeGreaterThan(10);
+      const items = (await page.getTextContent()).items.filter((item) => 'str' in item);
+      expect(items).toHaveLength(0);
     } finally {
       await loadingTask.destroy();
     }
