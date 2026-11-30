@@ -99,9 +99,7 @@
       const document = await task.promise;
       const page = await document.getPage(pageNumber);
       const baseViewport = page.getViewport({ scale: 1 });
-      const viewport = page.getViewport({
-        scale: Math.min(1, 560 / baseViewport.width)
-      });
+      const viewport = page.getViewport({ scale: Math.min(1, 560 / baseViewport.width) });
       const context = canvas.getContext('2d');
       if (!context) {
         throw new Error('A 2D canvas is unavailable for the PDF preview.');
