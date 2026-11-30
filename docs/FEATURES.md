@@ -27,15 +27,15 @@ PDF Utils is a browser-first PDF workspace. Core document workflows run locally,
 - Add text highlights, text notes, freehand paths, rectangles and arrows.
 - Use normalized page coordinates so overlays follow zoom and page rotation.
 - Undo and redo while the document remains open.
-- Export annotations into a new PDF as vector/text page content. These are not interactive PDF annotation objects.
+- Export annotations into a new PDF as vector/text page content. These are not interactive PDF annotation objects. Text notes and form-field appearances still use the existing Latin-only text path.
 - Optional draft recovery stores annotation-only snapshots in IndexedDB after explicit opt-in. Drafts are limited to 12 documents, expire after 30 days and can be restored or discarded. PDF bytes are not stored.
-- Add ordered text and PNG/JPEG overlays. Position layers by dragging or keyboard controls, resize images proportionally and remove individual layers.
+- Add ordered text and PNG/JPEG overlays. Position layers by dragging or keyboard controls, resize images proportionally and remove individual layers. Devanagari and basic Latin text are shaped locally with HarfBuzz and the OFL-licensed Noto Sans Devanagari font; this text is stored as vector outlines, so it is visible but not selectable or searchable.
 - Drawn signatures and preset stamps are visual image overlays only. They are not cryptographic signatures, certificates or verification marks.
 
 ## Conversion and transformation
 
 - Create searchable PDF copies with local English OCR for scanned pages. The current workflow supports PDFs up to 150 MB and 100 pages. Existing text layers are left unchanged; OCR adds invisible word-positioned text. Handwriting, low-resolution scans and non-English content may be inaccurate or unsupported.
-- Add visible text watermarks and page numbers to a new PDF copy. Configure page ranges, text, color, opacity, font size, orientation, numbering format, position and margins. Placement accounts for crop boxes and page rotation.
+- Add visible text watermarks and page numbers to a new PDF copy. Configure page ranges, text, color, opacity, font size, orientation, numbering format, position and margins. Placement accounts for crop boxes and page rotation. Devanagari watermarks use local HarfBuzz shaping and vector outlines; they are not selectable or searchable. Page numbers remain standard Latin text.
 - Create print-ready N-up sheets with 2, 4, 6, 9, 16 or custom 2–16 page grids. Configure paper size, orientation, margins, gutters, page ranges and order. Page content is embedded as vector PDF content rather than rasterized.
 - Create smaller image-based PDF copies using Screen, Balanced or Print presets. Preview the first page and optionally set a best-effort target size. This is lossy: selectable text, links, forms, signatures and vector content are removed.
 - Compare two local PDFs page by page for selectable-text changes, rendered-pixel differences, page-size changes and pages added or removed. A comparison does not establish semantic equivalence or authenticity.
