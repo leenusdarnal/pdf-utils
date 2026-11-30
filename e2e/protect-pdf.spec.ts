@@ -80,6 +80,16 @@ test('creates and verifies AES-256 output while preserving selectable text', asy
   const encrypted = await readDownloadedBytes(download);
   expect(await toolkit.isEncrypted(encrypted)).toBe(true);
 
+  const info = await toolkit.getInfo(encrypted, { password: 'reader-secret-2026' });
+  expect(info.encrypted).toBe(true);
+  expect(info.encryption?.bits).toBe(256);
+  expect(info.encryption?.method).toBe('AESv3');
+  expect(info.encryption?.userPasswordMatched).toBe(true);
+  expect(info.encryption?.ownerPasswordMatched).toBe(false);
+  expect(info.encryption?.permissions.print).toBe(false);
+  expect(info.encryption?.permissions.modify).toBe(false);
+  expect(info.encryption?.permissions.extract).toBe(false);
+
   const openedWithUserPassword = await toolkit.removePassword(encrypted, {
     password: 'reader-secret-2026'
   });
