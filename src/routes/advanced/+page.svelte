@@ -353,6 +353,7 @@
           type="file"
           accept="application/pdf,.pdf"
           multiple
+          aria-label="Choose PDFs"
           onchange={chooseBatch}
         />
         <p class="mt-2 text-xs text-muted">
