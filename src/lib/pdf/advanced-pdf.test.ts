@@ -98,8 +98,18 @@ describe('form filling and flattening', () => {
     delivery.addOptions(['Standard', 'Express']);
     delivery.addToPage(page, { x: 40, y: 600, width: 140, height: 22 });
     const contact = form.createRadioGroup('applicant.contact');
-    contact.addOptionToPage('Email', page, { x: 40, y: 550, width: 16, height: 16 });
-    contact.addOptionToPage('Phone', page, { x: 80, y: 550, width: 16, height: 16 });
+    contact.addOptionToPage('Email', page, {
+      x: 40,
+      y: 550,
+      width: 16,
+      height: 16
+    });
+    contact.addOptionToPage('Phone', page, {
+      x: 80,
+      y: 550,
+      width: 16,
+      height: 16
+    });
     return document.save();
   }
 
