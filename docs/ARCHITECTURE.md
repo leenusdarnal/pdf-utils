@@ -10,7 +10,7 @@ PDF Utils is built with SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4 and V
 - **OCR:** `src/lib/pdf/ocr-pdf.ts` and `ocr-helpers.ts` use Tesseract.js with self-hosted WebAssembly and English language assets. OCR remains browser-local.
 - **Annotations:** `src/lib/annotations/` defines validated annotation data, geometry, undo/redo and optional draft recovery. `src/lib/pdf/export-annotations.ts` serializes supported annotations as page-content overlays.
 - **Storage:** optional IndexedDB persistence is limited to annotation drafts after explicit user opt-in. PDF document bytes are not stored.
-- **Workers:** expensive operations should move off the main thread where supported, with progress and cancellation.
+- **Workers:** PDF merge runs in a dedicated module worker (`src/lib/workers/merge-pdf.worker.ts`) through `src/lib/pdf/merge-pdf-client.ts`, with per-file progress and immediate termination on cancellation. Other heavy operations remain candidates for the same worker pattern.
 
 See the [detailed runtime architecture](architecture/README.md) for the module map, data lifecycle and annotation coordinate contract.
 

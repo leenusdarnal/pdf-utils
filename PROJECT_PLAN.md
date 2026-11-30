@@ -39,7 +39,7 @@ Build a lightweight, privacy-first PDF workspace that handles everyday viewing, 
 | Annotation coordinates | Normalized page-relative coordinates                                                                        | Preserves placement through zoom, rotation, and viewport resize        |
 | State                  | Small typed stores/state modules                                                                            | Avoid a heavyweight global state library until required                |
 | Persistence            | No persistence by default; optional IndexedDB drafts                                                        | Explicit local recovery with quota handling and clear-data controls    |
-| Background work        | Web Workers for expensive tasks when supported                                                              | Keep the UI responsive; expose progress and cancellation               |
+| Background work        | Vite module workers for expensive tasks when supported                                                      | PDF merge now runs in a cancellable worker with per-file progress; migrate other expensive operations incrementally |
 | Telemetry              | No document content or bytes in telemetry                                                                   | Privacy-first behavior; make any analytics opt-in and minimal          |
 | Hosting                | Static/browser-first deployment where possible                                                              | Avoid server-side file retention and processing costs                  |
 | Build and runtime      | Vite 8.4.0, adapter-static 4.0.1, Vitest 5.1.2, Prettier 3.10.1; Node 22.23.5 in `.nvmrc` (minimum 22.17.0) | Lock exact toolchain versions and validate reproducible clean installs |
@@ -148,8 +148,9 @@ The repository review follow-up has selected the MIT license and is recording th
 - MIT license file, package metadata and README licensing notice.
 - Stable AcroForm type detection, metadata-preserving PDF loads, PageMode preservation and exact `pdf-lib` pin.
 - Batch cancellation, a 500 MB combined input limit and a 400 MB retained-output limit.
-- Merge limits of 50 files, 150 MB combined input and 500 output pages, with cooperative cancellation and disclosure of features that may not survive merging.
+- Merge limits of 50 files, 150 MB combined input and 500 output pages, with worker termination on cancellation and disclosure of features that may not survive merging.
+- PDF merging now runs in a dedicated module worker, reports per-file progress, and supports immediate cancellation by terminating the worker; a cooperative main-thread fallback remains available when worker construction is unavailable.
 - Form-fill validation reports the affected field name and validates dropdown, radio and option-list selections against their available options.
-- README, feature catalogue and architecture documentation are being reorganized.
+- README, feature catalogue and architecture documentation were restructured and merged in PR #83.
 
-Still open from the review: custom non-Latin font support, a worker harness for heavy PDF operations, independent-reader and real-world fixture coverage, viewer/overlay component refactoring, shared tool-shell extraction, installable offline PWA, multilingual OCR, and security-gated redaction. Office conversion and AI document features remain deferred under the existing lightweight and privacy-first constraints.
+Still open from the review: custom non-Latin font support, moving additional heavy operations beyond merge into workers, independent-reader and real-world fixture coverage, viewer/overlay component refactoring, shared tool-shell extraction, installable offline PWA, multilingual OCR, and security-gated redaction. Office conversion and AI document features remain deferred under the existing lightweight and privacy-first constraints.

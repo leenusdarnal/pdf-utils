@@ -16,7 +16,7 @@ PDF Utils is a browser-first PDF workspace. Core document workflows run locally,
 
 - Reorder, rotate, duplicate and delete pages; export the arranged document or selected pages.
 - Split a PDF into separate files using page expressions such as `1-3` or `1, 3-5`.
-- Merge up to 50 PDF files with a combined input limit of 150 MB and an output limit of 500 pages. Files can be reordered and removed before merging. Merge cancellation is cooperative and checked between PDF operations.
+- Merge up to 50 PDF files with a combined input limit of 150 MB and an output limit of 500 pages. Files can be reordered and removed before merging. Merging runs in a dedicated module worker where supported, reports per-file progress, and can be cancelled immediately by terminating the worker. If worker construction is unavailable, the main-thread fallback checks cancellation between PDF operations.
 - Merge creates a new PDF. Bookmarks, interactive forms and source metadata may not be preserved.
 - Convert PNG, JPEG and WebP images into a PDF. Choose page size, orientation, margins and contain/stretch fitting.
 - Export PDF pages as PNG/JPEG with page ranges, DPI/quality controls, individual downloads and a local ZIP.
