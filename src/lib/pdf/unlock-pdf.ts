@@ -1,21 +1,6 @@
-import type { PdfToolkit } from 'pdfstudio';
+import { getPdfToolkit } from './pdf-toolkit';
 
 export const UNLOCK_PDF_MAX_BYTES = 100 * 1024 * 1024;
-
-let toolkitPromise: Promise<PdfToolkit> | undefined;
-
-function getPdfToolkit(): Promise<PdfToolkit> {
-  if (!toolkitPromise) {
-    toolkitPromise = import('pdfstudio')
-      .then(({ createPdfToolkit }) => createPdfToolkit())
-      .catch((reason: unknown) => {
-        toolkitPromise = undefined;
-        throw reason;
-      });
-  }
-
-  return toolkitPromise;
-}
 
 /**
  * Remove standard PDF encryption using a password supplied by the document owner.
