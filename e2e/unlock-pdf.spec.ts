@@ -101,7 +101,7 @@ test('removes legacy 40-bit RC4 encryption', async ({ page }) => {
   await selectFile(page, new Uint8Array(protectedPdf), 'legacy-encrypted.pdf');
   await page.getByLabel('PDF password').fill('user-secret');
   await page.getByRole('button', { name: 'Unlock PDF' }).click();
-  await expect(page.getByRole('status')).toContainText('Password protection removed', {
+  await expect(page.getByRole('status')).toContainText('PDF unlocked. Selectable content and document structure are preserved.', {
     timeout: 30_000
   });
 
@@ -124,7 +124,7 @@ test('unlocks with a distinct owner password', async ({ page }) => {
   await selectFile(page, protectedPdf, 'owner-password.pdf');
   await page.getByLabel('PDF password').fill('owner-secret');
   await page.getByRole('button', { name: 'Unlock PDF' }).click();
-  await expect(page.getByRole('status')).toContainText('Password protection removed', {
+  await expect(page.getByRole('status')).toContainText('PDF unlocked. Selectable content and document structure are preserved.', {
     timeout: 30_000
   });
 
@@ -143,7 +143,7 @@ test('rejects a wrong password without an output file', async ({ page }) => {
   await page.getByLabel('PDF password').fill('incorrect-secret');
   await page.getByRole('button', { name: 'Unlock PDF' }).click();
 
-  await expect(page.getByRole('alert')).toContainText('password was incorrect', {
+  await expect(page.getByRole('alert')).toContainText('Wrong password or insufficient permission', {
     timeout: 30_000
   });
   await expect(page.getByRole('button', { name: 'Download unlocked PDF' })).toHaveCount(0);
