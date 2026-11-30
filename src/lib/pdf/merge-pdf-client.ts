@@ -1,9 +1,3 @@
-export interface MergeWorkerProgress {
-  completed: number;
-  total: number;
-  fileName: string;
-}
-
 type MergeWorkerResponse =
   | { type: 'progress'; completed: number; total: number; fileName: string }
   | { type: 'complete'; bytes: ArrayBuffer }
@@ -43,7 +37,15 @@ export async function mergePdfFilesInWorker(
     worker.onmessage = (event: MessageEvent<MergeWorkerResponse>) => {
       const message = event.data;
       if (message.type === 'progress') {
-        onProgress?.(message.completed, message.total, message.fileName);
+        try {
+          onProgress?.(message.completed, message.total, message.fileName);
+        } catch (cause) {
+          finish(() =>
+            reject(
+              cause instanceof Error ? cause : new Error('The PDF merge progress update failed.')
+            )
+          );
+        }
       } else if (message.type === 'complete') {
         finish(() => resolve(new Uint8Array(message.bytes)));
       } else {
@@ -59,13 +61,21 @@ export async function mergePdfFilesInWorker(
       return;
     }
 
-    worker.postMessage({
-      type: 'merge',
-      files: sources.map((blob, index) => ({
-        name:
-          typeof File !== 'undefined' && blob instanceof File ? blob.name : 'PDF ' + (index + 1),
-        blob
-      }))
-    });
+    try {
+      worker.postMessage({
+        type: 'merge',
+        files: sources.map((blob, index) => ({
+          name:
+            typeof File !== 'undefined' && blob instanceof File ? blob.name : 'PDF ' + (index + 1),
+          blob
+        }))
+      });
+    } catch (cause) {
+      finish(() =>
+        reject(
+          cause instanceof Error ? cause : new Error('The PDF merge worker could not be started.')
+        )
+      );
+    }
   });
 }
