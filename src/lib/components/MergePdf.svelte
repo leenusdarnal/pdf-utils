@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import Icon from '#lib/components/Icon.svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
 
@@ -16,6 +17,8 @@
   let mergeAbortController: AbortController | null = null;
   let errorMessage = '';
   let statusMessage = 'Add at least two PDF files to get started.';
+
+  onDestroy(() => mergeAbortController?.abort());
 
   function createItemId(): string {
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -113,10 +116,10 @@
     errorMessage = '';
     statusMessage = 'Merging ' + items.length + ' PDFs locally…';
 
+    const controller = new AbortController();
+    mergeAbortController = controller;
     try {
       const { mergePdfFiles } = await import('#lib/pdf/merge-pdfs.ts');
-      const controller = new AbortController();
-      mergeAbortController = controller;
       const mergedBytes = await mergePdfFiles(
         items.map((item) => item.file),
         controller.signal
@@ -136,9 +139,10 @@
         error instanceof Error
           ? error.message
           : 'The PDFs could not be merged. Check the files and try again.';
-      statusMessage = error instanceof Error && error.message === 'PDF merge cancelled.'
-        ? 'Merge cancelled. No output was downloaded.'
-        : 'Merge failed.';
+      statusMessage =
+        error instanceof Error && error.message === 'PDF merge cancelled.'
+          ? 'Merge cancelled. No output was downloaded.'
+          : 'Merge failed.';
     } finally {
       mergeAbortController = null;
       isMerging = false;
@@ -340,7 +344,7 @@
   <footer
     class="flex flex-wrap items-center justify-between gap-2 border-t border-[#eceef2] px-6 py-4 text-[10px] text-muted max-[600px]:px-4"
   >
-    <span>Processing happens locally in your browser.</span>
-    <span>The merged PDF is a new file; your originals are unchanged.</span>
+    <span>Local processing · Up to 50 files, 150 MB combined, and 500 pages.</span>
+    <span>New PDF only; forms, bookmarks, and source metadata may not be preserved.</span>
   </footer>
 </section>
