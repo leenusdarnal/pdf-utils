@@ -155,7 +155,6 @@ export async function measureDevanagariText(
   value: string,
   fontSize: number
 ): Promise<{ width: number; height: number }> {
-  await prepareTextEngine();
   const layout = await layoutDevanagariText(value, fontSize);
   return { width: layout.width, height: layout.height };
 }
@@ -175,7 +174,6 @@ export async function drawDevanagariText(
   value: string,
   options: ShapedTextOptions
 ): Promise<{ width: number; height: number }> {
-  await prepareTextEngine();
   const layout = await layoutDevanagariText(value, options.fontSize);
   const rotation = options.rotation ?? 0;
   const lineHeight = options.fontSize * 1.2;
