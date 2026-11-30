@@ -3,7 +3,21 @@ import type { PdfMetadata } from './advanced-pdf';
 const XML_LIMIT = 1024 * 1024;
 
 function escapeXml(value: string): string {
-  return value
+  const xmlSafeValue = Array.from(value)
+    .filter((character) => {
+      const codePoint = character.codePointAt(0)!;
+      return (
+        codePoint === 0x9 ||
+        codePoint === 0xa ||
+        codePoint === 0xd ||
+        (codePoint >= 0x20 && codePoint <= 0xd7ff) ||
+        (codePoint >= 0xe000 && codePoint <= 0xfffd) ||
+        (codePoint >= 0x10000 && codePoint <= 0x10ffff)
+      );
+    })
+    .join('');
+
+  return xmlSafeValue
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')

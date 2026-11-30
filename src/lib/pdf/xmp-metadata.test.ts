@@ -36,6 +36,16 @@ describe('updateXmpMetadataXml', () => {
     expect(result).toContain('<custom:Keep>preserve me</custom:Keep>');
   });
 
+  it('removes XML 1.0 forbidden control characters while preserving valid Unicode', () => {
+    const result = updateXmpMetadataXml(null, {
+      title: 'A\u0000B\u0001C\tD\n😀'
+    });
+
+    expect(result).toContain('ABC\tD\n😀');
+    expect(result).not.toContain('\u0000');
+    expect(result).not.toContain('\u0001');
+  });
+
   it('creates a standards-based XMP packet when none exists', () => {
     const result = updateXmpMetadataXml(null, { title: 'New document' });
     expect(result).toContain('<x:xmpmeta');
