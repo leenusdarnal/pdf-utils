@@ -41,6 +41,14 @@ function validatePassword(password: string, label: string): void {
   }
 }
 
+function hasUsageRestrictions(permissions?: PdfProtectionPermissions): boolean {
+  return (
+    (permissions?.print !== undefined && permissions.print !== 'full') ||
+    (permissions?.modify !== undefined && permissions.modify !== 'all') ||
+    permissions?.extract === false
+  );
+}
+
 /**
  * Encrypt a new copy with AES-256. The source bytes are never modified.
  * The generated file is reopened through qpdf to confirm encryption and that
@@ -55,6 +63,14 @@ export async function protectPdf(
 
   if (options.ownerPassword !== undefined) {
     validatePassword(options.ownerPassword, 'owner');
+  }
+  if (
+    hasUsageRestrictions(options.permissions) &&
+    (!options.ownerPassword || options.ownerPassword === options.userPassword)
+  ) {
+    throw new Error(
+      'Use a different owner password to enforce printing, editing, or copying restrictions.'
+    );
   }
 
   const toolkit = await getPdfToolkit();
