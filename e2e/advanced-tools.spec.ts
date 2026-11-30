@@ -382,7 +382,9 @@ test('imports existing bookmarks and allows reordering before export', async ({ 
   );
 });
 
-test('imports and exports nested bookmark hierarchies with valid destinations', async ({ page }) => {
+test('imports and exports nested bookmark hierarchies with valid destinations', async ({
+  page
+}) => {
   await page.goto('/advanced');
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByLabel('Choose a tool').selectOption('bookmarks');
