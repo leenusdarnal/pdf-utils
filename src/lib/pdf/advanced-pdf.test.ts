@@ -1,4 +1,4 @@
-import { degrees, PDFDict, PDFDocument, PDFName, PDFNumber, StandardFonts } from 'pdf-lib';
+import { degrees, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, StandardFonts } from 'pdf-lib';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   cropPdfPages,
@@ -182,10 +182,10 @@ describe('metadata and bookmarks', () => {
     const document = await PDFDocument.load(output);
     const root = document.catalog.lookup(PDFName.of('Outlines'), PDFDict);
     const chapter = root.lookup(PDFName.of('First'), PDFDict);
-    expect(chapter.lookup(PDFName.of('Title')).toString()).toContain('Chapter');
+    expect(chapter.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Chapter');
     expect(chapter.lookup(PDFName.of('Count'), PDFNumber).asNumber()).toBe(1);
     const section = chapter.lookup(PDFName.of('First'), PDFDict);
-    expect(section.lookup(PDFName.of('Title')).toString()).toContain('Section');
+    expect(section.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Section');
     expect(section.get(PDFName.of('Parent'))?.toString()).toBe(root.get(PDFName.of('First'))?.toString());
   });
 
