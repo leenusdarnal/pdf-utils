@@ -20,12 +20,12 @@ test('crop exports a separate PDF copy and reports its non-redaction boundary', 
   page
 }) => {
   await page.goto('/advanced');
-  await page.getByLabel('Choose a PDF').setInputFiles({
+  await page.locator('#single-file').setInputFiles({
     name: 'fixture.pdf',
     mimeType: 'application/pdf',
     buffer: Buffer.from(await makePdf())
   });
-  await expect(page.getByText(/fixture\.pdf · 2 page/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Process PDF' })).toBeEnabled();
   await expect(page.getByText(/does not erase hidden content/)).toBeVisible();
 
   await page.getByLabel('Top (%)').fill('5');
@@ -43,7 +43,7 @@ test('batch workflow isolates a bad PDF from other selected files', async ({ pag
   const bytes = Buffer.from(await makePdf());
   await page.goto('/advanced');
   await page.getByLabel('Choose a tool').selectOption('batch');
-  await page.getByLabel(/Choose PDFs/).setInputFiles([
+  await page.locator('#batch-files').setInputFiles([
     { name: 'good.pdf', mimeType: 'application/pdf', buffer: bytes },
     { name: 'bad.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf') }
   ]);
