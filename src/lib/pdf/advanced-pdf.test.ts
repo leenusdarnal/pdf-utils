@@ -94,21 +94,46 @@ describe('form filling and flattening', () => {
       width: 16,
       height: 16
     });
+    const delivery = form.createDropdown('applicant.delivery');
+    delivery.addOptions(['Standard', 'Express']);
+    delivery.addToPage(page, { x: 40, y: 600, width: 140, height: 22 });
+    const contact = form.createRadioGroup('applicant.contact');
+    contact.addOptionToPage('Email', page, { x: 40, y: 550, width: 16, height: 16 });
+    contact.addOptionToPage('Phone', page, { x: 80, y: 550, width: 16, height: 16 });
     return document.save();
   }
 
   it('inspects and fills supported interactive fields', async () => {
     const source = await createFormPdf();
     const fields = await inspectPdfFormFields(source);
-    expect(fields.map((field) => field.type)).toEqual(['PDFTextField', 'PDFCheckBox']);
+    expect(fields.map((field) => field.type)).toEqual([
+      'PDFTextField',
+      'PDFCheckBox',
+      'PDFDropdown',
+      'PDFRadioGroup'
+    ]);
+    expect(fields.find((field) => field.name === 'applicant.delivery')?.options).toEqual([
+      'Standard',
+      'Express'
+    ]);
+    expect(fields.find((field) => field.name === 'applicant.contact')?.options).toEqual([
+      'Email',
+      'Phone'
+    ]);
 
     const output = await fillPdfForm(source, {
       'applicant.name': 'Ada Lovelace',
-      'applicant.confirmed': true
+      'applicant.confirmed': true,
+      'applicant.delivery': 'Express',
+      'applicant.contact': 'Phone'
     });
     const document = await PDFDocument.load(output);
     expect(document.getForm().getTextField('applicant.name').getText()).toBe('Ada Lovelace');
     expect(document.getForm().getCheckBox('applicant.confirmed').isChecked()).toBe(true);
+    expect(document.getForm().getDropdown('applicant.delivery').getSelected()).toEqual([
+      'Express'
+    ]);
+    expect(document.getForm().getRadioGroup('applicant.contact').getSelected()).toBe('Phone');
   });
 
   it('flattens only on explicit request', async () => {
