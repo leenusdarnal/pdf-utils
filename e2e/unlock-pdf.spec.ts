@@ -51,7 +51,11 @@ async function extractFirstPageText(bytes: Uint8Array): Promise<string> {
   }
 }
 
-async function selectFile(page: import('@playwright/test').Page, bytes: Uint8Array, name: string) {
+async function selectFile(
+  page: import('@playwright/test').Page,
+  bytes: Uint8Array,
+  name: string
+) {
   await page.goto('/unlock-pdf');
   await expect(page.getByRole('heading', { name: 'Unlock PDF' })).toBeVisible();
   await page.locator('#unlock-file').setInputFiles({
