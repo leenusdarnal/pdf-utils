@@ -236,13 +236,12 @@ export async function readPdfMetadata(bytes: Uint8Array): Promise<PdfMetadata> {
 }
 
 function readRawXmpMetadata(document: PDFDocument): string | null {
-  const metadata = document.catalog.lookup(PDFName.of('Metadata')) as unknown as
-    | {
-        dict: PDFDict;
-        contents: Uint8Array;
-      }
-    | undefined;
-  if (!metadata) return null;
+  const metadataReference = document.catalog.get(PDFName.of('Metadata'));
+  if (!metadataReference) return null;
+  const metadata = document.context.lookup(metadataReference) as unknown as {
+    dict: PDFDict;
+    contents: Uint8Array;
+  };
   if (metadata.dict.has(PDFName.of('Filter'))) {
     throw new Error(
       'This PDF uses a filtered XMP stream that cannot be safely edited by this version.'
