@@ -60,7 +60,9 @@ describe('mergePdfFiles', () => {
   });
 
   it('rejects a merged document that would exceed 500 pages', async () => {
-    const source = await createPdf(Array.from({ length: 300 }, () => [100, 200] as [number, number]));
+    const source = await createPdf(
+      Array.from({ length: 300 }, () => [100, 200] as [number, number])
+    );
     const file = new Blob([source as BlobPart], { type: 'application/pdf' });
     await expect(mergePdfFiles([file, file])).rejects.toThrow('limited to 500 pages');
   });
@@ -73,7 +75,7 @@ describe('mergePdfFiles', () => {
       size: source.byteLength,
       arrayBuffer: async () => {
         controller.abort();
-        return source.slice().buffer;
+        return source.slice().buffer as ArrayBuffer;
       }
     } as Blob;
     await expect(mergePdfFiles([first, second], controller.signal)).rejects.toThrow(
