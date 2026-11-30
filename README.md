@@ -129,4 +129,6 @@ GitHub Actions builds the app as a static SvelteKit site and deploys it from `ma
 
 ## License
 
-The project license is not selected yet. Do not assume the repository is licensed for reuse. The `pdfjs-dist` dependency is distributed under Apache-2.0; retain its notices when distributing it. Tesseract.js and tesseract.js-core are Apache-2.0; the English trained-data package is MIT.
+PDF Utils is licensed under the [MIT License](./LICENSE).
+
+Third-party dependencies retain their own licenses and notices. Review and preserve those notices when redistributing bundled dependencies.
