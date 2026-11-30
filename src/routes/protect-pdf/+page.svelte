@@ -85,7 +85,9 @@
       confirmOwnerPassword = '';
     } catch (reason) {
       const exception = reason as { message?: string };
-      error = exception?.message || 'This PDF could not be protected. The original file is unchanged.';
+      error =
+        exception?.message ||
+        'This PDF could not be protected. The original file is unchanged.';
       progress = '';
     } finally {
       busy = false;
@@ -212,10 +214,12 @@
       </div>
 
       <fieldset class="rounded-xl border border-line p-4">
-        <legend class="px-1 text-sm font-semibold text-ink">Permissions for the open password</legend>
+        <legend class="px-1 text-sm font-semibold text-ink">
+          Permissions for the open password
+        </legend>
         <p class="mb-4 text-xs leading-5 text-muted">
-          These restrictions are honored by compatible PDF readers. They cannot prevent screenshots,
-          photography, or access by someone with the owner password.
+          These restrictions are honored by compatible PDF readers. They cannot prevent
+          screenshots, photography, or access by someone with the owner password.
         </p>
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
@@ -260,7 +264,9 @@
           />
           <span>
             Allow copying text and images
-            <span class="mt-0.5 block text-xs text-muted">Accessibility extraction remains enabled for AES-256.</span>
+            <span class="mt-0.5 block text-xs text-muted">
+              Accessibility extraction remains enabled for AES-256.
+            </span>
           </span>
         </label>
       </fieldset>
