@@ -127,9 +127,12 @@ test('unlocks with a distinct owner password', async ({ page }) => {
   await selectFile(page, protectedPdf, 'owner-password.pdf');
   await page.getByLabel('PDF password').fill('owner-secret');
   await page.getByRole('button', { name: 'Unlock PDF' }).click();
-  await expect(page.getByRole('status')).toContainText('PDF unlocked. Selectable content and document structure are preserved.', {
-    timeout: 30_000
-  });
+  await expect(page.getByRole('status')).toContainText(
+    'PDF unlocked. Selectable content and document structure are preserved.',
+    {
+      timeout: 30_000
+    }
+  );
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),
