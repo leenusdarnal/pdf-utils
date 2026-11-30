@@ -1,6 +1,10 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import { isPdfPasswordError, removePdfPassword, UNLOCK_PDF_MAX_BYTES } from '../../lib/pdf/unlock-pdf';
+  import {
+    isPdfPasswordError,
+    removePdfPassword,
+    UNLOCK_PDF_MAX_BYTES
+  } from '../../lib/pdf/unlock-pdf';
 
   let sourceFile: File | null = null;
   let password = '';
