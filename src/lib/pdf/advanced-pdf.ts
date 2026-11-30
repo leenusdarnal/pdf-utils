@@ -3,7 +3,8 @@ import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber } from
 export const ADVANCED_PDF_LIMITS = {
   maxInputBytes: 150 * 1024 * 1024,
   maxPages: 500,
-  maxBookmarks: 200
+  maxBookmarks: 200,
+  maxBookmarkDepth: 8
 } as const;
 
 export interface PageMargins {
@@ -38,6 +39,8 @@ export interface PdfFormFieldInfo {
 export type PdfFormValues = Record<string, string | boolean | undefined>;
 
 export interface PdfBookmark {
+  id: string;
+  parentId: string | null;
   title: string;
   pageNumber: number;
 }
@@ -357,11 +360,15 @@ export async function replacePdfBookmarks(
 ): Promise<Uint8Array> {
   const document = await loadPdf(bytes);
   if (bookmarks.length > ADVANCED_PDF_LIMITS.maxBookmarks) {
-    throw new Error('A PDF can contain up to 200 top-level bookmarks in this tool.');
+    throw new Error('A PDF can contain up to 200 bookmarks in this tool.');
   }
 
   const pages = document.getPages();
-  const normalized = bookmarks.map((bookmark) => {
+  const ids = new Set<string>();
+  const normalized = bookmarks.map((bookmark, index) => {
+    const id = bookmark.id || `bookmark-${index}`;
+    if (ids.has(id)) throw new Error('Bookmark identifiers must be unique.');
+    ids.add(id);
     const title = bookmark.title.trim().slice(0, 200);
     if (!title) throw new Error('Every bookmark needs a title.');
     if (
@@ -371,38 +378,89 @@ export async function replacePdfBookmarks(
     ) {
       throw new Error(`Bookmark page numbers must be between 1 and ${pages.length}.`);
     }
-    return { title, pageNumber: bookmark.pageNumber };
+    return { id, parentId: bookmark.parentId ?? null, title, pageNumber: bookmark.pageNumber };
   });
+
+  const byId = new Map(normalized.map((bookmark) => [bookmark.id, bookmark]));
+  const children = new Map<string | null, typeof normalized>();
+  for (const bookmark of normalized) {
+    if (bookmark.parentId !== null && !byId.has(bookmark.parentId)) {
+      throw new Error('A bookmark parent could not be found.');
+    }
+    const siblings = children.get(bookmark.parentId) ?? [];
+    siblings.push(bookmark);
+    children.set(bookmark.parentId, siblings);
+  }
+
+  const depths = new Map<string, number>();
+  const depthOf = (id: string, trail = new Set<string>()): number => {
+    if (depths.has(id)) return depths.get(id)!;
+    if (trail.has(id)) throw new Error('Bookmark hierarchy cannot contain a cycle.');
+    trail.add(id);
+    const bookmark = byId.get(id)!;
+    const depth = bookmark.parentId === null ? 1 : depthOf(bookmark.parentId, trail) + 1;
+    trail.delete(id);
+    if (depth > ADVANCED_PDF_LIMITS.maxBookmarkDepth) {
+      throw new Error('Bookmark nesting is limited to 8 levels.');
+    }
+    depths.set(id, depth);
+    return depth;
+  };
+  for (const bookmark of normalized) depthOf(bookmark.id);
 
   const context = document.context;
   const catalog = document.catalog;
   const outlinesName = PDFName.of('Outlines');
   catalog.delete(outlinesName);
 
+  const roots = children.get(null) ?? [];
   if (normalized.length === 0) {
     catalog.delete(PDFName.of('PageMode'));
     return document.save();
   }
 
   const rootRef = context.register(PDFDict.withContext(context));
-  const itemRefs = normalized.map(() => context.register(PDFDict.withContext(context)));
+  const itemRefs = new Map(normalized.map((bookmark) => [
+    bookmark.id,
+    context.register(PDFDict.withContext(context))
+  ]));
+  const descendantsCount = (id: string): number => {
+    const direct = children.get(id) ?? [];
+    return direct.reduce((total, child) => total + 1 + descendantsCount(child.id), 0);
+  };
+
+  const writeSiblings = (items: typeof normalized, parentRef: typeof rootRef) => {
+    items.forEach((bookmark, index) => {
+      const itemRef = itemRefs.get(bookmark.id)!;
+      const item = context.lookup(itemRef, PDFDict);
+      item.set(PDFName.of('Title'), PDFHexString.fromText(bookmark.title));
+      item.set(PDFName.of('Parent'), parentRef);
+      const destination = PDFArray.withContext(context);
+      destination.push(pages[bookmark.pageNumber - 1].ref);
+      destination.push(PDFName.of('Fit'));
+      item.set(PDFName.of('Dest'), destination);
+      const descendants = descendantsCount(bookmark.id);
+      if (descendants > 0) {
+        const nested = children.get(bookmark.id)!;
+        item.set(PDFName.of('First'), itemRefs.get(nested[0].id)!);
+        item.set(PDFName.of('Last'), itemRefs.get(nested[nested.length - 1].id)!);
+        item.set(PDFName.of('Count'), PDFNumber.of(descendants));
+      }
+      if (index > 0) item.set(PDFName.of('Prev'), itemRefs.get(items[index - 1].id)!);
+      if (index < items.length - 1) item.set(PDFName.of('Next'), itemRefs.get(items[index + 1].id)!);
+      const nested = children.get(bookmark.id);
+      if (nested?.length) writeSiblings(nested, itemRef);
+    });
+  };
+
   const root = context.lookup(rootRef, PDFDict);
   root.set(PDFName.of('Type'), PDFName.of('Outlines'));
   root.set(PDFName.of('Count'), PDFNumber.of(normalized.length));
-  root.set(PDFName.of('First'), itemRefs[0]);
-  root.set(PDFName.of('Last'), itemRefs[itemRefs.length - 1]);
-
-  normalized.forEach((bookmark, index) => {
-    const item = context.lookup(itemRefs[index], PDFDict);
-    item.set(PDFName.of('Title'), PDFHexString.fromText(bookmark.title));
-    item.set(PDFName.of('Parent'), rootRef);
-    const destination = PDFArray.withContext(context);
-    destination.push(pages[bookmark.pageNumber - 1].ref);
-    destination.push(PDFName.of('Fit'));
-    item.set(PDFName.of('Dest'), destination);
-    if (index > 0) item.set(PDFName.of('Prev'), itemRefs[index - 1]);
-    if (index < itemRefs.length - 1) item.set(PDFName.of('Next'), itemRefs[index + 1]);
-  });
+  if (roots.length > 0) {
+    root.set(PDFName.of('First'), itemRefs.get(roots[0].id)!);
+    root.set(PDFName.of('Last'), itemRefs.get(roots[roots.length - 1].id)!);
+    writeSiblings(roots, rootRef);
+  }
 
   catalog.set(outlinesName, rootRef);
   catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
