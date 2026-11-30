@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
+  import { createPdfDocumentTask } from '#lib/pdf/pdfjs-client.ts';
   import {
     ADVANCED_PDF_LIMITS,
     cropPdfPages,
@@ -59,6 +60,12 @@
   let batchProgress = { completed: 0, total: 0, current: '' };
   let hasSavedWorkflow = false;
   let appReady = false;
+  let previewBusy = false;
+  let previewReady = false;
+  let previewError = '';
+  let previewPageNumber = 1;
+  let sourcePreviewCanvas: HTMLCanvasElement | undefined;
+  let outputPreviewCanvas: HTMLCanvasElement | undefined;
 
   onMount(() => {
     try {
@@ -72,6 +79,59 @@
   onDestroy(() => {
     for (const result of results) URL.revokeObjectURL(result.url);
   });
+
+  function clearPreview() {
+    previewReady = false;
+    previewError = '';
+    sourcePreviewCanvas = undefined;
+    outputPreviewCanvas = undefined;
+  }
+
+  async function renderPreview(canvas: HTMLCanvasElement, bytes: Uint8Array, pageNumber: number) {
+    const task = await createPdfDocumentTask(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+    try {
+      const document = await task.promise;
+      try {
+        const page = await document.getPage(pageNumber);
+        const baseViewport = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: Math.min(1, 560 / baseViewport.width) });
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('A 2D canvas is unavailable for the PDF preview.');
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        await page.render({ canvas, canvasContext: context, viewport }).promise;
+        page.cleanup();
+      } finally {
+        await document.destroy();
+      }
+    } finally {
+      await task.destroy();
+    }
+  }
+
+  async function previewChanges() {
+    if (!file || previewBusy || (mode !== 'crop' && mode !== 'resize')) return;
+    previewBusy = true;
+    previewError = '';
+    try {
+      const source = new Uint8Array(await file.arrayBuffer());
+      const selectedPages = pageNumbersFromInput(pageSelection);
+      previewPageNumber = selectedPages[0] ?? 1;
+      const output = mode === 'crop'
+        ? await cropPdfPages(source, cropMargins, selectedPages)
+        : await resizePdfPages(source, pageSize, orientation, fit, selectedPages);
+      previewReady = true;
+      await tick();
+      if (!sourcePreviewCanvas || !outputPreviewCanvas) throw new Error('The preview surfaces could not be created.');
+      await renderPreview(sourcePreviewCanvas, source, previewPageNumber);
+      await renderPreview(outputPreviewCanvas, output, previewPageNumber);
+    } catch (cause) {
+      previewReady = false;
+      previewError = cause instanceof Error ? cause.message : 'The PDF preview could not be rendered.';
+    } finally {
+      previewBusy = false;
+    }
+  }
 
   function clearResults() {
     for (const result of results) URL.revokeObjectURL(result.url);
@@ -103,6 +163,7 @@
     error = '';
     status = '';
     clearResults();
+    clearPreview();
     file = nextFile;
     try {
       if (nextFile.size > ADVANCED_PDF_LIMITS.maxInputBytes) {
@@ -281,6 +342,7 @@
   }
 
   function changeMode() {
+    clearPreview();
     error = '';
     status = '';
     clearResults();
@@ -631,6 +693,16 @@
             />
           </label>
         </div>
+        <div class="mt-5">
+          <button
+            class="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+            type="button"
+            disabled={!file || previewBusy}
+            onclick={previewChanges}
+          >
+            {previewBusy ? 'Preparing preview…' : 'Preview changes'}
+          </button>
+        </div>
       {:else if mode === 'resize'}
         <h2 class="mb-2 text-lg font-semibold text-ink">Resize pages</h2>
         <p class="mb-4 text-sm leading-6 text-muted">
@@ -677,6 +749,16 @@
               </option>
             </select>
           </label>
+        </div>
+        <div class="mt-5">
+          <button
+            class="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+            type="button"
+            disabled={!file || previewBusy}
+            onclick={previewChanges}
+          >
+            {previewBusy ? 'Preparing preview…' : 'Preview changes'}
+          </button>
         </div>
       {:else if mode === 'forms'}
         <h2 class="mb-2 text-lg font-semibold text-ink">Fill supported form fields</h2>
@@ -850,6 +932,29 @@
       {/if}
     {/if}
 
+    {#if previewError}<p class="mt-4 rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700" role="alert">{previewError}</p>{/if}
+    {#if previewReady}
+      <section class="mt-6 rounded-xl border border-line bg-surface-muted p-4" aria-label="Before and after preview">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="m-0 text-sm font-semibold text-ink">Before and after · page {previewPageNumber}</h2>
+          <span class="text-xs text-muted">Preview only — original file remains unchanged</span>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <figure class="m-0 min-w-0">
+            <figcaption class="mb-2 text-xs font-semibold text-muted">Original</figcaption>
+            <div class="flex min-h-40 items-center justify-center overflow-auto rounded-lg border border-line bg-surface p-2">
+              <canvas id="preview-before" bind:this={sourcePreviewCanvas} class="h-auto max-w-full" aria-label="Original PDF page preview"></canvas>
+            </div>
+          </figure>
+          <figure class="m-0 min-w-0">
+            <figcaption class="mb-2 text-xs font-semibold text-muted">After {mode === 'crop' ? 'cropping' : 'resizing'}</figcaption>
+            <div class="flex min-h-40 items-center justify-center overflow-auto rounded-lg border border-line bg-surface p-2">
+              <canvas id="preview-after" bind:this={outputPreviewCanvas} class="h-auto max-w-full" aria-label="Processed PDF page preview"></canvas>
+            </div>
+          </figure>
+        </div>
+      </section>
+    {/if}
     {#if error}<pre
         class="mt-5 whitespace-pre-wrap rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700"
         role="alert">{error}</pre>{/if}
