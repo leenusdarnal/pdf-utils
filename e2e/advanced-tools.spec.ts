@@ -20,7 +20,6 @@ async function makePdf(): Promise<Uint8Array> {
   return document.save();
 }
 
-
 async function makePdfWithBookmarks(): Promise<Uint8Array> {
   const document = await PDFDocument.create();
   const firstPage = document.addPage([612, 792]);
