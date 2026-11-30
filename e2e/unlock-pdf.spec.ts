@@ -149,11 +149,8 @@ test('rejects a wrong password without an output file', async ({ page }) => {
   await page.getByLabel('PDF password').fill('incorrect-secret');
   await page.getByRole('button', { name: 'Unlock PDF' }).click();
 
-  await expect(page.getByRole('alert')).toContainText(
-    'Wrong password or insufficient permission',
-    {
-      timeout: 30_000
-    }
-  );
+  await expect(page.getByRole('alert')).toContainText('Wrong password or insufficient permission', {
+    timeout: 30_000
+  });
   await expect(page.getByRole('button', { name: 'Download unlocked PDF' })).toHaveCount(0);
 });
