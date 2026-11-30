@@ -1,4 +1,12 @@
-import { degrees, PDFDict, PDFDocument, PDFName, PDFNumber, StandardFonts } from 'pdf-lib';
+import {
+  degrees,
+  PDFDict,
+  PDFDocument,
+  PDFHexString,
+  PDFName,
+  PDFNumber,
+  StandardFonts
+} from 'pdf-lib';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   cropPdfPages,
@@ -163,7 +171,7 @@ describe('metadata and bookmarks', () => {
 
   it('writes page destinations for ordered top-level bookmarks', async () => {
     const output = await replacePdfBookmarks(await createPdf(), [
-      { title: 'Introduction', pageNumber: 1 }
+      { id: 'introduction', parentId: null, title: 'Introduction', pageNumber: 1 }
     ]);
     const document = await PDFDocument.load(output);
     const root = document.catalog.lookup(PDFName.of('Outlines'), PDFDict);
@@ -171,9 +179,38 @@ describe('metadata and bookmarks', () => {
     expect(root.lookup(PDFName.of('First'))).toBeTruthy();
   });
 
+  it('writes nested bookmark parent and child links with descendant counts', async () => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    source.addPage([612, 792]);
+    const output = await replacePdfBookmarks(await source.save(), [
+      { id: 'chapter', parentId: null, title: 'Chapter', pageNumber: 1 },
+      { id: 'section', parentId: 'chapter', title: 'Section', pageNumber: 2 }
+    ]);
+    const document = await PDFDocument.load(output);
+    const root = document.catalog.lookup(PDFName.of('Outlines'), PDFDict);
+    const chapter = root.lookup(PDFName.of('First'), PDFDict);
+    expect(chapter.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Chapter');
+    expect(chapter.lookup(PDFName.of('Count'), PDFNumber).asNumber()).toBe(1);
+    const section = chapter.lookup(PDFName.of('First'), PDFDict);
+    expect(section.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Section');
+    expect(section.get(PDFName.of('Parent'))?.toString()).toBe(
+      root.get(PDFName.of('First'))?.toString()
+    );
+  });
+
+  it('rejects cyclic bookmark hierarchies', async () => {
+    await expect(
+      replacePdfBookmarks(await createPdf(), [
+        { id: 'first', parentId: 'second', title: 'First', pageNumber: 1 },
+        { id: 'second', parentId: 'first', title: 'Second', pageNumber: 1 }
+      ])
+    ).rejects.toThrow('Bookmark hierarchy cannot contain a cycle.');
+  });
+
   it('removes the outline tree when given an empty list', async () => {
     const withBookmark = await replacePdfBookmarks(await createPdf(), [
-      { title: 'Start', pageNumber: 1 }
+      { id: 'start', parentId: null, title: 'Start', pageNumber: 1 }
     ]);
     const output = await replacePdfBookmarks(withBookmark, []);
     const document = await PDFDocument.load(output);
