@@ -186,7 +186,9 @@ describe('metadata and bookmarks', () => {
     expect(chapter.lookup(PDFName.of('Count'), PDFNumber).asNumber()).toBe(1);
     const section = chapter.lookup(PDFName.of('First'), PDFDict);
     expect(section.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Section');
-    expect(section.get(PDFName.of('Parent'))?.toString()).toBe(root.get(PDFName.of('First'))?.toString());
+    expect(section.get(PDFName.of('Parent'))?.toString()).toBe(
+      root.get(PDFName.of('First'))?.toString()
+    );
   });
 
   it('rejects cyclic bookmark hierarchies', async () => {
