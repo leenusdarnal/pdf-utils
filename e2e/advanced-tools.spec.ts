@@ -25,6 +25,7 @@ test('crop exports a separate PDF copy and reports its non-redaction boundary', 
     mimeType: 'application/pdf',
     buffer: Buffer.from(await makePdf())
   });
+  await expect(page.getByRole('status').last()).toContainText('fixture.pdf · 2 pages loaded');
   await expect(page.getByRole('button', { name: 'Process PDF' })).toBeEnabled();
   await expect(page.getByText(/does not erase hidden content/)).toBeVisible();
 
@@ -42,11 +43,15 @@ test('crop exports a separate PDF copy and reports its non-redaction boundary', 
 test('batch workflow isolates a bad PDF from other selected files', async ({ page }) => {
   const bytes = Buffer.from(await makePdf());
   await page.goto('/advanced');
-  await page.getByLabel('Choose a tool').selectOption('batch');
+  const modeSelect = page.getByLabel('Choose a tool');
+  await modeSelect.selectOption('batch');
+  await expect(modeSelect).toHaveValue('batch');
+  await expect(page.locator('#batch-files')).toBeVisible();
   await page.locator('#batch-files').setInputFiles([
     { name: 'good.pdf', mimeType: 'application/pdf', buffer: bytes },
     { name: 'bad.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf') }
   ]);
+  await expect(page.getByText(/2 file\(s\) selected/)).toBeVisible();
   await page.getByLabel('Update metadata').check();
   await page.getByRole('button', { name: 'Run batch workflow' }).click();
 

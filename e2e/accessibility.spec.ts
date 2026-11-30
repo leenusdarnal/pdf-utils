@@ -61,11 +61,15 @@ async function auditCurrentScreen(page: Page, screen: string) {
 async function setTheme(page: Page, theme: 'light' | 'dark') {
   const button = page.locator('header button[aria-label^="Switch to"][aria-pressed]');
   const expected = theme === 'dark' ? 'true' : 'false';
+  await expect(button).toBeVisible();
   if ((await button.getAttribute('aria-pressed')) !== expected) {
     await button.click();
   }
+  await expect(button).toHaveAttribute('aria-pressed', expected);
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  await page.waitForTimeout(250);
+  await page.evaluate(
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  );
 }
 
 async function openToolWorkspace(page: Page, buttonName: string) {
@@ -147,7 +151,7 @@ test('axe scans the advanced PDF workspace in light and dark themes', async ({ p
   await page.evaluate(() => {
     document.documentElement.dataset.theme = 'dark';
   });
-  await page.waitForTimeout(250);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await auditCurrentScreen(page, 'advanced-workspace-dark');
 });
 
@@ -172,6 +176,6 @@ test('axe scans the unlock PDF page in light and dark themes', async ({ page }) 
   await page.evaluate(() => {
     document.documentElement.dataset.theme = 'dark';
   });
-  await page.waitForTimeout(250);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await auditCurrentScreen(page, 'unlock-pdf-dark');
 });

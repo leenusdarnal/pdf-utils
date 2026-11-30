@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -21,23 +25,33 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Dependency audit
-        run: npm audit --audit-level=low
-      - name: Production dependency audit
-        run: npm audit --omit=dev --audit-level=low
-      - name: Formatting
-        run: npm run lint
-      - name: Type and Svelte checks
-        run: npm run check
-      - name: Unit tests
-        run: npm test
+      - name: Dependency audits
+        run: npm run audit
+      - name: Static checks, unit tests, and production builds
+        run: npm run verify:static
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Browser regression tests
         run: npm run test:e2e
-      - name: Production build
-        run: npm run build
-      - name: GitHub Pages base-path build
-        env:
-          BASE_PATH: /pdf-utils
-        run: npm run build
+      - name: Upload Playwright failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-diagnostics
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

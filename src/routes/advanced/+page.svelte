@@ -112,6 +112,7 @@
       formFields = mode === 'forms' ? await inspectPdfFormFields(bytes) : [];
       formValues = Object.fromEntries(formFields.map((field) => [field.name, field.value]));
       bookmarks = [{ title: 'Introduction', pageNumber: 1 }];
+      status = `${nextFile.name} · ${pageCount} pages loaded.`;
     } catch (cause) {
       file = null;
       pageCount = 0;
@@ -122,8 +123,8 @@
   async function chooseSingle(event: Event) {
     const target = event.currentTarget as HTMLInputElement;
     const nextFile = target.files?.[0];
-    target.value = '';
     if (nextFile) await inspectFile(nextFile);
+    target.value = '';
   }
 
   function chooseBatch(event: Event) {
@@ -277,12 +278,11 @@
     }
   }
 
-  async function changeMode(event: Event) {
-    mode = (event.currentTarget as HTMLSelectElement).value as Mode;
+  function changeMode() {
     error = '';
     status = '';
     clearResults();
-    if (mode === 'forms' && file) await inspectFile(file);
+    if (mode === 'forms' && file) void inspectFile(file);
   }
 
   function addBookmark() {
@@ -331,7 +331,7 @@
     <select
       id="advanced-mode"
       class="mb-6 w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink"
-      value={mode}
+      bind:value={mode}
       onchange={changeMode}
     >
       <option value="crop">Crop pages</option>
