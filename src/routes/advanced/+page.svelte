@@ -248,7 +248,8 @@
 
       const notices = [];
       if (nested) notices.push('Nested bookmarks are not imported.');
-      if (skipped) notices.push(`${skipped} unsupported or excess top-level bookmark(s) were skipped.`);
+      if (skipped)
+        notices.push(`${skipped} unsupported or excess top-level bookmark(s) were skipped.`);
       return { bookmarks: imported, notice: notices.join(' ') };
     } finally {
       await loadingTask.destroy().catch(() => undefined);
@@ -969,15 +970,20 @@
         <h2 class="mb-2 text-lg font-semibold text-ink">Edit top-level page bookmarks</h2>
         <p class="mb-4 text-sm leading-6 text-muted">
           Existing top-level page bookmarks are imported. Edit, reorder, add, or remove entries;
-          exporting replaces the outline with this list. Nested bookmarks and external web links
-          are not imported.
+          exporting replaces the outline with this list. Nested bookmarks and external web links are
+          not imported.
         </p>
         {#if bookmarkImportNotice}
-          <p class="mb-3 rounded-lg border border-line bg-surface-muted p-3 text-xs text-muted" role="status">
+          <p
+            class="mb-3 rounded-lg border border-line bg-surface-muted p-3 text-xs text-muted"
+            role="status"
+          >
             {bookmarkImportNotice}
           </p>
         {:else if bookmarks.length === 0}
-          <p class="mb-3 text-sm text-muted">No existing page bookmarks were found. Add one below.</p>
+          <p class="mb-3 text-sm text-muted">
+            No existing page bookmarks were found. Add one below.
+          </p>
         {/if}
         <div class="space-y-3">
           {#each bookmarks as bookmark, index}
