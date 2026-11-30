@@ -987,8 +987,8 @@
       {:else if mode === 'metadata'}
         <h2 class="mb-2 text-lg font-semibold text-ink">Document metadata</h2>
         <p class="mb-4 text-sm text-muted">
-          Updates common PDF Info fields and matching XMP properties while preserving unrelated XMP entries. Malformed or ambiguous XMP packets are rejected rather than overwritten.
-          by this version.
+          Updates common PDF Info fields and matching XMP properties while preserving unrelated XMP
+          entries. Malformed or ambiguous XMP packets are rejected rather than overwritten.
         </p>
         <div class="grid gap-4 sm:grid-cols-2">
           <label class="text-sm font-medium text-ink" for="meta-title">
