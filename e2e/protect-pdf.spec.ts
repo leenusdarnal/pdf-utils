@@ -60,9 +60,9 @@ test('creates and verifies AES-256 output while preserving selectable text', asy
   const originalSnapshot = original.slice();
 
   await selectFile(page, original);
-  await page.getByLabel('Open password').fill('reader-secret-2026');
+  await page.getByLabel('Open password', { exact: true }).fill('reader-secret-2026');
   await page.getByLabel('Confirm open password').fill('reader-secret-2026');
-  await page.getByLabel('Owner password').fill('owner-secret-2026');
+  await page.getByLabel('Owner password', { exact: true }).fill('owner-secret-2026');
   await page.getByLabel('Confirm owner password').fill('owner-secret-2026');
   await page.getByLabel('Printing').selectOption('none');
   await page.getByLabel('Document changes').selectOption('none');
@@ -116,7 +116,7 @@ test('uses the open password as the owner password when no separate owner passwo
 }) => {
   const original = await createSourcePdf();
   await selectFile(page, original);
-  await page.getByLabel('Open password').fill('single-password-2026');
+  await page.getByLabel('Open password', { exact: true }).fill('single-password-2026');
   await page.getByLabel('Confirm open password').fill('single-password-2026');
   await page.getByRole('button', { name: 'Protect PDF' }).click();
   await expect(page.getByRole('status')).toContainText('AES-256', { timeout: 30_000 });
@@ -135,9 +135,9 @@ test('uses the open password as the owner password when no separate owner passwo
 test('supports low-resolution printing with a distinct owner password', async ({ page }) => {
   const source = await createSourcePdf();
   await selectFile(page, source);
-  await page.getByLabel('Open password').fill('reader-secret-2026');
+  await page.getByLabel('Open password', { exact: true }).fill('reader-secret-2026');
   await page.getByLabel('Confirm open password').fill('reader-secret-2026');
-  await page.getByLabel('Owner password').fill('owner-secret-2026');
+  await page.getByLabel('Owner password', { exact: true }).fill('owner-secret-2026');
   await page.getByLabel('Confirm owner password').fill('owner-secret-2026');
   await page.getByLabel('Printing').selectOption('low');
   await page.getByRole('button', { name: 'Protect PDF' }).click();
@@ -148,7 +148,7 @@ test('requires a distinct owner password when usage restrictions are selected', 
   page
 }) => {
   await selectFile(page, await createSourcePdf());
-  await page.getByLabel('Open password').fill('reader-secret-2026');
+  await page.getByLabel('Open password', { exact: true }).fill('reader-secret-2026');
   await page.getByLabel('Confirm open password').fill('reader-secret-2026');
   await page.getByLabel('Printing').selectOption('none');
   await page.getByRole('button', { name: 'Protect PDF' }).click();
@@ -161,9 +161,9 @@ test('rejects an owner password that matches the open password when restrictions
   page
 }) => {
   await selectFile(page, await createSourcePdf());
-  await page.getByLabel('Open password').fill('reader-secret-2026');
+  await page.getByLabel('Open password', { exact: true }).fill('reader-secret-2026');
   await page.getByLabel('Confirm open password').fill('reader-secret-2026');
-  await page.getByLabel('Owner password').fill('reader-secret-2026');
+  await page.getByLabel('Owner password', { exact: true }).fill('reader-secret-2026');
   await page.getByLabel('Confirm owner password').fill('reader-secret-2026');
   await page.getByLabel('Printing').selectOption('none');
   await page.getByRole('button', { name: 'Protect PDF' }).click();
@@ -174,7 +174,7 @@ test('rejects an owner password that matches the open password when restrictions
 
 test('rejects mismatched passwords and never exposes a download', async ({ page }) => {
   await selectFile(page, await createSourcePdf());
-  await page.getByLabel('Open password').fill('reader-secret-2026');
+  await page.getByLabel('Open password', { exact: true }).fill('reader-secret-2026');
   await page.getByLabel('Confirm open password').fill('different-secret-2026');
   await page.getByRole('button', { name: 'Protect PDF' }).click();
 
