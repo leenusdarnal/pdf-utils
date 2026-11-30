@@ -67,12 +67,11 @@ async function setTheme(page: Page, theme: 'light' | 'dark') {
   }
   await expect(button).toHaveAttribute('aria-pressed', expected);
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve))
-      )
-  );
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+  });
 }
 
 async function openToolWorkspace(page: Page, buttonName: string) {
