@@ -60,7 +60,7 @@
   };
   let batchProgress = { completed: 0, total: 0, current: '' };
   let batchAbortController: AbortController | null = null;
-  const MAX_BATCH_OUTPUT_BYTES = 400 * 1024 * 1024;
+  const MAX_BATCH_OUTPUT_BYTES = ADVANCED_PDF_LIMITS.maxBatchOutputBytes;
   let hasSavedWorkflow = false;
   let appReady = false;
   let previewBusy = false;
@@ -288,7 +288,7 @@
     if (batchFiles.length > 100) {
       error = 'A batch can contain up to 100 PDFs.';
       batchFiles = [];
-    } else if (totalBytes > 500 * 1024 * 1024) {
+    } else if (totalBytes > ADVANCED_PDF_LIMITS.maxBatchInputBytes) {
       error = 'The combined batch selection must be 500 MB or smaller.';
       batchFiles = [];
     } else if (batchFiles.some((item) => item.size > ADVANCED_PDF_LIMITS.maxInputBytes)) {
