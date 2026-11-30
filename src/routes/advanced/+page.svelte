@@ -232,9 +232,7 @@
 
           try {
             const destination =
-              typeof item.dest === 'string'
-                ? await document.getDestination(item.dest)
-                : item.dest;
+              typeof item.dest === 'string' ? await document.getDestination(item.dest) : item.dest;
             if (!Array.isArray(destination) || !destination[0] || !item.title.trim()) {
               skipped += 1;
               continue;
@@ -262,8 +260,7 @@
 
       await visit(outline ?? [], null, 1);
       const notices = [];
-      if (skipped)
-        notices.push(`${skipped} unsupported or excess bookmark(s) were skipped.`);
+      if (skipped) notices.push(`${skipped} unsupported or excess bookmark(s) were skipped.`);
       return { bookmarks: imported, notice: notices.join(' ') };
     } finally {
       await loadingTask.destroy().catch(() => undefined);
@@ -501,7 +498,10 @@
     const target = siblings[siblingIndex + offset];
     if (!target) return;
     const reordered = [...bookmarks];
-    [reordered[index], reordered[target.itemIndex]] = [reordered[target.itemIndex], reordered[index]];
+    [reordered[index], reordered[target.itemIndex]] = [
+      reordered[target.itemIndex],
+      reordered[index]
+    ];
     bookmarks = reordered;
   }
 
@@ -1066,7 +1066,9 @@
               class="rounded-lg border border-line bg-surface p-3"
               style={'margin-left: ' + getBookmarkDepth(bookmark.id) * 1.25 + 'rem'}
             >
-              <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_110px_minmax(140px,0.7fr)_auto_auto_auto]">
+              <div
+                class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_110px_minmax(140px,0.7fr)_auto_auto_auto]"
+              >
                 <label class="text-xs font-medium text-muted" for={'bookmark-title-' + index}>
                   Bookmark title<input
                     id={'bookmark-title-' + index}
@@ -1094,7 +1096,9 @@
                     <option value={null}>Top level</option>
                     {#each bookmarks as candidate}
                       {#if candidate.id !== bookmark.id && !isBookmarkDescendant(candidate.id, bookmark.id)}
-                        <option value={candidate.id}>{candidate.title || 'Untitled bookmark'}</option>
+                        <option value={candidate.id}>
+                          {candidate.title || 'Untitled bookmark'}
+                        </option>
                       {/if}
                     {/each}
                   </select>
@@ -1122,7 +1126,8 @@
                     class="rounded-lg border border-line px-3 py-2 text-xs text-ink hover:bg-surface-muted"
                     type="button"
                     aria-label={'Add child bookmark under ' + (bookmark.title || index + 1)}
-                    disabled={bookmarks.length >= ADVANCED_PDF_LIMITS.maxBookmarks || getBookmarkDepth(bookmark.id) + 1 >= ADVANCED_PDF_LIMITS.maxBookmarkDepth}
+                    disabled={bookmarks.length >= ADVANCED_PDF_LIMITS.maxBookmarks ||
+                      getBookmarkDepth(bookmark.id) + 1 >= ADVANCED_PDF_LIMITS.maxBookmarkDepth}
                     onclick={() => addBookmark(bookmark.id)}
                   >
                     + Child
