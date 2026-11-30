@@ -364,11 +364,23 @@ export async function fillPdfForm(
         if (value === true || value === 'true' || value === 'on') field.check();
         else field.uncheck();
       } else if (field instanceof PDFDropdown) {
-        field.select(String(value));
+        const selected = String(value);
+        if (!field.getOptions().includes(selected)) {
+          throw new Error(`"${selected}" is not an available option.`);
+        }
+        field.select(selected);
       } else if (field instanceof PDFRadioGroup) {
-        field.select(String(value));
+        const selected = String(value);
+        if (!field.getOptions().includes(selected)) {
+          throw new Error(`"${selected}" is not an available option.`);
+        }
+        field.select(selected);
       } else if (field instanceof PDFOptionList) {
-        field.select(String(value));
+        const selected = String(value);
+        if (!field.getOptions().includes(selected)) {
+          throw new Error(`"${selected}" is not an available option.`);
+        }
+        field.select(selected);
       }
     } catch (cause) {
       const reason = cause instanceof Error ? cause.message : 'Invalid field value.';
