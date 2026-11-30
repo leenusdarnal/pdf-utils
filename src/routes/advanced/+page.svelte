@@ -87,23 +87,29 @@
     outputPreviewCanvas = undefined;
   }
 
-  async function renderPreview(canvas: HTMLCanvasElement, bytes: Uint8Array, pageNumber: number) {
-    const task = await createPdfDocumentTask(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+  async function renderPreview(
+    canvas: HTMLCanvasElement,
+    bytes: Uint8Array,
+    pageNumber: number
+  ) {
+    const task = await createPdfDocumentTask(
+      new Blob([bytes as BlobPart], { type: 'application/pdf' })
+    );
     try {
       const document = await task.promise;
-      try {
-        const page = await document.getPage(pageNumber);
-        const baseViewport = page.getViewport({ scale: 1 });
-        const viewport = page.getViewport({ scale: Math.min(1, 560 / baseViewport.width) });
-        const context = canvas.getContext('2d');
-        if (!context) throw new Error('A 2D canvas is unavailable for the PDF preview.');
-        canvas.width = Math.ceil(viewport.width);
-        canvas.height = Math.ceil(viewport.height);
-        await page.render({ canvas, canvasContext: context, viewport }).promise;
-        page.cleanup();
-      } finally {
-        await document.destroy();
+      const page = await document.getPage(pageNumber);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({
+        scale: Math.min(1, 560 / baseViewport.width)
+      });
+      const context = canvas.getContext('2d');
+      if (!context) {
+        throw new Error('A 2D canvas is unavailable for the PDF preview.');
       }
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      await page.render({ canvas, canvasContext: context, viewport }).promise;
+      page.cleanup();
     } finally {
       await task.destroy();
     }
@@ -117,17 +123,21 @@
       const source = new Uint8Array(await file.arrayBuffer());
       const selectedPages = pageNumbersFromInput(pageSelection);
       previewPageNumber = selectedPages[0] ?? 1;
-      const output = mode === 'crop'
-        ? await cropPdfPages(source, cropMargins, selectedPages)
-        : await resizePdfPages(source, pageSize, orientation, fit, selectedPages);
+      const output =
+        mode === 'crop'
+          ? await cropPdfPages(source, cropMargins, selectedPages)
+          : await resizePdfPages(source, pageSize, orientation, fit, selectedPages);
       previewReady = true;
       await tick();
-      if (!sourcePreviewCanvas || !outputPreviewCanvas) throw new Error('The preview surfaces could not be created.');
+      if (!sourcePreviewCanvas || !outputPreviewCanvas) {
+        throw new Error('The preview surfaces could not be created.');
+      }
       await renderPreview(sourcePreviewCanvas, source, previewPageNumber);
       await renderPreview(outputPreviewCanvas, output, previewPageNumber);
     } catch (cause) {
       previewReady = false;
-      previewError = cause instanceof Error ? cause.message : 'The PDF preview could not be rendered.';
+      previewError =
+        cause instanceof Error ? cause.message : 'The PDF preview could not be rendered.';
     } finally {
       previewBusy = false;
     }
@@ -932,24 +942,52 @@
       {/if}
     {/if}
 
-    {#if previewError}<p class="mt-4 rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700" role="alert">{previewError}</p>{/if}
+    {#if previewError}
+      <p
+        class="mt-4 rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700"
+        role="alert"
+      >
+        {previewError}
+      </p>
+    {/if}
     {#if previewReady}
-      <section class="mt-6 rounded-xl border border-line bg-surface-muted p-4" aria-label="Before and after preview">
+      <section
+        class="mt-6 rounded-xl border border-line bg-surface-muted p-4"
+        aria-label="Before and after preview"
+      >
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 class="m-0 text-sm font-semibold text-ink">Before and after · page {previewPageNumber}</h2>
+          <h2 class="m-0 text-sm font-semibold text-ink">
+            Before and after · page {previewPageNumber}
+          </h2>
           <span class="text-xs text-muted">Preview only — original file remains unchanged</span>
         </div>
         <div class="grid gap-4 sm:grid-cols-2">
           <figure class="m-0 min-w-0">
             <figcaption class="mb-2 text-xs font-semibold text-muted">Original</figcaption>
-            <div class="flex min-h-40 items-center justify-center overflow-auto rounded-lg border border-line bg-surface p-2">
-              <canvas id="preview-before" bind:this={sourcePreviewCanvas} class="h-auto max-w-full" aria-label="Original PDF page preview"></canvas>
+            <div
+              class="flex min-h-40 items-center justify-center overflow-auto rounded-lg border border-line bg-surface p-2"
+            >
+              <canvas
+                id="preview-before"
+                bind:this={sourcePreviewCanvas}
+                class="h-auto max-w-full"
+                aria-label="Original PDF page preview"
+              ></canvas>
             </div>
           </figure>
           <figure class="m-0 min-w-0">
-            <figcaption class="mb-2 text-xs font-semibold text-muted">After {mode === 'crop' ? 'cropping' : 'resizing'}</figcaption>
-            <div class="flex min-h-40 items-center justify-center overflow-auto rounded-lg border border-line bg-surface p-2">
-              <canvas id="preview-after" bind:this={outputPreviewCanvas} class="h-auto max-w-full" aria-label="Processed PDF page preview"></canvas>
+            <figcaption class="mb-2 text-xs font-semibold text-muted">
+              After {mode === 'crop' ? 'cropping' : 'resizing'}
+            </figcaption>
+            <div
+              class="flex min-h-40 items-center justify-center overflow-auto rounded-lg border border-line bg-surface p-2"
+            >
+              <canvas
+                id="preview-after"
+                bind:this={outputPreviewCanvas}
+                class="h-auto max-w-full"
+                aria-label="Processed PDF page preview"
+              ></canvas>
             </div>
           </figure>
         </div>
