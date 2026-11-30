@@ -62,6 +62,7 @@
   let appReady = false;
   let previewBusy = false;
   let previewReady = false;
+  let previewRendered = false;
   let previewError = '';
   let previewPageNumber = 1;
   let sourcePreviewCanvas: HTMLCanvasElement | undefined;
@@ -82,16 +83,13 @@
 
   function clearPreview() {
     previewReady = false;
+    previewRendered = false;
     previewError = '';
     sourcePreviewCanvas = undefined;
     outputPreviewCanvas = undefined;
   }
 
-  async function renderPreview(
-    canvas: HTMLCanvasElement,
-    bytes: Uint8Array,
-    pageNumber: number
-  ) {
+  async function renderPreview(canvas: HTMLCanvasElement, bytes: Uint8Array, pageNumber: number) {
     const task = await createPdfDocumentTask(
       new Blob([bytes as BlobPart], { type: 'application/pdf' })
     );
@@ -116,6 +114,7 @@
   async function previewChanges() {
     if (!file || previewBusy || (mode !== 'crop' && mode !== 'resize')) return;
     previewBusy = true;
+    previewRendered = false;
     previewError = '';
     try {
       const source = new Uint8Array(await file.arrayBuffer());
@@ -132,9 +131,12 @@
       }
       await renderPreview(sourcePreviewCanvas, source, previewPageNumber);
       await renderPreview(outputPreviewCanvas, output, previewPageNumber);
+      previewRendered = true;
     } catch (cause) {
       previewReady = false;
-      previewError = cause instanceof Error ? cause.message : 'The PDF preview could not be rendered.';
+      previewRendered = false;
+      previewError =
+        cause instanceof Error ? cause.message : 'The PDF preview could not be rendered.';
     } finally {
       previewBusy = false;
     }
@@ -951,6 +953,7 @@
       <section
         class="mt-6 rounded-xl border border-line bg-surface-muted p-4"
         aria-label="Before and after preview"
+        data-preview-rendered={previewRendered}
       >
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 class="m-0 text-sm font-semibold text-ink">
