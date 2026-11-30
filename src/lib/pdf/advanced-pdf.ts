@@ -326,7 +326,7 @@ export async function inspectPdfFormFields(bytes: Uint8Array): Promise<PdfFormFi
       options = field.getOptions();
     } else if (field instanceof PDFRadioGroup) {
       type = 'PDFRadioGroup';
-      value = field.getSelected();
+      value = field.getSelected() ?? '';
       options = field.getOptions();
     } else if (field instanceof PDFOptionList) {
       type = 'PDFOptionList';
