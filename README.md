@@ -51,7 +51,7 @@ The PDF workspace is browser-first and runs its document operations locally. CI 
 | Edit      | Highlights, notes, freehand/shape drawing, and vector/text export to a new PDF copy are implemented; local draft recovery and editing existing PDF text/images remain planned |
 | Transform | Lossy raster-based compression and visible watermark/page-number overlays and vector-based N-up sheet layouts are implemented locally                                         |
 | Convert   | Images to PDF, PDF pages to PNG/JPEG, and supported embedded-image object extraction are implemented locally; assess office-document conversion later                         |
-| Secure    | Password handling where browser libraries support it; redaction only with true content removal and verification                                                               |
+| Secure    | Authorized local PDF unlocking with qpdf WebAssembly; encrypted-PDF creation remains gated; redaction requires true content removal and verification                          |
 | Quality   | Validate PDFs, inspect metadata, compare file size, optimize output                                                                                                           |
 
 Redaction must never be implemented as a visual overlay. Features will be gated by browser support, document fidelity, and security testing.
@@ -60,7 +60,7 @@ Redaction must never be implemented as a visual overlay. Features will be gated 
 
 The `/advanced` workspace adds local CropBox cropping with displayed-edge margin mapping for rotated pages, page resizing that scales page content and annotations, supported AcroForm filling, explicit form flattening, standard PDF Info metadata editing, top-level page bookmarks, and repeatable batch workflows. Batch presets store settings only in local storage; document bytes are not persisted. Cropping changes the visible CropBox only and does not erase hidden content. Form flattening removes field interactivity in the exported copy. Bookmark editing replaces the top-level outline and does not preserve nested outlines or named destinations. Metadata editing updates the standard Info dictionary, not separate XMP streams.
 
-Office conversion, true redaction, PDF encryption/password protection, and AI document features remain gated. See [IMPLEMENTATION_GATES.md](IMPLEMENTATION_GATES.md) for the reasons and exit criteria. Redaction is not available through a visual overlay or crop operation.
+Office conversion, true redaction, PDF encryption creation, and AI document features remain gated. Authorized PDF unlocking is implemented locally through a lazily loaded qpdf WebAssembly engine. It requires the PDF user or owner password, preserves the PDF's document structure instead of rasterizing pages, and leaves the source file unchanged. The unlocked copy cannot retain valid digital signatures from the encrypted source. See [IMPLEMENTATION_GATES.md](IMPLEMENTATION_GATES.md) for the remaining gates. Redaction is not available through a visual overlay or crop operation.
 
 ## Architecture
 

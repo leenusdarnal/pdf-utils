@@ -16,7 +16,7 @@ MuPDF.js exposes a real redaction-annotation and apply workflow, but its distrib
 
 ## Password protection and authorized unlocking
 
-Do not emulate PDF encryption with Web Crypto or bypass unknown credentials. The current PDF.js/pdf-lib stack does not supply a complete PDF encryption workflow. A qpdf WebAssembly wrapper is a candidate, but it must pass pinned-version, license and dependency review, bundle-size measurement, standard-handler encryption tests, wrong-password tests, metadata/permission behavior tests and independent-reader interoperability tests. Unlocking must require a password the user knows or is otherwise authorized to use.
+Do not emulate PDF encryption with Web Crypto or bypass unknown credentials. Authorized local unlocking now uses the pinned `pdfstudio` 0.4.0 wrapper around qpdf 12.3.2 compiled to WebAssembly (Apache-2.0; approximately 2.1 MB WASM). The module is dynamically loaded only when the unlock operation runs; PDFs remain in the browser, and the qpdf rewrite removes encryption without rasterizing page content. Automated coverage exercises AES-256 and legacy 40-bit files, user and owner passwords, selectable text, AcroForms, and wrong-password failures. Password-protected PDF creation, broader real-world samples, output checks in independent PDF readers, and digital-signature behavior remain review items. Unlocking requires a password the user knows or is otherwise authorized to use.
 
 ## AI document features
 
