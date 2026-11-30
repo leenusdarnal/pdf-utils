@@ -54,11 +54,13 @@ async function extractFirstPageText(bytes: Uint8Array): Promise<string> {
 async function selectFile(page: import('@playwright/test').Page, bytes: Uint8Array, name: string) {
   await page.goto('/unlock-pdf');
   await expect(page.getByRole('heading', { name: 'Unlock PDF' })).toBeVisible();
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.locator('#unlock-file').setInputFiles({
     name,
     mimeType: 'application/pdf',
     buffer: Buffer.from(bytes)
   });
+  await expect(page.getByRole('button', { name: 'Unlock PDF' })).toBeEnabled();
 }
 
 test('removes AES-256 without flattening text or forms', async ({ page }) => {
