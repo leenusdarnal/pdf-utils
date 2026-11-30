@@ -1,10 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import {
-    isPdfPasswordError,
-    removePdfPassword,
-    UNLOCK_PDF_MAX_BYTES
-  } from '$lib/pdf/unlock-pdf';
+  import { isPdfPasswordError, removePdfPassword, UNLOCK_PDF_MAX_BYTES } from '../../lib/pdf/unlock-pdf';
 
   let sourceFile: File | null = null;
   let password = '';
@@ -149,10 +145,10 @@
     <aside
       class="mt-7 rounded-lg border border-line bg-surface-muted p-4 text-xs leading-5 text-muted"
     >
-      <strong class="text-ink">Please note:</strong> This creates a decrypted copy and leaves the
-      original file unchanged. Page content, selectable text, forms, links, bookmarks, and vector
-      graphics are not intentionally flattened into images. Any digital signatures on the source
-      file will no longer validate on the unlocked copy.
+      <strong class="text-ink">Please note:</strong> This creates a decrypted copy and leaves the original
+      file unchanged. Page content, selectable text, forms, links, bookmarks, and vector graphics are
+      not intentionally flattened into images. Any digital signatures on the source file will no longer
+      validate on the unlocked copy.
     </aside>
   </section>
 </main>
