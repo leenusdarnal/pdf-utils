@@ -66,6 +66,13 @@
       error = 'The owner password must contain at least 8 characters.';
       return;
     }
+    const hasUsageRestrictions =
+      permissions.print !== 'full' || permissions.modify !== 'all' || !permissions.extract;
+    if (hasUsageRestrictions && (!ownerPassword || ownerPassword === userPassword)) {
+      error =
+        'Set a different owner password to enforce printing, editing, or copying restrictions.';
+      return;
+    }
 
     busy = true;
     progress = 'Loading the local AES-256 encryption engine…';
@@ -181,7 +188,8 @@
         <h2 class="text-sm font-semibold text-ink">Owner password (optional)</h2>
         <p class="mt-1 text-xs leading-5 text-muted">
           An owner password grants full access to the document. When omitted, it defaults to the
-          open password.
+          open password. Set a different owner password to enforce any printing, editing, or copying
+          restrictions below.
         </p>
         <label class="mt-3 block text-sm font-semibold text-ink" for="protect-owner-password">
           Owner password
