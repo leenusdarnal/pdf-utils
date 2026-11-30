@@ -1,0 +1,27 @@
+name: Temporary Prettier output
+
+on:
+  push:
+    branches:
+      - feat/worker-based-pdf-merge
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.17.0
+          cache: npm
+      - run: npm ci
+      - name: Format worker regression test
+        run: npx prettier --write src/lib/pdf/merge-pdf-client.test.ts
+      - name: Print formatted source for retrieval
+        run: |
+          echo "FORMATTED_FILE_BEGIN"
+          cat src/lib/pdf/merge-pdf-client.test.ts
+          echo "FORMATTED_FILE_END"
