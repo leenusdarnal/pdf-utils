@@ -119,7 +119,7 @@ test('the app favicon resolves to a local SVG asset', async ({ page }) => {
 test('every tool card uses a local SVG sprite icon', async ({ page }) => {
   await page.goto('/');
   const cards = page.locator('#tools article');
-  await expect(cards).toHaveCount(18);
+  await expect(cards).toHaveCount(19);
 
   const firstIcon = cards.first().locator('svg use');
   const firstHref = await firstIcon.getAttribute('href');
@@ -191,6 +191,18 @@ test('organize pages opens a single-file chooser', async ({ page }) => {
   await organizerCard.getByRole('button', { name: 'Open tool', exact: true }).click();
   const fileChooser = await fileChooserPromise;
   expect(fileChooser.isMultiple()).toBe(false);
+});
+
+test('axe scans the protect PDF page in light and dark themes', async ({ page }) => {
+  await page.goto('/protect-pdf');
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await auditCurrentScreen(page, 'protect-pdf-light');
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'dark';
+  });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await settleVisualTransitions(page);
+  await auditCurrentScreen(page, 'protect-pdf-dark');
 });
 
 test('axe scans the unlock PDF page in light and dark themes', async ({ page }) => {
