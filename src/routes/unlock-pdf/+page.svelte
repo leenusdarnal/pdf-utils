@@ -42,12 +42,10 @@
       const unlocked = await removePdfPassword(bytes, password);
       output = new Blob([unlocked as BlobPart], { type: 'application/pdf' });
       outputName = sourceFile.name.replace(/\.pdf$/i, '') + '-unlocked.pdf';
-      progress =
-        'Password protection removed. The PDF structure and selectable content are preserved.';
+      progress = 'PDF unlocked. Selectable content and document structure are preserved.';
     } catch (reason) {
       if (isPdfPasswordError(reason)) {
-        error =
-          'The password was incorrect or did not grant permission to remove encryption. Try the PDF owner password.';
+        error = 'Wrong password or insufficient permission. Try the PDF owner password.';
       } else {
         const exception = reason as { message?: string };
         error =
@@ -75,7 +73,7 @@
   <title>Unlock PDF — PDF Utils</title>
   <meta
     name="description"
-    content="Remove PDF password protection locally when you know the user or owner password. Files stay on your device."
+    content="Remove PDF password protection locally with your user or owner password."
   />
 </svelte:head>
 
