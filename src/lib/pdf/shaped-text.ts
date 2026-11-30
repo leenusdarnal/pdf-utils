@@ -33,6 +33,7 @@ export interface ShapedTextOptions {
 }
 
 let enginePromise: Promise<{
+  harfbuzz: HarfBuzzApi;
   face: InstanceType<HarfBuzzApi['Face']>;
   font: InstanceType<HarfBuzzApi['Font']>;
 }> | null = null;
@@ -61,7 +62,7 @@ async function getShapingEngine() {
         const face = new harfbuzz.Face(blob);
         const font = new harfbuzz.Font(face);
         font.setScale(face.upem, face.upem);
-        return { face, font };
+        return { harfbuzz, face, font };
       })
       .catch((error) => {
         enginePromise = null;
@@ -94,7 +95,7 @@ async function layoutDevanagariText(
     throw new Error('Text size must be greater than 0 and no more than 96 points.');
   }
 
-  const { face, font } = await getShapingEngine();
+  const { harfbuzz, face, font } = await getShapingEngine();
   const supportedCharacters = new Set(face.collectUnicodes());
   for (const character of Array.from(value)) {
     if (character === '\n' || character === '\r' || character === '\t') continue;
@@ -113,10 +114,9 @@ async function layoutDevanagariText(
 
   const scale = fontSize / face.upem;
   const lines: ShapedLine[] = value.replace(/\r\n?/g, '\n').split('\n').map((line) => {
-    const buffer = new (getShapingEngineBufferConstructor())();
+    const buffer = new harfbuzz.Buffer();
     buffer.addText(line);
     buffer.guessSegmentProperties();
-    const harfbuzz = getShapingApi();
     harfbuzz.shape(font, buffer);
     const infos = buffer.getGlyphInfos();
     const positions = buffer.getGlyphPositions();
@@ -149,30 +149,6 @@ async function layoutDevanagariText(
     height: Math.max(fontSize * 1.2, fontSize * 1.2 * lines.length),
     scale
   };
-}
-
-let shapingApi: HarfBuzzApi | null = null;
-let shapingBufferConstructor: HarfBuzzApi['Buffer'] | null = null;
-
-function getShapingApi(): HarfBuzzApi {
-  if (!shapingApi) {
-    throw new Error('The Devanagari text engine is not initialized.');
-  }
-  return shapingApi;
-}
-
-function getShapingEngineBufferConstructor(): HarfBuzzApi['Buffer'] {
-  if (!shapingBufferConstructor) {
-    throw new Error('The Devanagari text engine is not initialized.');
-  }
-  return shapingBufferConstructor;
-}
-
-async function prepareTextEngine() {
-  if (!shapingApi) {
-    shapingApi = await import('harfbuzzjs');
-    shapingBufferConstructor = shapingApi.Buffer;
-  }
 }
 
 export async function measureDevanagariText(
