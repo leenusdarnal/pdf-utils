@@ -39,8 +39,8 @@ export interface PdfFormFieldInfo {
 export type PdfFormValues = Record<string, string | boolean | undefined>;
 
 export interface PdfBookmark {
-  id?: string;
-  parentId?: string | null;
+  id: string;
+  parentId: string | null;
   title: string;
   pageNumber: number;
 }
