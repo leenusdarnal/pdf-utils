@@ -412,16 +412,16 @@ test('imports and exports nested bookmark hierarchies with valid destinations', 
   );
   const section = overview.lookup(PDFName.of('First'), PDFDict);
   expect(section.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Section 1');
-  expect(section.lookup(PDFName.of('Parent'), PDFRef).toString()).toBe(
-    output.context.getObjectRef(overview)?.toString()
+  expect(section.get(PDFName.of('Parent'))?.toString()).toBe(
+    outlines.get(PDFName.of('First'))?.toString()
   );
   expect(section.lookup(PDFName.of('Dest'), PDFArray).get(0).toString()).toBe(
     output.getPage(1).ref.toString()
   );
   const appendix = overview.lookup(PDFName.of('Next'), PDFDict);
   expect(appendix.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Appendix');
-  expect(appendix.lookup(PDFName.of('Parent'), PDFRef).toString()).toBe(
-    outlines.lookup(PDFName.of('First'), PDFRef).toString()
+  expect(appendix.get(PDFName.of('Parent'))?.toString()).toBe(
+    outlines.get(PDFName.of('First'))?.toString()
   );
   expect(appendix.lookup(PDFName.of('Dest'), PDFArray).get(0).toString()).toBe(
     output.getPage(2).ref.toString()
