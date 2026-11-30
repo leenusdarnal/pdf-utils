@@ -8,10 +8,7 @@ class MockWorker {
   terminated = false;
   postedMessage: unknown;
 
-  constructor(
-    readonly scriptUrl: URL,
-    readonly options: WorkerOptions
-  ) {
+  constructor(readonly scriptUrl: URL, readonly options: WorkerOptions) {
     MockWorker.latest = this;
   }
 
@@ -55,7 +52,10 @@ describe('mergePdfFilesInWorker', () => {
   it('terminates the worker immediately when cancelled', async () => {
     vi.stubGlobal('Worker', MockWorker);
     const controller = new AbortController();
-    const promise = mergePdfFilesInWorker([new Blob(['first']), new Blob(['second'])], controller.signal);
+    const promise = mergePdfFilesInWorker(
+      [new Blob(['first']), new Blob(['second'])],
+      controller.signal
+    );
     const worker = MockWorker.latest;
 
     controller.abort();
