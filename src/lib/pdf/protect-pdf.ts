@@ -51,8 +51,8 @@ function hasUsageRestrictions(permissions?: PdfProtectionPermissions): boolean {
 
 /**
  * Encrypt a new copy with AES-256. The source bytes are never modified.
- * The generated file is reopened through qpdf to confirm encryption and that
- * the supplied open password successfully decrypts it before it is returned.
+ * qpdf's inspection output verifies AES-256, the supplied open password, and
+ * all selected user permissions before the encrypted file is returned.
  */
 export async function protectPdf(
   bytes: Uint8Array,
@@ -101,7 +101,8 @@ export async function protectPdf(
     !encryption.userPasswordMatched
   ) {
     throw new Error(
-      'The output AES-256 encryption or open password could not be verified. The original is unchanged.'
+      'The output AES-256 encryption or open password could not be verified. ' +
+        'The original is unchanged.'
     );
   }
 
