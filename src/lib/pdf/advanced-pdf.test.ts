@@ -1,4 +1,12 @@
-import { degrees, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, StandardFonts } from 'pdf-lib';
+import {
+  degrees,
+  PDFDict,
+  PDFDocument,
+  PDFHexString,
+  PDFName,
+  PDFNumber,
+  StandardFonts
+} from 'pdf-lib';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   cropPdfPages,
@@ -163,7 +171,7 @@ describe('metadata and bookmarks', () => {
 
   it('writes page destinations for ordered top-level bookmarks', async () => {
     const output = await replacePdfBookmarks(await createPdf(), [
-      { title: 'Introduction', pageNumber: 1 }
+      { id: 'introduction', parentId: null, title: 'Introduction', pageNumber: 1 }
     ]);
     const document = await PDFDocument.load(output);
     const root = document.catalog.lookup(PDFName.of('Outlines'), PDFDict);
@@ -202,7 +210,7 @@ describe('metadata and bookmarks', () => {
 
   it('removes the outline tree when given an empty list', async () => {
     const withBookmark = await replacePdfBookmarks(await createPdf(), [
-      { title: 'Start', pageNumber: 1 }
+      { id: 'start', parentId: null, title: 'Start', pageNumber: 1 }
     ]);
     const output = await replacePdfBookmarks(withBookmark, []);
     const document = await PDFDocument.load(output);
