@@ -314,6 +314,28 @@ describe('batch processing', () => {
     // Keep this suite deterministic and avoid retaining generated PDF data.
   });
 
+  it('stops after the current file when an AbortSignal is triggered', async () => {
+    const source = await createPdf();
+    const controller = new AbortController();
+    const processed: string[] = [];
+    const results = await processPdfBatch(
+      [
+        { name: 'first.pdf', bytes: source },
+        { name: 'second.pdf', bytes: source }
+      ],
+      async (bytes, file) => {
+        processed.push(file.name);
+        controller.abort();
+        return bytes;
+      },
+      undefined,
+      controller.signal
+    );
+
+    expect(processed).toEqual(['first.pdf']);
+    expect(results.map((result) => result.name)).toEqual([]);
+  });
+
   it('continues after a failed file and reports per-file progress', async () => {
     const source = await createPdf();
     const progress: string[] = [];
