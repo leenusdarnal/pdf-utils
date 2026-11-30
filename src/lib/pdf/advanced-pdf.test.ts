@@ -173,6 +173,13 @@ describe('form filling and flattening', () => {
     }
   });
 
+  it('reports the field name when a selected option is invalid', async () => {
+    const source = await createFormPdf();
+    await expect(
+      fillPdfForm(source, { 'applicant.delivery': 'Overnight' })
+    ).rejects.toThrow(/applicant\.delivery.*Overnight/);
+  });
+
   it('flattens only on explicit request', async () => {
     const source = await createFormPdf();
     const output = await fillPdfForm(source, { 'applicant.name': 'Ada' }, true);
