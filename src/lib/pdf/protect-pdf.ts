@@ -93,11 +93,66 @@ export async function protectPdf(
     );
   }
 
-  const verificationCopy = await toolkit.removePassword(protectedBytes, {
-    password: options.userPassword
-  });
-  if (await toolkit.isEncrypted(verificationCopy)) {
-    throw new Error('The output password could not be verified. The original is unchanged.');
+  const info = await toolkit.getInfo(protectedBytes, { password: options.userPassword });
+  const encryption = info.encryption;
+  if (
+    !info.encrypted ||
+    encryption?.bits !== 256 ||
+    !encryption.userPasswordMatched
+  ) {
+    throw new Error(
+      'The output AES-256 encryption or open password could not be verified. The original is unchanged.'
+    );
+  }
+
+  const actualPermissions = encryption.permissions;
+  const requestedPermissions = options.permissions;
+  if (
+    requestedPermissions?.print === 'none' &&
+    actualPermissions.print
+  ) {
+    throw new Error('The output printing restriction could not be verified.');
+  }
+  if (
+    requestedPermissions?.print !== undefined &&
+    requestedPermissions.print !== 'none' &&
+    !actualPermissions.print
+  ) {
+    throw new Error('The output printing permission could not be verified.');
+  }
+  if (
+    requestedPermissions?.extract !== undefined &&
+    actualPermissions.extract !== requestedPermissions.extract
+  ) {
+    throw new Error('The output text and image copying permission could not be verified.');
+  }
+  if (requestedPermissions?.modify === 'none') {
+    const modificationAllowed =
+      actualPermissions.modify ||
+      actualPermissions.annotate ||
+      actualPermissions.fillForms ||
+      actualPermissions.assemble;
+    if (modificationAllowed) {
+      throw new Error('The output document modification restriction could not be verified.');
+    }
+  }
+  if (
+    requestedPermissions?.modify === 'annotate' &&
+    (!actualPermissions.annotate || actualPermissions.fillForms || actualPermissions.assemble)
+  ) {
+    throw new Error('The output annotation permission could not be verified.');
+  }
+  if (
+    requestedPermissions?.modify === 'form' &&
+    (!actualPermissions.fillForms || actualPermissions.annotate || actualPermissions.assemble)
+  ) {
+    throw new Error('The output form-filling permission could not be verified.');
+  }
+  if (
+    requestedPermissions?.modify === 'assembly' &&
+    (!actualPermissions.assemble || actualPermissions.annotate || actualPermissions.fillForms)
+  ) {
+    throw new Error('The output page-assembly permission could not be verified.');
   }
 
   return protectedBytes;
