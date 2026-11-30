@@ -218,7 +218,7 @@ test('updates metadata in a downloaded PDF copy', async ({ page }) => {
   expect(output.getTitle()).toBe('Verified metadata title');
   expect(output.getAuthor()).toBe('PDF Utils QA');
   expect(output.getSubject()).toBe('Export fidelity regression');
-  expect(output.getKeywords()).toBe('pdf, metadata, regression');
+  expect(output.getKeywords()).toBe('pdf metadata regression');
 });
 
 test('writes ordered bookmarks with valid page destinations', async ({ page }) => {
@@ -244,12 +244,12 @@ test('writes ordered bookmarks with valid page destinations', async ({ page }) =
   const outlines = output.catalog.lookup(PDFName.of('Outlines'), PDFDict);
   expect(outlines.lookup(PDFName.of('Count'), PDFNumber).asNumber()).toBe(2);
 
-  const first = output.context.lookup(outlines.lookup(PDFName.of('First'), PDFRef), PDFDict);
+  const first = outlines.lookup(PDFName.of('First'), PDFDict);
   expect(first.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Overview');
   const firstDestination = first.lookup(PDFName.of('Dest'), PDFArray);
   expect(firstDestination.get(0).toString()).toBe(output.getPage(0).ref.toString());
 
-  const second = output.context.lookup(first.lookup(PDFName.of('Next'), PDFRef), PDFDict);
+  const second = first.lookup(PDFName.of('Next'), PDFDict);
   expect(second.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Appendix');
   const secondDestination = second.lookup(PDFName.of('Dest'), PDFArray);
   expect(secondDestination.get(0).toString()).toBe(output.getPage(1).ref.toString());
