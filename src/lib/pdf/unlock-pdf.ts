@@ -21,10 +21,7 @@ function getPdfToolkit(): Promise<PdfToolkit> {
  * Remove standard PDF encryption using a password supplied by the document owner.
  * qpdf rewrites the PDF structure; it does not rasterize or rebuild page content.
  */
-export async function removePdfPassword(
-  bytes: Uint8Array,
-  password: string
-): Promise<Uint8Array> {
+export async function removePdfPassword(bytes: Uint8Array, password: string): Promise<Uint8Array> {
   if (!(bytes instanceof Uint8Array) || bytes.length < 8) {
     throw new Error('Choose a readable PDF document.');
   }
