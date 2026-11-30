@@ -815,7 +815,7 @@
             <a
               class="ml-auto shrink-0 rounded-lg bg-brand-700 px-3 py-2 text-[10px] font-bold text-white no-underline transition-colors hover:bg-brand-800"
               href={resolve('/advanced')}
-              aria-label="Open advanced PDF workspace"
+              aria-label="Open tools in advanced PDF workspace"
             >
               Open tools
             </a>
