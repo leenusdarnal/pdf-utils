@@ -39,8 +39,8 @@ export interface PdfFormFieldInfo {
 export type PdfFormValues = Record<string, string | boolean | undefined>;
 
 export interface PdfBookmark {
-  id: string;
-  parentId: string | null;
+  id?: string;
+  parentId?: string | null;
   title: string;
   pageNumber: number;
 }
@@ -420,10 +420,9 @@ export async function replacePdfBookmarks(
   }
 
   const rootRef = context.register(PDFDict.withContext(context));
-  const itemRefs = new Map(normalized.map((bookmark) => [
-    bookmark.id,
-    context.register(PDFDict.withContext(context))
-  ]));
+  const itemRefs = new Map(
+    normalized.map((bookmark) => [bookmark.id, context.register(PDFDict.withContext(context))])
+  );
   const descendantsCount = (id: string): number => {
     const direct = children.get(id) ?? [];
     return direct.reduce((total, child) => total + 1 + descendantsCount(child.id), 0);
@@ -447,7 +446,8 @@ export async function replacePdfBookmarks(
         item.set(PDFName.of('Count'), PDFNumber.of(descendants));
       }
       if (index > 0) item.set(PDFName.of('Prev'), itemRefs.get(items[index - 1].id)!);
-      if (index < items.length - 1) item.set(PDFName.of('Next'), itemRefs.get(items[index + 1].id)!);
+      if (index < items.length - 1)
+        item.set(PDFName.of('Next'), itemRefs.get(items[index + 1].id)!);
       const nested = children.get(bookmark.id);
       if (nested?.length) writeSiblings(nested, itemRef);
     });
