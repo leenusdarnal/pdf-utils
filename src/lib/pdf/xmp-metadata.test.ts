@@ -45,9 +45,9 @@ describe('updateXmpMetadataXml', () => {
   });
 
   it('rejects malformed metadata instead of replacing it', () => {
-    expect(() =>
-      updateXmpMetadataXml('<not-xmp/>', { title: 'New' })
-    ).toThrow('malformed or unsupported');
+    expect(() => updateXmpMetadataXml('<not-xmp/>', { title: 'New' })).toThrow(
+      'malformed or unsupported'
+    );
   });
 
   it('rejects duplicate properties rather than creating ambiguous metadata', () => {
@@ -55,14 +55,12 @@ describe('updateXmpMetadataXml', () => {
       '</rdf:Description>',
       '<dc:title>Second title</dc:title></rdf:Description>'
     );
-    expect(() =>
-      updateXmpMetadataXml(duplicate, { title: 'New' })
-    ).toThrow('duplicate dc:title');
+    expect(() => updateXmpMetadataXml(duplicate, { title: 'New' })).toThrow('duplicate dc:title');
   });
 
   it('enforces a bounded XMP packet size', () => {
-    expect(() =>
-      updateXmpMetadataXml('x'.repeat(1024 * 1024 + 1), {})
-    ).toThrow('1 MB editing limit');
+    expect(() => updateXmpMetadataXml('x'.repeat(1024 * 1024 + 1), {})).toThrow(
+      '1 MB editing limit'
+    );
   });
 });
