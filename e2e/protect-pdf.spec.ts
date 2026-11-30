@@ -92,7 +92,11 @@ test('creates and verifies AES-256 output while preserving selectable text', asy
     password: 'owner-secret-2026'
   });
   expect(await toolkit.isEncrypted(openedWithOwnerPassword)).toBe(false);
-  expect(await PDFDocument.load(openedWithOwnerPassword)).toHaveProperty('getPageCount');
+  const ownerOpenedDocument = await PDFDocument.load(openedWithOwnerPassword);
+  expect(ownerOpenedDocument.getPageCount()).toBe(1);
+  expect(await extractText(openedWithOwnerPassword)).toContain(
+    'PASSWORD PROTECTED TEXT REMAINS SELECTABLE'
+  );
 
   expect(original).toEqual(originalSnapshot);
 });
