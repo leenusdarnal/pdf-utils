@@ -86,8 +86,7 @@
     } catch (reason) {
       const exception = reason as { message?: string };
       error =
-        exception?.message ||
-        'This PDF could not be protected. The original file is unchanged.';
+        exception?.message || 'This PDF could not be protected. The original file is unchanged.';
       progress = '';
     } finally {
       busy = false;
@@ -218,8 +217,8 @@
           Permissions for the open password
         </legend>
         <p class="mb-4 text-xs leading-5 text-muted">
-          These restrictions are honored by compatible PDF readers. They cannot prevent
-          screenshots, photography, or access by someone with the owner password.
+          These restrictions are honored by compatible PDF readers. They cannot prevent screenshots,
+          photography, or access by someone with the owner password.
         </p>
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
@@ -296,10 +295,12 @@
       </button>
     {/if}
 
-    <aside class="mt-7 rounded-lg border border-line bg-surface-muted p-4 text-xs leading-5 text-muted">
-      <strong class="text-ink">Please note:</strong> The file uses standard PDF AES-256 encryption.
-      Some older PDF readers may not support this encryption revision. PDF permission flags are not
-      a substitute for controlling access to the password or the original document.
+    <aside
+      class="mt-7 rounded-lg border border-line bg-surface-muted p-4 text-xs leading-5 text-muted"
+    >
+      <strong class="text-ink">Please note:</strong> The file uses standard PDF AES-256 encryption. Some
+      older PDF readers may not support this encryption revision. PDF permission flags are not a substitute
+      for controlling access to the password or the original document.
     </aside>
   </section>
 </main>
