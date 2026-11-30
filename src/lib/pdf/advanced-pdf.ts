@@ -251,9 +251,9 @@ export async function updatePdfMetadata(
   bytes: Uint8Array,
   metadata: Partial<PdfMetadata>
 ): Promise<Uint8Array> {
+  const document = await loadPdf(bytes);
   const rawXmp = await readRawXmpMetadata(bytes);
   const updatedXmp = updateXmpMetadataXml(rawXmp, metadata);
-  const document = await loadPdf(bytes);
   const clean = (value: string | undefined, limit = 500) =>
     typeof value === 'string' ? value.trim().slice(0, limit) : undefined;
   const title = clean(metadata.title, 200);
