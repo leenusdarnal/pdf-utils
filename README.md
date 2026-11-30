@@ -51,7 +51,7 @@ The PDF workspace is browser-first and runs its document operations locally. CI 
 | Edit      | Highlights, notes, freehand/shape drawing, and vector/text export to a new PDF copy are implemented; local draft recovery and editing existing PDF text/images remain planned |
 | Transform | Lossy raster-based compression and visible watermark/page-number overlays and vector-based N-up sheet layouts are implemented locally                                         |
 | Convert   | Images to PDF, PDF pages to PNG/JPEG, and supported embedded-image object extraction are implemented locally; assess office-document conversion later                         |
-| Secure    | Authorized local PDF unlocking with qpdf WebAssembly; encrypted-PDF creation remains gated; redaction requires true content removal and verification                                                               |
+| Secure    | Authorized local PDF unlocking with qpdf WebAssembly; encrypted-PDF creation remains gated; redaction requires true content removal and verification                          |
 | Quality   | Validate PDFs, inspect metadata, compare file size, optimize output                                                                                                           |
 
 Redaction must never be implemented as a visual overlay. Features will be gated by browser support, document fidelity, and security testing.
