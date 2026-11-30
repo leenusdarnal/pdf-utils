@@ -59,7 +59,9 @@ export async function protectPdf(
 
   const toolkit = await getPdfToolkit();
   if (await toolkit.isEncrypted(bytes)) {
-    throw new Error('This PDF is already password-protected. Unlock it before protecting it again.');
+    throw new Error(
+      'This PDF is already password-protected. Unlock it before protecting it again.'
+    );
   }
 
   const protectedBytes = await toolkit.lock(bytes, {
@@ -70,7 +72,9 @@ export async function protectPdf(
   });
 
   if (!(await toolkit.isEncrypted(protectedBytes))) {
-    throw new Error('The output PDF could not be verified as encrypted. The original is unchanged.');
+    throw new Error(
+      'The output PDF could not be verified as encrypted. The original is unchanged.'
+    );
   }
 
   const verificationCopy = await toolkit.removePassword(protectedBytes, {
