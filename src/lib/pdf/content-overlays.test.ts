@@ -91,6 +91,7 @@ describe('addPdfContentOverlays', () => {
     try {
       const page = await reopened.getPage(1);
       const operators = await page.getOperatorList();
+      expect(operators.fnArray).toContain(pdfjs.OPS.constructPath);
       expect(operators.fnArray.length).toBeGreaterThan(10);
       const textItems = (await page.getTextContent()).items.filter((item) => 'str' in item);
       expect(textItems).toHaveLength(0);
