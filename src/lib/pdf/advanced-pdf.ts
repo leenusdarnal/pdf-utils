@@ -1,4 +1,5 @@
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber } from 'pdf-lib';
+import { updateXmpMetadataXml } from './xmp-metadata';
 
 export const ADVANCED_PDF_LIMITS = {
   maxInputBytes: 150 * 1024 * 1024,
@@ -234,10 +235,24 @@ export async function readPdfMetadata(bytes: Uint8Array): Promise<PdfMetadata> {
   };
 }
 
+async function readRawXmpMetadata(bytes: Uint8Array): Promise<string | null> {
+  const { createPdfDocumentTask } = await import('./pdfjs-client');
+  const task = await createPdfDocumentTask(new Blob([bytes]));
+  try {
+    const pdf = await task.promise;
+    const { metadata } = await pdf.getMetadata();
+    return metadata?.getRaw?.() ?? null;
+  } finally {
+    await task.destroy();
+  }
+}
+
 export async function updatePdfMetadata(
   bytes: Uint8Array,
   metadata: Partial<PdfMetadata>
 ): Promise<Uint8Array> {
+  const rawXmp = await readRawXmpMetadata(bytes);
+  const updatedXmp = updateXmpMetadataXml(rawXmp, metadata);
   const document = await loadPdf(bytes);
   const clean = (value: string | undefined, limit = 500) =>
     typeof value === 'string' ? value.trim().slice(0, limit) : undefined;
@@ -265,6 +280,12 @@ export async function updatePdfMetadata(
   if (producer !== undefined) document.setProducer(producer);
   if (language !== undefined) document.setLanguage(language);
   document.setModificationDate(new Date());
+
+  const metadataStream = document.context.stream(updatedXmp, {
+    Type: 'Metadata',
+    Subtype: 'XML'
+  });
+  document.catalog.set(PDFName.of('Metadata'), document.context.register(metadataStream));
   return document.save();
 }
 
