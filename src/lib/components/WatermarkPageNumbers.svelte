@@ -137,7 +137,9 @@
       outputBlob = new Blob([outputBytes.buffer], { type: 'application/pdf' });
       outputName = getOverlayFileName(sourceFile.name);
       outputSize = result.fileSize;
-      statusMessage = 'Updated ' + result.changedPages + ' pages. Your new PDF is ready.';
+      statusMessage = result.outlinedWatermarkPages > 0
+        ? 'Updated ' + result.changedPages + ' pages. The Devanagari watermark is a vector outline and is not selectable or searchable.'
+        : 'Updated ' + result.changedPages + ' pages. Your new PDF is ready.';
     } catch (error) {
       errorMessage = error instanceof Error ? error.message : 'The PDF could not be updated.';
       statusMessage = 'Export failed.';
@@ -301,6 +303,9 @@
                   maxlength="120"
                   bind:value={watermarkText}
                 />
+                <span class="mt-1 block text-[9px] leading-[1.5] text-muted">
+                  Latin uses Helvetica. Devanagari uses the bundled Noto Sans font as a vector outline.
+                </span>
               </label>
               <label>
                 <span class="mb-1 block text-[10px] font-semibold text-ink">Text color</span><input
