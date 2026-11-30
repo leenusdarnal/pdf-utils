@@ -15,6 +15,7 @@
   let isChecking = false;
   let isMerging = false;
   let mergeAbortController: AbortController | null = null;
+  let mergeProgress = { completed: 0, total: 0, current: '' };
   let errorMessage = '';
   let statusMessage = 'Add at least two PDF files to get started.';
 
@@ -114,15 +115,20 @@
 
     isMerging = true;
     errorMessage = '';
-    statusMessage = 'Merging ' + items.length + ' PDFs locally…';
+    statusMessage = 'Starting background merge for ' + items.length + ' PDFs…';
+    mergeProgress = { completed: 0, total: items.length, current: '' };
 
     const controller = new AbortController();
     mergeAbortController = controller;
     try {
-      const { mergePdfFiles } = await import('#lib/pdf/merge-pdfs.ts');
-      const mergedBytes = await mergePdfFiles(
+      const { mergePdfFilesInWorker } = await import('#lib/pdf/merge-pdf-client.ts');
+      const mergedBytes = await mergePdfFilesInWorker(
         items.map((item) => item.file),
-        controller.signal
+        controller.signal,
+        (completed, total, fileName) => {
+          mergeProgress = { completed, total, current: fileName };
+          statusMessage = 'Merging ' + completed + ' of ' + total + ': ' + fileName;
+        }
       );
       const blob = new Blob([mergedBytes as BlobPart], { type: 'application/pdf' });
       const objectUrl = URL.createObjectURL(blob);
@@ -336,6 +342,11 @@
         {errorMessage}
       </p>
     {/if}
+    {#if isMerging && mergeProgress.total > 0}
+      <p class="mb-0 mt-3 text-center text-[10px] tabular-nums text-[#858b98]">
+        Background progress: {mergeProgress.completed}/{mergeProgress.total}
+      </p>
+    {/if}
     <p class="mb-0 mt-4 text-center text-[10px] text-[#858b98]" role="status" aria-live="polite">
       {statusMessage}
     </p>
@@ -344,7 +355,7 @@
   <footer
     class="flex flex-wrap items-center justify-between gap-2 border-t border-[#eceef2] px-6 py-4 text-[10px] text-muted max-[600px]:px-4"
   >
-    <span>Local processing · Up to 50 files, 150 MB combined, and 500 pages.</span>
+    <span>Worker-based local processing · Up to 50 files, 150 MB combined, and 500 pages.</span>
     <span>New PDF only; forms, bookmarks, and source metadata may not be preserved.</span>
   </footer>
 </section>
