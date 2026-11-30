@@ -67,6 +67,21 @@ describe('mergePdfFiles', () => {
     await expect(mergePdfFiles([file, file])).rejects.toThrow('limited to 500 pages');
   });
 
+  it('reports per-file progress in source order', async () => {
+    const first = await createPdf([[100, 200]]);
+    const second = await createPdf([[300, 400]]);
+    const progress: string[] = [];
+    await mergePdfFiles(
+      [
+        new Blob([first as BlobPart], { type: 'application/pdf' }),
+        new Blob([second as BlobPart], { type: 'application/pdf' })
+      ],
+      undefined,
+      (completed, total, fileName) => progress.push(`${completed}/${total} ${fileName}`)
+    );
+    expect(progress).toEqual(['1/2 PDF 1', '2/2 PDF 2']);
+  });
+
   it('stops between source files when the caller cancels', async () => {
     const source = await createPdf([[100, 200]]);
     const controller = new AbortController();

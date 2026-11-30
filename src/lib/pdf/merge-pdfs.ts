@@ -16,7 +16,8 @@ export const MERGE_PDF_LIMITS = {
  */
 export async function mergePdfFiles(
   sources: readonly Blob[],
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  onProgress?: (completed: number, total: number, fileName: string) => void
 ): Promise<Uint8Array> {
   if (sources.length < 2) {
     throw new Error('Choose at least two PDF files to merge.');
@@ -69,6 +70,7 @@ export async function mergePdfFiles(
       output.addPage(page);
       copiedPageCount += 1;
     }
+    onProgress?.(sourceIndex + 1, sources.length, 'PDF ' + (sourceIndex + 1));
   }
 
   if (copiedPageCount === 0) {
@@ -76,5 +78,7 @@ export async function mergePdfFiles(
   }
 
   assertNotAborted();
-  return output.save();
+  const mergedBytes = await output.save();
+  assertNotAborted();
+  return mergedBytes;
 }
