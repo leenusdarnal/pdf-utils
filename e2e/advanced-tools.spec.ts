@@ -423,7 +423,7 @@ test('imports and exports nested bookmark hierarchies with valid destinations', 
   const appendix = overview.lookup(PDFName.of('Next'), PDFDict);
   expect(appendix.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Appendix');
   expect(appendix.get(PDFName.of('Parent'))?.toString()).toBe(
-    outlines.get(PDFName.of('First'))?.toString()
+    output.catalog.get(PDFName.of('Outlines'))?.toString()
   );
   expect(appendix.lookup(PDFName.of('Dest'), PDFArray).get(0).toString()).toBe(
     output.getPage(2).ref.toString()
@@ -439,9 +439,9 @@ test('writes ordered bookmarks with valid page destinations', async ({ page }) =
     mimeType: 'application/pdf',
     buffer: Buffer.from(await makePdf())
   });
-  await page.getByRole('button', { name: 'Add bookmark' }).click();
+  await page.getByRole('button', { name: 'Add top-level bookmark' }).click();
   await page.locator('#bookmark-title-0').fill('Overview');
-  await page.getByRole('button', { name: 'Add bookmark' }).click();
+  await page.getByRole('button', { name: 'Add top-level bookmark' }).click();
   await page.locator('#bookmark-title-1').fill('Appendix');
   await page.locator('#bookmark-page-1').fill('2');
   await page.getByRole('button', { name: 'Process PDF' }).click();
