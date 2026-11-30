@@ -25,7 +25,7 @@ UI components should coordinate workflows, not own PDF parsing or binary manipul
 - `lib/operations/`: merge, split, extract, reorder, rotate, delete, metadata, export.
 - `lib/annotations/`: `annotations.ts` defines validated annotation types and bounded in-memory history; `annotation-geometry.ts` maps normalized points/rectangles through PDF.js viewport transforms. The viewer renders text highlights and text-note overlays; supported annotations can also be exported as vector/text page-content overlays. These are not interactive PDF annotation objects.
 - `lib/storage/`: optional local draft persistence and quota/error handling.
-- `lib/workers/`: worker entry points for expensive tasks.
+- `lib/workers/`: worker entry points for expensive tasks. PDF merging is handled by `workers/merge-pdf.worker.ts`, called through `pdf/merge-pdf-client.ts`; the worker receives local `Blob` objects, reports per-file progress, and is terminated on cancellation.
 - `lib/components/`: reusable controls and document workspace UI.
 
 These are target boundaries, not a requirement to create empty folders before they are needed.
