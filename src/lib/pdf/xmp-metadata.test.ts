@@ -22,7 +22,7 @@ describe('updateXmpMetadataXml', () => {
       keywords: 'alpha, beta',
       creator: 'PDF Utils',
       producer: 'PDF Utils',
-      language: 'en-GB',
+      language: 'en-GB'
     });
 
     expect(result).toContain('<dc:title>');
@@ -46,23 +46,23 @@ describe('updateXmpMetadataXml', () => {
 
   it('rejects malformed metadata instead of replacing it', () => {
     expect(() => updateXmpMetadataXml('<not-xmp/>', { title: 'New' })).toThrow(
-      'malformed or unsupported',
+      'malformed or unsupported'
     );
   });
 
   it('rejects duplicate properties rather than creating ambiguous metadata', () => {
     const duplicate = source.replace(
       '</rdf:Description>',
-      '<dc:title>Second title</dc:title></rdf:Description>',
+      '<dc:title>Second title</dc:title></rdf:Description>'
     );
     expect(() => updateXmpMetadataXml(duplicate, { title: 'New' })).toThrow(
-      'duplicate dc:title',
+      'duplicate dc:title'
     );
   });
 
   it('enforces a bounded XMP packet size', () => {
     expect(() => updateXmpMetadataXml('x'.repeat(1024 * 1024 + 1), {})).toThrow(
-      '1 MB editing limit',
+      '1 MB editing limit'
     );
   });
 });
