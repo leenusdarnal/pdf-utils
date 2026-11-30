@@ -41,7 +41,7 @@ describe('updateXmpMetadataXml', () => {
       title: 'A\u0000B\u0001C\tD\n😀'
     });
 
-    expect(result).toContain('AB\tD\n😀');
+    expect(result).toContain('ABC\tD\n😀');
     expect(result).not.toContain('\u0000');
     expect(result).not.toContain('\u0001');
   });
