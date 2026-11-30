@@ -66,4 +66,4 @@ GitHub Actions builds and deploys the static SvelteKit application from `main`. 
 
 ## License
 
-[MIT](LICENSE). Third-party dependencies retain their own licenses and notices.
+[MIT](LICENSE) covers the project source. Third-party dependencies retain their own licenses and notices. The bundled Noto Sans Devanagari font is separately licensed under the [SIL Open Font License 1.1](src/lib/pdf/fonts/OFL.txt).
