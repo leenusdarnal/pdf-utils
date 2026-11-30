@@ -10,7 +10,7 @@ async function makePdf(): Promise<Uint8Array> {
 
 test('advanced workspace is reachable from the homepage', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Open advanced PDF workspace' }).click();
+  await page.getByRole('link', { name: 'Open tools in advanced PDF workspace' }).click();
   await expect(page).toHaveURL(/\/advanced$/);
   await expect(page.getByRole('heading', { name: 'Advanced PDF workspace' })).toBeVisible();
   await expect(page.getByLabel('Choose a tool')).toHaveValue('crop');
