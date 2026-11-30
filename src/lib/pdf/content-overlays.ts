@@ -301,10 +301,11 @@ export async function addPdfContentOverlays(
     getVisiblePage(document, overlay.pageNumber);
   }
 
+  let outlinedTextCount = 0;
   try {
     for (const overlay of overlays) {
       if (overlay.type === 'text') {
-        await drawTextOverlay(document, overlay);
+        if (await drawTextOverlay(document, overlay)) outlinedTextCount += 1;
       } else {
         await drawImageOverlay(document, overlay);
       }
