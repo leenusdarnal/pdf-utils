@@ -65,9 +65,7 @@ async function selectFile(
   });
 }
 
-test('removes AES-256 encryption without flattening searchable text or form fields', async ({
-  page
-}) => {
+test('removes AES-256 without flattening text or forms', async ({ page }) => {
   const source = await makePdfWithDocumentFeatures();
   const protectedPdf = await pdf.lock(source, {
     userPassword: 'reader-secret',
@@ -78,7 +76,7 @@ test('removes AES-256 encryption without flattening searchable text or form fiel
   await selectFile(page, protectedPdf, 'structure-preservation.pdf');
   await page.getByLabel('PDF password').fill('reader-secret');
   await page.getByRole('button', { name: 'Unlock PDF' }).click();
-  await expect(page.getByRole('status')).toContainText('PDF structure and selectable content', {
+  await expect(page.getByRole('status')).toContainText('Selectable content and document structure', {
     timeout: 30_000
   });
 
@@ -97,9 +95,7 @@ test('removes AES-256 encryption without flattening searchable text or form fiel
   expect(await extractFirstPageText(outputBytes)).toContain('UNLOCKED TEXT REMAINS SELECTABLE');
 });
 
-test('removes legacy 40-bit RC4 encryption from the existing interoperability fixture', async ({
-  page
-}) => {
+test('removes legacy 40-bit RC4 encryption', async ({ page }) => {
   const protectedPdf = createPasswordProtectedPdf();
   await selectFile(page, new Uint8Array(protectedPdf), 'legacy-encrypted.pdf');
   await page.getByLabel('PDF password').fill('user-secret');
@@ -117,7 +113,7 @@ test('removes legacy 40-bit RC4 encryption from the existing interoperability fi
   expect(await extractFirstPageText(outputBytes)).toContain('PASSWORD PROTECTED PDF FIXTURE');
 });
 
-test('accepts the owner password when it differs from the user password', async ({ page }) => {
+test('unlocks with a distinct owner password', async ({ page }) => {
   const source = await makePdfWithDocumentFeatures();
   const protectedPdf = await pdf.lock(source, {
     userPassword: 'reader-secret',
@@ -138,7 +134,7 @@ test('accepts the owner password when it differs from the user password', async 
   expect(await pdf.isEncrypted(await downloadBytes(download))).toBe(false);
 });
 
-test('reports an incorrect password without producing an output file', async ({ page }) => {
+test('rejects a wrong password without an output file', async ({ page }) => {
   const source = await makePdfWithDocumentFeatures();
   const protectedPdf = await pdf.lock(source, { userPassword: 'correct-secret' });
 
