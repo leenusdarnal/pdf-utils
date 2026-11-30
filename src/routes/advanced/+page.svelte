@@ -136,8 +136,7 @@
       await renderPreview(outputPreviewCanvas, output, previewPageNumber);
     } catch (cause) {
       previewReady = false;
-      previewError =
-        cause instanceof Error ? cause.message : 'The PDF preview could not be rendered.';
+      previewError = cause instanceof Error ? cause.message : 'The PDF preview could not be rendered.';
     } finally {
       previewBusy = false;
     }
