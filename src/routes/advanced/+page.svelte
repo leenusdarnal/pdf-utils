@@ -175,6 +175,8 @@
     clearResults();
     clearPreview();
     file = nextFile;
+    bookmarks = [];
+    bookmarkImportNotice = '';
     try {
       if (nextFile.size > ADVANCED_PDF_LIMITS.maxInputBytes) {
         throw new Error('This PDF exceeds the 150 MB processing limit.');
@@ -196,6 +198,8 @@
     } catch (cause) {
       file = null;
       pageCount = 0;
+      bookmarks = [];
+      bookmarkImportNotice = '';
       error = cause instanceof Error ? cause.message : 'The selected PDF could not be opened.';
     }
   }
