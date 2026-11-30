@@ -11,11 +11,7 @@ function escapeXml(value: string): string {
     .replaceAll("'", '&apos;');
 }
 
-function propertyXml(
-  name: string,
-  value: string,
-  kind: 'text' | 'alt' | 'sequence'
-): string {
+function propertyXml(name: string, value: string, kind: 'text' | 'alt' | 'sequence'): string {
   const escaped = escapeXml(value);
   if (kind === 'alt') {
     return `<${name}><rdf:Alt><rdf:li xml:lang="x-default">${escaped}</rdf:li></rdf:Alt></${name}>`;
@@ -86,18 +82,14 @@ export function updateXmpMetadataXml(
     }
     xml = xml.replace(tag, updatedTag);
     if (/\/>$/.test(updatedTag)) {
-      xml = xml.replace(
-        updatedTag,
-        updatedTag.replace(/\s*\/>$/, '>') + '</rdf:Description>'
-      );
+      xml = xml.replace(updatedTag, updatedTag.replace(/\s*\/>$/, '>') + '</rdf:Description>');
     }
   }
 
   for (const [key, name, kind] of FIELDS) {
     const value = metadata[key];
     if (typeof value !== 'string') continue;
-    const limit =
-      key === 'subject' || key === 'keywords' ? 500 : key === 'language' ? 35 : 200;
+    const limit = key === 'subject' || key === 'keywords' ? 500 : key === 'language' ? 35 : 200;
     const replacement = propertyXml(name, value.trim().slice(0, limit), kind);
     const property = new RegExp(
       `<${name}\\b[^>]*>[\\s\\S]*?<\\/${name}\\s*>|<${name}\\b[^>]*/>`,
