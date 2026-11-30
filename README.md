@@ -6,16 +6,14 @@ Open the [live application](https://leenusdarnal.github.io/pdf-utils/). Core PDF
 
 ## What it can do
 
-| Area | Features |
-| --- | --- |
-| View | Continuous PDF viewing, virtualized thumbnails, local text search, zoom, document information and text export |
-| Organize | Merge, split, reorder, rotate, duplicate, delete and extract pages |
-| Annotate | Highlights, notes, freehand and shape tools, undo/redo, optional local draft recovery and vector/text export |
-| Convert | Images to PDF, PDF pages to PNG/JPEG, embedded-image extraction and English searchable OCR |
-| Transform | Watermarks, page numbers, N-up layouts and lossy image-based compression |
-| Advanced | Crop, resize, AcroForm filling and flattening, metadata and bookmark editing, batch workflows |
-| Compare and repair | Page-by-page text/visual comparison and conservative structural PDF repair |
-| Protect | AES-256 PDF protection and authorized password removal |
+- **View:** continuous PDF viewing, virtualized thumbnails, local text search, zoom, document information and text export.
+- **Organize:** merge, split, reorder, rotate, duplicate, delete and extract pages.
+- **Annotate:** highlights, notes, freehand and shape tools, undo/redo, optional local draft recovery and vector/text export.
+- **Convert:** images to PDF, PDF pages to PNG/JPEG, embedded-image extraction and English searchable OCR.
+- **Transform:** watermarks, page numbers, N-up layouts and lossy image-based compression.
+- **Advanced:** crop, resize, AcroForm filling and flattening, metadata and bookmark editing, batch workflows.
+- **Compare and repair:** page-by-page text/visual comparison and conservative structural PDF repair.
+- **Protect:** AES-256 PDF protection and authorized password removal.
 
 See [Features and limitations](docs/FEATURES.md) for details, constraints and current verification status.
 
