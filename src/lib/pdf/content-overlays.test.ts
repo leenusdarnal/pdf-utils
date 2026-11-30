@@ -1,5 +1,6 @@
+import { readFile } from 'node:fs/promises';
 import { degrees, PDFDocument } from 'pdf-lib';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   addPdfContentOverlay,
   addPdfContentOverlays,
@@ -7,6 +8,16 @@ import {
   MAX_CONTENT_OVERLAY_IMAGE_BYTES,
   type PdfContentOverlay
 } from './content-overlays';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+async function stubDevanagariFont() {
+  const bytes = await readFile(new URL('./fonts/NotoSansDevanagari.ttf', import.meta.url));
+  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(buffer)));
+}
 
 const ONE_PIXEL_PNG = new Uint8Array([
   137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0,
@@ -64,6 +75,28 @@ describe('addPdfContentOverlays', () => {
     expect(output.getPageCount()).toBe(1);
     expect(outputPage.getCropBox()).toMatchObject({ x: 24, y: 30, width: 560, height: 720 });
     expect(new Uint8Array(await source.arrayBuffer())).toEqual(originalBytes);
+  });
+
+  it('shapes Devanagari text into vector outlines without a remote font request', async () => {
+    await stubDevanagariFont();
+    const source = await createSourcePdf();
+    const result = await addPdfContentOverlays(source, [
+      { ...textOverlay, text: 'नमस्ते PDF' }
+    ]);
+
+    expect(result.outlinedTextCount).toBe(1);
+    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const loadingTask = pdfjs.getDocument({ data: result.bytes.slice() });
+    const reopened = await loadingTask.promise;
+    try {
+      const page = await reopened.getPage(1);
+      const operators = await page.getOperatorList();
+      expect(operators.fnArray.length).toBeGreaterThan(10);
+      const textItems = (await page.getTextContent()).items.filter((item) => 'str' in item);
+      expect(textItems).toHaveLength(0);
+    } finally {
+      await loadingTask.destroy();
+    }
   });
 
   it('embeds a PNG image on the selected page', async () => {
