@@ -338,7 +338,11 @@ test('updates metadata in a downloaded PDF copy', async ({ page }) => {
     page.waitForEvent('download'),
     page.getByRole('link', { name: 'Download PDF' }).click()
   ]);
-  const output = await PDFDocument.load(await downloadBytes(download));
+  const outputBytes = await downloadBytes(download);
+  const output = await PDFDocument.load(outputBytes);
+  const xmp = Buffer.from(outputBytes).toString('latin1');
+  expect(xmp).toContain('Verified metadata title');
+  expect(xmp).toContain('http://ns.adobe.com/pdf/1.3/');
   expect(output.getTitle()).toBe('Verified metadata title');
   expect(output.getAuthor()).toBe('PDF Utils QA');
   expect(output.getSubject()).toBe('Export fidelity regression');
