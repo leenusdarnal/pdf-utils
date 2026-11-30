@@ -116,6 +116,29 @@ test('crop exports a separate PDF copy and reports its non-redaction boundary', 
   expect(source.getPage(0).getCropBox().height).toBe(792);
 });
 
+test('previews crop output beside the original before export', async ({ page }) => {
+  await page.goto('/advanced');
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.locator('#single-file').setInputFiles({
+    name: 'preview-regression.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(await makePdf())
+  });
+  await page.getByLabel('Top (%)').fill('5');
+  await page.getByRole('button', { name: 'Preview changes' }).click();
+
+  const preview = page.getByRole('region', { name: 'Before and after preview' });
+  await expect(preview).toBeVisible();
+  const before = page.locator('#preview-before');
+  const after = page.locator('#preview-after');
+  await expect.poll(() => before.evaluate((canvas: HTMLCanvasElement) => canvas.height)).toBeGreaterThan(0);
+  await expect.poll(() => after.evaluate((canvas: HTMLCanvasElement) => canvas.height)).toBeGreaterThan(0);
+  const beforeHeight = await before.evaluate((canvas: HTMLCanvasElement) => canvas.height);
+  const afterHeight = await after.evaluate((canvas: HTMLCanvasElement) => canvas.height);
+  expect(afterHeight).toBeLessThan(beforeHeight);
+  await expect(page.getByText(/Preview only — original file remains unchanged/)).toBeVisible();
+});
+
 test('resize preserves rotated-page content and leaves unselected pages unchanged', async ({
   page
 }) => {
