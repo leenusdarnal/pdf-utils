@@ -53,6 +53,7 @@ export async function removePdfPassword(
 export function isPdfPasswordError(reason: unknown): boolean {
   return (
     reason instanceof Error &&
-    (reason.name === 'PdfPasswordError' || /invalid password|incorrect password/i.test(reason.message))
+    (reason.name === 'PdfPasswordError' ||
+      /invalid password|incorrect password/i.test(reason.message))
   );
 }
