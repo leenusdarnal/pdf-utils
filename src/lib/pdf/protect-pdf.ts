@@ -107,12 +107,10 @@ export async function protectPdf(
   if (requestedPermissions?.print === 'none' && actualPermissions.print) {
     throw new Error('The output printing restriction could not be verified.');
   }
-  if (
-    requestedPermissions?.print !== undefined &&
-    requestedPermissions.print !== 'none' &&
-    !actualPermissions.print
-  ) {
-    throw new Error('The output printing permission could not be verified.');
+  // pdfstudio's summary reports high-resolution printing when defined,
+  // so low-resolution-only printing cannot be distinguished from no printing.
+  if (requestedPermissions?.print === 'full' && !actualPermissions.print) {
+    throw new Error('The output full-printing permission could not be verified.');
   }
   if (
     requestedPermissions?.extract !== undefined &&
