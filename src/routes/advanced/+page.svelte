@@ -214,42 +214,56 @@
       const outline = await document.getOutline();
       const imported: PdfBookmark[] = [];
       let skipped = 0;
-      let nested = 0;
+      let sequence = 0;
 
-      for (const item of outline ?? []) {
-        nested += item.items?.length ?? 0;
-        if (imported.length >= ADVANCED_PDF_LIMITS.maxBookmarks) {
-          skipped += 1;
-          continue;
-        }
-
-        try {
-          const destination =
-            typeof item.dest === 'string' ? await document.getDestination(item.dest) : item.dest;
-          if (!Array.isArray(destination) || !destination[0] || !item.title.trim()) {
+      const visit = async (
+        items: NonNullable<typeof outline>,
+        parentId: string | null,
+        depth: number
+      ): Promise<void> => {
+        for (const item of items) {
+          if (
+            imported.length >= ADVANCED_PDF_LIMITS.maxBookmarks ||
+            depth > ADVANCED_PDF_LIMITS.maxBookmarkDepth
+          ) {
             skipped += 1;
             continue;
           }
 
-          const pageIndex = await document.getPageIndex(destination[0]);
-          if (pageIndex < 0 || pageIndex >= document.numPages) {
+          try {
+            const destination =
+              typeof item.dest === 'string'
+                ? await document.getDestination(item.dest)
+                : item.dest;
+            if (!Array.isArray(destination) || !destination[0] || !item.title.trim()) {
+              skipped += 1;
+              continue;
+            }
+
+            const pageIndex = await document.getPageIndex(destination[0]);
+            if (pageIndex < 0 || pageIndex >= document.numPages) {
+              skipped += 1;
+              continue;
+            }
+
+            const id = `imported-bookmark-${sequence++}`;
+            imported.push({
+              id,
+              parentId,
+              title: item.title.trim().slice(0, 200),
+              pageNumber: pageIndex + 1
+            });
+            if (item.items?.length) await visit(item.items, id, depth + 1);
+          } catch {
             skipped += 1;
-            continue;
           }
-
-          imported.push({
-            title: item.title.trim().slice(0, 200),
-            pageNumber: pageIndex + 1
-          });
-        } catch {
-          skipped += 1;
         }
-      }
+      };
 
+      await visit(outline ?? [], null, 1);
       const notices = [];
-      if (nested) notices.push('Nested bookmarks are not imported.');
       if (skipped)
-        notices.push(`${skipped} unsupported or excess top-level bookmark(s) were skipped.`);
+        notices.push(`${skipped} unsupported or excess bookmark(s) were skipped.`);
       return { bookmarks: imported, notice: notices.join(' ') };
     } finally {
       await loadingTask.destroy().catch(() => undefined);
@@ -422,20 +436,81 @@
     if (mode === 'forms' && file) void inspectFile(file);
   }
 
-  function addBookmark() {
-    bookmarks = [...bookmarks, { title: '', pageNumber: 1 }];
+  let bookmarkSequence = 0;
+
+  function addBookmark(parentId: string | null = null) {
+    if (bookmarks.length >= ADVANCED_PDF_LIMITS.maxBookmarks) return;
+    bookmarks = [
+      ...bookmarks,
+      {
+        id: `new-bookmark-${bookmarkSequence++}`,
+        parentId,
+        title: '',
+        pageNumber: 1
+      }
+    ];
+  }
+
+  function getBookmarkDepth(id: string): number {
+    let depth = 0;
+    let current = bookmarks.find((bookmark) => bookmark.id === id);
+    const visited = new Set<string>();
+    while (current?.parentId && !visited.has(current.parentId)) {
+      visited.add(current.parentId);
+      depth += 1;
+      current = bookmarks.find((bookmark) => bookmark.id === current?.parentId);
+    }
+    return depth;
+  }
+
+  function isBookmarkDescendant(candidateId: string, ancestorId: string): boolean {
+    let current = bookmarks.find((bookmark) => bookmark.id === candidateId);
+    const visited = new Set<string>();
+    while (current?.parentId && !visited.has(current.parentId)) {
+      if (current.parentId === ancestorId) return true;
+      visited.add(current.parentId);
+      current = bookmarks.find((bookmark) => bookmark.id === current?.parentId);
+    }
+    return false;
   }
 
   function removeBookmark(index: number) {
-    bookmarks = bookmarks.filter((_, current) => current !== index);
+    const selected = bookmarks[index];
+    if (!selected) return;
+    const removeIds = new Set([selected.id]);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const bookmark of bookmarks) {
+        if (bookmark.parentId && removeIds.has(bookmark.parentId) && !removeIds.has(bookmark.id)) {
+          removeIds.add(bookmark.id);
+          changed = true;
+        }
+      }
+    }
+    bookmarks = bookmarks.filter((bookmark) => !removeIds.has(bookmark.id));
   }
 
   function moveBookmark(index: number, offset: -1 | 1) {
-    const target = index + offset;
-    if (target < 0 || target >= bookmarks.length) return;
+    const bookmark = bookmarks[index];
+    if (!bookmark) return;
+    const siblings = bookmarks
+      .map((item, itemIndex) => ({ item, itemIndex }))
+      .filter(({ item }) => item.parentId === bookmark.parentId);
+    const siblingIndex = siblings.findIndex(({ item }) => item.id === bookmark.id);
+    const target = siblings[siblingIndex + offset];
+    if (!target) return;
     const reordered = [...bookmarks];
-    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+    [reordered[index], reordered[target.itemIndex]] = [reordered[target.itemIndex], reordered[index]];
     bookmarks = reordered;
+  }
+
+  function canMoveBookmark(index: number, offset: -1 | 1): boolean {
+    const bookmark = bookmarks[index];
+    if (!bookmark) return false;
+    const siblings = bookmarks.filter((item) => item.parentId === bookmark.parentId);
+    const siblingIndex = siblings.findIndex((item) => item.id === bookmark.id);
+    return siblingIndex + offset >= 0 && siblingIndex + offset < siblings.length;
   }
 </script>
 
@@ -967,11 +1042,11 @@
           </label>
         </div>
       {:else if mode === 'bookmarks'}
-        <h2 class="mb-2 text-lg font-semibold text-ink">Edit top-level page bookmarks</h2>
+        <h2 class="mb-2 text-lg font-semibold text-ink">Edit hierarchical page bookmarks</h2>
         <p class="mb-4 text-sm leading-6 text-muted">
-          Existing top-level page bookmarks are imported. Edit, reorder, add, or remove entries;
-          exporting replaces the outline with this list. Nested bookmarks and external web links are
-          not imported.
+          Import and edit nested page bookmarks, change their parent, reorder siblings, and add or
+          remove branches. External web links and unsupported destination actions are skipped.
+          Nesting is limited to 8 levels and 200 entries.
         </p>
         {#if bookmarkImportNotice}
           <p
@@ -986,61 +1061,92 @@
           </p>
         {/if}
         <div class="space-y-3">
-          {#each bookmarks as bookmark, index}
-            <div class="grid gap-2 sm:grid-cols-[1fr_130px_auto_auto_auto]">
-              <label class="text-xs font-medium text-muted" for={'bookmark-title-' + index}>
-                Bookmark title<input
-                  id={'bookmark-title-' + index}
-                  class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
-                  bind:value={bookmark.title}
-                />
-              </label>
-              <label class="text-xs font-medium text-muted" for={'bookmark-page-' + index}>
-                Page number<input
-                  id={'bookmark-page-' + index}
-                  class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
-                  type="number"
-                  min="1"
-                  max={pageCount || 500}
-                  bind:value={bookmark.pageNumber}
-                />
-              </label>
-              <button
-                class="self-end rounded-lg border border-line px-3 py-2 text-sm text-ink hover:bg-surface-muted disabled:opacity-40"
-                type="button"
-                aria-label={'Move bookmark ' + (index + 1) + ' up'}
-                disabled={index === 0}
-                onclick={() => moveBookmark(index, -1)}
-              >
-                ↑
-              </button>
-              <button
-                class="self-end rounded-lg border border-line px-3 py-2 text-sm text-ink hover:bg-surface-muted disabled:opacity-40"
-                type="button"
-                aria-label={'Move bookmark ' + (index + 1) + ' down'}
-                disabled={index === bookmarks.length - 1}
-                onclick={() => moveBookmark(index, 1)}
-              >
-                ↓
-              </button>
-              <button
-                class="self-end rounded-lg border border-line px-3 py-2 text-sm text-ink hover:bg-surface-muted"
-                type="button"
-                aria-label={'Remove bookmark ' + (index + 1)}
-                onclick={() => removeBookmark(index)}
-              >
-                Remove
-              </button>
+          {#each bookmarks as bookmark, index (bookmark.id)}
+            <div
+              class="rounded-lg border border-line bg-surface p-3"
+              style={'margin-left: ' + getBookmarkDepth(bookmark.id) * 1.25 + 'rem'}
+            >
+              <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_110px_minmax(140px,0.7fr)_auto_auto_auto]">
+                <label class="text-xs font-medium text-muted" for={'bookmark-title-' + index}>
+                  Bookmark title<input
+                    id={'bookmark-title-' + index}
+                    class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+                    bind:value={bookmark.title}
+                  />
+                </label>
+                <label class="text-xs font-medium text-muted" for={'bookmark-page-' + index}>
+                  Page<input
+                    id={'bookmark-page-' + index}
+                    class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+                    type="number"
+                    min="1"
+                    max={pageCount || 500}
+                    bind:value={bookmark.pageNumber}
+                  />
+                </label>
+                <label class="text-xs font-medium text-muted" for={'bookmark-parent-' + index}>
+                  Parent
+                  <select
+                    id={'bookmark-parent-' + index}
+                    class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink"
+                    bind:value={bookmark.parentId}
+                  >
+                    <option value={null}>Top level</option>
+                    {#each bookmarks as candidate}
+                      {#if candidate.id !== bookmark.id && !isBookmarkDescendant(candidate.id, bookmark.id)}
+                        <option value={candidate.id}>{candidate.title || 'Untitled bookmark'}</option>
+                      {/if}
+                    {/each}
+                  </select>
+                </label>
+                <button
+                  class="self-end rounded-lg border border-line px-3 py-2 text-sm text-ink hover:bg-surface-muted disabled:opacity-40"
+                  type="button"
+                  aria-label={'Move bookmark ' + (index + 1) + ' up'}
+                  disabled={!canMoveBookmark(index, -1)}
+                  onclick={() => moveBookmark(index, -1)}
+                >
+                  ↑
+                </button>
+                <button
+                  class="self-end rounded-lg border border-line px-3 py-2 text-sm text-ink hover:bg-surface-muted disabled:opacity-40"
+                  type="button"
+                  aria-label={'Move bookmark ' + (index + 1) + ' down'}
+                  disabled={!canMoveBookmark(index, 1)}
+                  onclick={() => moveBookmark(index, 1)}
+                >
+                  ↓
+                </button>
+                <div class="flex gap-1 self-end">
+                  <button
+                    class="rounded-lg border border-line px-3 py-2 text-xs text-ink hover:bg-surface-muted"
+                    type="button"
+                    aria-label={'Add child bookmark under ' + (bookmark.title || index + 1)}
+                    disabled={bookmarks.length >= ADVANCED_PDF_LIMITS.maxBookmarks || getBookmarkDepth(bookmark.id) + 1 >= ADVANCED_PDF_LIMITS.maxBookmarkDepth}
+                    onclick={() => addBookmark(bookmark.id)}
+                  >
+                    + Child
+                  </button>
+                  <button
+                    class="rounded-lg border border-line px-3 py-2 text-xs text-ink hover:bg-surface-muted"
+                    type="button"
+                    aria-label={'Remove bookmark ' + (index + 1)}
+                    onclick={() => removeBookmark(index)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
             </div>
           {/each}
         </div>
         <button
           class="mt-3 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-ink hover:bg-surface-muted"
           type="button"
-          onclick={addBookmark}
+          onclick={() => addBookmark()}
           disabled={bookmarks.length >= ADVANCED_PDF_LIMITS.maxBookmarks}
         >
-          Add bookmark
+          Add top-level bookmark
         </button>
       {/if}
     {/if}
@@ -1169,6 +1275,6 @@
   <footer class="mt-6 text-xs leading-5 text-muted">
     Cropping only changes the visible page box and does not delete hidden content. Form flattening
     and metadata editing create new files; source PDFs remain unchanged. Advanced bookmark editing
-    replaces the top-level outline only.
+    replaces the PDF outline while retaining the supported hierarchy.
   </footer>
 </main>
