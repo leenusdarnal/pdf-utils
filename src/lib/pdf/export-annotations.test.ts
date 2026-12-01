@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { readFile } from 'node:fs/promises';
+import { describe, expect, it, vi } from 'vitest';
 import { degrees, PDFDocument } from 'pdf-lib';
 import type { PdfAnnotation } from '#lib/annotations/annotations.ts';
 import { exportAnnotatedPdf } from './export-annotations';
@@ -147,6 +148,67 @@ describe('exportAnnotatedPdf', () => {
     } finally {
       await loadingTask.destroy();
     }
+  });
+
+  it('shapes Devanagari annotation notes into visible vector outlines', async () => {
+    const fontBytes = await readFile(new URL('./fonts/NotoSansDevanagari.ttf', import.meta.url));
+    const buffer = fontBytes.buffer.slice(
+      fontBytes.byteOffset,
+      fontBytes.byteOffset + fontBytes.byteLength
+    ) as ArrayBuffer;
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(buffer)));
+
+    const source = await createSource();
+    const note: PdfAnnotation = {
+      id: 'devanagari-note',
+      type: 'text-note',
+      pageNumber: 2,
+      createdAt: 1,
+      updatedAt: 1,
+      color: '#2463eb',
+      opacity: 1,
+      anchor: { x: 0.25, y: 0.65 },
+      text: 'यह समीक्षा टिप्पणी है'
+    };
+
+    const output = await exportAnnotatedPdf(source, [note]);
+    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const loadingTask = pdfjs.getDocument({ data: output.slice() });
+    const reopened = await loadingTask.promise;
+
+    try {
+      const page = await reopened.getPage(2);
+      expect(page.rotate).toBe(90);
+      const operators = await page.getOperatorList();
+      expect(operators.fnArray).toContain(pdfjs.OPS.constructPath);
+      expect(operators.fnArray.length).toBeGreaterThan(10);
+      const textItems = (await page.getTextContent()).items.filter((item) => 'str' in item);
+      // The marker remains selectable text; Devanagari note glyphs are outlined.
+      expect(textItems.map((item) => item.str)).toContain('N');
+      expect(textItems.map((item) => item.str).join(' ')).not.toContain('यह समीक्षा टिप्पणी है');
+      expect(output.byteLength).toBeGreaterThan(source.size);
+    } finally {
+      await loadingTask.destroy();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('rejects unsupported non-Latin note scripts instead of substituting question marks', async () => {
+    const note: PdfAnnotation = {
+      id: 'unsupported-cyrillic-note',
+      type: 'text-note',
+      pageNumber: 1,
+      createdAt: 1,
+      updatedAt: 1,
+      color: '#2463eb',
+      opacity: 1,
+      anchor: { x: 0.25, y: 0.65 },
+      text: 'Привет мир'
+    };
+
+    await expect(exportAnnotatedPdf(await createSource(), [note])).rejects.toThrow(
+      /support Devanagari and characters supported by the bundled Latin font/
+    );
   });
 
   it('rejects exports without annotations', async () => {
