@@ -35,9 +35,12 @@ export async function compressPdfInWorker(
     return compressPdf(source, preset, targetSizeBytes, onProgress, signal);
   }
 
-  return new Promise((resolve, reject) => {
+  try {
+    return await new Promise((resolve, reject) => {
     let settled = false;
+    let startupTimer: ReturnType<typeof setTimeout> | undefined;
     const cleanup = () => {
+      if (startupTimer) clearTimeout(startupTimer);
       signal?.removeEventListener('abort', abort);
       worker.terminate();
     };
@@ -52,6 +55,10 @@ export async function compressPdfInWorker(
     worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
       const message = event.data;
       if (message.type === 'progress') {
+        if (startupTimer) {
+          clearTimeout(startupTimer);
+          startupTimer = undefined;
+        }
         try {
           onProgress?.(message);
         } catch (cause) {
@@ -80,6 +87,9 @@ export async function compressPdfInWorker(
     worker.onerror = () =>
       finish(() => reject(new Error('The PDF compression worker failed. Please try again.')));
     signal?.addEventListener('abort', abort, { once: true });
+    startupTimer = setTimeout(() => {
+      finish(() => reject(new Error('The PDF compression worker did not initialize in time.')));
+    }, 15_000);
     if (signal?.aborted) {
       abort();
       return;
@@ -100,5 +110,13 @@ export async function compressPdfInWorker(
         )
       );
     }
-  });
+    });
+  } catch (workerError) {
+    if (signal?.aborted) throw new Error('PDF compression cancelled.');
+    // PDF.js can fail to initialize its nested worker in some browser contexts.
+    // Retry with the normal PDF.js worker on the main thread rather than leaving
+    // the user with a permanently failed compression operation.
+    const { compressPdf } = await import('./compress-pdf');
+    return compressPdf(source, preset, targetSizeBytes, onProgress, signal);
+  }
 }
