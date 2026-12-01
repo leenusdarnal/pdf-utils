@@ -7,7 +7,7 @@ permissions:
   contents: write
 jobs:
   format:
-    if: ${{ !startsWith(github.event.head_commit.message, 'chore: apply pinned Prettier') }}
+    if: "${{ !startsWith(github.event.head_commit.message, 'chore: apply pinned Prettier') }}"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
