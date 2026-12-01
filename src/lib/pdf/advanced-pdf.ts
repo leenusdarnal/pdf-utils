@@ -9,8 +9,10 @@ import {
   PDFNumber,
   PDFOptionList,
   PDFRadioGroup,
-  PDFTextField
+  PDFTextField,
+  StandardFonts
 } from 'pdf-lib';
+import type { PDFFont } from 'pdf-lib';
 import { updateXmpMetadataXml } from './xmp-metadata';
 
 export const ADVANCED_PDF_LIMITS = {
@@ -353,6 +355,7 @@ export async function fillPdfForm(
 ): Promise<Uint8Array> {
   const document = await loadPdf(bytes);
   const form = document.getForm();
+  let formTextFont: PDFFont | null = null;
 
   for (const field of form.getFields()) {
     const name = field.getName();
@@ -361,7 +364,20 @@ export async function fillPdfForm(
 
     try {
       if (field instanceof PDFTextField) {
-        field.setText(String(value));
+        const text = String(value);
+        // AcroForm appearance generation currently relies on standard PDF fonts.
+        // Preflight the value so unsupported scripts fail before the field value
+        // is mutated or a partially rendered output can be produced.
+        if (!formTextFont) formTextFont = await document.embedFont(StandardFonts.Helvetica);
+        try {
+          formTextFont.encodeText(text);
+        } catch (cause) {
+          throw new Error(
+            'The current PDF form font cannot render one or more characters. Devanagari and other unsupported non-Latin scripts are not yet supported in interactive form fields; use a visible text overlay instead.',
+            { cause }
+          );
+        }
+        field.setText(text);
       } else if (field instanceof PDFCheckBox) {
         if (value === true || value === 'true' || value === 'on') field.check();
         else field.uncheck();
@@ -390,7 +406,14 @@ export async function fillPdfForm(
     }
   }
 
-  form.updateFieldAppearances();
+  try {
+    form.updateFieldAppearances();
+  } catch (cause) {
+    throw new Error(
+      'PDF form appearances could not be generated with the available fonts. Check that every entered value is supported by its form field font.',
+      { cause }
+    );
+  }
   if (flatten) form.flatten();
   return document.save();
 }
