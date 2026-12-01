@@ -111,7 +111,7 @@ export async function compressPdfInWorker(
       );
     }
     });
-  } catch (workerError) {
+  } catch {
     if (signal?.aborted) throw new Error('PDF compression cancelled.');
     // PDF.js can fail to initialize its nested worker in some browser contexts.
     // Retry with the normal PDF.js worker on the main thread rather than leaving
