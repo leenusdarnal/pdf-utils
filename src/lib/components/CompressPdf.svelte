@@ -5,11 +5,11 @@
   import {
     COMPRESSION_PRESETS,
     MAX_COMPRESS_INPUT_BYTES,
-    compressPdf,
     previewPdfCompression,
     type CompressionPreset,
     type PdfCompressionResult
   } from '#lib/pdf/compress-pdf.ts';
+  import { compressPdfInWorker } from '#lib/pdf/compress-pdf-client.ts';
 
   export let onClose: () => void;
 
@@ -21,6 +21,7 @@
   let isChecking = false;
   let isPreviewing = false;
   let isCompressing = false;
+  let compressionAbortController: AbortController | null = null;
   let errorMessage = '';
   let statusMessage = 'Choose a PDF to prepare a smaller copy.';
   let previewUrl: string | null = null;
@@ -158,7 +159,9 @@
     try {
       const trimmedTarget = targetSizeMb.trim();
       const targetBytes = trimmedTarget ? Number(trimmedTarget) * 1024 * 1024 : undefined;
-      const compressed = await compressPdf(sourceFile, preset, targetBytes, (update) => {
+      const controller = new AbortController();
+      compressionAbortController = controller;
+      const compressed = await compressPdfInWorker(sourceFile, preset, targetBytes, (update) => {
         progress = Math.round((update.completed / update.total) * 100);
         progressLabel =
           'Attempt ' +
@@ -171,8 +174,8 @@
           update.completed +
           ' of ' +
           update.total;
-        statusMessage = 'Rendering pages locally…';
-      });
+        statusMessage = 'Rendering pages locally in the background…';
+      }, controller.signal);
       result = compressed;
       clearPreview();
       previewUrl = URL.createObjectURL(compressed.previewBlob);
@@ -198,8 +201,11 @@
         error instanceof Error
           ? error.message
           : 'The PDF could not be compressed. Check the file and try again.';
-      statusMessage = 'Compression failed.';
+      statusMessage = error instanceof Error && error.message === 'PDF compression cancelled.'
+        ? 'Compression cancelled. No output was downloaded.'
+        : 'Compression failed.';
     } finally {
+      compressionAbortController = null;
       isCompressing = false;
     }
   }
@@ -217,7 +223,10 @@
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 2_000);
   }
 
-  onDestroy(clearPreview);
+  onDestroy(() => {
+    compressionAbortController?.abort();
+    clearPreview();
+  });
 </script>
 
 <section
@@ -419,6 +428,15 @@
           >
             {isCompressing ? 'Compressing…' : 'Compress PDF'}
           </button>
+          {#if isCompressing}
+            <button
+              type="button"
+              class="min-h-[36px] rounded-lg border border-line bg-surface px-4 text-[10px] font-semibold text-muted hover:bg-canvas"
+              onclick={() => compressionAbortController?.abort()}
+            >
+              Cancel compression
+            </button>
+          {/if}
         </div>
 
         {#if previewUrl}
