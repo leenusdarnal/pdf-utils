@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
+import { containsDevanagariText, drawDevanagariText, measureDevanagariText } from './shaped-text';
 
 export const MAX_CONTENT_OVERLAY_FILE_BYTES = 150 * 1024 * 1024;
 export const MAX_CONTENT_OVERLAY_IMAGE_BYTES = 25 * 1024 * 1024;
@@ -32,6 +33,7 @@ export interface PdfContentOverlaysResult {
   pageCount: number;
   overlayCount: number;
   fileSize: number;
+  outlinedTextCount: number;
 }
 
 export interface PdfContentOverlayResult extends PdfContentOverlaysResult {
@@ -152,19 +154,38 @@ function getTextLines(value: string): string[] {
 async function drawTextOverlay(
   document: PDFDocument,
   overlay: Extract<PdfContentOverlay, { type: 'text' }>
-): Promise<void> {
+): Promise<boolean> {
   const { page, crop, rotation, visibleWidth, visibleHeight } = getVisiblePage(
     document,
     overlay.pageNumber
   );
-  const font = await document.embedFont(StandardFonts.Helvetica);
   const lines = getTextLines(overlay.text);
+  const xOffset = (overlay.xPercent / 100) * visibleWidth;
+  const yOffset = (overlay.yPercent / 100) * visibleHeight;
+  const point = toPdfPoint(crop, rotation, overlay.xPercent, overlay.yPercent);
 
+  if (containsDevanagariText(overlay.text)) {
+    const metrics = await measureDevanagariText(overlay.text, overlay.fontSize);
+    if (xOffset + metrics.width > visibleWidth || yOffset + metrics.height > visibleHeight) {
+      throw new Error(
+        'The text overlay extends beyond the visible page. Move it or reduce the text size.'
+      );
+    }
+    await drawDevanagariText(page, overlay.text, {
+      ...point,
+      fontSize: overlay.fontSize,
+      color: parseColor(overlay.color),
+      rotation
+    });
+    return true;
+  }
+
+  const font = await document.embedFont(StandardFonts.Helvetica);
   try {
     for (const line of lines) font.encodeText(line);
   } catch {
     throw new Error(
-      'Text insertion currently supports standard Latin characters. Use a compatible font or simplify the text.'
+      'Text insertion currently supports standard Latin characters and Devanagari. Use a compatible font or simplify the text.'
     );
   }
 
@@ -172,16 +193,12 @@ async function drawTextOverlay(
     ...lines.map((line) => font.widthOfTextAtSize(line, overlay.fontSize))
   );
   const blockHeight = overlay.fontSize * Math.max(1, lines.length) * 1.2;
-  const xOffset = (overlay.xPercent / 100) * visibleWidth;
-  const yOffset = (overlay.yPercent / 100) * visibleHeight;
-
   if (xOffset + widestLine > visibleWidth || yOffset + blockHeight > visibleHeight) {
     throw new Error(
       'The text overlay extends beyond the visible page. Move it or reduce the text size.'
     );
   }
 
-  const point = toPdfPoint(crop, rotation, overlay.xPercent, overlay.yPercent);
   page.drawText(lines.join('\\n'), {
     ...point,
     size: overlay.fontSize,
@@ -190,6 +207,7 @@ async function drawTextOverlay(
     lineHeight: overlay.fontSize * 1.2,
     rotate: degrees(rotation)
   });
+  return false;
 }
 
 async function drawImageOverlay(
@@ -279,10 +297,11 @@ export async function addPdfContentOverlays(
     getVisiblePage(document, overlay.pageNumber);
   }
 
+  let outlinedTextCount = 0;
   try {
     for (const overlay of overlays) {
       if (overlay.type === 'text') {
-        await drawTextOverlay(document, overlay);
+        if (await drawTextOverlay(document, overlay)) outlinedTextCount += 1;
       } else {
         await drawImageOverlay(document, overlay);
       }
@@ -303,7 +322,8 @@ export async function addPdfContentOverlays(
     bytes,
     pageCount: pages.length,
     overlayCount: overlays.length,
-    fileSize: bytes.byteLength
+    fileSize: bytes.byteLength,
+    outlinedTextCount
   };
 }
 

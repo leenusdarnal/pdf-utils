@@ -94,7 +94,7 @@ export function sanitizePdfOverlayText(value: string): string {
     .replace(/[–—]/g, '-')
     .replace(/…/g, '...')
     .replace(/[\r\n\t]+/g, ' ')
-    .replace(/[^\x20-\x7e]/g, '')
+    .replace(/[^\x20-\x7e\u0900-\u097f\u200c\u200d]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }

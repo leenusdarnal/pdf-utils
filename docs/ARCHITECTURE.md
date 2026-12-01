@@ -6,7 +6,7 @@ PDF Utils is built with SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4 and V
 
 - **UI:** SvelteKit routes and components coordinate user workflows, file selection, progress, errors and downloads.
 - **PDF rendering:** `src/lib/pdf/pdfjs-client.ts` loads PDF.js in the browser and configures the worker from the same pinned package.
-- **PDF operations:** `src/lib/pdf/*.ts` contains document parsing and binary manipulation services, primarily using `pdf-lib`.
+- **PDF operations:** `src/lib/pdf/*.ts` contains document parsing and binary manipulation services, primarily using `pdf-lib`. Devanagari text overlays and watermarks use the lazily loaded `harfbuzzjs` engine with the locally bundled Noto Sans Devanagari font; glyphs are emitted as vector outlines, not embedded searchable text.
 - **OCR:** `src/lib/pdf/ocr-pdf.ts` and `ocr-helpers.ts` use Tesseract.js with self-hosted WebAssembly and English language assets. OCR remains browser-local.
 - **Annotations:** `src/lib/annotations/` defines validated annotation data, geometry, undo/redo and optional draft recovery. `src/lib/pdf/export-annotations.ts` serializes supported annotations as page-content overlays.
 - **Storage:** optional IndexedDB persistence is limited to annotation drafts after explicit user opt-in. PDF document bytes are not stored.

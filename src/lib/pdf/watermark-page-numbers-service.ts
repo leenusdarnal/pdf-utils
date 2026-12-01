@@ -1,4 +1,5 @@
 import { degrees, PDFDocument, rgb, StandardFonts, type PDFFont } from 'pdf-lib';
+import { containsDevanagariText, drawDevanagariText, measureDevanagariText } from './shaped-text';
 import {
   getPageNumberLabel,
   getTextOverlayPlacement,
@@ -35,6 +36,7 @@ export interface WatermarkPageNumbersResult {
   totalPages: number;
   changedPages: number;
   fileSize: number;
+  outlinedWatermarkPages: number;
 }
 
 function validateColor(value: string): void {
@@ -106,7 +108,7 @@ function validateOptions(options: WatermarkPageNumbersOptions): void {
   }
 }
 
-function drawCenteredText(
+async function drawCenteredText(
   page: ReturnType<PDFDocument['getPage']>,
   font: PDFFont,
   text: string,
@@ -116,9 +118,12 @@ function drawCenteredText(
   bounds: { x: number; y: number; width: number; height: number },
   pageRotation: number,
   center: { x: number; y: number },
-  displayedAngle: number
-): void {
-  const textWidth = font.widthOfTextAtSize(text, fontSize);
+  displayedAngle: number,
+  outlined = false
+): Promise<void> {
+  const textWidth = outlined
+    ? (await measureDevanagariText(text, fontSize)).width
+    : font.widthOfTextAtSize(text, fontSize);
   const placement = getTextOverlayPlacement(
     bounds,
     pageRotation,
@@ -127,6 +132,17 @@ function drawCenteredText(
     fontSize,
     displayedAngle
   );
+  if (outlined) {
+    await drawDevanagariText(page, text, {
+      x: placement.x,
+      y: placement.y,
+      fontSize,
+      color,
+      opacity,
+      rotation: placement.rotation
+    });
+    return;
+  }
   page.drawText(text, {
     x: placement.x,
     y: placement.y,
@@ -186,11 +202,16 @@ export async function addWatermarkAndPageNumbers(
 
   const regularFont = await document.embedFont(StandardFonts.Helvetica);
   const boldFont = await document.embedFont(StandardFonts.HelveticaBold);
-  const watermarkText = options.watermark
-    ? safeFontText(sanitizePdfOverlayText(options.watermark.text), boldFont)
-    : '';
+  const rawWatermarkText = options.watermark ? sanitizePdfOverlayText(options.watermark.text) : '';
+  const outlinedWatermark = containsDevanagariText(rawWatermarkText);
+  const watermarkText = outlinedWatermark
+    ? rawWatermarkText
+    : options.watermark
+      ? safeFontText(rawWatermarkText, boldFont)
+      : '';
   const targetPages = new Set(options.pages);
   let changedPages = 0;
+  let outlinedWatermarkPages = 0;
 
   for (let pageNumber = 1; pageNumber <= pages.length; pageNumber += 1) {
     if (!targetPages.has(pageNumber)) continue;
@@ -204,7 +225,9 @@ export async function addWatermarkAndPageNumbers(
 
     if (options.watermark && watermarkText) {
       const desiredSize = options.watermark.fontSize;
-      const desiredWidth = boldFont.widthOfTextAtSize(watermarkText, desiredSize);
+      const desiredWidth = outlinedWatermark
+        ? (await measureDevanagariText(watermarkText, desiredSize)).width
+        : boldFont.widthOfTextAtSize(watermarkText, desiredSize);
       const availableWidth = Math.hypot(visualSize.width, visualSize.height) * 0.72;
       const fontSize = Math.min(
         desiredSize,
@@ -215,7 +238,7 @@ export async function addWatermarkAndPageNumbers(
           'Watermark text is too long to fit on page ' + pageNumber + '. Shorten it and try again.'
         );
       }
-      drawCenteredText(
+      await drawCenteredText(
         page,
         boldFont,
         watermarkText,
@@ -225,8 +248,10 @@ export async function addWatermarkAndPageNumbers(
         bounds,
         rotation,
         { x: visualSize.width / 2, y: visualSize.height / 2 },
-        options.watermark.angle
+        options.watermark.angle,
+        outlinedWatermark
       );
+      if (outlinedWatermark) outlinedWatermarkPages += 1;
     }
 
     if (options.pageNumbers) {
@@ -244,7 +269,7 @@ export async function addWatermarkAndPageNumbers(
         width,
         size
       );
-      drawCenteredText(
+      await drawCenteredText(
         page,
         regularFont,
         text,
@@ -267,5 +292,11 @@ export async function addWatermarkAndPageNumbers(
   } catch {
     throw new Error('The updated PDF could not be saved. Try a smaller document.');
   }
-  return { bytes, totalPages: pages.length, changedPages, fileSize: bytes.byteLength };
+  return {
+    bytes,
+    totalPages: pages.length,
+    changedPages,
+    fileSize: bytes.byteLength,
+    outlinedWatermarkPages
+  };
 }
