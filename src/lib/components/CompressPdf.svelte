@@ -201,9 +201,10 @@
         error instanceof Error
           ? error.message
           : 'The PDF could not be compressed. Check the file and try again.';
-      statusMessage = error instanceof Error && error.message === 'PDF compression cancelled.'
-        ? 'Compression cancelled. No output was downloaded.'
-        : 'Compression failed.';
+      statusMessage =
+        error instanceof Error && error.message === 'PDF compression cancelled.'
+          ? 'Compression cancelled. No output was downloaded.'
+          : 'Compression failed.';
     } finally {
       compressionAbortController = null;
       isCompressing = false;
