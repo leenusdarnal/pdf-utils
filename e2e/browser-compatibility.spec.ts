@@ -87,7 +87,6 @@ test('imports a local two-page PDF and navigates selectable page text', async ({
   console.log(`[browser-compatibility] engine=${browserName} two_page_local_pdf=passed`);
 });
 
-
 test('exports PDF pages as PNG and ZIP downloads across browser engines', async ({
   page,
   browserName
