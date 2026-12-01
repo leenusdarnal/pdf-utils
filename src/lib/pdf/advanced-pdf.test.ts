@@ -178,7 +178,7 @@ describe('form filling and flattening', () => {
     async (text) => {
       const source = await createFormPdf();
       await expect(fillPdfForm(source, { 'applicant.name': text })).rejects.toThrow(
-        /applicant\\.name.*Devanagari and other unsupported non-Latin scripts are not yet supported/
+        /applicant\.name.*Devanagari and other unsupported non-Latin scripts are not yet supported/
       );
     }
   );
