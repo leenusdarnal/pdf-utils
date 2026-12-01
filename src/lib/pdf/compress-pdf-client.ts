@@ -37,79 +37,79 @@ export async function compressPdfInWorker(
 
   try {
     return await new Promise((resolve, reject) => {
-    let settled = false;
-    let startupTimer: ReturnType<typeof setTimeout> | undefined;
-    const cleanup = () => {
-      if (startupTimer) clearTimeout(startupTimer);
-      signal?.removeEventListener('abort', abort);
-      worker.terminate();
-    };
-    const finish = (callback: () => void) => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      callback();
-    };
-    const abort = () => finish(() => reject(new Error('PDF compression cancelled.')));
+      let settled = false;
+      let startupTimer: ReturnType<typeof setTimeout> | undefined;
+      const cleanup = () => {
+        if (startupTimer) clearTimeout(startupTimer);
+        signal?.removeEventListener('abort', abort);
+        worker.terminate();
+      };
+      const finish = (callback: () => void) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        callback();
+      };
+      const abort = () => finish(() => reject(new Error('PDF compression cancelled.')));
 
-    worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
-      const message = event.data;
-      if (message.type === 'progress') {
-        if (startupTimer) {
-          clearTimeout(startupTimer);
-          startupTimer = undefined;
-        }
-        try {
-          onProgress?.(message);
-        } catch (cause) {
+      worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+        const message = event.data;
+        if (message.type === 'progress') {
+          if (startupTimer) {
+            clearTimeout(startupTimer);
+            startupTimer = undefined;
+          }
+          try {
+            onProgress?.(message);
+          } catch (cause) {
+            finish(() =>
+              reject(cause instanceof Error ? cause : new Error('Progress update failed.'))
+            );
+          }
+        } else if (message.type === 'complete') {
           finish(() =>
-            reject(cause instanceof Error ? cause : new Error('Progress update failed.'))
+            resolve({
+              bytes: new Uint8Array(message.bytes),
+              previewBlob: message.previewBlob,
+              originalSizeBytes: message.originalSizeBytes,
+              outputSizeBytes: message.outputSizeBytes,
+              pageCount: message.pageCount,
+              settings: message.settings,
+              attempts: message.attempts,
+              targetSizeBytes: message.targetSizeBytes,
+              targetReached: message.targetReached
+            })
           );
+        } else {
+          finish(() => reject(new Error(message.message)));
         }
-      } else if (message.type === 'complete') {
-        finish(() =>
-          resolve({
-            bytes: new Uint8Array(message.bytes),
-            previewBlob: message.previewBlob,
-            originalSizeBytes: message.originalSizeBytes,
-            outputSizeBytes: message.outputSizeBytes,
-            pageCount: message.pageCount,
-            settings: message.settings,
-            attempts: message.attempts,
-            targetSizeBytes: message.targetSizeBytes,
-            targetReached: message.targetReached
-          })
-        );
-      } else {
-        finish(() => reject(new Error(message.message)));
+      };
+      worker.onerror = () =>
+        finish(() => reject(new Error('The PDF compression worker failed. Please try again.')));
+      signal?.addEventListener('abort', abort, { once: true });
+      startupTimer = setTimeout(() => {
+        finish(() => reject(new Error('The PDF compression worker did not initialize in time.')));
+      }, 15_000);
+      if (signal?.aborted) {
+        abort();
+        return;
       }
-    };
-    worker.onerror = () =>
-      finish(() => reject(new Error('The PDF compression worker failed. Please try again.')));
-    signal?.addEventListener('abort', abort, { once: true });
-    startupTimer = setTimeout(() => {
-      finish(() => reject(new Error('The PDF compression worker did not initialize in time.')));
-    }, 15_000);
-    if (signal?.aborted) {
-      abort();
-      return;
-    }
-    try {
-      worker.postMessage({
-        type: 'compress',
-        source,
-        preset,
-        targetSizeBytes
-      });
-    } catch (cause) {
-      finish(() =>
-        reject(
-          cause instanceof Error
-            ? cause
-            : new Error('The PDF compression worker could not be started.')
-        )
-      );
-    }
+      try {
+        worker.postMessage({
+          type: 'compress',
+          source,
+          preset,
+          targetSizeBytes
+        });
+      } catch (cause) {
+        finish(() =>
+          reject(
+            cause instanceof Error
+              ? cause
+              : new Error('The PDF compression worker could not be started.')
+          )
+        );
+      }
     });
   } catch {
     if (signal?.aborted) throw new Error('PDF compression cancelled.');
