@@ -1,8 +1,12 @@
 import { readFile } from 'node:fs/promises';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { degrees, PDFDocument } from 'pdf-lib';
 import type { PdfAnnotation } from '#lib/annotations/annotations.ts';
 import { exportAnnotatedPdf } from './export-annotations';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('exportAnnotatedPdf', () => {
   async function createSource(): Promise<Blob> {
