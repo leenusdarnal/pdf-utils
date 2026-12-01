@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
@@ -84,6 +85,48 @@ test('imports a local two-page PDF and navigates selectable page text', async ({
   });
 
   console.log(`[browser-compatibility] engine=${browserName} two_page_local_pdf=passed`);
+});
+
+test('exports PDF pages as PNG and ZIP downloads across browser engines', async ({
+  page,
+  browserName
+}) => {
+  await visitHome(page);
+  await page.getByRole('button', { name: 'Open PDF to images tool' }).click();
+  await page.locator('#images-file-input').setInputFiles({
+    name: 'browser-compatibility-export.pdf',
+    mimeType: 'application/pdf',
+    buffer: await createCompatibilityPdf()
+  });
+
+  await expect(page.getByRole('status')).toContainText('2 pages ready to export.');
+  await page.getByLabel('Pages to export').fill('2');
+  await page.getByRole('button', { name: 'Convert pages' }).click();
+  await expect(page.locator('[data-image-output="2"]')).toBeVisible({ timeout: 20_000 });
+
+  const [pngDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download page 2' }).click()
+  ]);
+  expect(pngDownload.suggestedFilename()).toBe('browser-compatibility-export-page-2.png');
+  const pngPath = await pngDownload.path();
+  if (!pngPath) throw new Error('The PNG export was not available to the test.');
+  const png = await readFile(pngPath);
+  expect(png.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  expect(png.readUInt32BE(16)).toBeGreaterThan(0);
+  expect(png.readUInt32BE(20)).toBeGreaterThan(0);
+
+  const [zipDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download all as ZIP' }).click()
+  ]);
+  expect(zipDownload.suggestedFilename()).toBe('browser-compatibility-export-images.zip');
+  const zipPath = await zipDownload.path();
+  if (!zipPath) throw new Error('The ZIP export was not available to the test.');
+  const zip = await readFile(zipPath);
+  expect(zip.subarray(0, 4)).toEqual(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
+
+  console.log(`[browser-compatibility] engine=${browserName} png_export=passed zip_export=passed`);
 });
 
 test('exposes accessible names for upload controls and tool actions', async ({ page }) => {
