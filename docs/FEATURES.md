@@ -27,7 +27,8 @@ PDF Utils is a browser-first PDF workspace. Core document workflows run locally,
 - Add text highlights, text notes, freehand paths, rectangles and arrows.
 - Use normalized page coordinates so overlays follow zoom and page rotation.
 - Undo and redo while the document remains open.
-- Export annotations into a new PDF as vector/text page content. These are not interactive PDF annotation objects. Text notes and form-field appearances still use the existing Latin-only text path.
+- Export annotations into a new PDF as vector/text page content. These are not interactive PDF annotation objects. Devanagari text notes are shaped locally with HarfBuzz and the bundled Noto Sans Devanagari font, then stored as vector outlines; they are visible but not selectable or searchable. Other characters unsupported by the bundled Latin font are rejected rather than silently replaced.
+
 - Optional draft recovery stores annotation-only snapshots in IndexedDB after explicit opt-in. Drafts are limited to 12 documents, expire after 30 days and can be restored or discarded. PDF bytes are not stored.
 - Add ordered text and PNG/JPEG overlays. Position layers by dragging or keyboard controls, resize images proportionally and remove individual layers. Devanagari and basic Latin text are shaped locally with HarfBuzz and the OFL-licensed Noto Sans Devanagari font; this text is stored as vector outlines, so it is visible but not selectable or searchable.
 - Drawn signatures and preset stamps are visual image overlays only. They are not cryptographic signatures, certificates or verification marks.
@@ -47,7 +48,7 @@ The `/advanced` workspace provides:
 
 - CropBox cropping with displayed-edge margin mapping for rotated pages. Cropping changes the visible CropBox only; hidden content remains in the file.
 - Page resizing that scales page content and annotations.
-- Supported AcroForm field inspection and filling, plus explicit form flattening. Flattening removes field interactivity in the exported copy.
+- Supported AcroForm field inspection and filling, plus explicit form flattening. Flattening removes field interactivity in the exported copy. Text values are preflighted against the current standard form appearance font; Devanagari and other unsupported non-Latin scripts are rejected with a field-specific error instead of creating missing-glyph output.
 - Standard PDF Info metadata editing and supported XMP updates. Unrecognized or unsupported XMP structures are not silently discarded.
 - Bookmark editing for supported outline structures. The editor does not promise preservation of nested outlines or named destinations.
 - Repeatable batch workflows for crop, resize, metadata updates and form flattening. Workflow settings can be saved locally; PDF bytes are not persisted. Batch input is limited to 500 MB combined, and retained batch outputs are limited to 400 MB. Cancellation is cooperative between file-processing steps.

@@ -121,3 +121,44 @@ test('exports UI annotations into a new PDF and preserves selectable content and
   // Export must not mutate the source bytes supplied to the local file picker.
   expect(sourceBytes).toEqual(originalBytes);
 });
+
+test('exports a Devanagari text note as local vector outlines', async ({ page }) => {
+  const sourceBytes = await createAnnotationExportPdf();
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('#file-input').setInputFiles({
+    name: 'devanagari-annotation.pdf',
+    mimeType: 'application/pdf',
+    buffer: sourceBytes
+  });
+
+  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Switch to page tools' }).click();
+  await expect(page.locator('[data-page-surface]')).toBeVisible();
+  await page.getByRole('button', { name: 'Place note' }).click();
+  await page.locator('[data-page-surface]').click({ position: { x: 180, y: 220 } });
+  const noteInput = page.getByRole('textbox', { name: 'Note text' });
+  await expect(noteInput).toBeVisible();
+  await noteInput.fill('यह समीक्षा टिप्पणी है');
+  await page.getByRole('button', { name: 'Save note' }).click();
+
+  const exportButton = page.getByRole('button', { name: 'Export annotations into a new PDF' });
+  await expect(exportButton).toBeEnabled();
+  const [download] = await Promise.all([page.waitForEvent('download'), exportButton.click()]);
+  const outputBytes = await readDownload(download);
+  const loadingTask = pdfjs.getDocument({ data: outputBytes.slice() });
+  const document = await loadingTask.promise;
+
+  try {
+    expect(document.numPages).toBe(2);
+    const pageOne = await document.getPage(1);
+    const rotatedPage = await document.getPage(2);
+    expect(rotatedPage.rotate).toBe(90);
+    const operators = await pageOne.getOperatorList();
+    expect(operators.fnArray).toContain(pdfjs.OPS.constructPath);
+    const textItems = (await pageOne.getTextContent()).items.filter((item) => 'str' in item);
+    expect(textItems.map((item) => item.str)).toContain('N');
+    expect(textItems.map((item) => item.str).join(' ')).not.toContain('यह समीक्षा टिप्पणी है');
+  } finally {
+    await loadingTask.destroy();
+  }
+});
