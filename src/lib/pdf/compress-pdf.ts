@@ -127,7 +127,11 @@ async function renderPageToJpeg(
     if (!context) throw new Error('Canvas rendering is not available in this browser.');
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, width, height);
-    await page.render({ canvasContext: context as CanvasRenderingContext2D, viewport }).promise;
+    await page.render({
+      canvas: canvas as HTMLCanvasElement,
+      canvasContext: context as CanvasRenderingContext2D,
+      viewport
+    }).promise;
     const blob = await canvasToJpeg(canvas, settings.quality);
     return {
       blob,
