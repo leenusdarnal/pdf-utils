@@ -70,6 +70,9 @@ test('exports UI annotations into a new PDF and preserves selectable content and
   await page.getByRole('button', { name: 'Switch to page tools' }).click();
   await expect(page.locator('[data-page-surface]')).toBeVisible();
 
+  const exportButton = page.getByRole('button', { name: 'Export annotations into a new PDF' });
+  await expect(exportButton).toBeDisabled();
+
   const textLayer = page.locator('.textLayer');
   await textLayer.evaluate((element) => {
     const range = document.createRange();
@@ -91,7 +94,6 @@ test('exports UI annotations into a new PDF and preserves selectable content and
   await expect(noteInput).toBeVisible();
   await noteInput.fill('QA annotation export note');
 
-  const exportButton = page.getByRole('button', { name: 'Export annotations into a new PDF' });
   await expect(exportButton).toBeDisabled();
   await page.getByRole('button', { name: 'Save note' }).click();
   await expect(exportButton).toBeEnabled();
