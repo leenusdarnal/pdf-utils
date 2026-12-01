@@ -5,6 +5,11 @@ import {
   type NormalizedPoint,
   type PdfAnnotation
 } from '#lib/annotations/annotations.ts';
+import {
+  containsDevanagariText,
+  drawDevanagariText,
+  measureDevanagariText
+} from './shaped-text';
 
 export const MAX_ANNOTATION_EXPORT_INPUT_BYTES = 150 * 1024 * 1024;
 export const MAX_ANNOTATION_EXPORT_PAGES = 500;
@@ -45,7 +50,9 @@ function safeFontText(value: string, font: PDFFont): string {
           font.encodeText(character);
           return character;
         } catch {
-          return '?';
+          throw new Error(
+            'Annotation notes support Devanagari and characters supported by the bundled Latin font. This note contains unsupported characters.'
+          );
         }
       }).join('')
     )
@@ -92,6 +99,65 @@ function wrapText(value: string, font: PDFFont, fontSize: number, maxWidth: numb
   }
 
   return output.length ? output : [''];
+}
+
+async function wrapDevanagariText(
+  value: string,
+  fontSize: number,
+  maxWidth: number
+): Promise<string[]> {
+  const output: string[] = [];
+  const paragraphs = value.replace(/\\r\\n?/g, '\\n').split('\\n');
+
+  for (const paragraph of paragraphs) {
+    const words = paragraph.split(/\\s+/).filter(Boolean);
+    if (words.length === 0) {
+      output.push('');
+      continue;
+    }
+
+    let line = '';
+    for (const word of words) {
+      const candidate = line ? line + ' ' + word : word;
+      const candidateWidth = (await measureDevanagariText(candidate, fontSize)).width;
+      if (candidateWidth <= maxWidth) {
+        line = candidate;
+        continue;
+      }
+
+      if (line) {
+        output.push(line);
+        line = '';
+      }
+
+      // Do not split a Devanagari word by code point: that can separate vowel
+      // signs and conjuncts. Fail clearly instead of exporting broken shaping.
+      const wordWidth = (await measureDevanagariText(word, fontSize)).width;
+      if (wordWidth > maxWidth) {
+        throw new Error(
+          'A single Devanagari word is too wide for this annotation note. Use a shorter word or reduce the font size.'
+        );
+      }
+      line = word;
+    }
+    if (line) output.push(line);
+  }
+
+  return output.length ? output : [''];
+}
+
+async function truncateDevanagariLine(
+  value: string,
+  fontSize: number,
+  maxWidth: number
+): Promise<string> {
+  const words = value.trim().split(/\\s+/).filter(Boolean);
+  while (words.length > 0) {
+    const candidate = words.join(' ') + '...';
+    if ((await measureDevanagariText(candidate, fontSize)).width <= maxWidth) return candidate;
+    words.pop();
+  }
+  return '...';
 }
 
 function drawHighlight(
@@ -186,12 +252,12 @@ function drawArrow(
   page.drawLine({ start: end, end: right, color, thickness, opacity: annotation.opacity });
 }
 
-function drawTextNote(
+async function drawTextNote(
   page: PDFPage,
   annotation: Extract<PdfAnnotation, { type: 'text-note' }>,
   bounds: PageBounds,
   font: PDFFont
-) {
+): Promise<void> {
   const text = annotation.text.trim();
   if (!text) return;
 
@@ -199,13 +265,19 @@ function drawTextNote(
   const lineHeight = 12;
   const padding = 6;
   const maximumWidth = Math.min(220, Math.max(24, bounds.width - 16));
+  const textWidth = maximumWidth - padding * 2;
   const maximumLines = Math.max(1, Math.floor((bounds.height - 32) / lineHeight));
-  const normalizedText = safeFontText(text, font);
-  const lines = wrapText(normalizedText, font, fontSize, maximumWidth - padding * 2);
+  const isDevanagari = containsDevanagariText(text);
+  const normalizedText = isDevanagari ? text : safeFontText(text, font);
+  const lines = isDevanagari
+    ? await wrapDevanagariText(normalizedText, fontSize, textWidth)
+    : wrapText(normalizedText, font, fontSize, textWidth);
   const visibleLines = lines.slice(0, maximumLines);
   if (lines.length > maximumLines && visibleLines.length) {
     const last = visibleLines.length - 1;
-    visibleLines[last] = visibleLines[last].replace(/\s+$/, '') + '...';
+    visibleLines[last] = isDevanagari
+      ? await truncateDevanagariLine(visibleLines[last], fontSize, textWidth)
+      : visibleLines[last].replace(/\\s+$/, '') + '...';
   }
 
   const boxWidth = maximumWidth;
@@ -250,14 +322,24 @@ function drawTextNote(
 
   let textY = boxY + boxHeight - padding - fontSize;
   for (const line of visibleLines) {
-    page.drawText(line, {
-      x: boxX + padding,
-      y: textY,
-      size: fontSize,
-      font,
-      color: rgb(0.16, 0.18, 0.23),
-      opacity: annotation.opacity
-    });
+    if (isDevanagari) {
+      await drawDevanagariText(page, line, {
+        x: boxX + padding,
+        y: textY,
+        fontSize,
+        color: rgb(0.16, 0.18, 0.23),
+        opacity: annotation.opacity
+      });
+    } else {
+      page.drawText(line, {
+        x: boxX + padding,
+        y: textY,
+        size: fontSize,
+        font,
+        color: rgb(0.16, 0.18, 0.23),
+        opacity: annotation.opacity
+      });
+    }
     textY -= lineHeight;
   }
 }
@@ -342,7 +424,7 @@ export async function exportAnnotatedPdf(
           drawHighlight(page, annotation, bounds);
           break;
         case 'text-note':
-          drawTextNote(page, annotation, bounds, font);
+          await drawTextNote(page, annotation, bounds, font);
           break;
         case 'freehand':
           drawFreehand(page, annotation, bounds);
