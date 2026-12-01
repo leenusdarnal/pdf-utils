@@ -277,7 +277,7 @@ async function drawTextNote(
     const last = visibleLines.length - 1;
     visibleLines[last] = isDevanagari
       ? await truncateDevanagariLine(visibleLines[last], fontSize, textWidth)
-      : visibleLines[last].replace(/\\s+$/, '') + '...';
+      : visibleLines[last].replace(/\s+$/, '') + '...';
   }
 
   const boxWidth = maximumWidth;
