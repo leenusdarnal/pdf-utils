@@ -1,5 +1,9 @@
 #!/bin/sh
 set -eu
 
-echo "Running formatting check before commit..."
+echo "Formatting staged files before commit..."
+git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 -r npx prettier --write --ignore-unknown
+git add -u
+
+echo "Verifying repository formatting..."
 npm run lint

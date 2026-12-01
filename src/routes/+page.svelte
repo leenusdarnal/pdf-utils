@@ -69,7 +69,8 @@
   });
 
   function toggleTheme() {
-    applyTheme(isDarkMode ? 'light' : 'dark');
+    const currentTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
   }
 
   async function acceptFile(file: File | undefined) {
@@ -226,6 +227,7 @@
     <button
       type="button"
       class="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[#e2e5ea] bg-white text-ink transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 max-[480px]:size-9"
+      id="theme-toggle"
       aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
       aria-pressed={isDarkMode}
       title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}

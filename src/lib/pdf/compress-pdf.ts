@@ -86,7 +86,13 @@ function getSafeScale(width: number, height: number, dpi: number): number {
   return scale;
 }
 
-function canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
+type CompressionCanvas = HTMLCanvasElement | OffscreenCanvas;
+
+function canvasToJpeg(canvas: CompressionCanvas, quality: number): Promise<Blob> {
+  const normalizedQuality = Math.min(0.95, Math.max(0.35, quality));
+  if ('convertToBlob' in canvas) {
+    return canvas.convertToBlob({ type: 'image/jpeg', quality: normalizedQuality });
+  }
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
@@ -94,7 +100,7 @@ function canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Blob>
         else reject(new Error('The browser could not encode the compressed page image.'));
       },
       'image/jpeg',
-      Math.min(0.95, Math.max(0.35, quality))
+      normalizedQuality
     );
   });
 }
@@ -108,16 +114,24 @@ async function renderPageToJpeg(
   const viewport = page.getViewport({ scale });
   const width = Math.max(1, Math.ceil(viewport.width));
   const height = Math.max(1, Math.ceil(viewport.height));
-  const canvas = document.createElement('canvas');
+  const canvas: CompressionCanvas =
+    typeof OffscreenCanvas !== 'undefined' && typeof document === 'undefined'
+      ? new OffscreenCanvas(width, height)
+      : document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
 
   try {
-    const context = canvas.getContext('2d', { alpha: false });
+    const context = canvas.getContext('2d', { alpha: false }) as
+      CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
     if (!context) throw new Error('Canvas rendering is not available in this browser.');
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, width, height);
-    await page.render({ canvas, viewport }).promise;
+    await page.render({
+      canvas: canvas as HTMLCanvasElement,
+      canvasContext: context as CanvasRenderingContext2D,
+      viewport
+    }).promise;
     const blob = await canvasToJpeg(canvas, settings.quality);
     return {
       blob,
@@ -202,7 +216,9 @@ export async function compressPdf(
   source: File | Blob,
   preset: CompressionPreset,
   targetSizeBytes?: number,
-  onProgress?: (progress: CompressionProgress) => void
+  onProgress?: (progress: CompressionProgress) => void,
+  signal?: AbortSignal,
+  workerSrc?: string
 ): Promise<PdfCompressionResult> {
   if (source.size === 0) throw new Error('Choose a non-empty PDF file.');
   if (source.size > MAX_COMPRESS_INPUT_BYTES) {
@@ -218,8 +234,9 @@ export async function compressPdf(
   let attempts = 0;
 
   for (let index = 0; index < candidateSettings.length; index += 1) {
+    if (signal?.aborted) throw new Error('PDF compression cancelled.');
     const settings = candidateSettings[index];
-    const loadingTask = await createPdfDocumentTask(source);
+    const loadingTask = await createPdfDocumentTask(source, workerSrc);
     let bytes: Uint8Array;
     let attemptPreviewBlob: Blob | null = null;
     try {
@@ -234,6 +251,7 @@ export async function compressPdf(
       output.setTitle('Compressed PDF copy');
       output.setProducer('PDF Utils');
       for (let pageIndex = 0; pageIndex < pageCount; pageIndex += 1) {
+        if (signal?.aborted) throw new Error('PDF compression cancelled.');
         const page = await pdf.getPage(pageIndex + 1);
         const rendered = await renderPageToJpeg(page, settings);
         if (pageIndex === 0) attemptPreviewBlob = rendered.blob;
@@ -253,6 +271,7 @@ export async function compressPdf(
           dpi: settings.dpi
         });
       }
+      if (signal?.aborted) throw new Error('PDF compression cancelled.');
       bytes = await output.save();
     } catch (error) {
       if (error instanceof Error && error.message) throw error;
