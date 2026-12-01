@@ -47,9 +47,7 @@ async function extractPageText(bytes: Uint8Array): Promise<string[]> {
   }
 }
 
-async function readDownload(download: {
-  path: () => Promise<string | null>;
-}): Promise<Uint8Array> {
+async function readDownload(download: { path: () => Promise<string | null> }): Promise<Uint8Array> {
   const path = await download.path();
   expect(path).toBeTruthy();
   return new Uint8Array(await readFile(path!));
@@ -99,10 +97,7 @@ test('exports UI annotations into a new PDF and preserves selectable content and
   await expect(exportButton).toBeEnabled();
   await expect(exportButton).toContainText('(2)');
 
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    exportButton.click()
-  ]);
+  const [download] = await Promise.all([page.waitForEvent('download'), exportButton.click()]);
   expect(download.suggestedFilename()).toBe('annotation-roundtrip-annotated.pdf');
   await expect(page.getByRole('status').last()).toContainText('The original is unchanged.');
 
