@@ -9,7 +9,18 @@ interface CompressionRequest {
 
 type CompressionResponse =
   | { type: 'progress'; completed: number; total: number; attempt: number; maxAttempts: number; dpi: number }
-  | { type: 'complete'; bytes: ArrayBuffer; previewBlob: Blob; originalSizeBytes: number; outputSizeBytes: number; pageCount: number; settings: { dpi: number; quality: number }; attempts: number; targetSizeBytes: number | null; targetReached: boolean | null }
+  | {
+      type: 'complete';
+      bytes: ArrayBuffer;
+      previewBlob: Blob;
+      originalSizeBytes: number;
+      outputSizeBytes: number;
+      pageCount: number;
+      settings: { dpi: number; quality: number };
+      attempts: number;
+      targetSizeBytes: number | null;
+      targetReached: boolean | null;
+    }
   | { type: 'error'; message: string };
 
 const workerScope = self as unknown as {
