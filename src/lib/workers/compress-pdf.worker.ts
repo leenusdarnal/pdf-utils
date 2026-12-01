@@ -1,11 +1,11 @@
 import { compressPdf, type CompressionPreset } from '#lib/pdf/compress-pdf.ts';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
 
 interface CompressionRequest {
   type: 'compress';
   source: Blob;
   preset: CompressionPreset;
   targetSizeBytes?: number;
-  pdfWorkerSrc: string;
 }
 
 type CompressionResponse =
@@ -42,7 +42,7 @@ const workerScope = self as unknown as {
 workerScope.addEventListener('message', async (event) => {
   if (event.data.type !== 'compress') return;
   try {
-    const { source, preset, targetSizeBytes, pdfWorkerSrc } = event.data;
+    const { source, preset, targetSizeBytes } = event.data;
     const result = await compressPdf(
       source,
       preset,
@@ -51,7 +51,7 @@ workerScope.addEventListener('message', async (event) => {
         workerScope.postMessage({ type: 'progress', ...progress });
       },
       undefined,
-      pdfWorkerSrc
+      pdfWorkerUrl
     );
     const bytes = new ArrayBuffer(result.bytes.byteLength);
     new Uint8Array(bytes).set(result.bytes);
