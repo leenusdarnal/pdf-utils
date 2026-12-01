@@ -86,7 +86,7 @@ test('exports UI annotations into a new PDF and preserves selectable content and
   const highlightButton = page.getByRole('button', { name: 'Highlight selection' });
   await expect(highlightButton).toBeEnabled();
   await highlightButton.click();
-  await expect(page.locator('[data-annotation-type="highlight"]')).toBeVisible();
+  await expect(page.locator('[data-annotation-type="highlight"]').first()).toBeVisible();
 
   await page.getByRole('button', { name: 'Place note' }).click();
   await page.locator('[data-page-surface]').click({ position: { x: 180, y: 220 } });
