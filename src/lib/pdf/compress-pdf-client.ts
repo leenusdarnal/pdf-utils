@@ -1,8 +1,4 @@
-import type {
-  CompressionPreset,
-  CompressionProgress,
-  PdfCompressionResult
-} from './compress-pdf';
+import type { CompressionPreset, CompressionProgress, PdfCompressionResult } from './compress-pdf';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
 
 type WorkerResponse =
@@ -61,9 +57,7 @@ export async function compressPdfInWorker(
           onProgress?.(message);
         } catch (cause) {
           finish(() =>
-            reject(
-              cause instanceof Error ? cause : new Error('Progress update failed.')
-            )
+            reject(cause instanceof Error ? cause : new Error('Progress update failed.'))
           );
         }
       } else if (message.type === 'complete') {

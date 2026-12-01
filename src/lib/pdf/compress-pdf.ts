@@ -123,9 +123,7 @@ async function renderPageToJpeg(
 
   try {
     const context = canvas.getContext('2d', { alpha: false }) as
-      | CanvasRenderingContext2D
-      | OffscreenCanvasRenderingContext2D
-      | null;
+      CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
     if (!context) throw new Error('Canvas rendering is not available in this browser.');
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, width, height);

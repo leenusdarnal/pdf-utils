@@ -161,21 +161,27 @@
       const targetBytes = trimmedTarget ? Number(trimmedTarget) * 1024 * 1024 : undefined;
       const controller = new AbortController();
       compressionAbortController = controller;
-      const compressed = await compressPdfInWorker(sourceFile, preset, targetBytes, (update) => {
-        progress = Math.round((update.completed / update.total) * 100);
-        progressLabel =
-          'Attempt ' +
-          update.attempt +
-          ' of ' +
-          update.maxAttempts +
-          ' · ' +
-          update.dpi +
-          ' DPI · page ' +
-          update.completed +
-          ' of ' +
-          update.total;
-        statusMessage = 'Rendering pages locally in the background…';
-      }, controller.signal);
+      const compressed = await compressPdfInWorker(
+        sourceFile,
+        preset,
+        targetBytes,
+        (update) => {
+          progress = Math.round((update.completed / update.total) * 100);
+          progressLabel =
+            'Attempt ' +
+            update.attempt +
+            ' of ' +
+            update.maxAttempts +
+            ' · ' +
+            update.dpi +
+            ' DPI · page ' +
+            update.completed +
+            ' of ' +
+            update.total;
+          statusMessage = 'Rendering pages locally in the background…';
+        },
+        controller.signal
+      );
       result = compressed;
       clearPreview();
       previewUrl = URL.createObjectURL(compressed.previewBlob);
