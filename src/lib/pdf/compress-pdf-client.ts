@@ -90,7 +90,7 @@ export async function compressPdfInWorker(
         source,
         preset,
         targetSizeBytes
-            });
+      });
     } catch (cause) {
       finish(() =>
         reject(
