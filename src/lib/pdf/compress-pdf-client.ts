@@ -1,5 +1,4 @@
 import type { CompressionPreset, CompressionProgress, PdfCompressionResult } from './compress-pdf';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
 
 type WorkerResponse =
   | ({ type: 'progress' } & CompressionProgress)
@@ -90,9 +89,8 @@ export async function compressPdfInWorker(
         type: 'compress',
         source,
         preset,
-        targetSizeBytes,
-        pdfWorkerSrc: pdfWorkerUrl
-      });
+        targetSizeBytes
+            });
     } catch (cause) {
       finish(() =>
         reject(
