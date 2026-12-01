@@ -143,10 +143,7 @@ test('exports a Devanagari text note as local vector outlines', async ({ page })
 
   const exportButton = page.getByRole('button', { name: 'Export annotations into a new PDF' });
   await expect(exportButton).toBeEnabled();
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    exportButton.click()
-  ]);
+  const [download] = await Promise.all([page.waitForEvent('download'), exportButton.click()]);
   const outputBytes = await readDownload(download);
   const loadingTask = pdfjs.getDocument({ data: outputBytes.slice() });
   const document = await loadingTask.promise;

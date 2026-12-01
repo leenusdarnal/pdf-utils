@@ -5,11 +5,7 @@ import {
   type NormalizedPoint,
   type PdfAnnotation
 } from '#lib/annotations/annotations.ts';
-import {
-  containsDevanagariText,
-  drawDevanagariText,
-  measureDevanagariText
-} from './shaped-text';
+import { containsDevanagariText, drawDevanagariText, measureDevanagariText } from './shaped-text';
 
 export const MAX_ANNOTATION_EXPORT_INPUT_BYTES = 150 * 1024 * 1024;
 export const MAX_ANNOTATION_EXPORT_PAGES = 500;
