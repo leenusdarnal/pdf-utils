@@ -1,9 +1,5 @@
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
-import {
-  containsDevanagariText,
-  drawDevanagariText,
-  measureDevanagariText
-} from './shaped-text';
+import { containsDevanagariText, drawDevanagariText, measureDevanagariText } from './shaped-text';
 
 export const MAX_CONTENT_OVERLAY_FILE_BYTES = 150 * 1024 * 1024;
 export const MAX_CONTENT_OVERLAY_IMAGE_BYTES = 25 * 1024 * 1024;

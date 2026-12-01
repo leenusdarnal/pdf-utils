@@ -674,10 +674,12 @@
           .slice(0, 100) || 'document';
       outputName = baseName + '-with-overlays.pdf';
       outputSize = result.fileSize;
-      statusMessage = result.outlinedTextCount > 0
-        ? result.overlayCount +
-          ' overlays exported to a new PDF. Devanagari text was drawn as vector outlines and is not selectable or searchable.'
-        : result.overlayCount + ' overlays exported to a new PDF. Your original file is unchanged.';
+      statusMessage =
+        result.outlinedTextCount > 0
+          ? result.overlayCount +
+            ' overlays exported to a new PDF. Devanagari text was drawn as vector outlines and is not selectable or searchable.'
+          : result.overlayCount +
+            ' overlays exported to a new PDF. Your original file is unchanged.';
     } catch (error) {
       errorMessage = error instanceof Error ? error.message : 'The PDF could not be exported.';
       statusMessage = 'Export failed.';
@@ -1067,8 +1069,8 @@
           </button>
         {/if}
         <p class="m-0 text-[9px] leading-[1.5] text-muted">
-          Latin text uses Helvetica. Devanagari text uses the bundled Noto Sans font and is drawn
-          as vector outlines, so it is not selectable or searchable.
+          Latin text uses Helvetica. Devanagari text uses the bundled Noto Sans font and is drawn as
+          vector outlines, so it is not selectable or searchable.
         </p>
       {:else if overlayType === 'image'}
         <label class="grid gap-1 text-[10px] font-semibold text-muted">

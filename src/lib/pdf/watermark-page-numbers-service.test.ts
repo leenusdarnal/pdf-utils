@@ -117,9 +117,7 @@ describe('addWatermarkAndPageNumbers', () => {
   });
 
   it('shapes a Devanagari watermark into vector outlines on selected pages', async () => {
-    const fontBytes = await readFile(
-      new URL('./fonts/NotoSansDevanagari.ttf', import.meta.url)
-    );
+    const fontBytes = await readFile(new URL('./fonts/NotoSansDevanagari.ttf', import.meta.url));
     const fontBuffer = fontBytes.buffer.slice(
       fontBytes.byteOffset,
       fontBytes.byteOffset + fontBytes.byteLength

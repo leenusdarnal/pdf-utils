@@ -1,9 +1,5 @@
 import { degrees, PDFDocument, rgb, StandardFonts, type PDFFont } from 'pdf-lib';
-import {
-  containsDevanagariText,
-  drawDevanagariText,
-  measureDevanagariText
-} from './shaped-text';
+import { containsDevanagariText, drawDevanagariText, measureDevanagariText } from './shaped-text';
 import {
   getPageNumberLabel,
   getTextOverlayPlacement,
@@ -206,9 +202,7 @@ export async function addWatermarkAndPageNumbers(
 
   const regularFont = await document.embedFont(StandardFonts.Helvetica);
   const boldFont = await document.embedFont(StandardFonts.HelveticaBold);
-  const rawWatermarkText = options.watermark
-    ? sanitizePdfOverlayText(options.watermark.text)
-    : '';
+  const rawWatermarkText = options.watermark ? sanitizePdfOverlayText(options.watermark.text) : '';
   const outlinedWatermark = containsDevanagariText(rawWatermarkText);
   const watermarkText = outlinedWatermark
     ? rawWatermarkText

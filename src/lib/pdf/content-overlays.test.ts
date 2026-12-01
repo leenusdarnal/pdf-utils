@@ -15,7 +15,10 @@ afterEach(() => {
 
 async function stubDevanagariFont() {
   const bytes = await readFile(new URL('./fonts/NotoSansDevanagari.ttf', import.meta.url));
-  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+  const buffer = bytes.buffer.slice(
+    bytes.byteOffset,
+    bytes.byteOffset + bytes.byteLength
+  ) as ArrayBuffer;
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(buffer)));
 }
 
@@ -80,9 +83,7 @@ describe('addPdfContentOverlays', () => {
   it('shapes Devanagari text into vector outlines without a remote font request', async () => {
     await stubDevanagariFont();
     const source = await createSourcePdf();
-    const result = await addPdfContentOverlays(source, [
-      { ...textOverlay, text: 'नमस्ते PDF' }
-    ]);
+    const result = await addPdfContentOverlays(source, [{ ...textOverlay, text: 'नमस्ते PDF' }]);
 
     expect(result.outlinedTextCount).toBe(1);
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');

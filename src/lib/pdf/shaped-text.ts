@@ -72,22 +72,19 @@ async function getShapingEngine() {
   return enginePromise;
 }
 
-function serializeGlyphPath(commands: ReturnType<InstanceType<HarfBuzzApi['Font']>['glyphToJson']>) {
+function serializeGlyphPath(
+  commands: ReturnType<InstanceType<HarfBuzzApi['Font']>['glyphToJson']>
+) {
   return commands
     .map(({ type, values }) => {
       if (type === 'Z') return 'Z';
-      const svgValues = values.map((value, index) =>
-        index % 2 === 1 ? -value : value
-      );
+      const svgValues = values.map((value, index) => (index % 2 === 1 ? -value : value));
       return type + svgValues.join(' ');
     })
     .join(' ');
 }
 
-async function layoutDevanagariText(
-  value: string,
-  fontSize: number
-): Promise<ShapedTextLayout> {
+async function layoutDevanagariText(value: string, fontSize: number): Promise<ShapedTextLayout> {
   if (!containsDevanagariText(value)) {
     throw new Error('Enter Devanagari text to use the bundled Devanagari font.');
   }
@@ -113,35 +110,38 @@ async function layoutDevanagariText(
   }
 
   const scale = fontSize / face.upem;
-  const lines: ShapedLine[] = value.replace(/\r\n?/g, '\n').split('\n').map((line) => {
-    const buffer = new harfbuzz.Buffer();
-    buffer.addText(line);
-    buffer.guessSegmentProperties();
-    harfbuzz.shape(font, buffer);
-    const infos = buffer.getGlyphInfos();
-    const positions = buffer.getGlyphPositions();
-    const glyphs: ShapedGlyph[] = [];
-    let width = 0;
+  const lines: ShapedLine[] = value
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => {
+      const buffer = new harfbuzz.Buffer();
+      buffer.addText(line);
+      buffer.guessSegmentProperties();
+      harfbuzz.shape(font, buffer);
+      const infos = buffer.getGlyphInfos();
+      const positions = buffer.getGlyphPositions();
+      const glyphs: ShapedGlyph[] = [];
+      let width = 0;
 
-    for (let index = 0; index < infos.length; index += 1) {
-      const glyphId = infos[index].codepoint;
-      if (glyphId === 0) {
-        throw new Error(
-          'The bundled font could not shape one or more characters in this Devanagari text.'
-        );
+      for (let index = 0; index < infos.length; index += 1) {
+        const glyphId = infos[index].codepoint;
+        if (glyphId === 0) {
+          throw new Error(
+            'The bundled font could not shape one or more characters in this Devanagari text.'
+          );
+        }
+        const position = positions[index];
+        glyphs.push({
+          path: serializeGlyphPath(font.glyphToJson(glyphId)),
+          xAdvance: position.xAdvance * scale,
+          yAdvance: position.yAdvance * scale,
+          xOffset: position.xOffset * scale,
+          yOffset: position.yOffset * scale
+        });
+        width += position.xAdvance * scale;
       }
-      const position = positions[index];
-      glyphs.push({
-        path: serializeGlyphPath(font.glyphToJson(glyphId)),
-        xAdvance: position.xAdvance * scale,
-        yAdvance: position.yAdvance * scale,
-        xOffset: position.xOffset * scale,
-        yOffset: position.yOffset * scale
-      });
-      width += position.xAdvance * scale;
-    }
-    return { glyphs, width: Math.max(0, width) };
-  });
+      return { glyphs, width: Math.max(0, width) };
+    });
 
   return {
     lines,
@@ -185,11 +185,7 @@ export async function drawDevanagariText(
 
     for (const glyph of line.glyphs) {
       if (glyph.path) {
-        const localOrigin = rotatePoint(
-          penX + glyph.xOffset,
-          penY + glyph.yOffset,
-          rotation
-        );
+        const localOrigin = rotatePoint(penX + glyph.xOffset, penY + glyph.yOffset, rotation);
         page.drawSvgPath(glyph.path, {
           x: options.x + localOrigin.x,
           y: options.y + localOrigin.y,
