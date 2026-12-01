@@ -1,0 +1,123 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+
+async function createAnnotationExportPdf(): Promise<Buffer> {
+  const document = await PDFDocument.create();
+  const font = await document.embedFont(StandardFonts.Helvetica);
+
+  const firstPage = document.addPage([612, 792]);
+  firstPage.drawText('ANNOTATION EXPORT SOURCE PAGE ONE', {
+    x: 48,
+    y: 720,
+    size: 18,
+    font
+  });
+
+  const rotatedPage = document.addPage([500, 700]);
+  rotatedPage.setCropBox(20, 30, 420, 620);
+  rotatedPage.setRotation(degrees(90));
+  rotatedPage.drawText('ROTATED CROP BOX SOURCE PAGE TWO', {
+    x: 50,
+    y: 580,
+    size: 16,
+    font
+  });
+
+  return Buffer.from(await document.save());
+}
+
+async function extractPageText(bytes: Uint8Array): Promise<string[]> {
+  const loadingTask = pdfjs.getDocument({ data: bytes.slice() });
+  const document = await loadingTask.promise;
+
+  try {
+    const pages: string[] = [];
+    for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+      const page = await document.getPage(pageNumber);
+      const items = (await page.getTextContent()).items.flatMap((item) =>
+        'str' in item ? [item.str] : []
+      );
+      pages.push(items.join(' '));
+    }
+    return pages;
+  } finally {
+    await loadingTask.destroy();
+  }
+}
+
+async function readDownload(download: { path: () => Promise<string | null> }): Promise<Uint8Array> {
+  const path = await download.path();
+  expect(path).toBeTruthy();
+  return new Uint8Array(await readFile(path!));
+}
+
+test('exports UI annotations into a new PDF and preserves selectable content and page geometry', async ({
+  page
+}) => {
+  const sourceBytes = await createAnnotationExportPdf();
+  const originalBytes = Buffer.from(sourceBytes);
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('#file-input').setInputFiles({
+    name: 'annotation-roundtrip.pdf',
+    mimeType: 'application/pdf',
+    buffer: sourceBytes
+  });
+
+  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Switch to page tools' }).click();
+  await expect(page.locator('[data-page-surface]')).toBeVisible();
+
+  const exportButton = page.getByRole('button', { name: 'Export annotations into a new PDF' });
+  await expect(exportButton).toBeDisabled();
+
+  const textLayer = page.locator('.textLayer');
+  await textLayer.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  });
+  await textLayer.dispatchEvent('mouseup');
+
+  const highlightButton = page.getByRole('button', { name: 'Highlight selection' });
+  await expect(highlightButton).toBeEnabled();
+  await highlightButton.click();
+  await expect(page.locator('[data-annotation-type="highlight"]')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Place note' }).click();
+  await page.locator('[data-page-surface]').click({ position: { x: 180, y: 220 } });
+  const noteInput = page.getByRole('textbox', { name: 'Note text' });
+  await expect(noteInput).toBeVisible();
+  await noteInput.fill('QA annotation export note');
+
+  await expect(exportButton).toBeDisabled();
+  await page.getByRole('button', { name: 'Save note' }).click();
+  await expect(exportButton).toBeEnabled();
+  await expect(exportButton).toContainText('(2)');
+
+  const [download] = await Promise.all([page.waitForEvent('download'), exportButton.click()]);
+  expect(download.suggestedFilename()).toBe('annotation-roundtrip-annotated.pdf');
+  await expect(page.getByRole('status').last()).toContainText('The original is unchanged.');
+
+  const outputBytes = await readDownload(download);
+  const output = await PDFDocument.load(outputBytes);
+  const original = await PDFDocument.load(originalBytes);
+
+  expect(output.getPageCount()).toBe(2);
+  expect(output.getPage(0).getMediaBox()).toMatchObject(original.getPage(0).getMediaBox());
+  expect(output.getPage(1).getMediaBox()).toMatchObject(original.getPage(1).getMediaBox());
+  expect(output.getPage(1).getCropBox()).toMatchObject(original.getPage(1).getCropBox());
+  expect(output.getPage(1).getRotation().angle).toBe(90);
+
+  const extractedText = await extractPageText(outputBytes);
+  expect(extractedText[0]).toContain('ANNOTATION EXPORT SOURCE PAGE ONE');
+  expect(extractedText[0]).toContain('QA annotation export note');
+  expect(extractedText[1]).toContain('ROTATED CROP BOX SOURCE PAGE TWO');
+
+  // Export must not mutate the source bytes supplied to the local file picker.
+  expect(sourceBytes).toEqual(originalBytes);
+});
