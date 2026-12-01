@@ -15,7 +15,7 @@
     "test:e2e": "playwright test",
     "predev": "node scripts/copy-ocr-assets.mjs",
     "prebuild": "node scripts/copy-ocr-assets.mjs",
-    "audit": "npm audit --audit-level=low && npm audit --omit=dev --audit-level=low",
+    "audit": "npm audit --audit-level=low",
     "build:pages": "node scripts/build-pages.mjs",
     "verify:static": "npm run lint && npm run check && npm test && npm run build && npm run build:pages",
     "verify": "npm run audit && npm run verify:static && npm run test:e2e",
