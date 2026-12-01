@@ -107,10 +107,10 @@ async function wrapDevanagariText(
   maxWidth: number
 ): Promise<string[]> {
   const output: string[] = [];
-  const paragraphs = value.replace(/\\r\\n?/g, '\\n').split('\\n');
+  const paragraphs = value.replace(/\r\n?/g, '\n').split('\n');
 
   for (const paragraph of paragraphs) {
-    const words = paragraph.split(/\\s+/).filter(Boolean);
+    const words = paragraph.split(/\s+/).filter(Boolean);
     if (words.length === 0) {
       output.push('');
       continue;
@@ -151,7 +151,7 @@ async function truncateDevanagariLine(
   fontSize: number,
   maxWidth: number
 ): Promise<string> {
-  const words = value.trim().split(/\\s+/).filter(Boolean);
+  const words = value.trim().split(/\s+/).filter(Boolean);
   while (words.length > 0) {
     const candidate = words.join(' ') + '...';
     if ((await measureDevanagariText(candidate, fontSize)).width <= maxWidth) return candidate;
