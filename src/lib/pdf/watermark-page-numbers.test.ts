@@ -40,6 +40,8 @@ describe('watermark and page-number geometry', () => {
     expect(sanitizePdfOverlayText('  “Draft”—for review' + String.fromCharCode(10) + 'now  ')).toBe(
       '"Draft"-for review now'
     );
+    expect(sanitizePdfOverlayText('  नेपाल PDF  ')).toBe('नेपाल PDF');
+    expect(sanitizePdfOverlayText('हिन्दी\u200dपाठ\u200c')).toBe('हिन्दी\u200dपाठ\u200c');
     expect(getOverlayFileName('Quarter: 1/2026.pdf')).toBe('Quarter- 1-2026-watermarked.pdf');
   });
 });
