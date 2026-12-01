@@ -173,6 +173,16 @@ describe('form filling and flattening', () => {
     }
   });
 
+  it.each(['नमस्ते', 'Привет', '你好'])(
+    'rejects form text that the current appearance font cannot render (%s)',
+    async (text) => {
+      const source = await createFormPdf();
+      await expect(fillPdfForm(source, { 'applicant.name': text })).rejects.toThrow(
+        /applicant\\.name.*Devanagari and other unsupported non-Latin scripts are not yet supported/
+      );
+    }
+  );
+
   it('reports the field name when a selected option is invalid', async () => {
     const source = await createFormPdf();
     await expect(fillPdfForm(source, { 'applicant.delivery': 'Overnight' })).rejects.toThrow(
