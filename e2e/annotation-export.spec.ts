@@ -149,7 +149,10 @@ test('exports a Devanagari text note as local vector outlines', async ({ page })
   const document = await loadingTask.promise;
 
   try {
+    expect(document.numPages).toBe(2);
     const pageOne = await document.getPage(1);
+    const rotatedPage = await document.getPage(2);
+    expect(rotatedPage.rotate).toBe(90);
     const operators = await pageOne.getOperatorList();
     expect(operators.fnArray).toContain(pdfjs.OPS.constructPath);
     const textItems = (await pageOne.getTextContent()).items.filter((item) => 'str' in item);
