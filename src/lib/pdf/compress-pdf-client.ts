@@ -62,22 +62,25 @@ export async function compressPdfInWorker(
           finish(() => reject(cause instanceof Error ? cause : new Error('Progress update failed.')));
         }
       } else if (message.type === 'complete') {
-        finish(() => resolve({
-          bytes: new Uint8Array(message.bytes),
-          previewBlob: message.previewBlob,
-          originalSizeBytes: message.originalSizeBytes,
-          outputSizeBytes: message.outputSizeBytes,
-          pageCount: message.pageCount,
-          settings: message.settings,
-          attempts: message.attempts,
-          targetSizeBytes: message.targetSizeBytes,
-          targetReached: message.targetReached
-        }));
+        finish(() =>
+          resolve({
+            bytes: new Uint8Array(message.bytes),
+            previewBlob: message.previewBlob,
+            originalSizeBytes: message.originalSizeBytes,
+            outputSizeBytes: message.outputSizeBytes,
+            pageCount: message.pageCount,
+            settings: message.settings,
+            attempts: message.attempts,
+            targetSizeBytes: message.targetSizeBytes,
+            targetReached: message.targetReached
+          })
+        );
       } else {
         finish(() => reject(new Error(message.message)));
       }
     };
-    worker.onerror = () => finish(() => reject(new Error('The PDF compression worker failed. Please try again.')));
+    worker.onerror = () =>
+      finish(() => reject(new Error('The PDF compression worker failed. Please try again.')));
     signal?.addEventListener('abort', abort, { once: true });
     if (signal?.aborted) {
       abort();
@@ -86,7 +89,13 @@ export async function compressPdfInWorker(
     try {
       worker.postMessage({ type: 'compress', source, preset, targetSizeBytes });
     } catch (cause) {
-      finish(() => reject(cause instanceof Error ? cause : new Error('The PDF compression worker could not be started.')));
+      finish(() =>
+        reject(
+          cause instanceof Error
+            ? cause
+            : new Error('The PDF compression worker could not be started.')
+        )
+      );
     }
   });
 }
