@@ -356,6 +356,17 @@ export async function fillPdfForm(
   const document = await loadPdf(bytes);
   const form = document.getForm();
   let formTextFont: PDFFont | null = null;
+  const assertTextCanBeRendered = async (text: string) => {
+    if (!formTextFont) formTextFont = await document.embedFont(StandardFonts.Helvetica);
+    try {
+      formTextFont.encodeText(text);
+    } catch (cause) {
+      throw new Error(
+        'The current PDF form font cannot render one or more characters. Devanagari and other unsupported non-Latin scripts are not yet supported in interactive form fields; use a visible text overlay instead.',
+        { cause }
+      );
+    }
+  };
 
   for (const field of form.getFields()) {
     const name = field.getName();
@@ -366,17 +377,8 @@ export async function fillPdfForm(
       if (field instanceof PDFTextField) {
         const text = String(value);
         // AcroForm appearance generation currently relies on standard PDF fonts.
-        // Preflight the value so unsupported scripts fail before the field value
-        // is mutated or a partially rendered output can be produced.
-        if (!formTextFont) formTextFont = await document.embedFont(StandardFonts.Helvetica);
-        try {
-          formTextFont.encodeText(text);
-        } catch (cause) {
-          throw new Error(
-            'The current PDF form font cannot render one or more characters. Devanagari and other unsupported non-Latin scripts are not yet supported in interactive form fields; use a visible text overlay instead.',
-            { cause }
-          );
-        }
+        // Preflight before mutating the field so unsupported scripts fail safely.
+        await assertTextCanBeRendered(text);
         field.setText(text);
       } else if (field instanceof PDFCheckBox) {
         if (value === true || value === 'true' || value === 'on') field.check();
@@ -386,18 +388,21 @@ export async function fillPdfForm(
         if (!field.getOptions().includes(selected)) {
           throw new Error(`"${selected}" is not an available option.`);
         }
+        await assertTextCanBeRendered(selected);
         field.select(selected);
       } else if (field instanceof PDFRadioGroup) {
         const selected = String(value);
         if (!field.getOptions().includes(selected)) {
           throw new Error(`"${selected}" is not an available option.`);
         }
+        await assertTextCanBeRendered(selected);
         field.select(selected);
       } else if (field instanceof PDFOptionList) {
         const selected = String(value);
         if (!field.getOptions().includes(selected)) {
           throw new Error(`"${selected}" is not an available option.`);
         }
+        await assertTextCanBeRendered(selected);
         field.select(selected);
       }
     } catch (cause) {
