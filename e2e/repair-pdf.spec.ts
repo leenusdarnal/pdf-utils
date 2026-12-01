@@ -1,5 +1,7 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 async function createRepairFixture(): Promise<Buffer> {
   const document = await PDFDocument.create();
@@ -8,8 +10,9 @@ async function createRepairFixture(): Promise<Buffer> {
   firstPage.drawText('ORIGINAL PDF PAGE ONE', { x: 48, y: 720, size: 18, font });
 
   const secondPage = document.addPage([420, 300]);
+  secondPage.setCropBox(20, 30, 360, 240);
   secondPage.setRotation(degrees(90));
-  secondPage.drawText('ORIGINAL PDF PAGE TWO', { x: 40, y: 250, size: 16, font });
+  secondPage.drawText('ROTATED CROPPED REPAIR PAGE TWO', { x: 40, y: 240, size: 16, font });
 
   return Buffer.from(await document.save());
 }
@@ -21,6 +24,8 @@ test('rebuilds and verifies a PDF without changing page content', async ({ page 
 
   await expect(page.getByRole('heading', { name: 'Repair PDF' })).toBeVisible();
   const source = await createRepairFixture();
+  const originalSource = Buffer.from(source);
+  const original = await PDFDocument.load(source);
   await page.locator('#repair-pdf-input').setInputFiles({
     name: 'repair-regression.pdf',
     mimeType: 'application/pdf',
@@ -42,10 +47,29 @@ test('rebuilds and verifies a PDF without changing page content', async ({ page 
   expect(download.suggestedFilename()).toBe('repair-regression-repaired.pdf');
   const path = await download.path();
   expect(path).toBeTruthy();
-  const output = await PDFDocument.load(await (await import('node:fs/promises')).readFile(path!));
+  const outputBytes = new Uint8Array(await readFile(path!));
+  const output = await PDFDocument.load(outputBytes);
   expect(output.getPageCount()).toBe(2);
   expect(output.getPage(0).getWidth()).toBe(612);
+  expect(output.getPage(1).getMediaBox()).toMatchObject(original.getPage(1).getMediaBox());
+  expect(output.getPage(1).getCropBox()).toMatchObject(original.getPage(1).getCropBox());
   expect(output.getPage(1).getRotation().angle).toBe(90);
+  expect(source).toEqual(originalSource);
+
+  const loadingTask = pdfjs.getDocument({ data: outputBytes.slice() });
+  const repaired = await loadingTask.promise;
+  try {
+    const firstText = (await repaired.getPage(1).then((pdfPage) => pdfPage.getTextContent())).items
+      .flatMap((item) => ('str' in item ? [item.str] : []))
+      .join(' ');
+    const secondText = (await repaired.getPage(2).then((pdfPage) => pdfPage.getTextContent())).items
+      .flatMap((item) => ('str' in item ? [item.str] : []))
+      .join(' ');
+    expect(firstText).toContain('ORIGINAL PDF PAGE ONE');
+    expect(secondText).toContain('ROTATED CROPPED REPAIR PAGE TWO');
+  } finally {
+    await loadingTask.destroy();
+  }
 });
 
 test('refuses to rewrite a digitally signed PDF', async ({ page }) => {
