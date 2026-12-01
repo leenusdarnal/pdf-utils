@@ -5,6 +5,7 @@ interface CompressionRequest {
   source: Blob;
   preset: CompressionPreset;
   targetSizeBytes?: number;
+  pdfWorkerSrc: string;
 }
 
 type CompressionResponse =
@@ -31,10 +32,17 @@ const workerScope = self as unknown as {
 workerScope.addEventListener('message', async (event) => {
   if (event.data.type !== 'compress') return;
   try {
-    const { source, preset, targetSizeBytes } = event.data;
-    const result = await compressPdf(source, preset, targetSizeBytes, (progress) => {
-      workerScope.postMessage({ type: 'progress', ...progress });
-    });
+    const { source, preset, targetSizeBytes, pdfWorkerSrc } = event.data;
+    const result = await compressPdf(
+      source,
+      preset,
+      targetSizeBytes,
+      (progress) => {
+        workerScope.postMessage({ type: 'progress', ...progress });
+      },
+      undefined,
+      pdfWorkerSrc
+    );
     const bytes = new ArrayBuffer(result.bytes.byteLength);
     new Uint8Array(bytes).set(result.bytes);
     workerScope.postMessage({

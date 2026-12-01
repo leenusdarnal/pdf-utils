@@ -22,9 +22,12 @@ export interface PdfTextLayerTask {
  * PDF.js and its matching worker are loaded by the browser; document bytes
  * are passed directly to PDF.js and are not sent to a remote service.
  */
-export async function createPdfDocumentTask(file: Blob): Promise<PdfDocumentTask> {
+export async function createPdfDocumentTask(
+  file: Blob,
+  workerSrc?: string
+): Promise<PdfDocumentTask> {
   const pdfjs = await import('pdfjs-dist');
-  pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+  pdfjs.GlobalWorkerOptions.workerSrc = workerSrc ?? workerUrl;
 
   const data = new Uint8Array(await file.arrayBuffer());
   return pdfjs.getDocument({ data });

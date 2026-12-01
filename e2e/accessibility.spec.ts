@@ -93,7 +93,7 @@ async function settleVisualTransitions(page: Page) {
 }
 
 async function setTheme(page: Page, theme: 'light' | 'dark') {
-  const button = page.locator('header button[aria-label^="Switch to"][aria-pressed]');
+  const button = page.locator('#theme-toggle');
   const expected = theme === 'dark' ? 'true' : 'false';
   await expect(button).toBeVisible();
   if ((await button.getAttribute('aria-pressed')) !== expected) {

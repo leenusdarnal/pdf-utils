@@ -215,7 +215,8 @@ export async function compressPdf(
   preset: CompressionPreset,
   targetSizeBytes?: number,
   onProgress?: (progress: CompressionProgress) => void,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  workerSrc?: string
 ): Promise<PdfCompressionResult> {
   if (source.size === 0) throw new Error('Choose a non-empty PDF file.');
   if (source.size > MAX_COMPRESS_INPUT_BYTES) {
@@ -233,7 +234,7 @@ export async function compressPdf(
   for (let index = 0; index < candidateSettings.length; index += 1) {
     if (signal?.aborted) throw new Error('PDF compression cancelled.');
     const settings = candidateSettings[index];
-    const loadingTask = await createPdfDocumentTask(source);
+    const loadingTask = await createPdfDocumentTask(source, workerSrc);
     let bytes: Uint8Array;
     let attemptPreviewBlob: Blob | null = null;
     try {
