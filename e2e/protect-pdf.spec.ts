@@ -53,6 +53,7 @@ async function selectFile(page: import('@playwright/test').Page, bytes: Uint8Arr
     mimeType: 'application/pdf',
     buffer: Buffer.from(bytes)
   });
+  await expect(page.getByTestId('selected-pdf-file-name')).toHaveText('fidelity-check.pdf');
 }
 
 test('creates and verifies AES-256 output while preserving selectable text', async ({ page }) => {

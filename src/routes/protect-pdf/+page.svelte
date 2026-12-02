@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { resolve } from '$app/paths';
+  import SelectedPdfFile from '#lib/components/SelectedPdfFile.svelte';
   import {
     protectPdf,
     PROTECT_PDF_MAX_BYTES,
@@ -146,6 +147,11 @@
       onchange={chooseFile}
       disabled={busy}
     />
+    {#if sourceFile}
+      <div class="mt-3">
+        <SelectedPdfFile file={sourceFile} />
+      </div>
+    {/if}
 
     <form
       class="mt-6 space-y-5"

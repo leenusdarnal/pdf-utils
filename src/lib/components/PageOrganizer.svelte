@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import PdfThumbnail from '#lib/components/PdfThumbnail.svelte';
+  import SelectedPdfFile from '#lib/components/SelectedPdfFile.svelte';
   import { createPdfDocumentTask } from '#lib/pdf/pdfjs-client.ts';
   import type { PdfDocument, PdfDocumentTask } from '#lib/pdf/pdfjs-client.ts';
   import {
@@ -277,6 +278,10 @@
       ← Back to tools
     </button>
   </header>
+
+  <div class="px-6 pt-3 max-[600px]:px-4">
+    <SelectedPdfFile file={file} />
+  </div>
 
   <div
     class="flex flex-wrap items-center gap-2 border-b border-[#eceef2] bg-[#fbfcfe] px-5 py-3 max-[600px]:px-3"

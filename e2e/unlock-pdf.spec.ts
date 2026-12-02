@@ -60,6 +60,7 @@ async function selectFile(page: import('@playwright/test').Page, bytes: Uint8Arr
     mimeType: 'application/pdf',
     buffer: Buffer.from(bytes)
   });
+  await expect(page.getByTestId('selected-pdf-file-name')).toHaveText(name);
   await expect(page.getByRole('button', { name: 'Unlock PDF' })).toBeEnabled();
 }
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
+  import SelectedPdfFile from '#lib/components/SelectedPdfFile.svelte';
   import {
     isPdfPasswordError,
     removePdfPassword,
@@ -110,6 +111,11 @@
       onchange={chooseFile}
       disabled={busy}
     />
+    {#if sourceFile}
+      <div class="mt-3">
+        <SelectedPdfFile file={sourceFile} />
+      </div>
+    {/if}
 
     <label class="mt-5 block text-sm font-semibold text-ink" for="unlock-password">
       PDF password

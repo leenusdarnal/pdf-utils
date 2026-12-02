@@ -615,6 +615,27 @@
         <p class="mt-2 text-xs text-muted">
           {batchFiles.length} file(s) selected. Each output is processed independently.
         </p>
+        {#if batchFiles.length > 0}
+          <ul
+            class="mt-3 max-h-40 space-y-1 overflow-y-auto rounded-lg border border-line bg-surface-muted p-3"
+            aria-label="Selected PDF files"
+          >
+            {#each batchFiles as batchFile, index (index)}
+              <li class="flex min-w-0 items-center justify-between gap-3 text-xs">
+                <span
+                  data-testid="batch-selected-file-name"
+                  class="min-w-0 truncate font-medium text-ink"
+                  title={batchFile.name}
+                >
+                  {batchFile.name}
+                </span>
+                <span class="shrink-0 text-muted">
+                  {(batchFile.size / (1024 * 1024)).toFixed(2)} MB
+                </span>
+              </li>
+            {/each}
+          </ul>
+        {/if}
       </div>
       <fieldset class="mb-5 rounded-xl border border-line p-4">
         <legend class="px-1 text-sm font-semibold text-ink">Workflow steps (in this order)</legend>
