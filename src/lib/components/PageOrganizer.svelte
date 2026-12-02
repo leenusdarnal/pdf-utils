@@ -280,7 +280,7 @@
   </header>
 
   <div class="px-6 pt-3 max-[600px]:px-4">
-    <SelectedPdfFile file={file} />
+    <SelectedPdfFile {file} />
   </div>
 
   <div
