@@ -29,6 +29,9 @@ test('organizes, rotates, duplicates, deletes and exports pages in the requested
   await expect(page.getByRole('heading', { name: 'Organize pages' })).toBeVisible({
     timeout: 20_000
   });
+  await expect(page.getByTestId('selected-pdf-file-name')).toHaveText(
+    'page-organization-source.pdf'
+  );
   await expect(page.getByRole('group', { name: 'Page 3' })).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole('button', { name: 'Move page 1 down' }).click();

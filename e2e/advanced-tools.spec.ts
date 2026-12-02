@@ -482,6 +482,7 @@ test('batch workflow isolates a bad PDF and verifies the successful export', asy
     { name: 'bad.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf') }
   ]);
   await expect(page.getByText(/2 file\(s\) selected/)).toBeVisible();
+  await expect(page.getByTestId('batch-selected-file-name')).toHaveText(['good.pdf', 'bad.pdf']);
   await page.getByLabel('Update metadata').check();
   await page.locator('#batch-meta-title').fill('Verified batch output');
   await page.getByRole('button', { name: 'Run batch workflow' }).click();
