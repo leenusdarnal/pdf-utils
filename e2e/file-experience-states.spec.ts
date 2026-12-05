@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 
 const pdfUploadSurfaces = [
   {
@@ -65,4 +66,36 @@ test('a malformed PDF keeps its filename but reports an unavailable thumbnail', 
   );
   await expect(selectedFile.getByText('No thumbnail')).toBeVisible({ timeout: 15_000 });
   await expect(selectedFile.getByRole('button', { name: /View PDF/ })).toBeVisible();
+});
+
+
+test('shows a loading state while the exact source thumbnail is being rendered', async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalArrayBuffer = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = async function () {
+      await new Promise((resolve) => window.setTimeout(resolve, 500));
+      return originalArrayBuffer.call(this);
+    };
+  });
+
+  const document = await PDFDocument.create();
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  const pdfPage = document.addPage([612, 792]);
+  pdfPage.drawText('Thumbnail loading state', { x: 48, y: 720, size: 18, font });
+  const buffer = Buffer.from(await document.save());
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: /Open PDF text export tool/ }).click();
+  await page.locator('#pdf-text-export-input').setInputFiles({
+    name: 'thumbnail-loading.pdf',
+    mimeType: 'application/pdf',
+    buffer
+  });
+
+  const selectedFile = page.getByTestId('selected-pdf-file');
+  await expect(selectedFile.getByText('Loading…')).toBeVisible({ timeout: 10_000 });
+  await expect(
+    selectedFile.locator('[data-testid="pdf-page-thumbnail"] img')
+  ).toBeVisible({ timeout: 15_000 });
 });
