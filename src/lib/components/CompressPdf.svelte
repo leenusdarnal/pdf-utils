@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from '#lib/components/Icon.svelte';
+  import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { onDestroy } from 'svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import {
@@ -313,6 +314,7 @@
             <div class="mt-1 text-[9px] text-muted">
               {formatBytes(sourceFile.size)} · Original file remains unchanged
             </div>
+            <PdfPreviewControl file={sourceFile} />
           </div>
           <div class="flex flex-wrap gap-2">
             <button
