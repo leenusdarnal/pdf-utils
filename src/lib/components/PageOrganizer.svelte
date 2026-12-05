@@ -369,7 +369,7 @@
     {:else if pdfDocument && pages.length > 0}
       <div
         class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-        role="list"
+        role="group"
         aria-label="PDF pages"
       >
         {#each pages as page, index (page.id)}
@@ -467,7 +467,7 @@
   </div>
 
   <footer
-    class="flex flex-wrap items-center justify-between gap-2 border-t border-[#eceef2] px-6 py-4 text-[10px] text-[#8a909c] max-[600px]:px-4"
+    class="flex flex-wrap items-center justify-between gap-2 border-t border-[#eceef2] px-6 py-4 text-[10px] text-[#626a78] max-[600px]:px-4"
   >
     <span>Processing happens locally in your browser.</span>
     <span>Export creates a new PDF; it never overwrites the source file.</span>

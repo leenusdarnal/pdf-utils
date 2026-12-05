@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import axe from 'axe-core';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 
 const TOOL_BUTTON_NAMES = [
   'Open merge tool — Open tool',
@@ -225,4 +226,61 @@ test('axe scans the unlock PDF page in light and dark themes', async ({ page }) 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await settleVisualTransitions(page);
   await auditCurrentScreen(page, 'unlock-pdf-dark');
+});
+
+test('axe scans the full PDF preview dialog in light and dark themes', async ({ page }) => {
+  test.setTimeout(90_000);
+  const document = await PDFDocument.create();
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  for (const label of ['PREVIEW ACCESSIBILITY PAGE ONE', 'PREVIEW ACCESSIBILITY PAGE TWO']) {
+    const pdfPage = document.addPage([612, 792]);
+    pdfPage.drawText(label, { x: 48, y: 720, size: 20, font });
+  }
+
+  await page.goto('/');
+  await expect(page.locator('#main-content')).toHaveAttribute('data-app-ready', 'true');
+  await page
+    .locator('input[type="file"]')
+    .nth(1)
+    .setInputFiles({
+      name: 'preview-accessibility.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(await document.save())
+    });
+
+  await expect(page.getByRole('heading', { name: 'Organize pages' })).toBeVisible({
+    timeout: 20_000
+  });
+  await expect(page.getByTestId('pdf-page-thumbnail').locator('img')).toHaveAttribute(
+    'alt',
+    'Exact first-page thumbnail of preview-accessibility.pdf',
+    { timeout: 20_000 }
+  );
+  // Change themes while the modal is closed: its backdrop intentionally
+  // blocks interaction with the page-level theme toggle.
+  await setTheme(page, 'light');
+  await page
+    .getByRole('button', {
+      name: 'View PDF — preview preview-accessibility.pdf'
+    })
+    .click();
+  await expect(page.getByTestId('pdf-preview-dialog')).toBeVisible();
+  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
+  await auditCurrentScreen(page, 'pdf-preview-dialog-light');
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('pdf-preview-dialog')).toHaveCount(0);
+
+  await setTheme(page, 'dark');
+  await page
+    .getByRole('button', {
+      name: 'View PDF — preview preview-accessibility.pdf'
+    })
+    .click();
+  await expect(page.getByTestId('pdf-preview-dialog')).toBeVisible();
+  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
+  await auditCurrentScreen(page, 'pdf-preview-dialog-dark');
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('pdf-preview-dialog')).toHaveCount(0);
 });

@@ -38,7 +38,7 @@ test('organizes, rotates, duplicates, deletes and exports pages in the requested
     { timeout: 20_000 }
   );
   const viewPdfButton = page.getByRole('button', {
-    name: 'View and preview page-organization-source.pdf'
+    name: 'View PDF — preview page-organization-source.pdf'
   });
   await expect(viewPdfButton).toBeVisible();
   await viewPdfButton.click();
