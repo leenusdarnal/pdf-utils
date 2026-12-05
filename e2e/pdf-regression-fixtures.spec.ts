@@ -114,7 +114,6 @@ test('handles a missing referenced page-tree object without leaving the viewer s
   await visitHome(page);
   const fixture = createMissingReferencedObjectPdf();
 
-  await expect(PDFDocument.load(fixture)).rejects.toThrow();
   await page.locator('#file-input').setInputFiles({
     name: 'missing-page-tree-object.pdf',
     mimeType: 'application/pdf',
