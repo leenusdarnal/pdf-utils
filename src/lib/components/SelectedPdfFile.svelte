@@ -1,5 +1,6 @@
 <script lang="ts">
   export let file: File;
+  import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
 
   function formatFileSize(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
@@ -23,12 +24,6 @@
   aria-label={`Selected PDF file: ${file.name}, ${formatFileSize(file.size)}`}
   class="flex min-w-0 items-center gap-3 rounded-xl border border-line bg-surface-muted p-3"
 >
-  <span
-    class="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-[10px] font-bold text-brand-700"
-    aria-hidden="true"
-  >
-    PDF
-  </span>
   <div class="min-w-0 flex-1">
     <p
       data-testid="selected-pdf-file-name"
@@ -39,4 +34,5 @@
     </p>
     <p class="m-0 mt-1 text-xs text-muted">{formatFileSize(file.size)} · Ready to process</p>
   </div>
+  <PdfPreviewControl {file} />
 </div>

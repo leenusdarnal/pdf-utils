@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from '#lib/components/Icon.svelte';
+  import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import { getPdfPageCount, parsePageRange } from '#lib/pdf/split-pdf.ts';
   import {
@@ -184,6 +185,7 @@
       {/if}
     </div>
     <div class="flex flex-wrap items-center gap-2">
+      {#if sourceFile}<PdfPreviewControl file={sourceFile} />{/if}
       <input
         bind:this={fileInput}
         id="images-file-input"

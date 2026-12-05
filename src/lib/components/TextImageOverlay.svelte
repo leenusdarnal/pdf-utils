@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
+  import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { PDFDocument } from 'pdf-lib';
   import {
     createPdfDocumentTask,
@@ -756,6 +757,7 @@
       {/if}
     </div>
     <div class="flex flex-wrap items-center gap-2">
+      {#if sourceFile}<PdfPreviewControl file={sourceFile} />{/if}
       <input
         bind:this={fileInput}
         id="content-overlay-file-input"
