@@ -228,7 +228,6 @@ test('axe scans the unlock PDF page in light and dark themes', async ({ page }) 
   await auditCurrentScreen(page, 'unlock-pdf-dark');
 });
 
-
 test('axe scans the full PDF preview dialog in light and dark themes', async ({ page }) => {
   const document = await PDFDocument.create();
   const font = await document.embedFont(StandardFonts.Helvetica);
@@ -239,11 +238,14 @@ test('axe scans the full PDF preview dialog in light and dark themes', async ({ 
 
   await page.goto('/');
   await expect(page.locator('#main-content')).toHaveAttribute('data-app-ready', 'true');
-  await page.locator('input[type="file"]').nth(1).setInputFiles({
-    name: 'preview-accessibility.pdf',
-    mimeType: 'application/pdf',
-    buffer: Buffer.from(await document.save())
-  });
+  await page
+    .locator('input[type="file"]')
+    .nth(1)
+    .setInputFiles({
+      name: 'preview-accessibility.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(await document.save())
+    });
 
   await expect(page.getByRole('heading', { name: 'Organize pages' })).toBeVisible({
     timeout: 20_000
@@ -253,9 +255,11 @@ test('axe scans the full PDF preview dialog in light and dark themes', async ({ 
     'Exact first-page thumbnail of preview-accessibility.pdf',
     { timeout: 20_000 }
   );
-  await page.getByRole('button', {
-    name: 'View and preview preview-accessibility.pdf'
-  }).click();
+  await page
+    .getByRole('button', {
+      name: 'View and preview preview-accessibility.pdf'
+    })
+    .click();
   await expect(page.getByTestId('pdf-preview-dialog')).toBeVisible();
   await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
 
