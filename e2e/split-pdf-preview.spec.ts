@@ -33,6 +33,9 @@ test('previews each split output with its exact first-page thumbnail before down
   });
 
   await expect(page.getByLabel('Page range for output 1')).toHaveValue('1-4');
+  await expect(
+    page.getByText('split-preview-source.pdf', { exact: true }).locator('..')
+  ).toContainText(/KB|MB/);
   await page.getByLabel('Page range for output 1').fill('1-2');
   await page.getByRole('button', { name: /Add output/ }).click();
   await page.getByLabel('Page range for output 2').fill('3-4');
