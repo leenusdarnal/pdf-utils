@@ -41,6 +41,7 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
   await expect(page.getByRole('heading', { name: 'Your N-up PDF is ready' })).toBeVisible();
 
   const outputPreview = page.getByTestId('pdf-preview-control').last();
+  await outputPreview.locator('[data-testid="pdf-page-thumbnail"]').scrollIntoViewIfNeeded();
   await expect(outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')).toHaveAttribute(
     'alt',
     'Exact first-page thumbnail of nup-regression-n-up.pdf',
