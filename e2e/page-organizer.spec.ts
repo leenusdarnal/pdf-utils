@@ -62,6 +62,8 @@ test('organizes, rotates, duplicates, deletes and exports pages in the requested
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.getByText('3 pages in output')).toBeVisible();
 
+  await page.getByRole('button', { name: 'Create organized PDF', exact: true }).click();
+
   const outputPreview = page.getByRole('region', { name: 'Organized PDF output' });
   await expect(outputPreview).toBeVisible();
   await expect(outputPreview.getByRole('heading', { name: 'Preview your output' })).toBeVisible();
