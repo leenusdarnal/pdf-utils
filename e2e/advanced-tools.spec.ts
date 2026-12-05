@@ -501,6 +501,16 @@ test('batch workflow isolates a bad PDF and verifies the successful export', asy
   await expect(page.getByRole('status').last()).toContainText('1 succeeded, 1 failed');
   await expect(page.getByText(/bad\.pdf: Choose a readable PDF/)).toBeVisible();
 
+  const batchResults = page.locator('section[aria-labelledby="advanced-results-title"]');
+  await expect(batchResults).toBeVisible();
+  const batchOutputThumbnail = batchResults.locator('[data-testid="pdf-page-thumbnail"] img');
+  await expect(batchOutputThumbnail).toBeVisible({ timeout: 15_000 });
+  await expect(batchOutputThumbnail).toHaveAttribute(
+    'alt',
+    'Exact first-page thumbnail of good-processed.pdf'
+  );
+  await expect(batchResults.getByRole('button', { name: /View PDF/ })).toBeVisible();
+
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('link', { name: 'Download PDF' }).click()
