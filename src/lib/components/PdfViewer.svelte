@@ -1812,7 +1812,7 @@
                 aria-hidden="true"
               ></span>
               <strong class="mt-1.5 text-[13px] font-bold text-[#343946]">Opening your PDF</strong>
-              <p class="m-0 text-[11px] text-[#89909d]">
+              <p class="m-0 text-[11px] text-[#5e6471]">
                 Your document is being processed on this device.
               </p>
             </div>
