@@ -10,6 +10,7 @@
   } from '#lib/pdf/n-up-pdf.ts';
   import { getPdfPageCount, parsePageRange } from '#lib/pdf/split-pdf.ts';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
+  import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
 
   export let onClose: () => void;
 
@@ -256,6 +257,7 @@
             <span class="shrink-0 text-muted">
               {pageCount} pages · {formatSize(sourceFile.size)}
             </span>
+            <PdfPreviewControl file={sourceFile} />
           </div>
         {/if}
       </div>
