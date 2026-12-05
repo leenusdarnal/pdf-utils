@@ -110,7 +110,7 @@
         sourceFile,
         ranges.map((range) => range.value)
       );
-      const baseName = (sourceFile.name ?? 'document').replace(/\\.pdf$/i, '') || 'document';
+      const baseName = (sourceFile.name ?? 'document').replace(/\.pdf$/i, '') || 'document';
       outputFiles = outputs.map(
         (output, index) =>
           new File([output.bytes as BlobPart], `${baseName}-part-${index + 1}.pdf`, {
