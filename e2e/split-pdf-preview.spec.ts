@@ -1,0 +1,68 @@
+import { expect, test } from '@playwright/test';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
+
+async function createFourPagePdf(): Promise<Buffer> {
+  const document = await PDFDocument.create();
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  for (let pageNumber = 1; pageNumber <= 4; pageNumber += 1) {
+    const page = document.addPage([612, 792]);
+    page.drawText('Split preview source page ' + pageNumber, {
+      x: 48,
+      y: 720,
+      size: 18,
+      font
+    });
+  }
+  return Buffer.from(await document.save());
+}
+
+test('previews each split output with its exact first-page thumbnail before download', async ({
+  page
+}) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open split tool — Open tool' }).click();
+
+  await page.locator('#split-file-input').setInputFiles({
+    name: 'split-preview-source.pdf',
+    mimeType: 'application/pdf',
+    buffer: await createFourPagePdf()
+  });
+
+  await expect(page.getByLabel('Page range for output 1')).toHaveValue('1-4');
+  await page.getByLabel('Page range for output 1').fill('1-2');
+  await page.getByRole('button', { name: /Add output/ }).click();
+  await page.getByLabel('Page range for output 2').fill('3-4');
+  await page.getByRole('button', { name: 'Create output PDFs' }).click();
+
+  const firstOutput = page.locator('[data-split-output="1"]');
+  const secondOutput = page.locator('[data-split-output="2"]');
+  await expect(firstOutput).toBeVisible();
+  await expect(secondOutput).toBeVisible();
+  await expect(firstOutput).toContainText('Part 1 · Pages 1-2');
+  await expect(secondOutput).toContainText('Part 2 · Pages 3-4');
+
+  for (const output of [firstOutput, secondOutput]) {
+    const thumbnail = output.locator('[data-testid="pdf-page-thumbnail"] img');
+    await expect(thumbnail).toBeVisible({ timeout: 15_000 });
+    await expect(thumbnail).toHaveAttribute(
+      'alt',
+      /Exact first-page thumbnail of split-preview-source-part-/
+    );
+    await expect(thumbnail).toHaveAttribute('src', /^data:image\/png;base64,/);
+    await expect(output.getByRole('button', { name: /View PDF/ })).toBeVisible();
+    await expect(output.getByRole('button', { name: /Download part/ })).toBeVisible();
+  }
+
+  await firstOutput.getByRole('button', { name: /View PDF/ }).click();
+  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
+  await expect(page.locator('[role="status"]').last()).toContainText('Page 1 of 2');
+  await expect(page.locator('.textLayer')).toContainText('Split preview source page 1');
+
+  await page.getByRole('button', { name: 'Close document' }).click();
+  await expect(page.locator('[data-testid="pdf-preview-dialog"]')).toBeHidden();
+  expect(pageErrors, 'Previewing split output should not produce browser errors').toEqual([]);
+});

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import Icon from '#lib/components/Icon.svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
@@ -467,6 +468,7 @@
             class="rounded-xl border border-brand-200 bg-brand-50/60 p-4"
             aria-label="Updated PDF output"
           >
+            <div class="mb-3"><PdfOutputPreview blob={outputBlob} fileName={outputName} /></div>
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="min-w-0">
                 <h2 class="mb-1 text-[13px] font-bold text-ink">Your updated PDF is ready</h2>

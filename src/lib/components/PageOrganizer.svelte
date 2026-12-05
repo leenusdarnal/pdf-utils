@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import { onMount } from 'svelte';
   import PdfThumbnail from '#lib/components/PdfThumbnail.svelte';
   import SelectedPdfFile from '#lib/components/SelectedPdfFile.svelte';
@@ -23,6 +24,8 @@
   let redoStack: OrganizablePage[][] = [];
   let isLoading = true;
   let isExporting = false;
+  let outputBlob: Blob | null = null;
+  let outputFileName = '';
   let errorMessage = '';
   let statusMessage = 'Preparing your document…';
   let draggingPageId: string | null = null;
@@ -211,6 +214,8 @@
     if (pagesToExport.length === 0) return;
 
     isExporting = true;
+    outputBlob = null;
+    outputFileName = '';
     errorMessage = '';
     statusMessage = 'Building your PDF…';
 
@@ -231,18 +236,11 @@
 
       const pdfBytes = await outputDocument.save();
       const blob = new Blob([pdfBytes as BlobPart], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
       const baseName = file.name.replace(/\.pdf$/i, '') || 'document';
       const suffix = selected.size > 0 ? '-extracted.pdf' : '-organized.pdf';
-      anchor.href = url;
-      anchor.download = baseName + suffix;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-
-      statusMessage = 'Downloaded ' + anchor.download;
+      outputBlob = blob;
+      outputFileName = baseName + suffix;
+      statusMessage = 'Your organized PDF is ready. Preview it before downloading.';
     } catch {
       errorMessage =
         'The PDF could not be exported. Try a different file or remove any unsupported encryption.';
@@ -342,7 +340,11 @@
       disabled={isLoading || isExporting || pages.length === 0}
       onclick={exportPdf}
     >
-      {isExporting ? 'Preparing…' : selectedCount > 0 ? 'Export selected pages' : 'Download PDF'}
+      {isExporting
+        ? 'Preparing…'
+        : selectedCount > 0
+          ? 'Create selected-pages PDF'
+          : 'Create organized PDF'}
     </button>
   </div>
 
@@ -465,6 +467,31 @@
       {statusMessage}
     </p>
   </div>
+
+  {#if outputBlob}
+    <section
+      class="mx-6 mb-5 rounded-xl border border-line bg-white p-4 max-[600px]:mx-3"
+      aria-label="Organized PDF output"
+    >
+      <h2 class="mb-3 text-sm font-semibold text-ink">Preview your output</h2>
+      <PdfOutputPreview blob={outputBlob} fileName={outputFileName} />
+      <button
+        type="button"
+        class="mt-3 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white"
+        onclick={() => {
+          if (!outputBlob) return;
+          const url = URL.createObjectURL(outputBlob);
+          const anchor = document.createElement('a');
+          anchor.href = url;
+          anchor.download = outputFileName;
+          anchor.click();
+          URL.revokeObjectURL(url);
+        }}
+      >
+        Download PDF
+      </button>
+    </section>
+  {/if}
 
   <footer
     class="flex flex-wrap items-center justify-between gap-2 border-t border-[#eceef2] px-6 py-4 text-[10px] text-[#626a78] max-[600px]:px-4"

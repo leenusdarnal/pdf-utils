@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import { onDestroy, tick } from 'svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { PDFDocument } from 'pdf-lib';
@@ -1243,6 +1244,7 @@
       <p class="mb-0 mt-1 text-[10px] text-danger-600" role="alert">{errorMessage}</p>
     {/if}
     {#if outputBlob}
+      <div class="mb-3"><PdfOutputPreview blob={outputBlob} fileName={outputName} /></div>
       <div
         class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-success-200 bg-success-50 p-3"
       >
