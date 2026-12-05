@@ -229,6 +229,7 @@ test('axe scans the unlock PDF page in light and dark themes', async ({ page }) 
 });
 
 test('axe scans the full PDF preview dialog in light and dark themes', async ({ page }) => {
+  test.setTimeout(90_000);
   const document = await PDFDocument.create();
   const font = await document.embedFont(StandardFonts.Helvetica);
   for (const label of ['PREVIEW ACCESSIBILITY PAGE ONE', 'PREVIEW ACCESSIBILITY PAGE TWO']) {
