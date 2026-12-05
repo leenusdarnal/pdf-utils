@@ -617,7 +617,8 @@ test('merges multiple PDFs in the selected order and downloads the combined docu
     [100, 200],
     [110, 210]
   ]);
-  await expect(outputPreview.getByRole('status')).toContainText(/started the download/i);
+  const mergeWorkspace = page.getByRole('region', { name: 'Drop PDF files to merge' });
+  await expect(mergeWorkspace.getByRole('status')).toContainText(/started the download/i);
 });
 
 test('does not allow merging fewer than two PDFs and rejects invalid files', async ({ page }) => {
