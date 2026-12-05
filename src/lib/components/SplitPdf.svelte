@@ -348,9 +348,13 @@
                       <div class="text-[11px] font-semibold text-[#414856]">
                         Part {index + 1} · Pages {output.range}
                       </div>
-                      <div class="mt-0.5 truncate text-[9px] text-muted" title={outputFiles[index]?.name}>
+                      <div
+                        class="mt-0.5 truncate text-[9px] text-muted"
+                        title={outputFiles[index]?.name}
+                      >
                         {outputFiles[index]?.name}
-                        {#if outputFiles[index]} · {formatFileSize(outputFiles[index].size)}{/if}
+                        {#if outputFiles[index]}
+                          · {formatFileSize(outputFiles[index].size)}{/if}
                       </div>
                       <div class="mt-0.5 text-[9px] text-muted">
                         {output.pageNumbers.length}

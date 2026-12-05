@@ -11,7 +11,9 @@ async function createTextPdf(): Promise<Buffer> {
   return Buffer.from(await document.save());
 }
 
-test('shows the selected PDF name, size, exact thumbnail and document preview before text export', async ({ page }) => {
+test('shows the selected PDF name, size, exact thumbnail and document preview before text export', async ({
+  page
+}) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: /Open PDF text export tool/ }).click();
@@ -24,12 +26,17 @@ test('shows the selected PDF name, size, exact thumbnail and document preview be
 
   const selectedFile = page.getByTestId('selected-pdf-file');
   await expect(selectedFile).toBeVisible();
-  await expect(selectedFile.getByTestId('selected-pdf-file-name')).toHaveText('text-export-preview.pdf');
+  await expect(selectedFile.getByTestId('selected-pdf-file-name')).toHaveText(
+    'text-export-preview.pdf'
+  );
   await expect(selectedFile).toContainText(/KB|MB/);
 
   const thumbnail = selectedFile.locator('[data-testid="pdf-page-thumbnail"] img');
   await expect(thumbnail).toBeVisible({ timeout: 15_000 });
-  await expect(thumbnail).toHaveAttribute('alt', 'Exact first-page thumbnail of text-export-preview.pdf');
+  await expect(thumbnail).toHaveAttribute(
+    'alt',
+    'Exact first-page thumbnail of text-export-preview.pdf'
+  );
   await expect(thumbnail).toHaveAttribute('src', /^data:image\/png;base64,/);
 
   await selectedFile.getByRole('button', { name: /View PDF/ }).click();
