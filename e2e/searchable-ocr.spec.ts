@@ -69,7 +69,10 @@ test('runs the self-hosted English OCR engine and downloads a searchable PDF cop
     'Exact first-page thumbnail of scanned-ocr-regression-searchable.pdf',
     { timeout: 20_000 }
   );
+
   await expect(
+    outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')
+  ).toHaveAttribute('src', /^data:image\/png;base64,/);  await expect(
     outputPreview.getByRole('button', {
       name: 'View PDF — preview scanned-ocr-regression-searchable.pdf'
     })
