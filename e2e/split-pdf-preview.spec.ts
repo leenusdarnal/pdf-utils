@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 async function createFourPagePdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
@@ -73,5 +75,33 @@ test('previews each split output with its exact first-page thumbnail before down
 
   await page.getByRole('button', { name: 'Close document' }).click();
   await expect(page.locator('[data-testid="pdf-preview-dialog"]')).toBeHidden();
+
+  // Download and independently reopen each part with PDF.js, checking its exact page range.
+  for (const [output, expectedFirstPage] of [
+    [firstOutput, 'Split preview source page 1'],
+    [secondOutput, 'Split preview source page 3']
+  ] as const) {
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      output.getByRole('button', { name: /Download part/ }).click()
+    ]);
+    const path = await download.path();
+    expect(path).toBeTruthy();
+    const bytes = new Uint8Array(await readFile(path!));
+    const loadingTask = pdfjs.getDocument({ data: bytes });
+    const reopened = await loadingTask.promise;
+    try {
+      expect(reopened.numPages).toBe(2);
+      const firstPage = await reopened.getPage(1);
+      const text = (await firstPage.getTextContent()).items
+        .filter((item) => 'str' in item)
+        .map((item) => item.str)
+        .join(' ');
+      expect(text).toContain(expectedFirstPage);
+    } finally {
+      await loadingTask.destroy();
+    }
+  }
+
   expect(pageErrors, 'Previewing split output should not produce browser errors').toEqual([]);
 });

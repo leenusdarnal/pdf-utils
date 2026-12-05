@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 async function makeImageFixtures(page: import('@playwright/test').Page) {
   return page.evaluate(() => {
@@ -101,4 +102,27 @@ test('converts and reorders PNG, JPEG, and WebP images into a multi-page PDF', a
   expect(firstSize.width).toBeGreaterThan(firstSize.height);
   expect(secondSize.height).toBeGreaterThan(secondSize.width);
   expect(thirdSize.height).toBeGreaterThan(thirdSize.width);
+
+  // Reopen the exported document with PDF.js and verify all source images became page content.
+  const loadingTask = pdfjs.getDocument({ data: new Uint8Array(await readFile(downloadPath)) });
+  const reopened = await loadingTask.promise;
+  try {
+    expect(reopened.numPages).toBe(3);
+    for (let pageNumber = 1; pageNumber <= reopened.numPages; pageNumber += 1) {
+      const outputPage = await reopened.getPage(pageNumber);
+      const viewport = outputPage.getViewport({ scale: 1 });
+      expect(viewport.width).toBeGreaterThan(0);
+      expect(viewport.height).toBeGreaterThan(0);
+      const operators = await outputPage.getOperatorList();
+      expect(
+        operators.fnArray.some(
+          (operation) =>
+            operation === pdfjs.OPS.paintImageXObject ||
+            operation === pdfjs.OPS.paintInlineImageXObject
+        )
+      ).toBe(true);
+    }
+  } finally {
+    await loadingTask.destroy();
+  }
 });

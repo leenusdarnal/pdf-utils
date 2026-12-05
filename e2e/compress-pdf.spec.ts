@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 test('previews and compresses an image-heavy PDF without overwriting the original', async ({
   page
@@ -93,4 +94,27 @@ test('previews and compresses an image-heavy PDF without overwriting the origina
   const compressedDocument = await PDFDocument.load(compressedBytes);
   expect(compressedDocument.getPageCount()).toBe(3);
   expect(originalBytes.length).toBeGreaterThan(compressedBytes.length);
+
+  // Reopen the exported file through PDF.js as a second parser, not only the writer library.
+  const loadingTask = pdfjs.getDocument({ data: new Uint8Array(compressedBytes) });
+  const reopened = await loadingTask.promise;
+  try {
+    expect(reopened.numPages).toBe(3);
+    for (let pageNumber = 1; pageNumber <= reopened.numPages; pageNumber += 1) {
+      const outputPage = await reopened.getPage(pageNumber);
+      const viewport = outputPage.getViewport({ scale: 1 });
+      expect(viewport.width).toBeCloseTo(612, 1);
+      expect(viewport.height).toBeCloseTo(792, 1);
+      const operators = await outputPage.getOperatorList();
+      expect(
+        operators.fnArray.some(
+          (operation) =>
+            operation === pdfjs.OPS.paintImageXObject ||
+            operation === pdfjs.OPS.paintInlineImageXObject
+        )
+      ).toBe(true);
+    }
+  } finally {
+    await loadingTask.destroy();
+  }
 });

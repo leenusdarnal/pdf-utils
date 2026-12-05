@@ -78,4 +78,4 @@ Verification still needed:
 - Physical Android/iOS touch, rotation and large-document testing.
 - Manual keyboard-only and screen-reader walkthroughs, contrast review and repeated performance/memory profiling.
 
-Automated Chromium, Firefox and Playwright WebKit checks do not replace those manual checks. See [IMPLEMENTATION_GATES.md](../IMPLEMENTATION_GATES.md) and the [browser compatibility matrix](verification/browser-compatibility-matrix.md).
+Automated Chromium, Firefox and Playwright WebKit checks do not replace those manual checks. See the [Phase 3 PDF operation QA matrix](qa/PDF_OPERATION_MATRIX.md), [IMPLEMENTATION_GATES.md](../IMPLEMENTATION_GATES.md) and the [browser compatibility matrix](verification/browser-compatibility-matrix.md).
