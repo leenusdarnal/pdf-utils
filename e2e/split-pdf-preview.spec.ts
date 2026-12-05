@@ -44,7 +44,7 @@ test('previews each split output with its exact first-page thumbnail before down
   await expect(secondOutput).toBeVisible();
   await expect(firstOutput).toContainText('Part 1 · Pages 1-2');
   await expect(firstOutput).toContainText('split-preview-source-part-1.pdf');
-  await expect(firstOutput).toContainText(/\\d+ KB|\\d+\\.\\d+ MB/);
+  await expect(firstOutput).toContainText(/\d+ KB|\d+\.\d+ MB/);
   await expect(secondOutput).toContainText('Part 2 · Pages 3-4');
   await expect(secondOutput).toContainText('split-preview-source-part-2.pdf');
 
