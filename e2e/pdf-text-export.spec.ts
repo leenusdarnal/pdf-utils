@@ -49,3 +49,19 @@ test('shows the selected PDF name, size, exact thumbnail and document preview be
   await expect(page.getByText('Text export preview first page')).toBeVisible();
   await expect(page.getByText('Text export preview second page')).toBeVisible();
 });
+
+
+test('rejects invalid input without showing a stale selected-file preview', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: /Open PDF text export tool/ }).click();
+
+  await page.locator('#pdf-text-export-input').setInputFiles({
+    name: 'not-a-pdf.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('This is not a PDF document.')
+  });
+
+  await expect(page.getByRole('alert')).toContainText('does not look like a valid PDF');
+  await expect(page.getByTestId('selected-pdf-file')).toHaveCount(0);
+});
