@@ -483,6 +483,17 @@ test('batch workflow isolates a bad PDF and verifies the successful export', asy
   ]);
   await expect(page.getByText(/2 file\(s\) selected/)).toBeVisible();
   await expect(page.getByTestId('batch-selected-file-name')).toHaveText(['good.pdf', 'bad.pdf']);
+
+  const selectedBatchFiles = page.getByRole('list', { name: 'Selected PDF files' });
+  const validBatchFile = selectedBatchFiles.locator('li').nth(0);
+  await expect(validBatchFile.locator('[data-testid="pdf-page-thumbnail"] img')).toBeVisible({
+    timeout: 15_000
+  });
+  await expect(validBatchFile.locator('[data-testid="pdf-page-thumbnail"] img')).toHaveAttribute(
+    'alt',
+    'Exact first-page thumbnail of good.pdf'
+  );
+  await expect(validBatchFile.getByRole('button', { name: /View PDF/ })).toBeVisible();
   await page.getByLabel('Update metadata').check();
   await page.locator('#batch-meta-title').fill('Verified batch output');
   await page.getByRole('button', { name: 'Run batch workflow' }).click();
