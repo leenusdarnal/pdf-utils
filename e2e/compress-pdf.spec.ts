@@ -68,7 +68,10 @@ test('previews and compresses an image-heavy PDF without overwriting the origina
     'Exact first-page thumbnail of large-scan-compressed.pdf',
     { timeout: 20_000 }
   );
+
   await expect(
+    outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')
+  ).toHaveAttribute('src', /^data:image\/png;base64,/);  await expect(
     outputPreview.getByRole('button', { name: 'View PDF — preview large-scan-compressed.pdf' })
   ).toBeVisible();
 
