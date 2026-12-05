@@ -257,7 +257,7 @@ test('axe scans the full PDF preview dialog in light and dark themes', async ({ 
   );
   await page
     .getByRole('button', {
-      name: 'View and preview preview-accessibility.pdf'
+      name: 'View PDF — preview preview-accessibility.pdf'
     })
     .click();
   await expect(page.getByTestId('pdf-preview-dialog')).toBeVisible();
