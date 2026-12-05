@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import SelectedPdfFile from '#lib/components/SelectedPdfFile.svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import { createPdfDocumentTask } from '#lib/pdf/pdfjs-client.ts';
   import {
@@ -188,9 +189,11 @@
       >
         {sourceFile ? 'Change PDF' : 'Choose PDF'}
       </button>
-      {#if sourceFile}<span class="text-[11px] text-muted">
-          {sourceFile.name} · {(sourceFile.size / 1024 / 1024).toFixed(1)} MB
-        </span>{/if}
+      {#if sourceFile}
+        <div class="w-full max-w-[520px]">
+          <SelectedPdfFile file={sourceFile} />
+        </div>
+      {/if}
     </div>
 
     <div class="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-canvas p-4">

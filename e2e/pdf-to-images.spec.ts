@@ -27,8 +27,20 @@ test('exports selected PDF pages as images and creates a ZIP download', async ({
   await page.getByRole('button', { name: 'Convert pages' }).click();
 
   await expect(page.locator('[data-image-output="2"]')).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('[data-image-output="2"]')).toContainText(
-    'pdf-utils-images-page-2.png'
+  const imageOutput = page.locator('[data-image-output="2"]');
+  await expect(imageOutput).toContainText('pdf-utils-images-page-2.png');
+  const imageThumbnail = imageOutput.getByRole('img', {
+    name: 'Exact exported thumbnail for page 2'
+  });
+  await expect(imageThumbnail).toBeVisible();
+  await expect(imageThumbnail).toHaveAttribute('src', /^blob:/);
+  const fullSizePreview = imageOutput.getByRole('link', {
+    name: 'View full-size preview of pdf-utils-images-page-2.png'
+  });
+  await expect(fullSizePreview).toHaveAttribute('target', '_blank');
+  await expect(fullSizePreview).toHaveAttribute('href', /^blob:/);
+  expect(await fullSizePreview.getAttribute('href')).not.toBe(
+    await imageThumbnail.getAttribute('src')
   );
 
   const [imageDownload] = await Promise.all([
