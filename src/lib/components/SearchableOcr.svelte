@@ -1,5 +1,6 @@
 <script lang="ts">
-  import Icon from '#lib/components/Icon.svelte';
+    import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
+import Icon from '#lib/components/Icon.svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { onDestroy } from 'svelte';
   import { resolve } from '$app/paths';
@@ -309,6 +310,7 @@
             class="mt-4 rounded-xl border border-brand-200 bg-brand-50/60 p-4"
             aria-label="Searchable PDF output"
           >
+            <div class="mb-3"><PdfOutputPreview blob={outputBlob} fileName={outputName} /></div>
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="min-w-0">
                 <h2 class="mb-1 text-[13px] font-bold text-ink">Your searchable PDF is ready</h2>

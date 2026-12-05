@@ -1,5 +1,6 @@
 <script lang="ts">
-  import {
+    import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
+import {
     repairPdfStructure,
     type PdfRepairProgress,
     type PdfRepairResult
@@ -320,6 +321,7 @@
             </p>
           </div>
         </div>
+        <div class="border-t border-line pt-3"><PdfOutputPreview blob={outputBlob} fileName={outputFileName} /></div>
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
           <p class="mb-0 text-[10px] text-muted">
             Page text, geometry, and rendered appearance matched within the verification threshold.
