@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import {
-  createBrokenXrefPointerPdf,\n  createImageAndPageBoxesPdf,
+  createBrokenXrefPointerPdf,
+  createImageAndPageBoxesPdf,
   createMissingReferencedObjectPdf,
   createPasswordProtectedPdf,
   createTruncatedPdf
