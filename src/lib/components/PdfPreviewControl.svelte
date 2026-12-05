@@ -84,7 +84,7 @@
       if (sequence !== loadSequence) return;
 
       const baseViewport = page.getViewport({ scale: 1 });
-      const scale = Math.min(96 / baseViewport.width, 126 / baseViewport.height);
+      const scale = Math.min(144 / baseViewport.width, 188 / baseViewport.height);
       const viewport = page.getViewport({ scale });
       const canvas = window.document.createElement('canvas');
       canvas.width = Math.max(1, Math.ceil(viewport.width));
@@ -129,7 +129,7 @@
 <div class="flex min-w-0 items-center gap-2" data-testid="pdf-preview-control">
   <div
     bind:this={thumbnailElement}
-    class="flex h-[62px] w-[48px] shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-white shadow-sm"
+    class="flex h-[94px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-white shadow-sm"
     data-testid="pdf-page-thumbnail"
   >
     {#if thumbnailUrl}
