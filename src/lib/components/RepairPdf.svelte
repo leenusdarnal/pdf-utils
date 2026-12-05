@@ -5,6 +5,7 @@
     type PdfRepairResult
   } from '#lib/pdf/repair-pdf.ts';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
+  import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
 
   export let onClose: () => void;
 
@@ -199,6 +200,11 @@
       >
         {sourceFile ? 'Change PDF' : 'Choose PDF'}
       </button>
+      {#if sourceFile}
+        <div class="mt-3 flex justify-center">
+          <PdfPreviewControl file={sourceFile} />
+        </div>
+      {/if}
     </div>
 
     <div class="rounded-xl border border-line bg-surface-muted p-4">
