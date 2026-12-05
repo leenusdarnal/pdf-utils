@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from '#lib/components/Icon.svelte';
+  import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { onDestroy } from 'svelte';
   import { resolve } from '$app/paths';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
@@ -197,6 +198,7 @@
       {/if}
     </div>
     <div class="flex flex-wrap items-center gap-2">
+      {#if sourceFile}<PdfPreviewControl file={sourceFile} />{/if}
       <input
         bind:this={fileInput}
         id="ocr-file-input"
