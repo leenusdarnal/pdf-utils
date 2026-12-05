@@ -39,6 +39,17 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
   expect(await workspace.count(), 'N-up workspace should remain mounted after export').toBe(1);
   expect(pageErrors, 'No browser runtime errors should occur').toEqual([]);
   await expect(page.getByRole('heading', { name: 'Your N-up PDF is ready' })).toBeVisible();
+
+  const outputPreview = page.getByTestId('pdf-preview-control').last();
+  await expect(outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')).toHaveAttribute(
+    'alt',
+    'Exact first-page thumbnail of nup-regression-n-up.pdf',
+    { timeout: 20_000 }
+  );
+  await expect(
+    outputPreview.getByRole('button', { name: 'View PDF — preview nup-regression-n-up.pdf' })
+  ).toBeVisible();
+
   await expect(workspace.getByText(/^3 sheets ·/)).toBeVisible();
 
   const [download] = await Promise.all([
