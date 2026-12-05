@@ -483,12 +483,33 @@ test('batch workflow isolates a bad PDF and verifies the successful export', asy
   ]);
   await expect(page.getByText(/2 file\(s\) selected/)).toBeVisible();
   await expect(page.getByTestId('batch-selected-file-name')).toHaveText(['good.pdf', 'bad.pdf']);
+
+  const selectedBatchFiles = page.getByRole('list', { name: 'Selected PDF files' });
+  const validBatchFile = selectedBatchFiles.locator('li').nth(0);
+  await expect(validBatchFile.locator('[data-testid="pdf-page-thumbnail"] img')).toBeVisible({
+    timeout: 15_000
+  });
+  await expect(validBatchFile.locator('[data-testid="pdf-page-thumbnail"] img')).toHaveAttribute(
+    'alt',
+    'Exact first-page thumbnail of good.pdf'
+  );
+  await expect(validBatchFile.getByRole('button', { name: /View PDF/ })).toBeVisible();
   await page.getByLabel('Update metadata').check();
   await page.locator('#batch-meta-title').fill('Verified batch output');
   await page.getByRole('button', { name: 'Run batch workflow' }).click();
 
   await expect(page.getByRole('status').last()).toContainText('1 succeeded, 1 failed');
   await expect(page.getByText(/bad\.pdf: Choose a readable PDF/)).toBeVisible();
+
+  const batchResults = page.locator('section[aria-labelledby="advanced-results-title"]');
+  await expect(batchResults).toBeVisible();
+  const batchOutputThumbnail = batchResults.locator('[data-testid="pdf-page-thumbnail"] img');
+  await expect(batchOutputThumbnail).toBeVisible({ timeout: 15_000 });
+  await expect(batchOutputThumbnail).toHaveAttribute(
+    'alt',
+    'Exact first-page thumbnail of good-processed.pdf'
+  );
+  await expect(batchResults.getByRole('button', { name: /View PDF/ })).toBeVisible();
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),
