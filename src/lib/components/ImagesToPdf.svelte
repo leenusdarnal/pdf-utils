@@ -1,6 +1,6 @@
 <script lang="ts">
-    import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
-import Icon from '#lib/components/Icon.svelte';
+  import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
+  import Icon from '#lib/components/Icon.svelte';
   import { onDestroy } from 'svelte';
   import {
     convertImagesToPdf,
@@ -479,10 +479,27 @@ import Icon from '#lib/components/Icon.svelte';
     {/if}
 
     {#if outputBlob}
-      <section class="mx-auto mt-5 max-w-[900px] rounded-xl border border-line bg-surface p-4" aria-label="Generated PDF preview">
+      <section
+        class="mx-auto mt-5 max-w-[900px] rounded-xl border border-line bg-surface p-4"
+        aria-label="Generated PDF preview"
+      >
         <h2 class="mb-3 text-sm font-semibold text-ink">Your PDF is ready to preview</h2>
         <PdfOutputPreview blob={outputBlob} fileName={generatedFileName} />
-        <button type="button" class="mt-3 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white" onclick={() => { if (!outputBlob) return; const url = URL.createObjectURL(outputBlob); const a = document.createElement('a'); a.href = url; a.download = generatedFileName; a.click(); URL.revokeObjectURL(url); }}>Download PDF</button>
+        <button
+          type="button"
+          class="mt-3 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white"
+          onclick={() => {
+            if (!outputBlob) return;
+            const url = URL.createObjectURL(outputBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = generatedFileName;
+            a.click();
+            URL.revokeObjectURL(url);
+          }}
+        >
+          Download PDF
+        </button>
       </section>
     {/if}
     {#if errorMessage}

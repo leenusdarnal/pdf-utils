@@ -1,6 +1,6 @@
 <script lang="ts">
-    import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
-import { onDestroy } from 'svelte';
+  import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
+  import { onDestroy } from 'svelte';
   import Icon from '#lib/components/Icon.svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
@@ -332,10 +332,27 @@ import { onDestroy } from 'svelte';
     {/if}
 
     {#if outputBlob}
-      <section class="mx-auto mt-5 max-w-[760px] rounded-xl border border-line bg-surface p-4" aria-label="Merged PDF output">
+      <section
+        class="mx-auto mt-5 max-w-[760px] rounded-xl border border-line bg-surface p-4"
+        aria-label="Merged PDF output"
+      >
         <h2 class="mb-3 text-sm font-semibold text-ink">Merged PDF preview</h2>
         <PdfOutputPreview blob={outputBlob} fileName="merged-document.pdf" />
-        <button type="button" class="mt-3 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white" onclick={() => { if (!outputBlob) return; const url = URL.createObjectURL(outputBlob); const a = document.createElement('a'); a.href = url; a.download = 'merged-document.pdf'; a.click(); URL.revokeObjectURL(url); }}>Download PDF</button>
+        <button
+          type="button"
+          class="mt-3 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white"
+          onclick={() => {
+            if (!outputBlob) return;
+            const url = URL.createObjectURL(outputBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'merged-document.pdf';
+            a.click();
+            URL.revokeObjectURL(url);
+          }}
+        >
+          Download PDF
+        </button>
       </section>
     {/if}
     {#if errorMessage}
