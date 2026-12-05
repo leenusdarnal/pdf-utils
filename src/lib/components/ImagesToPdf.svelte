@@ -309,11 +309,20 @@
             >
               {index + 1}
             </span>
-            <img
-              src={item.previewUrl}
-              alt={'Preview of ' + item.file.name}
-              class="size-[54px] shrink-0 rounded-lg border border-line bg-canvas object-contain p-1"
-            />
+            <a
+              href={item.previewUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={'View full-size preview of ' + item.file.name}
+              title="View full-size image"
+              class="block shrink-0 rounded-lg focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200"
+            >
+              <img
+                src={item.previewUrl}
+                alt={'Exact thumbnail of ' + item.file.name}
+                class="size-[54px] rounded-lg border border-line bg-canvas object-contain p-1"
+              />
+            </a>
             <div class="min-w-0 flex-1">
               <div class="truncate text-[11px] font-semibold text-ink" title={item.file.name}>
                 {item.file.name}
