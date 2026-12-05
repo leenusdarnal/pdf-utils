@@ -127,8 +127,9 @@ test('handles a missing referenced page-tree object without leaving the viewer s
   await expect(page.getByRole('button', { name: 'Return to tools' })).toBeVisible();
 });
 
-
-test('recovers a PDF with an incorrect startxref pointer and renders its content', async ({ page }) => {
+test('recovers a PDF with an incorrect startxref pointer and renders its content', async ({
+  page
+}) => {
   await visitHome(page);
   await page.locator('#file-input').setInputFiles({
     name: 'broken-xref-pointer.pdf',
