@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 async function createFivePagePdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
@@ -65,7 +66,26 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
   expect(download.suggestedFilename()).toBe('nup-regression-n-up.pdf');
   const path = await download.path();
   expect(path).toBeTruthy();
-  const output = await PDFDocument.load(await readFile(path!));
+  const outputBytes = new Uint8Array(await readFile(path!));
+  const output = await PDFDocument.load(outputBytes);
   expect(output.getPageCount()).toBe(3);
   expect(output.getPage(0).getWidth()).toBeGreaterThan(output.getPage(0).getHeight());
+
+  const loadingTask = pdfjs.getDocument({ data: outputBytes.slice() });
+  const reopened = await loadingTask.promise;
+  try {
+    expect(reopened.numPages).toBe(3);
+    const firstPage = await reopened.getPage(1);
+    const viewport = firstPage.getViewport({ scale: 1 });
+    expect(viewport.width).toBeGreaterThan(viewport.height);
+    const text = (await firstPage.getTextContent()).items
+      .flatMap((item) => ('str' in item ? [item.str] : []))
+      .join(' ');
+    expect(text).toContain('Source page 1');
+    expect(text).toContain('Source page 2');
+    const operators = await firstPage.getOperatorList();
+    expect(operators.fnArray.length).toBeGreaterThan(0);
+  } finally {
+    await loadingTask.destroy();
+  }
 });
