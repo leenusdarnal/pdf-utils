@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import {
   createImageAndPageBoxesPdf,
+  createMissingReferencedObjectPdf,
   createPasswordProtectedPdf,
   createTruncatedPdf
 } from './fixtures/pdf-regression-fixtures';
@@ -105,4 +106,22 @@ test('handles a truncated PDF body without leaving the viewer stuck loading', as
   });
   await page.getByRole('button', { name: 'Return to tools' }).click();
   await expect(page.getByRole('heading', { name: /Your documents/ })).toBeVisible();
+});
+
+test('handles a missing referenced page-tree object without leaving the viewer stuck loading', async ({
+  page
+}) => {
+  await visitHome(page);
+  const fixture = createMissingReferencedObjectPdf();
+
+  await page.locator('#file-input').setInputFiles({
+    name: 'missing-page-tree-object.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixture
+  });
+
+  await expect(page.getByRole('alert')).toContainText('may be damaged', {
+    timeout: 20_000
+  });
+  await expect(page.getByRole('button', { name: 'Return to tools' })).toBeVisible();
 });
