@@ -28,6 +28,7 @@ test('adds watermark and page numbers to selected pages and downloads a new PDF'
   await expect(page.getByRole('heading', { name: 'Your updated PDF is ready' })).toBeVisible();
 
   const outputPreview = page.getByTestId('pdf-preview-control').last();
+  await outputPreview.locator('[data-testid="pdf-page-thumbnail"]').scrollIntoViewIfNeeded();
   await expect(outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')).toHaveAttribute(
     'alt',
     'Exact first-page thumbnail of watermark-regression-watermarked.pdf',
