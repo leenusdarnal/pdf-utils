@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from '#lib/components/Icon.svelte';
+  import { onDestroy } from 'svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import { getPdfPageCount, parsePageRange } from '#lib/pdf/split-pdf.ts';
@@ -19,7 +20,11 @@
   let format: ImageFormat = 'png';
   let dpi: ImageDpi = 150;
   let quality = 0.9;
-  let outputs: PdfPageImage[] = [];
+  interface PdfPageImagePreview extends PdfPageImage {
+    previewUrl: string;
+  }
+
+  let outputs: PdfPageImagePreview[] = [];
   let fileInput: HTMLInputElement;
   let isLoading = false;
   let isExporting = false;
@@ -29,10 +34,13 @@
   let statusMessage = 'Choose a PDF to convert its pages into images.';
 
   function resetOutputs() {
+    for (const output of outputs) URL.revokeObjectURL(output.previewUrl);
     outputs = [];
     errorMessage = '';
     progress = 0;
   }
+
+  onDestroy(resetOutputs);
 
   async function loadFile(file?: File) {
     if (!file || isLoading || isExporting) return;
@@ -130,7 +138,10 @@
           statusMessage = 'Rendering page ' + pageNumber + ' (' + completed + ' of ' + total + ')…';
         }
       );
-      outputs = result;
+      outputs = result.map((output) => ({
+        ...output,
+        previewUrl: URL.createObjectURL(output.blob)
+      }));
       statusMessage =
         result.length + (result.length === 1 ? ' image is ready.' : ' images are ready.');
     } catch (error) {
@@ -366,10 +377,26 @@
                   class="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3"
                   data-image-output={output.pageNumber}
                 >
-                  <div class="min-w-0">
-                    <div class="text-[11px] font-semibold text-ink">Page {output.pageNumber}</div>
-                    <div class="mt-0.5 truncate text-[9px] text-muted">
-                      {output.fileName} · {(output.blob.size / 1024).toFixed(0)} KB
+                  <div class="flex min-w-0 flex-1 items-center gap-3">
+                    <a
+                      href={output.previewUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={'View full-size preview of ' + output.fileName}
+                      title="View full-size exported image"
+                      class="block shrink-0 rounded-lg focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200"
+                    >
+                      <img
+                        src={output.previewUrl}
+                        alt={'Exact exported thumbnail for page ' + output.pageNumber}
+                        class="size-[68px] rounded-lg border border-line bg-canvas object-contain p-1"
+                      />
+                    </a>
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-semibold text-ink">Page {output.pageNumber}</div>
+                      <div class="mt-0.5 truncate text-[9px] text-muted">
+                        {output.fileName} · {(output.blob.size / 1024).toFixed(0)} KB
+                      </div>
                     </div>
                   </div>
                   <button
