@@ -6,6 +6,7 @@
     type PdfPageComparison
   } from '#lib/pdf/compare-pdfs.ts';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
+  import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
 
   export let onClose: () => void;
 
@@ -181,7 +182,10 @@
           </span>
         </button>
         {#if baselineFile}
-          <p class="mb-0 mt-2 text-[10px] text-muted">{formatSize(baselineFile.size)}</p>
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <p class="mb-0 text-[10px] text-muted">{formatSize(baselineFile.size)}</p>
+            <PdfPreviewControl file={baselineFile} />
+          </div>
         {/if}
       </div>
 
@@ -212,7 +216,10 @@
           </span>
         </button>
         {#if updatedFile}
-          <p class="mb-0 mt-2 text-[10px] text-muted">{formatSize(updatedFile.size)}</p>
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <p class="mb-0 text-[10px] text-muted">{formatSize(updatedFile.size)}</p>
+            <PdfPreviewControl file={updatedFile} />
+          </div>
         {/if}
       </div>
     </div>
