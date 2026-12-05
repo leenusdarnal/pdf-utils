@@ -15,6 +15,7 @@
   let pageCount = 0;
   let ranges: OutputRange[] = [];
   let outputs: SplitPdfOutput[] = [];
+  let outputFiles: File[] = [];
   let fileInput: HTMLInputElement;
   let isLoading = false;
   let isSplitting = false;
@@ -30,6 +31,7 @@
 
   function resetOutputs() {
     outputs = [];
+    outputFiles = [];
     errorMessage = '';
   }
 
@@ -108,11 +110,18 @@
         sourceFile,
         ranges.map((range) => range.value)
       );
+      const baseName = (sourceFile.name ?? 'document').replace(/\\.pdf$/i, '') || 'document';
+      outputFiles = outputs.map(
+        (output, index) =>
+          new File([output.bytes as BlobPart], `${baseName}-part-${index + 1}.pdf`, {
+            type: 'application/pdf'
+          })
+      );
       statusMessage =
         outputs.length +
         (outputs.length === 1
-          ? ' output PDF is ready to download.'
-          : ' output PDFs are ready to download.');
+          ? ' output PDF is ready to preview or download.'
+          : ' output PDFs are ready to preview or download.');
     } catch (error) {
       errorMessage =
         error instanceof Error
@@ -326,13 +335,18 @@
                   class="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e5e8ef] bg-white p-3"
                   data-split-output={index + 1}
                 >
-                  <div class="min-w-0">
+                  <div class="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+                    {#if outputFiles[index]}
+                      <PdfPreviewControl file={outputFiles[index]} />
+                    {/if}
+                    <div class="min-w-0">
                     <div class="text-[11px] font-semibold text-[#414856]">
                       Part {index + 1} · Pages {output.range}
                     </div>
                     <div class="mt-0.5 text-[9px] text-muted">
                       {output.pageNumbers.length}
                       {output.pageNumbers.length === 1 ? 'page' : 'pages'} · New PDF
+                    </div>
                     </div>
                   </div>
                   <button
