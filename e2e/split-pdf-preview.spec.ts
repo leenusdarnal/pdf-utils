@@ -58,8 +58,9 @@ test('previews each split output with its exact first-page thumbnail before down
   }
 
   await firstOutput.getByRole('button', { name: /View PDF/ }).click();
-  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
-  await expect(page.locator('[role="status"]').last()).toContainText('Page 1 of 2');
+  const previewViewer = page.locator('[aria-label="PDF viewer"]');
+  await expect(previewViewer).toBeVisible();
+  await expect(previewViewer.getByRole('status')).toContainText('Page 1 of 2');
   await expect(page.locator('.textLayer')).toContainText('Split preview source page 1');
 
   await page.getByRole('button', { name: 'Close document' }).click();
