@@ -48,7 +48,10 @@ test('previews each split output with its exact first-page thumbnail before down
   for (const output of [firstOutput, secondOutput]) {
     const thumbnail = output.locator('[data-testid="pdf-page-thumbnail"] img');
     await expect(thumbnail).toBeVisible({ timeout: 15_000 });
-    await expect(thumbnail).toHaveAttribute('alt', /Exact first-page thumbnail of split-preview-source-part-/);
+    await expect(thumbnail).toHaveAttribute(
+      'alt',
+      /Exact first-page thumbnail of split-preview-source-part-/
+    );
     await expect(thumbnail).toHaveAttribute('src', /^data:image\/png;base64,/);
     await expect(output.getByRole('button', { name: /View PDF/ })).toBeVisible();
     await expect(output.getByRole('button', { name: /Download part/ })).toBeVisible();
