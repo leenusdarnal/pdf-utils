@@ -73,7 +73,9 @@ test('converts and reorders PNG, JPEG, and WebP images into a multi-page PDF', a
 
   const outputPreview = page.getByRole('region', { name: 'Generated PDF preview' });
   await expect(outputPreview).toBeVisible({ timeout: 30_000 });
-  await expect(outputPreview.getByRole('heading', { name: 'Your PDF is ready to preview' })).toBeVisible();
+  await expect(
+    outputPreview.getByRole('heading', { name: 'Your PDF is ready to preview' })
+  ).toBeVisible();
   await expect(outputPreview.getByTestId('pdf-page-thumbnail').locator('img')).toHaveAttribute(
     'alt',
     'Exact first-page thumbnail of images-export.pdf'
