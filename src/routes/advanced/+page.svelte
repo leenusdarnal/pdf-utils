@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
+    import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
+import { resolve } from '$app/paths';
   import { onDestroy, onMount, tick } from 'svelte';
   import { createPdfDocumentTask } from '#lib/pdf/pdfjs-client.ts';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
@@ -52,7 +53,7 @@
   };
   let bookmarks: PdfBookmark[] = [];
   let bookmarkImportNotice = '';
-  let results: { name: string; url: string; size: number }[] = [];
+  let results: { name: string; url: string; size: number; blob: Blob }[] = [];
   let batchSteps: Record<BatchStep, boolean> = {
     crop: false,
     resize: false,
@@ -170,7 +171,7 @@
 
   function addResult(name: string, bytes: Uint8Array) {
     const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
-    results = [...results, { name, url: URL.createObjectURL(blob), size: blob.size }];
+    results = [...results, { name, url: URL.createObjectURL(blob), size: blob.size, blob }];
   }
 
   async function inspectFile(nextFile: File) {
@@ -1337,8 +1338,9 @@
             <li
               class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3"
             >
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1">
                 <p class="m-0 truncate text-sm font-semibold text-ink">{result.name}</p>
+                <div class="mt-2"><PdfOutputPreview blob={result.blob} fileName={result.name} /></div>
                 <p class="m-0 text-xs text-muted">{(result.size / 1024).toFixed(1)} KB</p>
               </div>
               <a
