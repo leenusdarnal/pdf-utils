@@ -140,7 +140,7 @@
       );
       outputs = result.map((output) => ({
         ...output,
-        previewUrl: URL.createObjectURL(output.blob)
+        previewUrl: URL.createObjectURL(output.previewBlob)
       }));
       statusMessage =
         result.length + (result.length === 1 ? ' image is ready.' : ' images are ready.');
