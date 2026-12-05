@@ -1,6 +1,7 @@
 <script lang="ts">
   import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import { onDestroy } from 'svelte';
+  import { downloadBlob } from '#lib/pdf/download-file.ts';
   import Icon from '#lib/components/Icon.svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
@@ -111,6 +112,12 @@
       items.length < 2
         ? 'Add at least one more PDF to merge.'
         : 'File removed. ' + items.length + ' PDFs remain in the merge list.';
+  }
+
+  function downloadOutput() {
+    if (!outputBlob) return;
+    downloadBlob(outputBlob, 'merged-document.pdf');
+    statusMessage = 'Started the download for merged-document.pdf.';
   }
 
   async function mergeAndDownload() {
@@ -341,15 +348,7 @@
         <button
           type="button"
           class="mt-3 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white"
-          onclick={() => {
-            if (!outputBlob) return;
-            const url = URL.createObjectURL(outputBlob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'merged-document.pdf';
-            a.click();
-            URL.revokeObjectURL(url);
-          }}
+          onclick={downloadOutput}
         >
           Download PDF
         </button>
