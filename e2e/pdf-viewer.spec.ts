@@ -617,7 +617,7 @@ test('merges multiple PDFs in the selected order and downloads the combined docu
     [100, 200],
     [110, 210]
   ]);
-  await expect(page.locator('[role="status"]').last()).toContainText('started the download');
+  await expect(outputPreview.getByRole('status')).toContainText(/started the download/i);
 });
 
 test('does not allow merging fewer than two PDFs and rejects invalid files', async ({ page }) => {
