@@ -478,6 +478,7 @@
   {#if outputBlob}
     <section
       class="mx-6 mb-5 rounded-xl border border-line bg-white p-4 max-[600px]:mx-3"
+      role="region"
       aria-label="Organized PDF output"
     >
       <h2 class="mb-3 text-sm font-semibold text-ink">Preview your output</h2>
