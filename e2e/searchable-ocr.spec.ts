@@ -70,7 +70,9 @@ test('runs the self-hosted English OCR engine and downloads a searchable PDF cop
     { timeout: 20_000 }
   );
   await expect(
-    outputPreview.getByRole('button', { name: 'View PDF — preview scanned-ocr-regression-searchable.pdf' })
+    outputPreview.getByRole('button', {
+      name: 'View PDF — preview scanned-ocr-regression-searchable.pdf'
+    })
   ).toBeVisible();
 
   await expect(page.getByText(/words added\./)).toBeVisible();
