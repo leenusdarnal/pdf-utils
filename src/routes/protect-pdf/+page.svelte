@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { resolve } from '$app/paths';
   import SelectedPdfFile from '#lib/components/SelectedPdfFile.svelte';
+  import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import {
     protectPdf,
     PROTECT_PDF_MAX_BYTES,
@@ -300,7 +301,11 @@
       <p class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800" role="alert">{error}</p>
     {/if}
     {#if output}
-      <button
+      
+      <div class="mt-4 flex justify-center">
+        <PdfOutputPreview blob={output} fileName={outputName} />
+      </div>
+<button
         class="mt-4 w-full rounded-lg border border-brand-700 px-4 py-3 text-sm font-semibold text-brand-700 hover:bg-brand-50"
         type="button"
         onclick={download}
