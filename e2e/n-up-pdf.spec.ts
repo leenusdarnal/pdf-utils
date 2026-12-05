@@ -47,9 +47,11 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
     { timeout: 20_000 }
   );
 
+  await expect(outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')).toHaveAttribute(
+    'src',
+    /^data:image\/png;base64,/
+  );
   await expect(
-    outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')
-  ).toHaveAttribute('src', /^data:image\/png;base64,/);  await expect(
     outputPreview.getByRole('button', { name: 'View PDF — preview nup-regression-n-up.pdf' })
   ).toBeVisible();
 
