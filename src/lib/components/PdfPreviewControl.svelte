@@ -28,6 +28,9 @@
     thumbnailUrl = null;
     thumbnailFailed = false;
     const sequence = ++loadSequence;
+    thumbnailLoading = false;
+    renderTask?.cancel();
+    if (loadingTask) void loadingTask.destroy().catch(() => undefined);
     if (nearViewport) void renderThumbnail(file, sequence);
   }
 
@@ -74,16 +77,16 @@
       }
       loadingTask = task;
 
-      const document = await task.promise;
+      const pdfDocument = await task.promise;
       if (sequence !== loadSequence) return;
 
-      page = await document.getPage(1);
+      page = await pdfDocument.getPage(1);
       if (sequence !== loadSequence) return;
 
       const baseViewport = page.getViewport({ scale: 1 });
       const scale = Math.min(96 / baseViewport.width, 126 / baseViewport.height);
       const viewport = page.getViewport({ scale });
-      const canvas = document.createElement('canvas');
+      const canvas = window.document.createElement('canvas');
       canvas.width = Math.max(1, Math.ceil(viewport.width));
       canvas.height = Math.max(1, Math.ceil(viewport.height));
 
