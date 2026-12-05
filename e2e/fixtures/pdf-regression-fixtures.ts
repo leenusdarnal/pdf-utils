@@ -193,9 +193,9 @@ export async function createBrokenXrefPointerPdf(): Promise<Buffer> {
   page.drawText('BROKEN XREF RECOVERY FIXTURE', { x: 72, y: 720, size: 18, font });
 
   const source = Buffer.from(await document.save()).toString('latin1');
-  if (!/startxref\\s+\\d+/.test(source)) {
+  if (!/startxref\s+\d+/.test(source)) {
     throw new Error('Generated PDF does not contain a startxref pointer.');
   }
 
-  return Buffer.from(source.replace(/startxref\\s+\\d+/, 'startxref\\n0'), 'latin1');
+  return Buffer.from(source.replace(/startxref\s+\d+/, 'startxref\n0'), 'latin1');
 }
