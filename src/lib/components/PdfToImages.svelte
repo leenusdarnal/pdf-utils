@@ -40,7 +40,9 @@
     progress = 0;
   }
 
-  onDestroy(resetOutputs);
+  onDestroy(() => {
+    for (const output of outputs) URL.revokeObjectURL(output.previewUrl);
+  });
 
   async function loadFile(file?: File) {
     if (!file || isLoading || isExporting) return;
