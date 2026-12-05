@@ -28,6 +28,11 @@
   let errorMessage = '';
   let statusMessage = 'Choose a PDF to extract its embedded images.';
 
+  function formatFileSize(bytes: number): string {
+    if (bytes < 1_048_576) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    return (bytes / 1_048_576).toFixed(2) + ' MB';
+  }
+
   function clearImages() {
     for (const image of images) URL.revokeObjectURL(image.previewUrl);
     images = [];
@@ -214,7 +219,7 @@
         <span class="font-semibold text-ink">{sourceFile.name}</span>
         <span class="ml-1">
           · {pageCount || 'PDF'}
-          {pageCount === 1 ? 'page' : pageCount ? 'pages' : ''}
+          {pageCount === 1 ? 'page' : pageCount ? 'pages' : ''} · {formatFileSize(sourceFile.size)}
         </span>
       {:else}
         No PDF selected

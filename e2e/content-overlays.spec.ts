@@ -44,6 +44,10 @@ async function openOverlayTool(page: import('@playwright/test').Page, source: Bu
   await expect(page.getByRole('heading', { name: 'Live page preview' })).toBeVisible({
     timeout: 20_000
   });
+  await expect(
+    page.getByText('content-overlay-source.pdf', { exact: true }).first().locator('..')
+  ).toContainText(/KB|MB/);
+  await expect(page.locator('[data-testid="pdf-page-thumbnail"] img')).toBeVisible();
   await expect(page.locator('canvas[aria-label="PDF page preview"]')).toBeVisible();
 }
 

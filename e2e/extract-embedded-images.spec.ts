@@ -34,6 +34,10 @@ test('extracts an embedded image resource rather than a rendered page screenshot
     buffer: Buffer.from(originalPdf)
   });
   await expect(page.getByTitle('embedded-photo.pdf')).toBeVisible();
+  await expect(
+    page.getByText('embedded-photo.pdf', { exact: true }).first().locator('..')
+  ).toContainText(/KB|MB/);
+  await expect(page.locator('[data-testid="pdf-page-thumbnail"] img')).toBeVisible();
   await page.getByRole('button', { name: 'Extract images' }).click();
 
   await expect(page.getByRole('heading', { name: '1 extracted image' })).toBeVisible({

@@ -23,6 +23,8 @@ test('exports selected PDF pages as images and creates a ZIP download', async ({
   });
 
   await expect(page.getByRole('status')).toContainText('2 pages ready to export.');
+  await expect(page.getByText('pdf-utils-images.pdf').locator('..')).toContainText(/KB|MB/);
+  await expect(page.locator('[data-testid="pdf-page-thumbnail"] img')).toBeVisible();
   await page.getByLabel('Pages to export').fill('2');
   await page.getByRole('button', { name: 'Convert pages' }).click();
 
