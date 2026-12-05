@@ -34,9 +34,14 @@ test('exports selected PDF pages as images and creates a ZIP download', async ({
   });
   await expect(imageThumbnail).toBeVisible();
   await expect(imageThumbnail).toHaveAttribute('src', /^blob:/);
-  await expect(
-    imageOutput.getByRole('link', { name: 'View full-size preview of pdf-utils-images-page-2.png' })
-  ).toHaveAttribute('target', '_blank');
+  const fullSizePreview = imageOutput.getByRole('link', {
+    name: 'View full-size preview of pdf-utils-images-page-2.png'
+  });
+  await expect(fullSizePreview).toHaveAttribute('target', '_blank');
+  await expect(fullSizePreview).toHaveAttribute('href', /^blob:/);
+  expect(await fullSizePreview.getAttribute('href')).not.toBe(
+    await imageThumbnail.getAttribute('src')
+  );
 
   const [imageDownload] = await Promise.all([
     page.waitForEvent('download'),
