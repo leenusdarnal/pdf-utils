@@ -64,6 +64,7 @@ test('runs the self-hosted English OCR engine and downloads a searchable PDF cop
   });
 
   const outputPreview = page.getByTestId('pdf-preview-control').last();
+  await outputPreview.locator('[data-testid="pdf-page-thumbnail"]').scrollIntoViewIfNeeded();
   await expect(outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')).toHaveAttribute(
     'alt',
     'Exact first-page thumbnail of scanned-ocr-regression-searchable.pdf',
