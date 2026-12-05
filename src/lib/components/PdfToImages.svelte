@@ -205,7 +205,10 @@
     <div class="min-w-0 text-[10px] text-muted">
       {#if sourceFile}
         <span class="font-semibold text-ink">{sourceFile.name}</span>
-        <span class="ml-1">· {pageCount} {pageCount === 1 ? 'page' : 'pages'} · {formatFileSize(sourceFile.size)}</span>
+        <span class="ml-1">
+          · {pageCount}
+          {pageCount === 1 ? 'page' : 'pages'} · {formatFileSize(sourceFile.size)}
+        </span>
       {:else}
         No PDF selected
       {/if}
