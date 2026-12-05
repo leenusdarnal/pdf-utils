@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+    import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
+import { onDestroy } from 'svelte';
   import Icon from '#lib/components/Icon.svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
@@ -12,6 +13,7 @@
   }
 
   let items: MergeItem[] = [];
+  let outputBlob: Blob | null = null;
   let mergeInput: HTMLInputElement;
   let isChecking = false;
   let isMerging = false;
@@ -115,6 +117,7 @@
     if (items.length < 2 || isMerging || isChecking) return;
 
     isMerging = true;
+    outputBlob = null;
     errorMessage = '';
     statusMessage = 'Starting background merge for ' + items.length + ' PDFs…';
     mergeProgress = { completed: 0, total: items.length, current: '' };
@@ -131,16 +134,8 @@
           statusMessage = 'Merging ' + completed + ' of ' + total + ': ' + fileName;
         }
       );
-      const blob = new Blob([mergedBytes as BlobPart], { type: 'application/pdf' });
-      const objectUrl = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = objectUrl;
-      anchor.download = 'merged-document.pdf';
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 2_000);
-      statusMessage = 'Merged ' + items.length + ' PDFs and started the download.';
+      outputBlob = new Blob([mergedBytes as BlobPart], { type: 'application/pdf' });
+      statusMessage = 'Merged ' + items.length + ' PDFs. Preview the result or download it.';
     } catch (error) {
       errorMessage =
         error instanceof Error
@@ -336,6 +331,13 @@
       </div>
     {/if}
 
+    {#if outputBlob}
+      <section class="mx-auto mt-5 max-w-[760px] rounded-xl border border-line bg-surface p-4" aria-label="Merged PDF output">
+        <h2 class="mb-3 text-sm font-semibold text-ink">Merged PDF preview</h2>
+        <PdfOutputPreview blob={outputBlob} fileName="merged-document.pdf" />
+        <button type="button" class="mt-3 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white" onclick={() => { if (!outputBlob) return; const url = URL.createObjectURL(outputBlob); const a = document.createElement('a'); a.href = url; a.download = 'merged-document.pdf'; a.click(); URL.revokeObjectURL(url); }}>Download PDF</button>
+      </section>
+    {/if}
     {#if errorMessage}
       <p
         class="mx-auto mb-0 mt-4 max-w-[760px] rounded-lg border border-[#f0d6d6] bg-[#fff8f8] px-4 py-3 text-[10px] leading-[1.6] text-[#a44747]"
