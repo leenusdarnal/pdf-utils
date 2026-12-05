@@ -256,6 +256,9 @@ test('axe scans the full PDF preview dialog in light and dark themes', async ({ 
     'Exact first-page thumbnail of preview-accessibility.pdf',
     { timeout: 20_000 }
   );
+  // Change themes while the modal is closed: its backdrop intentionally
+  // blocks interaction with the page-level theme toggle.
+  await setTheme(page, 'light');
   await page
     .getByRole('button', {
       name: 'View PDF — preview preview-accessibility.pdf'
@@ -263,10 +266,19 @@ test('axe scans the full PDF preview dialog in light and dark themes', async ({ 
     .click();
   await expect(page.getByTestId('pdf-preview-dialog')).toBeVisible();
   await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
-
-  await setTheme(page, 'light');
   await auditCurrentScreen(page, 'pdf-preview-dialog-light');
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('pdf-preview-dialog')).toHaveCount(0);
+
   await setTheme(page, 'dark');
+  await page
+    .getByRole('button', {
+      name: 'View PDF — preview preview-accessibility.pdf'
+    })
+    .click();
+  await expect(page.getByTestId('pdf-preview-dialog')).toBeVisible();
+  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
   await auditCurrentScreen(page, 'pdf-preview-dialog-dark');
 
   await page.keyboard.press('Escape');
