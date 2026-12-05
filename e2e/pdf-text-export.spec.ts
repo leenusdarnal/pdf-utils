@@ -50,7 +50,6 @@ test('shows the selected PDF name, size, exact thumbnail and document preview be
   await expect(page.getByText('Text export preview second page')).toBeVisible();
 });
 
-
 test('rejects invalid input without showing a stale selected-file preview', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
