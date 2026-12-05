@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import {
-  createImageAndPageBoxesPdf,
+  createBrokenXrefPointerPdf,\n  createImageAndPageBoxesPdf,
   createMissingReferencedObjectPdf,
   createPasswordProtectedPdf,
   createTruncatedPdf
@@ -124,4 +124,20 @@ test('handles a missing referenced page-tree object without leaving the viewer s
     timeout: 20_000
   });
   await expect(page.getByRole('button', { name: 'Return to tools' })).toBeVisible();
+});
+
+
+test('recovers a PDF with an incorrect startxref pointer and renders its content', async ({ page }) => {
+  await visitHome(page);
+  await page.locator('#file-input').setInputFiles({
+    name: 'broken-xref-pointer.pdf',
+    mimeType: 'application/pdf',
+    buffer: await createBrokenXrefPointerPdf()
+  });
+
+  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-pdf-continuous-page="1"] .textLayer')).toContainText(
+    'BROKEN XREF RECOVERY FIXTURE',
+    { timeout: 20_000 }
+  );
 });
