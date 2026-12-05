@@ -183,3 +183,19 @@ export function createMissingReferencedObjectPdf(): Buffer {
   const fileId = Buffer.from('fedcba9876543210', 'ascii');
   return assemblePdf([Buffer.from('<< /Type /Catalog /Pages 2 0 R >>', 'ascii')], fileId);
 }
+
+
+/** A valid one-page PDF with an incorrect startxref offset; parsers should recover by scanning objects. */
+export async function createBrokenXrefPointerPdf(): Promise<Buffer> {
+  const document = await PDFDocument.create();
+  const page = document.addPage([612, 792]);
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  page.drawText('BROKEN XREF RECOVERY FIXTURE', { x: 72, y: 720, size: 18, font });
+
+  const source = Buffer.from(await document.save()).toString('latin1');
+  if (!/startxref\\s+\\d+/.test(source)) {
+    throw new Error('Generated PDF does not contain a startxref pointer.');
+  }
+
+  return Buffer.from(source.replace(/startxref\\s+\\d+/, 'startxref\\n0'), 'latin1');
+}
