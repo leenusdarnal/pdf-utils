@@ -104,6 +104,11 @@
     )
   );
 
+  function formatFileSize(bytes: number): string {
+    if (bytes < 1_048_576) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    return (bytes / 1_048_576).toFixed(2) + ' MB';
+  }
+
   function resetOutput() {
     outputBlob = null;
     outputName = '';
@@ -751,7 +756,7 @@
         <span class="ml-1">
           · {pageInfos.length}
           {pageInfos.length === 1 ? 'page' : 'pages'} · {overlayDrafts.length}
-          {overlayDrafts.length === 1 ? 'overlay' : 'overlays'}
+          {overlayDrafts.length === 1 ? 'overlay' : 'overlays'} · {formatFileSize(sourceFile.size)}
         </span>
       {:else}
         No PDF selected
