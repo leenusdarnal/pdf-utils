@@ -34,6 +34,11 @@
   let errorMessage = '';
   let statusMessage = 'Choose a PDF to convert its pages into images.';
 
+  function formatFileSize(bytes: number): string {
+    if (bytes < 1_048_576) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    return (bytes / 1_048_576).toFixed(2) + ' MB';
+  }
+
   function resetOutputs() {
     for (const output of outputs) {
       URL.revokeObjectURL(output.previewUrl);
@@ -200,7 +205,7 @@
     <div class="min-w-0 text-[10px] text-muted">
       {#if sourceFile}
         <span class="font-semibold text-ink">{sourceFile.name}</span>
-        <span class="ml-1">· {pageCount} {pageCount === 1 ? 'page' : 'pages'}</span>
+        <span class="ml-1">· {pageCount} {pageCount === 1 ? 'page' : 'pages'} · {formatFileSize(sourceFile.size)}</span>
       {:else}
         No PDF selected
       {/if}
