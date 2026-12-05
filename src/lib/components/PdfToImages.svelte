@@ -22,6 +22,7 @@
   let quality = 0.9;
   interface PdfPageImagePreview extends PdfPageImage {
     previewUrl: string;
+    fullSizePreviewUrl: string;
   }
 
   let outputs: PdfPageImagePreview[] = [];
@@ -34,14 +35,20 @@
   let statusMessage = 'Choose a PDF to convert its pages into images.';
 
   function resetOutputs() {
-    for (const output of outputs) URL.revokeObjectURL(output.previewUrl);
+    for (const output of outputs) {
+      URL.revokeObjectURL(output.previewUrl);
+      URL.revokeObjectURL(output.fullSizePreviewUrl);
+    }
     outputs = [];
     errorMessage = '';
     progress = 0;
   }
 
   onDestroy(() => {
-    for (const output of outputs) URL.revokeObjectURL(output.previewUrl);
+    for (const output of outputs) {
+      URL.revokeObjectURL(output.previewUrl);
+      URL.revokeObjectURL(output.fullSizePreviewUrl);
+    }
   });
 
   async function loadFile(file?: File) {
@@ -142,7 +149,8 @@
       );
       outputs = result.map((output) => ({
         ...output,
-        previewUrl: URL.createObjectURL(output.previewBlob)
+        previewUrl: URL.createObjectURL(output.previewBlob),
+        fullSizePreviewUrl: URL.createObjectURL(output.blob)
       }));
       statusMessage =
         result.length + (result.length === 1 ? ' image is ready.' : ' images are ready.');
@@ -381,7 +389,7 @@
                 >
                   <div class="flex min-w-0 flex-1 items-center gap-3">
                     <a
-                      href={output.previewUrl}
+                      href={output.fullSizePreviewUrl}
                       target="_blank"
                       rel="noreferrer"
                       aria-label={'View full-size preview of ' + output.fileName}
