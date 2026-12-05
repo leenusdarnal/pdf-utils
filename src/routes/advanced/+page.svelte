@@ -2,6 +2,7 @@
   import { resolve } from '$app/paths';
   import { onDestroy, onMount, tick } from 'svelte';
   import { createPdfDocumentTask } from '#lib/pdf/pdfjs-client.ts';
+  import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import {
     ADVANCED_PDF_LIMITS,
     cropPdfPages,
@@ -629,6 +630,7 @@
                 >
                   {batchFile.name}
                 </span>
+                <PdfPreviewControl file={batchFile} />
                 <span class="shrink-0 text-muted">
                   {(batchFile.size / (1024 * 1024)).toFixed(2)} MB
                 </span>
@@ -844,9 +846,14 @@
           accept="application/pdf,.pdf"
           onchange={chooseSingle}
         />
-        {#if file}<p class="mt-2 text-xs text-muted">
+        {#if file}
+          <p class="mt-2 text-xs text-muted">
             {file.name} · {pageCount} page(s) · {(file.size / 1024 / 1024).toFixed(2)} MB
-          </p>{/if}
+          </p>
+          <div class="mt-3">
+            <PdfPreviewControl {file} />
+          </div>
+        {/if}
       </div>
 
       {#if mode === 'crop'}
