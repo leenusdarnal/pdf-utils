@@ -171,4 +171,4 @@ The final implementation and release work must be completed in this fixed sequen
 
 **Sequencing rule:** work is tracked against the phase above; later-phase feature work must not displace or bypass an earlier phase's exit criteria. Security-gated redaction remains excluded until its licensing, content-removal and independent-verification requirements are met. Office conversion and AI document features remain deferred pending their documented product, privacy and fidelity decisions.
 
-**Current state:** Phase 1 is in progress in PR #102. Phase 2 and subsequent phases have not started.
+**Current state (5 December 2026):** Phase 1 is complete and integrated into `main` in PR #102 (merge commit `86c3b896b3d05aec10a9a09ba1bbc0f9f6a21c44`). The final PR CI, post-merge `main` CI (quality and browser suites), formatting, and GitHub Pages deployment all passed. Phase 2 — Complete the file experience — is now in progress on branch `feat/phase-2-complete-file-experience`. Phases 3–6 have not started.
