@@ -29,6 +29,11 @@
     return 'range-' + Date.now() + '-' + Math.random().toString(36).slice(2);
   }
 
+  function formatFileSize(bytes: number): string {
+    if (bytes < 1_048_576) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    return (bytes / 1_048_576).toFixed(2) + ' MB';
+  }
+
   function resetOutputs() {
     outputs = [];
     outputFiles = [];
@@ -342,6 +347,10 @@
                     <div class="min-w-0">
                       <div class="text-[11px] font-semibold text-[#414856]">
                         Part {index + 1} · Pages {output.range}
+                      </div>
+                      <div class="mt-0.5 truncate text-[9px] text-muted" title={outputFiles[index]?.name}>
+                        {outputFiles[index]?.name}
+                        {#if outputFiles[index]} · {formatFileSize(outputFiles[index].size)}{/if}
                       </div>
                       <div class="mt-0.5 text-[9px] text-muted">
                         {output.pageNumbers.length}
