@@ -63,6 +63,7 @@ test('previews and compresses an image-heavy PDF without overwriting the origina
   });
 
   const outputPreview = page.getByTestId('pdf-preview-control').last();
+  await outputPreview.locator('[data-testid="pdf-page-thumbnail"]').scrollIntoViewIfNeeded();
   await expect(outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')).toHaveAttribute(
     'alt',
     'Exact first-page thumbnail of large-scan-compressed.pdf',
