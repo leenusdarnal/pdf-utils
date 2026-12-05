@@ -157,3 +157,18 @@ The repository review follow-up has selected the MIT license and is recording th
 - Devanagari text overlays and watermarks now use lazy-loaded HarfBuzz shaping and the OFL-licensed bundled Noto Sans Devanagari font; exports use vector outlines and disclose that text is not selectable or searchable.
 
 Still open from the review: additional non-Latin scripts beyond the current Devanagari text-note/overlay support, Devanagari form-field appearances, moving additional heavy operations beyond merge into workers, independent-reader and real-world fixture coverage, viewer/overlay component refactoring, shared tool-shell extraction, installable offline PWA, multilingual OCR, and security-gated redaction. Devanagari text overlays and watermarks are supported as vector outlines, not selectable text. Office conversion and AI document features remain deferred under the existing lightweight and privacy-first constraints.
+
+## Final implementation roadmap — December 2026
+
+The final implementation and release work must be completed in this fixed sequence. Do not begin the next phase until the current phase meets its exit criteria and its changes are integrated into `main`.
+
+1. **Phase 1 — Stabilise CI:** resolve existing CI failures and flaky tests at their root cause; require formatting, static checks, dependency audit, unit tests, production builds and all configured browser suites to pass.
+2. **Phase 2 — Complete the file experience:** standardise selected-file name and size display, exact first-page thumbnails, document preview and output preview across every applicable tool; verify empty, loading, invalid-file and error states.
+3. **Phase 3 — PDF functionality QA:** exercise each implemented PDF operation with representative real-world and malformed fixtures; verify exported files reopen and retain the fidelity promised by the feature documentation.
+4. **Phase 4 — Performance and architecture:** profile large documents and memory use, move appropriate expensive operations into cancellable workers, improve resource cleanup, and refactor shared viewer/tool UI without changing behaviour.
+5. **Phase 5 — Accessibility and compatibility:** complete keyboard-only and screen-reader walkthroughs, responsive/touch and orientation checks, actual Firefox desktop and Safari verification, and physical Android/iOS testing where available.
+6. **Phase 6 — Final release:** reconcile feature and architecture documentation, confirm MIT and third-party notices, review privacy/security disclosures, run the full regression suite, verify the production deployment, and record remaining limitations explicitly.
+
+**Sequencing rule:** work is tracked against the phase above; later-phase feature work must not displace or bypass an earlier phase's exit criteria. Security-gated redaction remains excluded until its licensing, content-removal and independent-verification requirements are met. Office conversion and AI document features remain deferred pending their documented product, privacy and fidelity decisions.
+
+**Current state:** Phase 1 is in progress in PR #102. Phase 2 and subsequent phases have not started.
