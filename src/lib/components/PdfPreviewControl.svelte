@@ -149,7 +149,7 @@
   <button
     type="button"
     class="inline-flex min-h-[34px] items-center justify-center rounded-lg border border-line bg-surface px-3 text-[10px] font-semibold text-ink transition-colors hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-    aria-label={'View and preview ' + file.name}
+    aria-label={'View PDF — preview ' + file.name}
     title="Open the PDF viewer with exact page thumbnails"
     data-testid="pdf-preview-open"
     onclick={() => (previewOpen = true)}
