@@ -1,6 +1,6 @@
 <script lang="ts">
-    import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
-import Icon from '#lib/components/Icon.svelte';
+  import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
+  import Icon from '#lib/components/Icon.svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { onDestroy } from 'svelte';
   import { resolve } from '$app/paths';

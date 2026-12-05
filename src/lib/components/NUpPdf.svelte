@@ -1,6 +1,6 @@
 <script lang="ts">
-    import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
-import {
+  import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
+  import {
     createNUpPdf,
     getNUpFileName,
     resolveNUpGrid,

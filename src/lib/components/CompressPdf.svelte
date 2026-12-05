@@ -1,6 +1,6 @@
 <script lang="ts">
-    import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
-import Icon from '#lib/components/Icon.svelte';
+  import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
+  import Icon from '#lib/components/Icon.svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { onDestroy } from 'svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
@@ -486,7 +486,13 @@ import Icon from '#lib/components/Icon.svelte';
         {/if}
 
         {#if result}
-          <div class="mb-3 rounded-xl border border-line bg-surface p-4"><h2 class="mb-3 text-[13px] font-bold text-ink">Preview compressed output</h2><PdfOutputPreview blob={new Blob([result.bytes as BlobPart], { type: 'application/pdf' })} fileName={getFileName()} /></div>
+          <div class="mb-3 rounded-xl border border-line bg-surface p-4">
+            <h2 class="mb-3 text-[13px] font-bold text-ink">Preview compressed output</h2>
+            <PdfOutputPreview
+              blob={new Blob([result.bytes as BlobPart], { type: 'application/pdf' })}
+              fileName={getFileName()}
+            />
+          </div>
           <div class="rounded-xl border border-line bg-surface p-4">
             <h2 class="mb-3 mt-0 text-[13px] font-bold text-ink">Compression result</h2>
             <div class="grid grid-cols-2 gap-3">

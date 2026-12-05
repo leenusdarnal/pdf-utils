@@ -1,6 +1,6 @@
 <script lang="ts">
-    import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
-import Icon from '#lib/components/Icon.svelte';
+  import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
+  import Icon from '#lib/components/Icon.svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import { getPdfPageCount, parsePageRange } from '#lib/pdf/split-pdf.ts';

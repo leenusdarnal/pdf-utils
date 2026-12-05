@@ -1,6 +1,6 @@
 <script lang="ts">
-    import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
-import { onDestroy, tick } from 'svelte';
+  import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
+  import { onDestroy, tick } from 'svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { PDFDocument } from 'pdf-lib';
   import {
