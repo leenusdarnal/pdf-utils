@@ -14,6 +14,7 @@ export interface PdfPageImage {
   pageNumber: number;
   fileName: string;
   blob: Blob;
+  previewBlob: Blob;
 }
 
 const MAX_CANVAS_SIDE = 16_384;
@@ -34,6 +35,25 @@ function canvasToBlob(
       quality
     );
   });
+}
+
+async function createThumbnailBlob(source: HTMLCanvasElement): Promise<Blob> {
+  const scale = Math.min(1, 144 / source.width, 180 / source.height);
+  const thumbnail = document.createElement('canvas');
+  thumbnail.width = Math.max(1, Math.round(source.width * scale));
+  thumbnail.height = Math.max(1, Math.round(source.height * scale));
+  const context = thumbnail.getContext('2d', { alpha: false });
+  if (!context) throw new Error('A canvas is unavailable for the image preview.');
+
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, thumbnail.width, thumbnail.height);
+  context.drawImage(source, 0, 0, thumbnail.width, thumbnail.height);
+  try {
+    return await canvasToBlob(thumbnail, 'image/png');
+  } finally {
+    thumbnail.width = 0;
+    thumbnail.height = 0;
+  }
 }
 
 function safeBaseName(fileName: string): string {
@@ -127,11 +147,13 @@ export async function exportPdfPagesToImages(
           mimeType,
           options.format === 'jpeg' ? quality : undefined
         );
+        const previewBlob = await createThumbnailBlob(canvas);
         const paddedPage = String(pageNumber).padStart(String(pageCount).length, '0');
         outputs.push({
           pageNumber,
           fileName: baseName + '-page-' + paddedPage + '.' + extension,
-          blob
+          blob,
+          previewBlob
         });
       } finally {
         canvas.width = 0;
