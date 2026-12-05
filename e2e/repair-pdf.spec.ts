@@ -37,6 +37,23 @@ test('rebuilds and verifies a PDF without changing page content', async ({ page 
   await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toBeVisible({
     timeout: 30000
   });
+
+  const outputPreview = page.getByTestId('pdf-preview-control').last();
+  await outputPreview.locator('[data-testid="pdf-page-thumbnail"]').scrollIntoViewIfNeeded();
+  await expect(outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')).toHaveAttribute(
+    'alt',
+    'Exact first-page thumbnail of repair-regression-repaired.pdf',
+    { timeout: 20_000 }
+  );
+
+  await expect(outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')).toHaveAttribute(
+    'src',
+    /^data:image\/png;base64,/
+  );
+  await expect(
+    outputPreview.getByRole('button', { name: 'View PDF — preview repair-regression-repaired.pdf' })
+  ).toBeVisible();
+
   await expect(page.getByText('2', { exact: true })).toBeVisible();
   await expect(page.getByText('0.000%')).toBeVisible();
 

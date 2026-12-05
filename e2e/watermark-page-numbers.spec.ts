@@ -27,6 +27,24 @@ test('adds watermark and page numbers to selected pages and downloads a new PDF'
   await page.getByRole('button', { name: 'Apply overlays' }).click();
   await expect(page.getByRole('heading', { name: 'Your updated PDF is ready' })).toBeVisible();
 
+  const outputPreview = page.getByTestId('pdf-preview-control').last();
+  await outputPreview.locator('[data-testid="pdf-page-thumbnail"]').scrollIntoViewIfNeeded();
+  await expect(outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')).toHaveAttribute(
+    'alt',
+    'Exact first-page thumbnail of watermark-regression-watermarked.pdf',
+    { timeout: 20_000 }
+  );
+
+  await expect(outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')).toHaveAttribute(
+    'src',
+    /^data:image\/png;base64,/
+  );
+  await expect(
+    outputPreview.getByRole('button', {
+      name: 'View PDF — preview watermark-regression-watermarked.pdf'
+    })
+  ).toBeVisible();
+
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download PDF' }).click()
