@@ -39,6 +39,7 @@ test('rebuilds and verifies a PDF without changing page content', async ({ page 
   });
 
   const outputPreview = page.getByTestId('pdf-preview-control').last();
+  await outputPreview.locator('[data-testid="pdf-page-thumbnail"]').scrollIntoViewIfNeeded();
   await expect(outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')).toHaveAttribute(
     'alt',
     'Exact first-page thumbnail of repair-regression-repaired.pdf',
