@@ -2,6 +2,7 @@
   import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import Icon from '#lib/components/Icon.svelte';
   import { onDestroy } from 'svelte';
+  import { downloadBlob } from '#lib/pdf/download-file.ts';
   import {
     convertImagesToPdf,
     detectImageFormat,
@@ -178,8 +179,7 @@
       statusMessage =
         items.length +
         (items.length === 1 ? ' page created.' : ' pages created.') +
-        ' Download started: ' +
-        fileName;
+        ' Preview the result before downloading.';
     } catch (error) {
       errorMessage =
         error instanceof Error
@@ -189,6 +189,12 @@
     } finally {
       isExporting = false;
     }
+  }
+
+  function downloadOutput() {
+    if (!outputBlob || !generatedFileName) return;
+    downloadBlob(outputBlob, generatedFileName);
+    statusMessage = 'Started the download for ' + generatedFileName + '.';
   }
 
   onDestroy(() => {
@@ -488,15 +494,7 @@
         <button
           type="button"
           class="mt-3 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white"
-          onclick={() => {
-            if (!outputBlob) return;
-            const url = URL.createObjectURL(outputBlob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = generatedFileName;
-            a.click();
-            URL.revokeObjectURL(url);
-          }}
+          onclick={downloadOutput}
         >
           Download PDF
         </button>

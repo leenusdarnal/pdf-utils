@@ -97,9 +97,21 @@ async function setTheme(page: Page, theme: 'light' | 'dark') {
   const button = page.locator('#theme-toggle');
   const expected = theme === 'dark' ? 'true' : 'false';
   await expect(button).toBeVisible();
-  if ((await button.getAttribute('aria-pressed')) !== expected) {
+
+  // Lazy-loaded workspaces can briefly be settling when the shared header is
+  // first interacted with. Retry the real toggle interaction if the first
+  // click does not change its accessible state.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    if ((await button.getAttribute('aria-pressed')) === expected) break;
     await button.click();
+    try {
+      await expect(button).toHaveAttribute('aria-pressed', expected, { timeout: 2_000 });
+      break;
+    } catch (error) {
+      if (attempt === 1) throw error;
+    }
   }
+
   await expect(button).toHaveAttribute('aria-pressed', expected);
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
   await settleVisualTransitions(page);

@@ -69,10 +69,24 @@ test('converts and reorders PNG, JPEG, and WebP images into a multi-page PDF', a
   await page.getByLabel('Image fit').selectOption('contain');
   await page.getByLabel('PDF file name').fill('images-export');
 
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Create PDF' }).click()
-  ]);
+  await page.getByRole('button', { name: 'Create PDF' }).click();
+
+  const outputPreview = page.getByRole('region', { name: 'Generated PDF preview' });
+  await expect(outputPreview).toBeVisible({ timeout: 30_000 });
+  await expect(
+    outputPreview.getByRole('heading', { name: 'Your PDF is ready to preview' })
+  ).toBeVisible();
+  await expect(outputPreview.getByTestId('pdf-page-thumbnail').locator('img')).toHaveAttribute(
+    'alt',
+    'Exact first-page thumbnail of images-export.pdf'
+  );
+  await expect(
+    outputPreview.getByRole('button', { name: 'View PDF — preview images-export.pdf' })
+  ).toBeVisible();
+
+  const downloadPromise = page.waitForEvent('download');
+  await outputPreview.getByRole('button', { name: 'Download PDF', exact: true }).click();
+  const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('images-export.pdf');
   const downloadPath = await download.path();
   if (!downloadPath) throw new Error('The browser did not provide a downloaded PDF path.');

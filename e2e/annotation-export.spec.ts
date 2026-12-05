@@ -73,7 +73,8 @@ test('exports UI annotations into a new PDF and preserves selectable content and
   const exportButton = page.getByRole('button', { name: 'Export annotations into a new PDF' });
   await expect(exportButton).toBeDisabled();
 
-  const textLayer = page.locator('.textLayer');
+  const textLayer = page.getByRole('group', { name: 'Selectable text for page 1' });
+  await expect(textLayer).toContainText('ANNOTATION EXPORT SOURCE PAGE ONE');
   await textLayer.evaluate((element) => {
     const range = document.createRange();
     range.selectNodeContents(element);

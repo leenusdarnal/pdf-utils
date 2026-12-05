@@ -1,6 +1,7 @@
 <script lang="ts">
   import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import { onMount } from 'svelte';
+  import { downloadBlob } from '#lib/pdf/download-file.ts';
   import PdfThumbnail from '#lib/components/PdfThumbnail.svelte';
   import SelectedPdfFile from '#lib/components/SelectedPdfFile.svelte';
   import { createPdfDocumentTask } from '#lib/pdf/pdfjs-client.ts';
@@ -204,6 +205,12 @@
   function handleDragEnd() {
     draggingPageId = null;
     dragOverPageId = null;
+  }
+
+  function downloadOutput() {
+    if (!outputBlob || !outputFileName) return;
+    downloadBlob(outputBlob, outputFileName);
+    statusMessage = 'Started the download for ' + outputFileName + '.';
   }
 
   async function exportPdf() {
@@ -471,6 +478,7 @@
   {#if outputBlob}
     <section
       class="mx-6 mb-5 rounded-xl border border-line bg-white p-4 max-[600px]:mx-3"
+      role="region"
       aria-label="Organized PDF output"
     >
       <h2 class="mb-3 text-sm font-semibold text-ink">Preview your output</h2>
@@ -478,15 +486,7 @@
       <button
         type="button"
         class="mt-3 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white"
-        onclick={() => {
-          if (!outputBlob) return;
-          const url = URL.createObjectURL(outputBlob);
-          const anchor = document.createElement('a');
-          anchor.href = url;
-          anchor.download = outputFileName;
-          anchor.click();
-          URL.revokeObjectURL(url);
-        }}
+        onclick={downloadOutput}
       >
         Download PDF
       </button>
