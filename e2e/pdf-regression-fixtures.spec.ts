@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import {
   createImageAndPageBoxesPdf,
+  createMissingReferencedObjectPdf,
   createPasswordProtectedPdf,
   createTruncatedPdf
 } from './fixtures/pdf-regression-fixtures';
