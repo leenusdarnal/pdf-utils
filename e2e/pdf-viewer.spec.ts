@@ -588,8 +588,21 @@ test('merges multiple PDFs in the selected order and downloads the combined docu
   await expect(mergeRows.nth(0)).toHaveAttribute('data-merge-source', 'second.pdf');
   await expect(mergeRows.nth(1)).toHaveAttribute('data-merge-source', 'first.pdf');
 
-  const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Merge PDFs', exact: true }).click();
+
+  const outputPreview = page.getByRole('region', { name: 'Merged PDF output' });
+  await expect(outputPreview).toBeVisible({ timeout: 30_000 });
+  await expect(outputPreview.getByRole('heading', { name: 'Merged PDF preview' })).toBeVisible();
+  await expect(outputPreview.getByTestId('pdf-page-thumbnail').locator('img')).toHaveAttribute(
+    'alt',
+    'Exact first-page thumbnail of merged-document.pdf'
+  );
+  await expect(
+    outputPreview.getByRole('button', { name: 'View PDF — preview merged-document.pdf' })
+  ).toBeVisible();
+
+  const downloadPromise = page.waitForEvent('download');
+  await outputPreview.getByRole('button', { name: 'Download PDF', exact: true }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('merged-document.pdf');
 
