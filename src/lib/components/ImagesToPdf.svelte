@@ -1,5 +1,6 @@
 <script lang="ts">
-  import Icon from '#lib/components/Icon.svelte';
+    import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
+import Icon from '#lib/components/Icon.svelte';
   import { onDestroy } from 'svelte';
   import {
     convertImagesToPdf,
@@ -33,6 +34,8 @@
   let fit: ImagePdfFit = 'contain';
   let marginMm = 10;
   let outputName = 'images-to-pdf';
+  let outputBlob: Blob | null = null;
+  let generatedFileName = '';
   let progress = 0;
 
   function createItemId(): string {
@@ -153,6 +156,8 @@
     if (items.length === 0 || isChecking || isExporting) return;
 
     isExporting = true;
+    outputBlob = null;
+    generatedFileName = '';
     errorMessage = '';
     progress = 0;
     statusMessage = 'Preparing images locally…';
@@ -168,15 +173,8 @@
       );
 
       const fileName = safePdfFileName(outputName);
-      const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
-      const objectUrl = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = objectUrl;
-      anchor.download = fileName;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 2_000);
+      outputBlob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
+      generatedFileName = fileName;
       statusMessage =
         items.length +
         (items.length === 1 ? ' page created.' : ' pages created.') +
@@ -480,6 +478,13 @@
       </div>
     {/if}
 
+    {#if outputBlob}
+      <section class="mx-auto mt-5 max-w-[900px] rounded-xl border border-line bg-surface p-4" aria-label="Generated PDF preview">
+        <h2 class="mb-3 text-sm font-semibold text-ink">Your PDF is ready to preview</h2>
+        <PdfOutputPreview blob={outputBlob} fileName={generatedFileName} />
+        <button type="button" class="mt-3 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white" onclick={() => { if (!outputBlob) return; const url = URL.createObjectURL(outputBlob); const a = document.createElement('a'); a.href = url; a.download = generatedFileName; a.click(); URL.revokeObjectURL(url); }}>Download PDF</button>
+      </section>
+    {/if}
     {#if errorMessage}
       <p
         class="mx-auto mb-0 mt-4 max-w-[900px] rounded-lg border border-[#f0d6d6] bg-[#fff8f8] px-4 py-3 text-[10px] leading-[1.6] text-[#a44747]"
