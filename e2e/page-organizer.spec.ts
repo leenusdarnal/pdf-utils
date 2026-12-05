@@ -62,10 +62,22 @@ test('organizes, rotates, duplicates, deletes and exports pages in the requested
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.getByText('3 pages in output')).toBeVisible();
 
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Download PDF', exact: true }).click()
-  ]);
+  const outputPreview = page.getByRole('region', { name: 'Organized PDF output' });
+  await expect(outputPreview).toBeVisible();
+  await expect(outputPreview.getByRole('heading', { name: 'Preview your output' })).toBeVisible();
+  await expect(outputPreview.getByTestId('pdf-page-thumbnail').locator('img')).toHaveAttribute(
+    'alt',
+    'Exact first-page thumbnail of page-organization-source-organized.pdf'
+  );
+  await expect(
+    outputPreview.getByRole('button', {
+      name: 'View PDF — preview page-organization-source-organized.pdf'
+    })
+  ).toBeVisible();
+
+  const downloadPromise = page.waitForEvent('download');
+  await outputPreview.getByRole('button', { name: 'Download PDF', exact: true }).click();
+  const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('page-organization-source-organized.pdf');
   const downloadPath = await download.path();
   if (!downloadPath) throw new Error('The organized PDF was not available to the test.');
