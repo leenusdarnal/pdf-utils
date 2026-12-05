@@ -178,12 +178,8 @@ export function createTruncatedPdf(): Buffer {
   );
 }
 
-
 /** A syntactically valid xref table whose catalog points to a missing page-tree object. */
 export function createMissingReferencedObjectPdf(): Buffer {
   const fileId = Buffer.from('fedcba9876543210', 'ascii');
-  return assemblePdf(
-    [Buffer.from('<< /Type /Catalog /Pages 2 0 R >>', 'ascii')],
-    fileId
-  );
+  return assemblePdf([Buffer.from('<< /Type /Catalog /Pages 2 0 R >>', 'ascii')], fileId);
 }

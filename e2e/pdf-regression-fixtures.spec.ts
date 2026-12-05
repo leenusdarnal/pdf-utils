@@ -108,8 +108,9 @@ test('handles a truncated PDF body without leaving the viewer stuck loading', as
   await expect(page.getByRole('heading', { name: /Your documents/ })).toBeVisible();
 });
 
-
-test('handles a missing referenced page-tree object without leaving the viewer stuck loading', async ({ page }) => {
+test('handles a missing referenced page-tree object without leaving the viewer stuck loading', async ({
+  page
+}) => {
   await visitHome(page);
   const fixture = createMissingReferencedObjectPdf();
 
