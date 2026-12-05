@@ -30,7 +30,7 @@ test('shows the selected PDF name, size, exact thumbnail and document preview be
   const thumbnail = selectedFile.locator('[data-testid="pdf-page-thumbnail"] img');
   await expect(thumbnail).toBeVisible({ timeout: 15_000 });
   await expect(thumbnail).toHaveAttribute('alt', 'Exact first-page thumbnail of text-export-preview.pdf');
-  await expect(thumbnail).toHaveAttribute('src', /^data:image\\/png;base64,/);
+  await expect(thumbnail).toHaveAttribute('src', /^data:image\/png;base64,/);
 
   await selectedFile.getByRole('button', { name: /View PDF/ }).click();
   const viewer = page.locator('[aria-label="PDF viewer"]');
