@@ -32,6 +32,21 @@ test('organizes, rotates, duplicates, deletes and exports pages in the requested
   await expect(page.getByTestId('selected-pdf-file-name')).toHaveText(
     'page-organization-source.pdf'
   );
+  await expect(page.getByTestId('pdf-page-thumbnail').locator('img')).toHaveAttribute(
+    'alt',
+    'Exact first-page thumbnail of page-organization-source.pdf',
+    { timeout: 20_000 }
+  );
+  const viewPdfButton = page.getByRole('button', {
+    name: 'View and preview page-organization-source.pdf'
+  });
+  await expect(viewPdfButton).toBeVisible();
+  await viewPdfButton.click();
+  await expect(page.getByTestId('pdf-preview-dialog')).toBeVisible();
+  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'PDF page thumbnails' })).toBeVisible();
+  await page.getByRole('button', { name: 'Close document' }).click();
+  await expect(page.getByTestId('pdf-preview-dialog')).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'Page 3' })).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole('button', { name: 'Move page 1 down' }).click();
