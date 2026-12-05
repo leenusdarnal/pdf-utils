@@ -61,6 +61,17 @@ test('previews and compresses an image-heavy PDF without overwriting the origina
   await expect(page.getByRole('heading', { name: 'Compression result' })).toBeVisible({
     timeout: 120_000
   });
+
+  const outputPreview = page.getByTestId('pdf-preview-control').last();
+  await expect(outputPreview.locator('[data-testid="pdf-page-thumbnail"] img')).toHaveAttribute(
+    'alt',
+    'Exact first-page thumbnail of large-scan-compressed.pdf',
+    { timeout: 20_000 }
+  );
+  await expect(
+    outputPreview.getByRole('button', { name: 'View PDF — preview large-scan-compressed.pdf' })
+  ).toBeVisible();
+
   await expect(page.getByText(/Saved .* smaller\./)).toBeVisible();
 
   const [download] = await Promise.all([
