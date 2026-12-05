@@ -340,13 +340,13 @@
                       <PdfPreviewControl file={outputFiles[index]} />
                     {/if}
                     <div class="min-w-0">
-                    <div class="text-[11px] font-semibold text-[#414856]">
-                      Part {index + 1} · Pages {output.range}
-                    </div>
-                    <div class="mt-0.5 text-[9px] text-muted">
-                      {output.pageNumbers.length}
-                      {output.pageNumbers.length === 1 ? 'page' : 'pages'} · New PDF
-                    </div>
+                      <div class="text-[11px] font-semibold text-[#414856]">
+                        Part {index + 1} · Pages {output.range}
+                      </div>
+                      <div class="mt-0.5 text-[9px] text-muted">
+                        {output.pageNumbers.length}
+                        {output.pageNumbers.length === 1 ? 'page' : 'pages'} · New PDF
+                      </div>
                     </div>
                   </div>
                   <button
