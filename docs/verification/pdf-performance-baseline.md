@@ -39,7 +39,6 @@ The Chromium DevTools Protocol measurements profile the page's renderer JavaScri
 
 This synthetic regression does not replace tests with real, image-heavy, encrypted, malformed, or unusually large PDFs. Repeated-run variance across CI runs, Firefox/Safari memory profiling, physical-device measurements, and large image-heavy fixture profiling remain open under QLT-02 and QLT-03.
 
-
 ## Image-heavy and authentic-document sweeps
 
 The browser suite now profiles two complementary fixtures in addition to the synthetic 120-page text fixture above:

@@ -1,4 +1,7 @@
-import { calculatePixelDifferencePercent, type PixelDifferenceOptions } from '#lib/pdf/pixel-difference.ts';
+import {
+  calculatePixelDifferencePercent,
+  type PixelDifferenceOptions
+} from '#lib/pdf/pixel-difference.ts';
 
 interface PixelDifferenceRequest {
   type: 'compare';
@@ -8,8 +11,7 @@ interface PixelDifferenceRequest {
 }
 
 type PixelDifferenceResponse =
-  | { type: 'complete'; differencePercent: number }
-  | { type: 'error'; message: string };
+  { type: 'complete'; differencePercent: number } | { type: 'error'; message: string };
 
 const workerScope = self as unknown as {
   addEventListener(

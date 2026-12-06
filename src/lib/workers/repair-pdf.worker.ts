@@ -11,10 +11,7 @@ type RepairResponse =
   | { type: 'error'; message: string };
 
 const workerScope = self as unknown as {
-  addEventListener(
-    type: 'message',
-    listener: (event: MessageEvent<RepairRequest>) => void
-  ): void;
+  addEventListener(type: 'message', listener: (event: MessageEvent<RepairRequest>) => void): void;
   postMessage(message: RepairResponse, transfer?: Transferable[]): void;
 };
 

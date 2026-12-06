@@ -138,7 +138,6 @@ test('refuses to rewrite a digitally signed PDF', async ({ page }) => {
   ).toBeVisible();
 });
 
-
 test('cancels a structural repair worker without creating an output', async ({ page }) => {
   const document = await PDFDocument.create();
   const font = await document.embedFont(StandardFonts.Helvetica);

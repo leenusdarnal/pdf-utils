@@ -63,11 +63,10 @@ describe('calculatePixelDifferenceInWorker', () => {
     const { calculatePixelDifferenceInWorker } = await import('./pixel-diff-client');
     const baseline = new Uint8ClampedArray([255, 255, 255, 255]);
     const updated = new Uint8ClampedArray([0, 0, 0, 255]);
-    const result = calculatePixelDifferenceInWorker(
-      baseline,
-      updated,
-      { channelThreshold: 32, precision: 2 }
-    );
+    const result = calculatePixelDifferenceInWorker(baseline, updated, {
+      channelThreshold: 32,
+      precision: 2
+    });
     const instance = workers[0]!;
     expect(instance.postMessage).toHaveBeenCalledOnce();
     const [message, transfer] = instance.postMessage.mock.calls[0];

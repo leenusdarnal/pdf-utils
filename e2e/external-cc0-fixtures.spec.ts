@@ -62,14 +62,14 @@ test('opens and independently validates external CC0 multi-page, form and scanne
   }
 });
 
-
 test('profiles lazy rendering and memory for the external image-only CC0 scan', async ({
   page,
   browserName
 }) => {
   test.skip(browserName !== 'chromium', 'Renderer memory profiling uses Chromium CDP metrics.');
   const directory = await mkdtemp(join(tmpdir(), 'pdf-utils-image-memory-'));
-  let memorySession: Awaited<ReturnType<ReturnType<typeof page.context>['newCDPSession']>> | null = null;
+  let memorySession: Awaited<ReturnType<ReturnType<typeof page.context>['newCDPSession']>> | null =
+    null;
 
   try {
     const scannedPath = await decodeExternalPdf('sample-scanned', directory);
@@ -104,34 +104,43 @@ test('profiles lazy rendering and memory for the external image-only CC0 scan', 
     const viewport = page.getByRole('region', { name: 'Document page area' });
     const pageOne = page.locator('[data-pdf-continuous-page="1"]');
     const firstCanvas = pageOne.locator('canvas');
-    await expect.poll(
-      () => firstCanvas.evaluate((canvas) => {
-        const width = (canvas as HTMLCanvasElement).style.width;
-        return width.length > 0 && width !== '0px';
-      }),
-      { timeout: 30_000 }
-    ).toBe(true);
+    await expect
+      .poll(
+        () =>
+          firstCanvas.evaluate((canvas) => {
+            const width = (canvas as HTMLCanvasElement).style.width;
+            return width.length > 0 && width !== '0px';
+          }),
+        { timeout: 30_000 }
+      )
+      .toBe(true);
 
-    const samples = [{ checkpoint: 'initial', elapsedMs: Date.now() - importStartedAt, ...(await readMemory()) }];
+    const samples = [
+      { checkpoint: 'initial', elapsedMs: Date.now() - importStartedAt, ...(await readMemory()) }
+    ];
     const sweepTimes: number[] = [];
     for (const targetPage of [3, 1, 2, 3]) {
       const startedAt = Date.now();
       const target = page.locator('[data-pdf-continuous-page="' + targetPage + '"]');
       await target.scrollIntoViewIfNeeded();
       const canvas = target.locator('canvas');
-      await expect.poll(
-        () => canvas.evaluate((element) => {
-          const width = (element as HTMLCanvasElement).style.width;
-          return width.length > 0 && width !== '0px';
-        }),
-        { timeout: 30_000 }
-      ).toBe(true);
+      await expect
+        .poll(
+          () =>
+            canvas.evaluate((element) => {
+              const width = (element as HTMLCanvasElement).style.width;
+              return width.length > 0 && width !== '0px';
+            }),
+          { timeout: 30_000 }
+        )
+        .toBe(true);
 
-      const activeCanvases = await viewport.locator('canvas').evaluateAll((canvases) =>
-        canvases.filter((canvas) => {
-          const width = (canvas as HTMLCanvasElement).style.width;
-          return width.length > 0 && width !== '0px';
-        }).length
+      const activeCanvases = await viewport.locator('canvas').evaluateAll(
+        (canvases) =>
+          canvases.filter((canvas) => {
+            const width = (canvas as HTMLCanvasElement).style.width;
+            return width.length > 0 && width !== '0px';
+          }).length
       );
       expect(activeCanvases).toBeLessThanOrEqual(6);
       sweepTimes.push(Date.now() - startedAt);

@@ -90,28 +90,32 @@
     const controller = new AbortController();
     repairAbortController = controller;
     try {
-      const repaired = await repairPdfStructure(sourceFile, (details: PdfRepairProgress) => {
-        if (details.phase === 'opening') {
-          progressLabel = 'Opening and inspecting PDF…';
-          statusMessage = 'Checking the source structure…';
-          return;
-        }
-        if (details.phase === 'rebuilding') {
-          progressLabel = 'Rebuilding PDF structure…';
-          statusMessage = 'Writing a new PDF with a standard cross-reference table…';
-          return;
-        }
-        progress = details.totalPages
-          ? Math.round((details.completedPages / details.totalPages) * 100)
-          : 0;
-        progressLabel =
-          'Verifying page ' +
-          (details.currentPage ?? details.completedPages) +
-          ' of ' +
-          details.totalPages;
-        statusMessage =
-          'Reopening the rebuilt file and checking page text, dimensions, and visual appearance…';
-      }, controller.signal);
+      const repaired = await repairPdfStructure(
+        sourceFile,
+        (details: PdfRepairProgress) => {
+          if (details.phase === 'opening') {
+            progressLabel = 'Opening and inspecting PDF…';
+            statusMessage = 'Checking the source structure…';
+            return;
+          }
+          if (details.phase === 'rebuilding') {
+            progressLabel = 'Rebuilding PDF structure…';
+            statusMessage = 'Writing a new PDF with a standard cross-reference table…';
+            return;
+          }
+          progress = details.totalPages
+            ? Math.round((details.completedPages / details.totalPages) * 100)
+            : 0;
+          progressLabel =
+            'Verifying page ' +
+            (details.currentPage ?? details.completedPages) +
+            ' of ' +
+            details.totalPages;
+          statusMessage =
+            'Reopening the rebuilt file and checking page text, dimensions, and visual appearance…';
+        },
+        controller.signal
+      );
 
       result = repaired;
       outputBlob = new Blob([repaired.bytes as BlobPart], { type: 'application/pdf' });
@@ -165,7 +169,11 @@
   class="mb-12 mt-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_8px_30px_rgb(30_40_70_/_0.05)]"
   aria-label="PDF repair workspace"
 >
-  <PdfWorkspaceHeader title="Repair PDF" description="Rebuild supported, parseable PDF structure and verify page text, geometry, and rendered appearance locally." {onClose} />
+  <PdfWorkspaceHeader
+    title="Repair PDF"
+    description="Rebuild supported, parseable PDF structure and verify page text, geometry, and rendered appearance locally."
+    {onClose}
+  />
 
   <div class="space-y-5 p-6 max-[600px]:p-4">
     <div class="rounded-xl border border-dashed border-brand-300 bg-surface-muted p-5 text-center">

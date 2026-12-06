@@ -66,7 +66,6 @@ test('compares local PDF text, rendered appearance, and added pages', async ({ p
   await expect(results.getByText('2 baseline pages · 3 updated pages')).toBeVisible();
 });
 
-
 async function createLongComparisonPdf(label: string, pageCount: number): Promise<Buffer> {
   const document = await PDFDocument.create();
   const font = await document.embedFont(StandardFonts.Helvetica);

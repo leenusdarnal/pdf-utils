@@ -166,7 +166,6 @@ async function renderPagePixels(
   }
 }
 
-
 /**
  * Rebuild a supported PDF's cross-reference/trailer structures using pdf-lib.
  * The rebuilt document is returned only when PDF.js and pdf-lib can reopen it

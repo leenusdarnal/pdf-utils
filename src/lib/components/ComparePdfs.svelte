@@ -151,7 +151,11 @@
   class="mb-12 mt-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_8px_30px_rgb(30_40_70_/_0.05)]"
   aria-label="PDF comparison workspace"
 >
-  <PdfWorkspaceHeader title="Compare PDFs" description="Find page-level text and visual differences without uploading either file." {onClose} />
+  <PdfWorkspaceHeader
+    title="Compare PDFs"
+    description="Find page-level text and visual differences without uploading either file."
+    {onClose}
+  />
 
   <div class="space-y-5 p-6 max-[600px]:p-4">
     <div class="grid gap-4 md:grid-cols-2">

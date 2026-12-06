@@ -1,11 +1,7 @@
-import {
-  calculatePixelDifferencePercent,
-  type PixelDifferenceOptions
-} from './pixel-difference';
+import { calculatePixelDifferencePercent, type PixelDifferenceOptions } from './pixel-difference';
 
 type WorkerResponse =
-  | { type: 'complete'; differencePercent: number }
-  | { type: 'error'; message: string };
+  { type: 'complete'; differencePercent: number } | { type: 'error'; message: string };
 
 /**
  * Run the CPU-bound RGBA scan off the UI thread. If module workers cannot be
@@ -66,11 +62,11 @@ export async function calculatePixelDifferenceInWorker(
     const baselineBuffer =
       baseline.byteOffset === 0 && baseline.byteLength === baseline.buffer.byteLength
         ? (baseline.buffer as ArrayBuffer)
-        : baseline.slice().buffer as ArrayBuffer;
+        : (baseline.slice().buffer as ArrayBuffer);
     const updatedBuffer =
       updated.byteOffset === 0 && updated.byteLength === updated.buffer.byteLength
         ? (updated.buffer as ArrayBuffer)
-        : updated.slice().buffer as ArrayBuffer;
+        : (updated.slice().buffer as ArrayBuffer);
 
     try {
       worker.postMessage(
