@@ -190,11 +190,13 @@
     }
   }
 
-  function unloadPage() {
+  function unloadPage(): Promise<void> {
+    const activeRenderTask = renderTask;
+    const activeTextLayerTask = textLayerTask;
     renderSequence += 1;
-    renderTask?.cancel();
+    activeRenderTask?.cancel();
     renderTask = null;
-    textLayerTask?.cancel();
+    activeTextLayerTask?.cancel();
     textLayerTask = null;
     if (canvasElement) {
       canvasElement.width = 0;
@@ -204,15 +206,22 @@
     }
     textLayerElement?.replaceChildren();
     hasRendered = false;
+
+    // PDFPage.cleanup() must not race an active render or text-layer stream.
+    // Both tasks reject when cancelled, so consume those expected rejections.
+    return Promise.all([
+      activeRenderTask ? activeRenderTask.promise.catch(() => undefined) : Promise.resolve(),
+      activeTextLayerTask ? activeTextLayerTask.promise.catch(() => undefined) : Promise.resolve()
+    ]).then(() => undefined);
   }
 
   function cleanup() {
     destroyed = true;
     loadObserver?.disconnect();
     focusObserver?.disconnect();
-    unloadPage();
-    page?.cleanup();
+    const pageToCleanup = page;
     page = null;
+    void unloadPage().then(() => pageToCleanup?.cleanup());
   }
 </script>
 
