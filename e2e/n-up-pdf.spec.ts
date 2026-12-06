@@ -92,7 +92,9 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
     const renderedPng = await readFile(`${renderPrefix}.png`);
     expect(renderedPng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
     expect(renderedPng.length).toBeGreaterThan(1_000);
-    console.log(`[external-pdf-renderer] ${(rendererVersion.stdout + rendererVersion.stderr).trim()}`);
+    console.log(
+      `[external-pdf-renderer] ${(rendererVersion.stdout + rendererVersion.stderr).trim()}`
+    );
   } finally {
     await rm(renderDirectory, { recursive: true, force: true });
   }
