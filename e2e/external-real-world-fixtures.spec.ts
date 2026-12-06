@@ -56,7 +56,9 @@ test('confirms embedded fonts in the authentic real-world fixture with Poppler a
     .split('\n')
     .filter((line) => /\b(?:yes|no)\s+(?:yes|no)\s+(?:yes|no)\s+\d+\s+\d+\s*$/.test(line));
   expect(fontRows.length).toBeGreaterThan(0);
-  expect(fontRows.some((line) => /\byes\s+/.test(line))).toBe(true);
+  expect(
+    fontRows.some((line) => /\s+yes\s+(?:yes|no)\s+(?:yes|no)\s+\d+\s+\d+\s*$/.test(line))
+  ).toBe(true);
 
   const mupdf = spawnSync('mutool', ['show', fixturePath, 'pages/*/Resources/Font/*/BaseFont'], {
     encoding: 'utf8'
