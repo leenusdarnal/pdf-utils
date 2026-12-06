@@ -30,6 +30,7 @@ test('adds a watermark to selected pages of the licensed real-world PDF and veri
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download PDF' }).click()
   ]);
+  expect(download.suggestedFilename()).toBe('arxiv-rational-cherednik-torus-knots-watermarked.pdf');
   const outputPath = await download.path();
   expect(outputPath, 'Watermarked real-world PDF should be available for Poppler').toBeTruthy();
 
