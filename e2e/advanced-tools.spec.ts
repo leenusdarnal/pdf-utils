@@ -171,7 +171,7 @@ async function assertExternalFormRender(
     for (const path of [sourcePath, outputPath]) {
       const info = spawnSync('pdfinfo', [path], { encoding: 'utf8' });
       expect(info.status, info.stderr).toBe(0);
-      expect(info.stdout).toMatch(/Pages:\\s+1/);
+      expect(info.stdout).toMatch(/Pages:\s+1/);
     }
 
     const render = (path: string, prefix: string) =>
@@ -200,7 +200,7 @@ async function assertExternalFormRender(
     if (expectedFlattenedText) {
       const extracted = spawnSync('pdftotext', [outputPath, '-'], { encoding: 'utf8' });
       expect(extracted.status, extracted.stderr).toBe(0);
-      expect(extracted.stdout.replace(/\\s+/g, ' ')).toContain(expectedFlattenedText);
+      expect(extracted.stdout.replace(/\s+/g, ' ')).toContain(expectedFlattenedText);
     }
   } finally {
     await rm(directory, { recursive: true, force: true });
