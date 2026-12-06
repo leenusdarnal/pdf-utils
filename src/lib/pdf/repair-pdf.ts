@@ -21,15 +21,8 @@ export interface PdfRepairResult {
   verification: 'passed';
 }
 
-export const PDF_REPAIR_LIMITS = {
-  maxFileBytes: 75 * 1024 * 1024,
-  maxPages: 200,
-  maxOutputBytes: 150 * 1024 * 1024,
-  maxRenderPixels: 1_200_000,
-  maxRenderSide: 1_400,
-  maxVisualDifferencePercent: 0.1,
-  pixelChannelThreshold: 20
-} as const;
+import { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
+export { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
 
 const PDF_HEADER = [0x25, 0x50, 0x44, 0x46, 0x2d] as const;
 const BYTE_RANGE_MARKER = '/ByteRange';
