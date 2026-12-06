@@ -3,6 +3,7 @@ import { PDFDocument } from 'pdf-lib';
 import {
   createBrokenXrefPointerPdf,
   createImageAndPageBoxesPdf,
+  createInvalidStreamLengthPdf,
   createMissingReferencedObjectPdf,
   createPasswordProtectedPdf,
   createTruncatedPdf
@@ -142,4 +143,19 @@ test('recovers a PDF with an incorrect startxref pointer and renders its content
     'BROKEN XREF RECOVERY FIXTURE',
     { timeout: 20_000 }
   );
+});
+
+test('handles a PDF stream with an incorrect declared length without remaining stuck', async ({
+  page
+}) => {
+  await visitHome(page);
+  await page.locator('#file-input').setInputFiles({
+    name: 'invalid-stream-length.pdf',
+    mimeType: 'application/pdf',
+    buffer: createInvalidStreamLengthPdf()
+  });
+
+  await expect(page.locator('[aria-label="PDF viewer"], [role="alert"]').first()).toBeVisible({
+    timeout: 20_000
+  });
 });

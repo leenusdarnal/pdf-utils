@@ -199,3 +199,15 @@ export async function createBrokenXrefPointerPdf(): Promise<Buffer> {
 
   return Buffer.from(source.replace(/startxref\s+\d+/, 'startxref\n0'), 'latin1');
 }
+
+/** A page content stream whose declared /Length is shorter than its actual bytes. */
+export function createInvalidStreamLengthPdf(): Buffer {
+  const fileId = Buffer.from('0123456789abcdee', 'ascii');
+  const objects = [
+    Buffer.from('<< /Type /Catalog /Pages 2 0 R >>', 'ascii'),
+    Buffer.from('<< /Type /Pages /Kids [3 0 R] /Count 1 >>', 'ascii'),
+    Buffer.from('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>', 'ascii'),
+    Buffer.from('<< /Length 1 >>\\nstream\\nq Q\\nendstream', 'ascii')
+  ];
+  return assemblePdf(objects, fileId);
+}
