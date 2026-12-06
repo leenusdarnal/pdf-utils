@@ -163,10 +163,7 @@ async function assertExternalFormRender(
   const outputPath = join(directory, 'output.pdf');
 
   try {
-    await Promise.all([
-      writeFile(sourcePath, sourceBytes),
-      writeFile(outputPath, outputBytes)
-    ]);
+    await Promise.all([writeFile(sourcePath, sourceBytes), writeFile(outputPath, outputBytes)]);
 
     for (const path of [sourcePath, outputPath]) {
       const info = spawnSync('pdfinfo', [path], { encoding: 'utf8' });
@@ -175,11 +172,9 @@ async function assertExternalFormRender(
     }
 
     const render = (path: string, prefix: string) =>
-      spawnSync(
-        'pdftoppm',
-        ['-f', '1', '-l', '1', '-singlefile', '-png', path, prefix],
-        { encoding: 'utf8' }
-      );
+      spawnSync('pdftoppm', ['-f', '1', '-l', '1', '-singlefile', '-png', path, prefix], {
+        encoding: 'utf8'
+      });
     const sourcePrefix = join(directory, 'source-page');
     const outputPrefix = join(directory, 'output-page');
     const sourceRender = render(sourcePath, sourcePrefix);

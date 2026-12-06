@@ -9,7 +9,12 @@ async function createTwoPagePdf(): Promise<Buffer> {
   firstPage.drawText('First image export page', { x: 72, y: 700, size: 24, font });
   const rotatedNonLetterPage = document.addPage([420, 300]);
   rotatedNonLetterPage.setRotation(degrees(90));
-  rotatedNonLetterPage.drawText('Second rotated non-letter page', { x: 36, y: 240, size: 18, font });
+  rotatedNonLetterPage.drawText('Second rotated non-letter page', {
+    x: 36,
+    y: 240,
+    size: 18,
+    font
+  });
   return Buffer.from(await document.save());
 }
 

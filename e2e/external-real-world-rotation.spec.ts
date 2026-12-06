@@ -45,16 +45,8 @@ test('rotates one real-world page and preserves every unselected page in Poppler
 
   const directory = await mkdtemp(join(tmpdir(), 'pdf-utils-real-world-rotation-'));
   try {
-    const sourcePageOne = await renderPage(
-      fixturePath,
-      1,
-      join(directory, 'source-page-one')
-    );
-    const sourcePageTwo = await renderPage(
-      fixturePath,
-      2,
-      join(directory, 'source-page-two')
-    );
+    const sourcePageOne = await renderPage(fixturePath, 1, join(directory, 'source-page-one'));
+    const sourcePageTwo = await renderPage(fixturePath, 2, join(directory, 'source-page-two'));
 
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
@@ -77,7 +69,10 @@ test('rotates one real-world page and preserves every unselected page in Poppler
     ]);
     expect(download.suggestedFilename()).toBe('arxiv-rational-cherednik-torus-knots-organized.pdf');
     const outputPath = await download.path();
-    expect(outputPath, 'Rotated real-world PDF must be available for independent inspection').toBeTruthy();
+    expect(
+      outputPath,
+      'Rotated real-world PDF must be available for independent inspection'
+    ).toBeTruthy();
 
     const info = runPoppler('pdfinfo', ['-f', '1', '-l', '2', '-box', outputPath!]);
     expect(info).toMatch(/Pages:\s+28/);
@@ -89,16 +84,8 @@ test('rotates one real-world page and preserves every unselected page in Poppler
     const normalize = (value: string) => value.replace(/\s+/g, ' ').trim();
     expect(normalize(outputFirstText)).toBe(normalize(sourceFirstText));
 
-    const outputPageOne = await renderPage(
-      outputPath!,
-      1,
-      join(directory, 'output-page-one')
-    );
-    const outputPageTwo = await renderPage(
-      outputPath!,
-      2,
-      join(directory, 'output-page-two')
-    );
+    const outputPageOne = await renderPage(outputPath!, 1, join(directory, 'output-page-one'));
+    const outputPageTwo = await renderPage(outputPath!, 2, join(directory, 'output-page-two'));
     const sourceOne = pngDimensions(sourcePageOne);
     const outputOne = pngDimensions(outputPageOne);
     expect(outputOne.width).toBe(sourceOne.height);
@@ -112,7 +99,9 @@ test('rotates one real-world page and preserves every unselected page in Poppler
 test('confirms the authentic real-world fixture uses embedded fonts', () => {
   const output = runPoppler('pdffonts', [fixturePath]);
   expect(output).toMatch(/name\s+type\s+encoding\s+emb\s+sub\s+uni/i);
-  const rows = output.split('\n').filter((line) => /\b(?:yes|no)\s+(?:yes|no)\s+(?:yes|no)\s+\d+\s+\d+\s*$/.test(line));
+  const rows = output
+    .split('\n')
+    .filter((line) => /\b(?:yes|no)\s+(?:yes|no)\s+(?:yes|no)\s+\d+\s+\d+\s*$/.test(line));
   expect(rows.length).toBeGreaterThan(0);
   expect(rows.some((line) => /^.{0,120}?\byes\s+/.test(line))).toBe(true);
 });

@@ -112,7 +112,16 @@ test('converts and reorders PNG, JPEG, and WebP images into a multi-page PDF', a
       const prefix = join(renderDirectory, `page-${pageNumber}`);
       const render = spawnSync(
         'pdftoppm',
-        ['-f', String(pageNumber), '-l', String(pageNumber), '-singlefile', '-png', downloadPath, prefix],
+        [
+          '-f',
+          String(pageNumber),
+          '-l',
+          String(pageNumber),
+          '-singlefile',
+          '-png',
+          downloadPath,
+          prefix
+        ],
         { encoding: 'utf8' }
       );
       expect(render.status, render.stderr).toBe(0);

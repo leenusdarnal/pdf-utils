@@ -79,7 +79,16 @@ async function verifyAnnotationExportWithPoppler(bytes: Uint8Array): Promise<voi
       const prefix = join(directory, `page-${pageNumber}`);
       const rendered = spawnSync(
         'pdftoppm',
-        ['-f', String(pageNumber), '-l', String(pageNumber), '-singlefile', '-png', pdfPath, prefix],
+        [
+          '-f',
+          String(pageNumber),
+          '-l',
+          String(pageNumber),
+          '-singlefile',
+          '-png',
+          pdfPath,
+          prefix
+        ],
         { encoding: 'utf8' }
       );
       expect(rendered.status, rendered.stderr).toBe(0);
