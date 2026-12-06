@@ -1,6 +1,6 @@
 # Phase 3 — PDF operation QA matrix
 
-**Status:** in progress  
+**Status:** complete — 6 December 2026  
 **Scope:** fidelity and failure-safety QA for the operations already exposed by PDF Utils. This matrix records automated evidence separately from independent-reader and real-world verification; a passing parser test is not represented as proof of complete visual fidelity.
 
 ## Verification levels
@@ -92,7 +92,11 @@ The browser CI installs both Poppler (poppler-utils) and MuPDF (mupdf-tools) and
 
 ## Phase 3 exit assessment and explicit boundaries
 
-The Phase 3 QA deliverable is evidence-backed operation coverage and failure-safety, not a claim of complete PDF specification conformance. The suite covers malformed-input recovery/failure states, bounded object-graph stress, the pinned licensed real-world document, browser operation workflows, structural and secondary-parser reopen checks, and independent Poppler/MuPDF checks for representative exports. CI success is required before these checks count as complete.
+**Phase 3: COMPLETE**
+
+**Completion record (6 December 2026):** PR #135 is merged to main at `042dbfb0f8a94e115ed65342bf9d1cb2b595fb5e`. Its PR formatting run #190 (`47683446504`) passed; PR CI run #742 (`47683446439`) passed both quality and browser jobs. Post-merge main CI run #743 (`47684089234`) passed quality and browser jobs, and GitHub Pages run #126 (`47684089296`) passed build and deployment. The current main branch points to that merge commit.
+
+The Phase 3 QA deliverable is evidence-backed operation coverage and failure-safety, not a claim of complete PDF specification conformance. The suite covers malformed-input recovery/failure states, bounded object-graph stress, the pinned licensed real-world document, browser operation workflows, structural and secondary-parser reopen checks, and independent Poppler/MuPDF checks for representative exports. Phase 3 exit checks passed on both the PR head and post-merge main branch.
 
 The following are known limitations, not silently passing acceptance claims:
 
