@@ -65,3 +65,54 @@ test('compares local PDF text, rendered appearance, and added pages', async ({ p
   await expect(results.getByText('UPDATED CONTRACT TEXT')).toBeVisible();
   await expect(results.getByText('2 baseline pages · 3 updated pages')).toBeVisible();
 });
+
+
+async function createLongComparisonPdf(label: string, pageCount: number): Promise<Buffer> {
+  const document = await PDFDocument.create();
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
+    const page = document.addPage([612, 792]);
+    page.drawText(label + ' comparison page ' + pageNumber, {
+      x: 48,
+      y: 720,
+      size: 16,
+      font
+    });
+  }
+  return Buffer.from(await document.save());
+}
+
+test('cancels an in-progress PDF comparison and releases its worker', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open PDF comparison tool' }).click();
+
+  const [baseline, updated] = await Promise.all([
+    createLongComparisonPdf('BASELINE', 120),
+    createLongComparisonPdf('UPDATED', 120)
+  ]);
+  await page.locator('#compare-baseline-input').setInputFiles({
+    name: 'baseline-long.pdf',
+    mimeType: 'application/pdf',
+    buffer: baseline
+  });
+  await page.locator('#compare-updated-input').setInputFiles({
+    name: 'updated-long.pdf',
+    mimeType: 'application/pdf',
+    buffer: updated
+  });
+
+  const compareButton = page.getByRole('button', { name: 'Compare PDFs' });
+  await expect(compareButton).toBeEnabled();
+  await compareButton.click();
+  const cancelButton = page.getByRole('button', { name: 'Cancel' });
+  await expect(cancelButton).toBeVisible();
+  await cancelButton.click();
+
+  await expect(page.locator('[role="status"]').last()).toContainText(
+    'Comparison cancelled. No output was created.',
+    { timeout: 15_000 }
+  );
+  await expect(page.getByRole('button', { name: 'Compare PDFs' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(0);
+});
