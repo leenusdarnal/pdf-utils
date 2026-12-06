@@ -1,5 +1,7 @@
-import { PDFDocument, type PDFPage } from 'pdf-lib';
+import type { PDFPage } from 'pdf-lib';
 import { createPdfDocumentTask, type PdfPage } from './pdfjs-client';
+import { calculatePixelDifferenceInWorker } from './pixel-diff-client';
+import { rebuildPdfInWorker } from './repair-pdf-client';
 
 export interface PdfRepairProgress {
   phase: 'opening' | 'rebuilding' | 'verifying';
@@ -139,7 +141,8 @@ async function renderPagePixels(
   page: PdfPage,
   scale: number,
   width: number,
-  height: number
+  height: number,
+  signal?: AbortSignal
 ): Promise<Uint8ClampedArray> {
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -150,23 +153,27 @@ async function renderPagePixels(
   try {
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, width, height);
-    await page.render({
+    if (signal?.aborted) throw new Error('PDF repair cancelled.');
+    const renderTask = page.render({
       canvas,
       viewport: page.getViewport({ scale }),
       background: '#ffffff'
-    }).promise;
-    return new Uint8ClampedArray(context.getImageData(0, 0, width, height).data);
+    });
+    const cancelRender = () => renderTask.cancel();
+    signal?.addEventListener('abort', cancelRender, { once: true });
+    try {
+      await renderTask.promise;
+      if (signal?.aborted) throw new Error('PDF repair cancelled.');
+      return new Uint8ClampedArray(context.getImageData(0, 0, width, height).data);
+    } finally {
+      signal?.removeEventListener('abort', cancelRender);
+    }
   } finally {
     canvas.width = 0;
     canvas.height = 0;
   }
 }
 
-function getPageLimitError(pageCount: number): string | null {
-  return pageCount > PDF_REPAIR_LIMITS.maxPages
-    ? 'This tool supports up to ' + PDF_REPAIR_LIMITS.maxPages + ' pages per PDF.'
-    : null;
-}
 
 /**
  * Rebuild a supported PDF's cross-reference/trailer structures using pdf-lib.
@@ -179,14 +186,17 @@ function getPageLimitError(pageCount: number): string | null {
  */
 export async function repairPdfStructure(
   source: Blob,
-  onProgress?: (progress: PdfRepairProgress) => void
+  onProgress?: (progress: PdfRepairProgress) => void,
+  signal?: AbortSignal
 ): Promise<PdfRepairResult> {
   if (source.size === 0) throw new Error('Choose a non-empty PDF file.');
   if (source.size > PDF_REPAIR_LIMITS.maxFileBytes) {
     throw new Error('This tool supports PDF files up to 75 MB.');
   }
 
+  if (signal?.aborted) throw new Error('PDF repair cancelled.');
   const sourceBytes = new Uint8Array(await source.arrayBuffer());
+  if (signal?.aborted) throw new Error('PDF repair cancelled.');
   if (!hasPdfRepairHeader(sourceBytes)) {
     throw new Error('This file does not contain a valid PDF header.');
   }
@@ -200,66 +210,22 @@ export async function repairPdfStructure(
   let rebuiltLoadingTask: Awaited<ReturnType<typeof createPdfDocumentTask>> | null = null;
   try {
     onProgress?.({ phase: 'opening', completedPages: 0, totalPages: 0 });
-    let originalPdf: PDFDocument;
-    try {
-      originalPdf = await PDFDocument.load(sourceBytes);
-    } catch {
-      throw new Error(
-        'The PDF could not be parsed by the supported recovery engine. Password-protected files and damaged page-content streams cannot be repaired by this tool.'
-      );
-    }
-
-    const originalPages = originalPdf.getPages();
-    if (originalPages.length < 1) throw new Error('The PDF does not contain any pages.');
-    const pageLimitError = getPageLimitError(originalPages.length);
-    if (pageLimitError) throw new Error(pageLimitError);
+    const rebuilt = await rebuildPdfInWorker(sourceBytes, signal, (details) => {
+      onProgress?.({
+        phase: 'rebuilding',
+        completedPages: 0,
+        totalPages: details.totalPages
+      });
+    });
+    const rebuiltBytes = rebuilt.bytes;
+    if (signal?.aborted) throw new Error('PDF repair cancelled.');
 
     originalLoadingTask = await createPdfDocumentTask(source);
     const originalRenderDocument = await originalLoadingTask.promise;
-    if (originalRenderDocument.numPages !== originalPages.length) {
+    if (originalRenderDocument.numPages !== rebuilt.pageCount) {
       throw new Error(
         'The PDF parsers disagree about the page count. A safe rebuild is not possible.'
       );
-    }
-
-    onProgress?.({
-      phase: 'rebuilding',
-      completedPages: 0,
-      totalPages: originalPages.length
-    });
-    let rebuiltBytes: Uint8Array;
-    try {
-      // Use a classic cross-reference table for broad reader compatibility.
-      rebuiltBytes = await originalPdf.save({ useObjectStreams: false, addDefaultPage: false });
-    } catch {
-      throw new Error(
-        'The PDF structure could not be rewritten safely. The original file has not been changed.'
-      );
-    }
-    if (rebuiltBytes.byteLength > PDF_REPAIR_LIMITS.maxOutputBytes) {
-      throw new Error('The rebuilt PDF exceeds the 150 MB output safety limit.');
-    }
-
-    let rebuiltPdf: PDFDocument;
-    try {
-      rebuiltPdf = await PDFDocument.load(rebuiltBytes);
-    } catch {
-      throw new Error('The rebuilt PDF failed structural validation and was discarded.');
-    }
-    const rebuiltPages = rebuiltPdf.getPages();
-    if (rebuiltPages.length !== originalPages.length) {
-      throw new Error(
-        'The rebuilt PDF does not contain the original number of pages and was discarded.'
-      );
-    }
-    for (let index = 0; index < originalPages.length; index += 1) {
-      if (!areRepairPageGeometriesEquivalent(originalPages[index], rebuiltPages[index])) {
-        throw new Error(
-          'Page ' +
-            (index + 1) +
-            ' dimensions or rotation changed during rebuilding. The output was discarded.'
-        );
-      }
     }
 
     rebuiltLoadingTask = await createPdfDocumentTask(
@@ -273,6 +239,7 @@ export async function repairPdfStructure(
     let maxVisualDifferencePercent = 0;
     let completedPages = 0;
     for (let pageNumber = 1; pageNumber <= originalRenderDocument.numPages; pageNumber += 1) {
+      if (signal?.aborted) throw new Error('PDF repair cancelled.');
       onProgress?.({
         phase: 'verifying',
         completedPages,
@@ -314,18 +281,23 @@ export async function repairPdfStructure(
           originalPage,
           originalRender.scale,
           originalRender.width,
-          originalRender.height
+          originalRender.height,
+          signal
         );
         const rebuiltPixels = await renderPagePixels(
           rebuiltPage,
           rebuiltRender.scale,
           rebuiltRender.width,
-          rebuiltRender.height
+          rebuiltRender.height,
+          signal
         );
-        const visualDifference = calculateRepairPixelDifferencePercent(
+        const visualDifference = await calculatePixelDifferenceInWorker(
           originalPixels,
-          rebuiltPixels
+          rebuiltPixels,
+          { channelThreshold: PDF_REPAIR_LIMITS.pixelChannelThreshold, precision: 3 },
+          signal
         );
+        if (signal?.aborted) throw new Error('PDF repair cancelled.');
         maxVisualDifferencePercent = Math.max(maxVisualDifferencePercent, visualDifference);
         if (visualDifference > PDF_REPAIR_LIMITS.maxVisualDifferencePercent) {
           throw new Error(
@@ -354,7 +326,7 @@ export async function repairPdfStructure(
 
     return {
       bytes: rebuiltBytes,
-      pageCount: originalPages.length,
+      pageCount: rebuilt.pageCount,
       originalSize: source.size,
       repairedSize: rebuiltBytes.byteLength,
       sizeChangePercent: Number(
