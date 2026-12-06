@@ -1,7 +1,5 @@
 import { PDFDocument, type PDFPage } from 'pdf-lib';
-
-const MAX_PAGES = 200;
-const MAX_OUTPUT_BYTES = 150 * 1024 * 1024;
+import { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
 
 function boxesMatch(
   first: { x: number; y: number; width: number; height: number },
@@ -49,8 +47,8 @@ export async function rebuildPdfBytes(
 
   const originalPages = originalPdf.getPages();
   if (originalPages.length < 1) throw new Error('The PDF does not contain any pages.');
-  if (originalPages.length > MAX_PAGES) {
-    throw new Error('This tool supports up to ' + MAX_PAGES + ' pages per PDF.');
+  if (originalPages.length > PDF_REPAIR_LIMITS.maxPages) {
+    throw new Error('This tool supports up to ' + PDF_REPAIR_LIMITS.maxPages + ' pages per PDF.');
   }
 
   onRebuilding?.(originalPages.length);
@@ -63,7 +61,7 @@ export async function rebuildPdfBytes(
       'The PDF structure could not be rewritten safely. The original file has not been changed.'
     );
   }
-  if (rebuiltBytes.byteLength > MAX_OUTPUT_BYTES) {
+  if (rebuiltBytes.byteLength > PDF_REPAIR_LIMITS.maxOutputBytes) {
     throw new Error('The rebuilt PDF exceeds the 150 MB output safety limit.');
   }
 
