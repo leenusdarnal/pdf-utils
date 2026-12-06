@@ -15,16 +15,19 @@ function assemblePdf(objects: Buffer[]): Buffer {
   });
 
   const xrefOffset = offset;
-  const xref = [
-    `xref\n0 ${objects.length + 1}`,
-    '0000000000 65535 f ',
-    ...offsets.slice(1).map((value) => `${String(value).padStart(10, '0')} 00000 n `)
-  ].join('\n') + '\n';
-  chunks.push(Buffer.from(
-    xref +
-      `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`,
-    'ascii'
-  ));
+  const xref =
+    [
+      `xref\n0 ${objects.length + 1}`,
+      '0000000000 65535 f ',
+      ...offsets.slice(1).map((value) => `${String(value).padStart(10, '0')} 00000 n `)
+    ].join('\n') + '\n';
+  chunks.push(
+    Buffer.from(
+      xref +
+        `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`,
+      'ascii'
+    )
+  );
   return Buffer.concat(chunks);
 }
 
@@ -70,21 +73,17 @@ export function createOversizedObjectGraphPdf(objectCount = 1200): Buffer {
 /** A valid page tree whose Pages nodes form a deliberately deep indirect-reference chain. */
 export function createDeepPageTreePdf(depth = 64): Buffer {
   const pageTreeObjects = Array.from({ length: depth }, (_, index) => {
-    const objectNumber = index + 2;
-    const childObject = objectNumber + 1;
-    const child = index === depth - 1
-      ? `${childObject} 0 R`
-      : `${childObject} 0 R`;
+    const childObject = index + 3;
     return Buffer.from(
-      `<< /Type /Pages /Kids [${child}] /Count 1 >>`,
+      `<< /Type /Pages /Kids [${childObject} 0 R] /Count 1 >>`,
       'ascii'
     );
   });
-  const pageObjectNumber = depth + 2;
+  const lastPageTreeObject = depth + 1;
   const objects = [
     Buffer.from('<< /Type /Catalog /Pages 2 0 R >>', 'ascii'),
     ...pageTreeObjects,
-    ...textPageObjects(pageObjectNumber - 1)
+    ...textPageObjects(lastPageTreeObject)
   ];
   return assemblePdf(objects);
 }
