@@ -38,11 +38,12 @@ test('compresses the licensed real-world PDF and verifies raster output with Pop
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download compressed copy' }).click()
   ]);
-  expect(download.suggestedFilename()).toBe(
-    'arxiv-rational-cherednik-torus-knots-compressed.pdf'
-  );
+  expect(download.suggestedFilename()).toBe('arxiv-rational-cherednik-torus-knots-compressed.pdf');
   const outputPath = await download.path();
-  expect(outputPath, 'Compressed real-world PDF must be available for external inspection').toBeTruthy();
+  expect(
+    outputPath,
+    'Compressed real-world PDF must be available for external inspection'
+  ).toBeTruthy();
 
   const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
   expect(info.status, info.stderr).toBe(0);
