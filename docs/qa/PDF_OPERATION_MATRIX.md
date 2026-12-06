@@ -57,3 +57,10 @@
 3. No external-reader verification is claimed until a separate implementation and version are recorded in CI or a documented manual run.
 4. Start with round-trip checks for operations whose tests currently assert only helper logic or UI completion, then add licensed real-world fixtures and malformed-object cases.
 5. Keep lossy operations (compression, rasterization) distinct from structure-preserving operations and assert their documented trade-offs explicitly.
+
+
+## Object graph stress coverage
+
+- `e2e/object-graph-stress.spec.ts` generates a valid PDF with 1,200 additional indirect objects and a separate valid PDF with a 64-level indirect page-tree chain. Both are opened through the browser viewer and must render their sentinel text without remaining stuck.
+- These are deterministic synthetic stress fixtures, not real-world PDFs. Their CI result must be recorded before treating the coverage as passing.
+- Real-world fixture candidate: `arxiv-rational-cherednik-torus-knots.pdf`, authored by Xinchun Ma and listed as CC-BY-4.0 by the exav example corpus. Preserve attribution and the source licence notice if adopted. The existing CC0 sample corpus remains synthetic and must not be described as authentic real-world coverage.
