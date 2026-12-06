@@ -76,10 +76,7 @@ export function createDeepPageTreePdf(depth = 64): Buffer {
     const objectNumber = index + 2;
     const childObject = objectNumber + 1;
     const parent = index === 0 ? '' : `/Parent ${objectNumber - 1} 0 R `;
-    return Buffer.from(
-      `<< /Type /Pages ${parent}/Kids [${childObject} 0 R] /Count 1 >>`,
-      'ascii'
-    );
+    return Buffer.from(`<< /Type /Pages ${parent}/Kids [${childObject} 0 R] /Count 1 >>`, 'ascii');
   });
   const lastPageTreeObject = depth + 1;
   const objects = [

@@ -58,7 +58,6 @@
 4. Start with round-trip checks for operations whose tests currently assert only helper logic or UI completion, then add licensed real-world fixtures and malformed-object cases.
 5. Keep lossy operations (compression, rasterization) distinct from structure-preserving operations and assert their documented trade-offs explicitly.
 
-
 ## Object graph stress coverage
 
 - `e2e/object-graph-stress.spec.ts` generates a valid PDF with 1,200 additional indirect objects and a separate valid PDF with a 64-level indirect page-tree chain. Both are opened through the browser viewer and must render their sentinel text without remaining stuck.

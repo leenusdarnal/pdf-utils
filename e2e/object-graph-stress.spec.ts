@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { createDeepPageTreePdf, createOversizedObjectGraphPdf } from './fixtures/object-graph-fixtures';
+import {
+  createDeepPageTreePdf,
+  createOversizedObjectGraphPdf
+} from './fixtures/object-graph-fixtures';
 
 async function openFixture(
   page: import('@playwright/test').Page,
