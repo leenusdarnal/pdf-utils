@@ -84,7 +84,7 @@ async function verifyAnnotationExportWithPoppler(bytes: Uint8Array): Promise<voi
       );
       expect(rendered.status, rendered.stderr).toBe(0);
       const png = await readFile(`${prefix}.png`);
-      expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 13, 10, 26, 10]));
+      expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
       expect(png.length).toBeGreaterThan(1_000);
     }
   } finally {
