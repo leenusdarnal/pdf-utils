@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 async function makeImageFixtures(page: import('@playwright/test').Page) {
@@ -91,6 +95,34 @@ test('converts and reorders PNG, JPEG, and WebP images into a multi-page PDF', a
   expect(download.suggestedFilename()).toBe('images-export.pdf');
   const downloadPath = await download.path();
   if (!downloadPath) throw new Error('The browser did not provide a downloaded PDF path.');
+
+  const renderDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-images-to-pdf-poppler-'));
+  try {
+    const info = spawnSync('pdfinfo', ['-f', '1', '-l', '3', '-box', downloadPath], {
+      encoding: 'utf8'
+    });
+    expect(info.status, info.stderr).toBe(0);
+    expect(info.stdout).toMatch(/Pages:\s+3/);
+
+    const extracted = spawnSync('pdftotext', [downloadPath, '-'], { encoding: 'utf8' });
+    expect(extracted.status, extracted.stderr).toBe(0);
+    expect(extracted.stdout.trim()).toBe('');
+
+    for (const pageNumber of [1, 2, 3]) {
+      const prefix = join(renderDirectory, `page-${pageNumber}`);
+      const render = spawnSync(
+        'pdftoppm',
+        ['-f', String(pageNumber), '-l', String(pageNumber), '-singlefile', '-png', downloadPath, prefix],
+        { encoding: 'utf8' }
+      );
+      expect(render.status, render.stderr).toBe(0);
+      const png = await readFile(`${prefix}.png`);
+      expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+      expect(png.length).toBeGreaterThan(1_000);
+    }
+  } finally {
+    await rm(renderDirectory, { recursive: true, force: true });
+  }
 
   const pdf = await PDFDocument.load(await readFile(downloadPath));
   const pages = pdf.getPages();
