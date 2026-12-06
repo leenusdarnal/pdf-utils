@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { createPdfToolkit, type PdfToolkit } from 'pdfstudio';
@@ -78,8 +79,22 @@ test('creates and verifies AES-256 output while preserving selectable text', asy
   ]);
   expect(download.suggestedFilename()).toBe('fidelity-check-protected.pdf');
 
-  const encrypted = await readDownloadedBytes(download);
+  const encryptedPath = await download.path();
+  expect(encryptedPath).toBeTruthy();
+  const encrypted = new Uint8Array(await readFile(encryptedPath!));
   expect(await toolkit.isEncrypted(encrypted)).toBe(true);
+
+  const externalInfo = spawnSync('pdfinfo', ['-upw', 'reader-secret-2026', encryptedPath!], {
+    encoding: 'utf8'
+  });
+  expect(externalInfo.status, externalInfo.stderr).toBe(0);
+  expect(externalInfo.stdout).toMatch(/Pages:\s+1/);
+
+  const externalText = spawnSync('pdftotext', ['-upw', 'reader-secret-2026', encryptedPath!, '-'], {
+    encoding: 'utf8'
+  });
+  expect(externalText.status, externalText.stderr).toBe(0);
+  expect(externalText.stdout).toContain('PASSWORD PROTECTED TEXT REMAINS SELECTABLE');
 
   const info = await toolkit.getInfo(encrypted, { password: 'reader-secret-2026' });
   expect(info.encrypted).toBe(true);
