@@ -145,7 +145,6 @@ test('recovers a PDF with an incorrect startxref pointer and renders its content
   );
 });
 
-
 test('handles a PDF stream with an incorrect declared length without remaining stuck', async ({
   page
 }) => {
