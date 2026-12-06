@@ -137,3 +137,40 @@ test('refuses to rewrite a digitally signed PDF', async ({ page }) => {
     page.getByText('No repaired file was created. Your original PDF remains unchanged.')
   ).toBeVisible();
 });
+
+
+test('cancels a structural repair worker without creating an output', async ({ page }) => {
+  const document = await PDFDocument.create();
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  for (let pageNumber = 1; pageNumber <= 100; pageNumber += 1) {
+    const page = document.addPage([612, 792]);
+    page.drawText('Cancellable repair fixture page ' + pageNumber, {
+      x: 48,
+      y: 720,
+      size: 14,
+      font
+    });
+  }
+  const source = Buffer.from(await document.save());
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
+  await page.locator('#repair-pdf-input').setInputFiles({
+    name: 'cancellable-repair.pdf',
+    mimeType: 'application/pdf',
+    buffer: source
+  });
+  await page.getByRole('button', { name: 'Repair & verify' }).click();
+
+  const cancelButton = page.getByRole('button', { name: 'Cancel' });
+  await expect(cancelButton).toBeVisible();
+  await cancelButton.click();
+
+  await expect(page.locator('[role="status"]').last()).toContainText(
+    'Repair cancelled. Your original PDF remains unchanged.',
+    { timeout: 15_000 }
+  );
+  await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
+});
