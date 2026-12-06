@@ -73,9 +73,11 @@ export function createOversizedObjectGraphPdf(objectCount = 1200): Buffer {
 /** A valid page tree whose Pages nodes form a deliberately deep indirect-reference chain. */
 export function createDeepPageTreePdf(depth = 64): Buffer {
   const pageTreeObjects = Array.from({ length: depth }, (_, index) => {
-    const childObject = index + 3;
+    const objectNumber = index + 2;
+    const childObject = objectNumber + 1;
+    const parent = index === 0 ? '' : `/Parent ${objectNumber - 1} 0 R `;
     return Buffer.from(
-      `<< /Type /Pages /Kids [${childObject} 0 R] /Count 1 >>`,
+      `<< /Type /Pages ${parent}/Kids [${childObject} 0 R] /Count 1 >>`,
       'ascii'
     );
   });
