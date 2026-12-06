@@ -35,7 +35,7 @@ function pngDimensions(png: Buffer): { width: number; height: number } {
   return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
 }
 
-test('rotates one real-world page and preserves every unselected page in Poppler output', async ({
+test('rotates one real-world page and preserves an unselected page in Poppler output', async ({
   page
 }) => {
   test.setTimeout(180_000);
