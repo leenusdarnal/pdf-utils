@@ -181,7 +181,8 @@ export function createTruncatedPdf(): Buffer {
 /** A syntactically valid xref table whose catalog points to a missing page-tree object. */
 export function createMissingReferencedObjectPdf(): Buffer {
   const fileId = Buffer.from('fedcba9876543210', 'ascii');
-  return assemblePdf([Buffer.from('<< /Type /Catalog /Pages 2 0 R >>', 'ascii')], fileId);
+  // pdf-lib reserves object 2 for document information; object 3 is intentionally absent.
+  return assemblePdf([Buffer.from('<< /Type /Catalog /Pages 3 0 R >>', 'ascii')], fileId);
 }
 
 /** A valid one-page PDF with an incorrect startxref offset; parsers should recover by scanning objects. */
