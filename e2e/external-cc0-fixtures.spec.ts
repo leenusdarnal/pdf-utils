@@ -69,13 +69,13 @@ test('profiles lazy rendering and memory for the external image-only CC0 scan', 
 }) => {
   test.skip(browserName !== 'chromium', 'Renderer memory profiling uses Chromium CDP metrics.');
   const directory = await mkdtemp(join(tmpdir(), 'pdf-utils-image-memory-'));
-  let memorySession: Awaited<ReturnType<typeof page.context>['newCDPSession']> | null = null;
+  let memorySession: Awaited<ReturnType<ReturnType<typeof page.context>['newCDPSession']>> | null = null;
 
   try {
     const scannedPath = await decodeExternalPdf('sample-scanned', directory);
     const images = spawnSync('pdfimages', ['-list', scannedPath], { encoding: 'utf8' });
     expect(images.status, images.stderr).toBe(0);
-    expect(images.stdout).toMatch(/page\\s+num\\s+type/i);
+    expect(images.stdout).toMatch(/page\s+num\s+type/i);
 
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('#file-input')).toHaveCount(1);
@@ -116,7 +116,7 @@ test('profiles lazy rendering and memory for the external image-only CC0 scan', 
     const sweepTimes: number[] = [];
     for (const targetPage of [3, 1, 2, 3]) {
       const startedAt = Date.now();
-      const target = page.locator(\`[data-pdf-continuous-page="\${targetPage}"]\`);
+      const target = page.locator('[data-pdf-continuous-page="' + targetPage + '"]');
       await target.scrollIntoViewIfNeeded();
       const canvas = target.locator('canvas');
       await expect.poll(
