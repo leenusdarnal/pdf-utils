@@ -103,6 +103,9 @@ test('profiles lazy rendering and memory for the pinned real-world PDF', async (
     await expect(page.locator('[role="status"]').last()).toContainText('Page 1 of 28', {
       timeout: 30_000
     });
+    await expect(
+      page.locator('[data-pdf-continuous-page="1"] .textLayer')
+    ).toContainText('Rational Cherednik', { timeout: 30_000 });
     const viewport = page.getByRole('region', { name: 'Document page area' });
     const pages = page.locator('[data-pdf-continuous-page]');
     await expect(pages).toHaveCount(28);
