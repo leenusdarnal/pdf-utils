@@ -24,7 +24,7 @@ test('opens and independently validates external CC0 multi-page, form and scanne
 
     const multiPageInfo = spawnSync('pdfinfo', [multiPagePath], { encoding: 'utf8' });
     expect(multiPageInfo.status, multiPageInfo.stderr).toBe(0);
-    expect(multiPageInfo.stdout).toMatch(/Pages:\\s+10/);
+    expect(multiPageInfo.stdout).toMatch(/Pages:\s+10/);
 
     const multiPageText = spawnSync('pdftotext', [multiPagePath, '-'], { encoding: 'utf8' });
     expect(multiPageText.status, multiPageText.stderr).toBe(0);
@@ -38,7 +38,7 @@ test('opens and independently validates external CC0 multi-page, form and scanne
 
     const scannedInfo = spawnSync('pdfinfo', [scannedPath], { encoding: 'utf8' });
     expect(scannedInfo.status, scannedInfo.stderr).toBe(0);
-    expect(scannedInfo.stdout).toMatch(/Pages:\\s+3/);
+    expect(scannedInfo.stdout).toMatch(/Pages:\s+3/);
 
     const scannedText = spawnSync('pdftotext', [scannedPath, '-'], { encoding: 'utf8' });
     expect(scannedText.status, scannedText.stderr).toBe(0);
