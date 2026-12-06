@@ -47,3 +47,20 @@ test('opens and independently inspects the pinned CC-BY-4.0 real-world PDF', asy
   const png = await readFile(`${renderPrefix}.png`);
   expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
 });
+
+
+test('renders the pinned real-world PDF in the application viewer', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('#file-input')).toHaveCount(1);
+  await page.locator('#file-input').setInputFiles(fixturePath);
+
+  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('[role="status"]').last()).toContainText('Page 1 of 28', {
+    timeout: 30_000
+  });
+  await expect(page.locator('[data-pdf-continuous-page="1"] .textLayer')).toContainText(
+    'Rational Cherednik',
+    { timeout: 30_000 }
+  );
+  await expect(page.locator('[data-pdf-continuous-page="1"] canvas')).toBeVisible();
+});
