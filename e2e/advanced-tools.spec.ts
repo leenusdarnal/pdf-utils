@@ -207,6 +207,26 @@ async function assertExternalFormRender(
   }
 }
 
+async function assertMuPdfStructure(
+  bytes: Uint8Array,
+  section: 'form' | 'outline',
+  expectedValues: string[]
+): Promise<void> {
+  const directory = await mkdtemp(join(tmpdir(), `pdf-utils-mupdf-${section}-`));
+  const pdfPath = join(directory, 'output.pdf');
+
+  try {
+    await writeFile(pdfPath, bytes);
+    const result = spawnSync('mutool', ['show', pdfPath, section], { encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(0);
+    for (const expected of expectedValues) {
+      expect(result.stdout).toContain(expected);
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
 async function extractPageText(bytes: Uint8Array): Promise<string[]> {
   const loadingTask = pdfjs.getDocument({ data: bytes.slice() });
   const document = await loadingTask.promise;
@@ -361,6 +381,11 @@ test('fills form fields and only removes interactivity after explicit flattening
   expect(output.getForm().getDropdown('applicant.delivery').getSelected()).toEqual(['Express']);
   expect(output.getForm().getRadioGroup('applicant.contact').getSelected()).toBe('Phone');
   await assertExternalFormRender(sourceBytes, outputBytes);
+  await assertMuPdfStructure(outputBytes, 'form', [
+    'applicant.name',
+    'Ada Lovelace',
+    'applicant.delivery'
+  ]);
 
   await page
     .locator('label')
@@ -468,7 +493,9 @@ test('imports and exports nested bookmark hierarchies with valid destinations', 
     page.waitForEvent('download'),
     page.getByRole('link', { name: 'Download PDF' }).click()
   ]);
-  const output = await PDFDocument.load(await downloadBytes(download));
+  const outputBytes = await downloadBytes(download);
+  const output = await PDFDocument.load(outputBytes);
+  await assertMuPdfStructure(outputBytes, 'outline', ['Overview', 'Section 1', 'Appendix']);
   const outlines = output.catalog.lookup(PDFName.of('Outlines'), PDFDict);
   const overview = outlines.lookup(PDFName.of('First'), PDFDict);
   expect(overview.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Overview');
