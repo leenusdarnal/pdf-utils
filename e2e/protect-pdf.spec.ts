@@ -90,7 +90,7 @@ test('creates and verifies AES-256 output while preserving selectable text', asy
     { encoding: 'utf8' }
   );
   expect(externalInfo.status, externalInfo.stderr).toBe(0);
-  expect(externalInfo.stdout).toMatch(/Pages:\\s+1/);
+  expect(externalInfo.stdout).toMatch(/Pages:\s+1/);
 
   const externalText = spawnSync(
     'pdftotext',
