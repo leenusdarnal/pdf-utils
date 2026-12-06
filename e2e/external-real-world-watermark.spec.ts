@@ -36,8 +36,8 @@ test('adds a watermark to selected pages of the licensed real-world PDF and veri
 
   const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
   expect(info.status, info.stderr).toBe(0);
-  expect(info.stdout).toMatch(/Pages:\\s+28/);
-  expect(info.stdout).toMatch(/Page size:\\s+612(?:\\.0+)? x 792(?:\\.0+)? pts/);
+  expect(info.stdout).toMatch(/Pages:\s+28/);
+  expect(info.stdout).toMatch(/Page size:\s+612(?:\.0+)? x 792(?:\.0+)? pts/);
 
   const extractPage = (pageNumber: number) =>
     spawnSync('pdftotext', ['-f', String(pageNumber), '-l', String(pageNumber), outputPath!, '-'], {
