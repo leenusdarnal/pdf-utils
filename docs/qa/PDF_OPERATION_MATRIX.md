@@ -92,7 +92,7 @@ The browser CI installs both Poppler (poppler-utils) and MuPDF (mupdf-tools) and
 
 ## Phase 3 exit assessment and explicit boundaries
 
-<badge>Phase 3 complete</badge>
+**Phase 3: COMPLETE**
 
 **Completion record (6 December 2026):** PR #135 is merged to main at `042dbfb0f8a94e115ed65342bf9d1cb2b595fb5e`. Its PR formatting run #190 (`47683446504`) passed; PR CI run #742 (`47683446439`) passed both quality and browser jobs. Post-merge main CI run #743 (`47684089234`) passed quality and browser jobs, and GitHub Pages run #126 (`47684089296`) passed build and deployment. The current main branch points to that merge commit.
 
