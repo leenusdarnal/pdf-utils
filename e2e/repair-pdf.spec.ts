@@ -162,7 +162,7 @@ test('cancels a structural repair worker without creating an output', async ({ p
   });
   await page.getByRole('button', { name: 'Repair & verify' }).click();
 
-  const cancelButton = page.getByRole('button', { name: 'Cancel' });
+  const cancelButton = page.getByRole('button', { name: 'Cancel', exact: true });
   await expect(cancelButton).toBeVisible();
   await cancelButton.click();
 
