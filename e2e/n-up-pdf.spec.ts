@@ -1,4 +1,7 @@
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -67,6 +70,33 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
   const path = await download.path();
   expect(path).toBeTruthy();
   const outputBytes = new Uint8Array(await readFile(path!));
+
+  const pdfInfo = spawnSync('pdfinfo', [path!], { encoding: 'utf8' });
+  expect(pdfInfo.status, pdfInfo.stderr).toBe(0);
+  expect(pdfInfo.stdout).toMatch(/Pages:\s+3/);
+  expect(pdfInfo.stdout).toMatch(/Page size:\s+792\s+x\s+612 pts/);
+
+  const rendererVersion = spawnSync('pdftoppm', ['-v'], { encoding: 'utf8' });
+  expect(rendererVersion.status).toBe(0);
+  expect(rendererVersion.stdout + rendererVersion.stderr).toMatch(/pdftoppm version/i);
+
+  const renderDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-poppler-'));
+  const renderPrefix = join(renderDirectory, 'nup-first-page');
+  try {
+    const render = spawnSync(
+      'pdftoppm',
+      ['-f', '1', '-l', '1', '-singlefile', '-png', path!, renderPrefix],
+      { encoding: 'utf8' }
+    );
+    expect(render.status, render.stderr).toBe(0);
+    const renderedPng = await readFile(`${renderPrefix}.png`);
+    expect(renderedPng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(renderedPng.length).toBeGreaterThan(1_000);
+    console.log(`[external-pdf-renderer] ${(rendererVersion.stdout + rendererVersion.stderr).trim()}`);
+  } finally {
+    await rm(renderDirectory, { recursive: true, force: true });
+  }
+
   const output = await PDFDocument.load(outputBytes);
   expect(output.getPageCount()).toBe(3);
   expect(output.getPage(0).getWidth()).toBeGreaterThan(output.getPage(0).getHeight());
