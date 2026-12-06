@@ -87,7 +87,7 @@ The browser CI installs both Poppler (poppler-utils) and MuPDF (mupdf-tools) and
 
 - e2e/external-real-world-rotation.spec.ts rotates page 1 of the pinned 28-page CC-BY-4.0 arXiv fixture through the actual page-organizer UI.
 - Poppler checks the exported page count, page 1 rotation (90 degrees), page 2 rotation (0 degrees), and retained first-page text. Page 1's rendered width/height are expected to swap; page 2 is rendered by the same Poppler process/settings and must remain byte-identical to its source render.
-- Poppler pdffonts and MuPDF mutool show ... pages/_/Resources/Font/_/BaseFont confirm the real-world fixture's embedded font resources.
+- Poppler pdffonts and MuPDF `mutool show fixture.pdf pages/*/Resources/Font/*/BaseFont` confirm the real-world fixture's embedded font resources.
 - This test establishes one authentic document with embedded fonts and rotation support; it does not represent a diverse real-world PDF corpus.
 
 ## Phase 3 exit assessment and explicit boundaries
