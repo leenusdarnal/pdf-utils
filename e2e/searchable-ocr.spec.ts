@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 
@@ -102,4 +103,48 @@ test('runs the self-hosted English OCR engine and downloads a searchable PDF cop
   expect(extractedWords).toContain('SEARCHABLE');
   expect(extractedWords).toContain('DOCUMENT');
   expect(extractedWords).toContain('42');
+});
+
+
+test('creates a searchable copy from the external CC0 multi-page scan', async ({ page }) => {
+  test.setTimeout(180_000);
+
+  const encoded = await readFile(
+    new URL('./fixtures/external-cc0/sample-scanned.pdf.b64', import.meta.url),
+    'utf8'
+  );
+  const sourceBytes = Buffer.from(encoded.trim(), 'base64');
+  const sourceDocument = await PDFDocument.load(sourceBytes);
+  expect(sourceDocument.getPageCount()).toBe(3);
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open searchable OCR tool' }).click();
+  await page.locator('#ocr-file-input').setInputFiles({
+    name: 'external-cc0-scanned.pdf',
+    mimeType: 'application/pdf',
+    buffer: sourceBytes
+  });
+
+  await expect(page.getByRole('button', { name: 'Make searchable' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Make searchable' }).click();
+  await expect(page.getByRole('heading', { name: 'Your searchable PDF is ready' })).toBeVisible({
+    timeout: 150_000
+  });
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download PDF' }).click()
+  ]);
+  expect(download.suggestedFilename()).toBe('external-cc0-scanned-searchable.pdf');
+  const outputPath = await download.path();
+  expect(outputPath).toBeTruthy();
+
+  const pdfInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
+  expect(pdfInfo.status, pdfInfo.stderr).toBe(0);
+  expect(pdfInfo.stdout).toMatch(/Pages:\\s+3/);
+
+  const extractedText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
+  expect(extractedText.status, extractedText.stderr).toBe(0);
+  expect(extractedText.stdout.trim().length).toBeGreaterThan(20);
 });
