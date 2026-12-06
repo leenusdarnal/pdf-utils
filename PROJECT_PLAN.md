@@ -1,5 +1,5 @@
 # Project Plan and Implementation Tracker
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 ## Product goal
 
@@ -186,3 +186,6 @@ Phase 3 continuation (6 December 2026): PR #127 and PR #128 are merged into `mai
 PR #129 (open): adds an application-viewer regression for the pinned 28-page CC-BY-4.0 arXiv fixture, checking the first-page canvas, page count and selectable title text. Its initial quality run exposed Prettier-only formatting failures in the new test and matrix; the repository formatting workflow applied the canonical formatting. Fresh quality and browser CI must pass on the formatted head before merge.
 
 Phase 3 continuation (6 December 2026): PR #129 is merged at `b98ffb2d2dec1ba6b3fe9a288fee03b0b6cc8ab0`; its formatting, quality and browser CI all passed. The pinned 28-page CC-BY-4.0 arXiv fixture is now also being exercised through the split tool: ranges 1–2 and 27–28 are exported and each output is checked independently with Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`). This extends real-world evidence from viewing to operation-output interoperability, but does not yet establish full page-fidelity or cover all operation types. Phase 3 remains in progress pending fresh CI and broader authentic fixture coverage.
+
+
+Phase 3 continuation (6 December 2026): PR #130 merged at `e5a05bcb239fe70c03be401a108849c2d659157b` after formatting, quality and browser checks passed. The real-world split workflow now exports two separated page ranges from the pinned CC-BY-4.0 arXiv fixture and independently validates each output with Poppler for page count, page geometry, text extraction and raster rendering. Main-branch quality and GitHub Pages deployment passed; the main-branch browser job was still running at the latest check. Next, bounded synthetic stress coverage is being expanded from 1,200 to 10,000 additional indirect objects and from a 64- to 128-level page tree, with a 4 MiB fixture-size ceiling. This is additional viewer robustness evidence, not proof of arbitrary-input safety. Phase 3 remains in progress.
