@@ -6,10 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 
 const fixturePath = fileURLToPath(
-  new URL(
-    '../.cache/real-world-fixtures/arxiv-rational-cherednik-torus-knots.pdf',
-    import.meta.url
-  )
+  new URL('../.cache/real-world-fixtures/arxiv-rational-cherednik-torus-knots.pdf', import.meta.url)
 );
 
 test('adds a watermark to selected pages of the licensed real-world PDF and verifies it with Poppler', async ({
