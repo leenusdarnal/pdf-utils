@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 
@@ -88,4 +89,15 @@ test('runs the self-hosted English OCR engine and downloads a searchable PDF cop
     page.getByRole('button', { name: 'Download PDF' }).click()
   ]);
   expect(download.suggestedFilename()).toBe('scanned-ocr-regression-searchable.pdf');
+  const outputPath = await download.path();
+  expect(outputPath).toBeTruthy();
+
+  const pdfInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
+  expect(pdfInfo.status, pdfInfo.stderr).toBe(0);
+  expect(pdfInfo.stdout).toMatch(/Pages:\s+1/);
+
+  const extractedText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
+  expect(extractedText.status, extractedText.stderr).toBe(0);
+  expect(extractedText.stdout).toMatch(/SEARCHABLE DOCUMENT/i);
+  expect(extractedText.stdout).toMatch(/PAGE NUMBER 42/i);
 });
