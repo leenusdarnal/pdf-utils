@@ -35,7 +35,7 @@ function textPageObjects(parentObject: number): Buffer[] {
   );
   return [
     Buffer.from(
-      `<< /Type /Page /Parent ${parentObject} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${parentObject + 1} 0 R >> >> /Contents ${parentObject + 2} 0 R >>`,
+      `<< /Type /Page /Parent ${parentObject} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${parentObject + 2} 0 R >> >> /Contents ${parentObject + 3} 0 R >>`,
       'ascii'
     ),
     Buffer.from('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', 'ascii'),
