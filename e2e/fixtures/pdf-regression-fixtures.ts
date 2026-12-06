@@ -145,7 +145,7 @@ export function createPasswordProtectedPdf(): Buffer {
   );
   const encryptedContent = encryptObject(fileKey, 5, content);
   const objects = [
-    Buffer.from('<< /Type /Catalog /Pages 2 0 R >>', 'ascii'),
+    Buffer.from('<< /Type /Catalog /Pages 3 0 R >>', 'ascii'),
     Buffer.from('<< /Type /Pages /Kids [3 0 R] /Count 1 >>', 'ascii'),
     Buffer.from(
       '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] ' +
