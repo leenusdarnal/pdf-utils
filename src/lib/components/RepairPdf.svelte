@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import {
     repairPdfStructure,
@@ -7,6 +8,7 @@
   } from '#lib/pdf/repair-pdf.ts';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
+  import PdfOperationProgress from '#lib/components/PdfOperationProgress.svelte';
 
   export let onClose: () => void;
 
@@ -17,6 +19,13 @@
   let outputFileName = '';
   let result: PdfRepairResult | null = null;
   let isRepairing = false;
+  let repairAbortController: AbortController | null = null;
+
+  onDestroy(() => repairAbortController?.abort());
+
+  function cancelRepair() {
+    repairAbortController?.abort();
+  }
   let progress = 0;
   let progressLabel = '';
   let statusMessage = 'Choose a PDF to check whether its structure can be safely rebuilt.';
@@ -77,6 +86,8 @@
     progressLabel = 'Opening original PDF…';
     statusMessage = 'Checking the document locally. The original file will not be changed.';
 
+    const controller = new AbortController();
+    repairAbortController = controller;
     try {
       const repaired = await repairPdfStructure(sourceFile, (details: PdfRepairProgress) => {
         if (details.phase === 'opening') {
@@ -99,7 +110,7 @@
           details.totalPages;
         statusMessage =
           'Reopening the rebuilt file and checking page text, dimensions, and visual appearance…';
-      });
+      }, controller.signal);
 
       result = repaired;
       outputBlob = new Blob([repaired.bytes as BlobPart], { type: 'application/pdf' });
@@ -109,10 +120,16 @@
       statusMessage =
         'The rebuilt copy passed the supported page checks. This does not prove complete document-feature preservation.';
     } catch (error) {
-      errorMessage =
-        error instanceof Error ? error.message : 'The PDF could not be safely rebuilt.';
-      statusMessage = 'No repaired file was created. Your original PDF remains unchanged.';
+      if (error instanceof Error && error.message === 'PDF repair cancelled.') {
+        errorMessage = '';
+        statusMessage = 'Repair cancelled. Your original PDF remains unchanged.';
+      } else {
+        errorMessage =
+          error instanceof Error ? error.message : 'The PDF could not be safely rebuilt.';
+        statusMessage = 'No repaired file was created. Your original PDF remains unchanged.';
+      }
     } finally {
+      repairAbortController = null;
       isRepairing = false;
     }
   }
@@ -256,24 +273,12 @@
     </div>
 
     {#if isRepairing}
-      <div>
-        <div class="mb-1 flex items-center justify-between text-[10px] text-muted">
-          <span>{progressLabel}</span><span>{progress}%</span>
-        </div>
-        <div
-          class="h-2 overflow-hidden rounded-full bg-line"
-          role="progressbar"
-          aria-label="PDF repair verification progress"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow={progress}
-        >
-          <div
-            class="h-full bg-brand-600 transition-[width]"
-            style={'width:' + progress + '%'}
-          ></div>
-        </div>
-      </div>
+      <PdfOperationProgress
+        label={progressLabel}
+        value={progress}
+        ariaLabel="PDF repair verification progress"
+        onCancel={cancelRepair}
+      />
     {/if}
 
     {#if errorMessage}
