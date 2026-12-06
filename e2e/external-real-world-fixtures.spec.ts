@@ -48,6 +48,25 @@ test('opens and independently inspects the pinned CC-BY-4.0 real-world PDF', asy
   expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
 });
 
+test('confirms embedded fonts in the authentic real-world fixture with Poppler and MuPDF', () => {
+  const poppler = spawnSync('pdffonts', [fixturePath], { encoding: 'utf8' });
+  expect(poppler.status, poppler.stderr).toBe(0);
+  expect(poppler.stdout).toMatch(/name\s+type\s+encoding\s+emb\s+sub\s+uni/i);
+  const fontRows = poppler.stdout
+    .split('\n')
+    .filter((line) => /\b(?:yes|no)\s+(?:yes|no)\s+(?:yes|no)\s+\d+\s+\d+\s*$/.test(line));
+  expect(fontRows.length).toBeGreaterThan(0);
+  expect(
+    fontRows.some((line) => /\s+yes\s+(?:yes|no)\s+(?:yes|no)\s+\d+\s+\d+\s*$/.test(line))
+  ).toBe(true);
+
+  const mupdf = spawnSync('mutool', ['show', fixturePath, 'pages/*/Resources/Font/*/BaseFont'], {
+    encoding: 'utf8'
+  });
+  expect(mupdf.status, mupdf.stderr).toBe(0);
+  expect(mupdf.stdout.trim().length).toBeGreaterThan(0);
+});
+
 test('renders the pinned real-world PDF in the application viewer', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('#file-input')).toHaveCount(1);
