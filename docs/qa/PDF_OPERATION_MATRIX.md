@@ -60,7 +60,7 @@
 
 ## Object graph stress coverage
 
-- `e2e/object-graph-stress.spec.ts` generates a valid PDF with 1,200 additional indirect objects and a separate valid PDF with a 64-level indirect page-tree chain. Both are opened through the browser viewer and must render their sentinel text without remaining stuck.
+- `e2e/object-graph-stress.spec.ts` retains baseline coverage for 1,200 additional indirect objects and a 64-level indirect page-tree chain, and adds larger stress cases with 10,000 additional indirect objects and a 128-level chain. The larger fixtures are explicitly capped at 4 MiB and must open through the browser viewer and render sentinel text within the test timeout. These are bounded regression inputs, not a general memory/CPU benchmark.
 - These are deterministic synthetic stress fixtures, not real-world PDFs. Their CI result must be recorded before treating the coverage as passing.
 - The earlier exav example-corpus candidate note is superseded by the pinned arXiv v1 fixture documented below. The CC0 sample corpus remains synthetic and must not be described as authentic real-world coverage.
 
