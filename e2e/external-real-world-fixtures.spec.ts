@@ -51,12 +51,12 @@ test('opens and independently inspects the pinned CC-BY-4.0 real-world PDF', asy
 test('confirms embedded fonts in the authentic real-world fixture with Poppler and MuPDF', () => {
   const poppler = spawnSync('pdffonts', [fixturePath], { encoding: 'utf8' });
   expect(poppler.status, poppler.stderr).toBe(0);
-  expect(poppler.stdout).toMatch(/name\\s+type\\s+encoding\\s+emb\\s+sub\\s+uni/i);
+  expect(poppler.stdout).toMatch(/name\s+type\s+encoding\s+emb\s+sub\s+uni/i);
   const fontRows = poppler.stdout
-    .split('\\n')
-    .filter((line) => /\\b(?:yes|no)\\s+(?:yes|no)\\s+(?:yes|no)\\s+\\d+\\s+\\d+\\s*$/.test(line));
+    .split('\n')
+    .filter((line) => /\b(?:yes|no)\s+(?:yes|no)\s+(?:yes|no)\s+\\d+\s+\\d+\s*$/.test(line));
   expect(fontRows.length).toBeGreaterThan(0);
-  expect(fontRows.some((line) => /\\byes\\s+/.test(line))).toBe(true);
+  expect(fontRows.some((line) => /\byes\s+/.test(line))).toBe(true);
 
   const mupdf = spawnSync(
     'mutool',
