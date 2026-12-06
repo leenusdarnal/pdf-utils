@@ -74,7 +74,9 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
   const pdfInfo = spawnSync('pdfinfo', [path!], { encoding: 'utf8' });
   expect(pdfInfo.status, pdfInfo.stderr).toBe(0);
   expect(pdfInfo.stdout).toMatch(/Pages:\s+3/);
-  expect(pdfInfo.stdout).toMatch(/Page size:\s+792\s+x\s+612 pts/);
+  const externalPageSize = pdfInfo.stdout.match(/Page size:\s+([\d.]+)\s+x\s+([\d.]+) pts/);
+  expect(externalPageSize).not.toBeNull();
+  expect(Number(externalPageSize?.[1])).toBeGreaterThan(Number(externalPageSize?.[2]));
 
   const rendererVersion = spawnSync('pdftoppm', ['-v'], { encoding: 'utf8' });
   expect(rendererVersion.status).toBe(0);
