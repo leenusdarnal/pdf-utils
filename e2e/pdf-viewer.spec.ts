@@ -1,4 +1,7 @@
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
@@ -608,6 +611,28 @@ test('merges multiple PDFs in the selected order and downloads the combined docu
 
   const downloadPath = await download.path();
   expect(downloadPath).not.toBeNull();
+
+  const pdfInfo = spawnSync('pdfinfo', [downloadPath!], { encoding: 'utf8' });
+  expect(pdfInfo.status, pdfInfo.stderr).toBe(0);
+  expect(pdfInfo.stdout).toMatch(/Pages:\s+3/);
+  expect(pdfInfo.stdout).toMatch(/Page size:\s+300\s+x\s+400 pts/);
+
+  const renderDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-poppler-'));
+  const renderPrefix = join(renderDirectory, 'merged-first-page');
+  try {
+    const render = spawnSync(
+      'pdftoppm',
+      ['-f', '1', '-l', '1', '-singlefile', '-png', downloadPath!, renderPrefix],
+      { encoding: 'utf8' }
+    );
+    expect(render.status, render.stderr).toBe(0);
+    const renderedPng = await readFile(`${renderPrefix}.png`);
+    expect(renderedPng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(renderedPng.length).toBeGreaterThan(1_000);
+  } finally {
+    await rm(renderDirectory, { recursive: true, force: true });
+  }
+
   const merged = await PDFDocument.load(await readFile(downloadPath!));
   const mergedPages = merged.getPages();
 
