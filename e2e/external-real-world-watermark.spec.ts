@@ -64,7 +64,16 @@ test('adds a watermark to selected pages of the licensed real-world PDF and veri
       const render = (pdfPath: string, prefix: string) =>
         spawnSync(
           'pdftoppm',
-          ['-f', String(pageNumber), '-l', String(pageNumber), '-singlefile', '-png', pdfPath, prefix],
+          [
+            '-f',
+            String(pageNumber),
+            '-l',
+            String(pageNumber),
+            '-singlefile',
+            '-png',
+            pdfPath,
+            prefix
+          ],
           { encoding: 'utf8' }
         );
       const sourceRender = render(fixturePath, sourcePrefix);
@@ -80,13 +89,15 @@ test('adds a watermark to selected pages of the licensed real-world PDF and veri
       }
 
       if (pageNumber <= 2) {
-        expect(outputPng.equals(sourcePng), `Page ${pageNumber} should visibly contain the watermark`).toBe(
-          false
-        );
+        expect(
+          outputPng.equals(sourcePng),
+          `Page ${pageNumber} should visibly contain the watermark`
+        ).toBe(false);
       } else {
-        expect(outputPng.equals(sourcePng), 'Unselected page 3 should remain visually unchanged').toBe(
-          true
-        );
+        expect(
+          outputPng.equals(sourcePng),
+          'Unselected page 3 should remain visually unchanged'
+        ).toBe(true);
       }
     }
   } finally {
