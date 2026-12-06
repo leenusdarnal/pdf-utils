@@ -8,7 +8,7 @@ import { PDFDocument } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 const fixtureUrl = new URL(
-  '../test-results/real-world-fixtures/arxiv-rational-cherednik-torus-knots.pdf',
+  '../.cache/real-world-fixtures/arxiv-rational-cherednik-torus-knots.pdf',
   import.meta.url
 );
 const fixturePath = fileURLToPath(fixtureUrl);
