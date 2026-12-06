@@ -96,7 +96,7 @@ test('splits the licensed real-world PDF and verifies each export with Poppler',
 
     const info = spawnSync('pdfinfo', [path!], { encoding: 'utf8' });
     expect(info.status, info.stderr).toBe(0);
-    expect(info.stdout).toMatch(/Pages:\\s+2/);
+    expect(info.stdout).toMatch(/Pages:\s+2/);
     expect(info.stdout).toMatch(/Page size:\\s+\\d+(?:\\.\\d+)? x \\d+(?:\\.\\d+)? pts/);
 
     const extracted = spawnSync('pdftotext', [path!, '-'], { encoding: 'utf8' });
