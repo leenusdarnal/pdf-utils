@@ -48,7 +48,6 @@ test('opens and independently inspects the pinned CC-BY-4.0 real-world PDF', asy
   expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
 });
 
-
 test('renders the pinned real-world PDF in the application viewer', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('#file-input')).toHaveCount(1);
