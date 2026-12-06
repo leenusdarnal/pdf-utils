@@ -352,6 +352,34 @@ test('renders a 120-page PDF on demand and releases off-screen canvases', async 
   await page.setViewportSize({ width: 1365, height: 900 });
   await visitHome(page);
 
+  // Chromium's Performance domain exposes renderer JS heap and DOM counters.
+  // These complement (but do not replace) the explicit canvas backing-store
+  // checks below; CDP heap metrics do not include all GPU/native allocations.
+  const memorySession = await page.context().newCDPSession(page);
+  await memorySession.send('Performance.enable');
+  const readBrowserMemory = async () => {
+    const { metrics } = await memorySession.send('Performance.getMetrics');
+    const values = new Map(metrics.map((metric) => [metric.name, metric.value]));
+    const jsHeapUsedBytes = values.get('JSHeapUsedSize');
+    const domNodes = values.get('Nodes');
+    const documents = values.get('Documents');
+    const jsEventListeners = values.get('JSEventListeners');
+    if (
+      jsHeapUsedBytes === undefined ||
+      domNodes === undefined ||
+      documents === undefined ||
+      jsEventListeners === undefined
+    ) {
+      throw new Error('Chromium did not return the expected browser memory metrics.');
+    }
+    return {
+      jsHeapUsedBytes: Math.round(jsHeapUsedBytes),
+      domNodes: Math.round(domNodes),
+      documents: Math.round(documents),
+      jsEventListeners: Math.round(jsEventListeners)
+    };
+  };
+
   const fixture = await createLargePdf(pageCount);
   const importStartedAt = Date.now();
   await page.locator('#file-input').setInputFiles({
@@ -384,6 +412,7 @@ test('renders a 120-page PDF on demand and releases off-screen canvases', async 
   );
   expect(initialRenderedCanvases).toBeGreaterThan(0);
   expect(initialRenderedCanvases).toBeLessThanOrEqual(6);
+  const initialMemory = await readBrowserMemory();
 
   const lastPage = page.locator(`[data-pdf-continuous-page="${pageCount}"]`);
   const lastCanvas = lastPage.locator('canvas');
@@ -413,6 +442,7 @@ test('renders a 120-page PDF on demand and releases off-screen canvases', async 
   );
   expect(finalRenderedCanvases).toBeGreaterThan(0);
   expect(finalRenderedCanvases).toBeLessThanOrEqual(6);
+  const finalMemory = await readBrowserMemory();
 
   // Sweep repeatedly across distant sections of the document. This catches
   // regressions where old page canvases remain allocated after scrolling.
@@ -462,6 +492,16 @@ test('renders a 120-page PDF on demand and releases off-screen canvases', async 
     previousPageNumber = targetPageNumber;
   }
 
+  const repeatedSweepMemory = await readBrowserMemory();
+  const memorySamples = [initialMemory, finalMemory, repeatedSweepMemory];
+  const maxJsHeapUsedBytes = Math.max(...memorySamples.map((sample) => sample.jsHeapUsedBytes));
+  const maxDomNodes = Math.max(...memorySamples.map((sample) => sample.domNodes));
+
+  // Keep a generous safety ceiling rather than a machine-specific performance target.
+  // The active-canvas assertions above remain the primary guard for pixel backing stores.
+  expect(maxJsHeapUsedBytes).toBeLessThan(512 * 1024 * 1024);
+  expect(maxDomNodes).toBeLessThan(50_000);
+
   const sortedRepeatRenderMs = [...repeatRenderMs].sort((a, b) => a - b);
   const medianRepeatRenderMs = sortedRepeatRenderMs[Math.floor(sortedRepeatRenderMs.length / 2)];
 
@@ -469,8 +509,14 @@ test('renders a 120-page PDF on demand and releases off-screen canvases', async 
     `[pdf-performance-baseline] fixture_pages=${pageCount} fixture_bytes=${fixture.length} ` +
       `upload_to_first_render_ms=${firstPageRenderMs} initial_rendered_canvases=${initialRenderedCanvases} ` +
       `scroll_to_last_render_ms=${lastPageRenderMs} final_rendered_canvases=${finalRenderedCanvases} ` +
-      `repeat_scroll_samples_ms=${repeatRenderMs.join(',')} median_repeat_scroll_ms=${medianRepeatRenderMs}`
+      `repeat_scroll_samples_ms=${repeatRenderMs.join(',')} median_repeat_scroll_ms=${medianRepeatRenderMs} ` +
+      `initial_js_heap_bytes=${initialMemory.jsHeapUsedBytes} final_js_heap_bytes=${finalMemory.jsHeapUsedBytes} ` +
+      `repeat_js_heap_bytes=${repeatedSweepMemory.jsHeapUsedBytes} max_js_heap_bytes=${maxJsHeapUsedBytes} ` +
+      `initial_dom_nodes=${initialMemory.domNodes} final_dom_nodes=${finalMemory.domNodes} ` +
+      `repeat_dom_nodes=${repeatedSweepMemory.domNodes} max_dom_nodes=${maxDomNodes} ` +
+      `repeat_documents=${repeatedSweepMemory.documents} repeat_js_event_listeners=${repeatedSweepMemory.jsEventListeners}`
   );
+  await memorySession.detach();
 });
 
 test('splits a PDF into separate page-range downloads', async ({ page }) => {

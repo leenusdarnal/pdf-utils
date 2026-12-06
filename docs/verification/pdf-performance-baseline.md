@@ -15,7 +15,7 @@ The test runs in Chromium at a 1365 × 900 viewport. It measures upload-to-first
 
 ## Measurements
 
-Each CI run prints one `[pdf-performance-baseline]` line containing fixture page count and byte size, upload-to-first-render milliseconds, rendered canvas count at the start, scroll-to-last-page render milliseconds, and rendered canvas count at the end.
+Each CI run prints one `[pdf-performance-baseline]` line containing fixture page count and byte size, upload-to-first-render milliseconds, rendered canvas count at the start, scroll-to-last-page render milliseconds, rendered canvas count at the end, repeated-sweep timings/median, and Chromium renderer memory samples. The memory samples include `JSHeapUsedSize`, DOM node count, document count, and JavaScript event-listener count at the initial render, final-page render, and after repeated distant-page sweeps. The test applies generous 512 MiB JS-heap and 50,000 DOM-node safety ceilings; these are regression guardrails, not device performance targets.
 
 Timing is environment-dependent. Compare runs on the same GitHub-hosted runner class and keep the fixture, viewport, browser project, and code path constant. The measurements are a trend baseline, not a claim about performance on every user's device.
 
@@ -33,6 +33,8 @@ Recorded from [GitHub Actions run 45932075817](https://github.com/leenusdarnal/p
 
 This is the first recorded run, not a statistical performance guarantee. Use repeated runs on the same runner class to establish normal variance before setting tighter timing thresholds.
 
-## Remaining verification
+## Memory measurement scope and remaining verification
 
-This synthetic regression does not replace tests with real, image-heavy, encrypted, malformed, or unusually large PDFs. Browser memory profiling, mobile-device measurements, and Firefox/Safari coverage remain open under QLT-02 and QLT-03.
+The Chromium DevTools Protocol measurements profile the page's renderer JavaScript heap and DOM counts. They do not capture all browser-process memory, GPU allocations, canvas backing stores, or native PDF.js/WASM allocations. The explicit six-active-canvas cap and zero-sized off-screen canvas assertions remain necessary complementary checks. The test records memory samples rather than asserting that garbage collection must reduce heap usage, which would be nondeterministic across runners.
+
+This synthetic regression does not replace tests with real, image-heavy, encrypted, malformed, or unusually large PDFs. Repeated-run variance across CI runs, Firefox/Safari memory profiling, physical-device measurements, and large image-heavy fixture profiling remain open under QLT-02 and QLT-03.
