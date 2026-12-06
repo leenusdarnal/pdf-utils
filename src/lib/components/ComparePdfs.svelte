@@ -9,6 +9,7 @@
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import PdfOperationProgress from '#lib/components/PdfOperationProgress.svelte';
+  import PdfWorkspaceHeader from '#lib/components/PdfWorkspaceHeader.svelte';
 
   export let onClose: () => void;
 
@@ -150,26 +151,7 @@
   class="mb-12 mt-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_8px_30px_rgb(30_40_70_/_0.05)]"
   aria-label="PDF comparison workspace"
 >
-  <header
-    class="flex flex-wrap items-center justify-between gap-4 border-b border-line px-6 py-5 max-[600px]:px-4"
-  >
-    <div>
-      <p class="mb-1 text-[9px] font-bold uppercase tracking-[1.6px] text-brand-600">
-        PDF WORKSPACE · QUALITY
-      </p>
-      <h1 class="m-0 font-display text-[23px] font-bold tracking-[-.7px] text-ink">Compare PDFs</h1>
-      <p class="mb-0 mt-1 text-[11px] leading-[1.6] text-muted">
-        Find page-level text and visual differences without uploading either file.
-      </p>
-    </div>
-    <button
-      type="button"
-      class="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-line bg-surface px-3 text-[11px] font-semibold text-muted hover:border-brand-300 hover:bg-brand-50"
-      onclick={onClose}
-    >
-      ← Back to tools
-    </button>
-  </header>
+  <PdfWorkspaceHeader title="Compare PDFs" description="Find page-level text and visual differences without uploading either file." {onClose} />
 
   <div class="space-y-5 p-6 max-[600px]:p-4">
     <div class="grid gap-4 md:grid-cols-2">
