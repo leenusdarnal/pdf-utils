@@ -72,7 +72,7 @@ test('profiles lazy rendering and memory for the external image-only CC0 scan', 
     null;
 
   try {
-    const scannedPath = await decodeExternalPdf('sample-scanned', directory);
+    const scannedPath = await decodeExternalPdf('sample-scanned.pdf', directory);
     const images = spawnSync('pdfimages', ['-list', scannedPath], { encoding: 'utf8' });
     expect(images.status, images.stderr).toBe(0);
     expect(images.stdout).toMatch(/page\s+num\s+type/i);
