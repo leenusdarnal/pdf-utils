@@ -63,3 +63,9 @@
 - `e2e/object-graph-stress.spec.ts` generates a valid PDF with 1,200 additional indirect objects and a separate valid PDF with a 64-level indirect page-tree chain. Both are opened through the browser viewer and must render their sentinel text without remaining stuck.
 - These are deterministic synthetic stress fixtures, not real-world PDFs. Their CI result must be recorded before treating the coverage as passing.
 - Real-world fixture candidate: [`arxiv-rational-cherednik-torus-knots.pdf`](https://www.exav.org/viewer/examples/), authored by Xinchun Ma and listed as CC-BY-4.0 by the exav example corpus. Verify the upstream paper's own licence notice, pin the exact file revision and SHA-256, and preserve attribution and the CC-BY-4.0 notice if adopted. The existing CC0 sample corpus remains synthetic and must not be described as authentic real-world coverage.
+
+## Licensed real-world fixture
+
+- `e2e/external-real-world-fixtures.spec.ts` validates the pinned 28-page document with pdf-lib, PDF.js and Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`). CI downloads the exact arXiv v1 PDF into `.cache/real-world-fixtures/` after checking the expected byte length, `%PDF-` signature and SHA-256.
+- Attribution/licence: Xinchun Ma, _Rational Cherednik Algebras and Torus Knot Invariants_, arXiv:2402.18770v1, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The fixture is not modified.
+- This single authentic document is an initial interoperability sample, not broad coverage of all PDF versions, forms, annotations, fonts or operation outputs.

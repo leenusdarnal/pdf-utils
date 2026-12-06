@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 const source = 'https://arxiv.org/pdf/2402.18770v1';
 const expectedSha256 = '2b22841d8a64b271d7def6fa15aa0b5b98f533ae259e4108eb7104320f07cf10';
-const outputDirectory = join(process.cwd(), 'test-results', 'real-world-fixtures');
+const outputDirectory = join(process.cwd(), '.cache', 'real-world-fixtures');
 const outputPath = join(outputDirectory, 'arxiv-rational-cherednik-torus-knots.pdf');
 
 const response = await fetch(source, { signal: AbortSignal.timeout(30_000) });
