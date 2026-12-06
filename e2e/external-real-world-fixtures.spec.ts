@@ -115,3 +115,65 @@ test('splits the licensed real-world PDF and verifies each export with Poppler',
     expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   }
 });
+
+test('reorders pages from the licensed real-world PDF and verifies the export with Poppler', async ({
+  page
+}) => {
+  const sourceFirst = spawnSync('pdftotext', ['-f', '1', '-l', '1', fixturePath, '-'], {
+    encoding: 'utf8'
+  });
+  const sourceSecond = spawnSync('pdftotext', ['-f', '2', '-l', '2', fixturePath, '-'], {
+    encoding: 'utf8'
+  });
+  expect(sourceFirst.status, sourceFirst.stderr).toBe(0);
+  expect(sourceSecond.status, sourceSecond.stderr).toBe(0);
+  const normalize = (value: string) => value.replace(/\s+/g, ' ').trim().toLowerCase();
+  expect(normalize(sourceFirst.stdout).length).toBeGreaterThan(0);
+  expect(normalize(sourceSecond.stdout).length).toBeGreaterThan(0);
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.locator('input[type="file"]').nth(1).setInputFiles(fixturePath);
+  await expect(page.getByRole('heading', { name: 'Organize pages' })).toBeVisible({
+    timeout: 30_000
+  });
+  await expect(page.getByRole('group', { name: 'Page 28' })).toBeVisible({
+    timeout: 30_000
+  });
+
+  await page.getByRole('button', { name: 'Move page 1 down' }).click();
+  await page.getByRole('button', { name: 'Create organized PDF', exact: true }).click();
+  const outputPreview = page.getByRole('region', { name: 'Organized PDF output' });
+  await expect(outputPreview).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    outputPreview.getByRole('button', { name: 'Download PDF', exact: true }).click()
+  ]);
+  const outputPath = await download.path();
+  expect(outputPath, 'Organized real-world PDF should be available for Poppler').toBeTruthy();
+
+  const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
+  expect(info.status, info.stderr).toBe(0);
+  expect(info.stdout).toMatch(/Pages:\s+28/);
+
+  const outputFirst = spawnSync('pdftotext', ['-f', '1', '-l', '1', outputPath!, '-'], {
+    encoding: 'utf8'
+  });
+  const outputSecond = spawnSync('pdftotext', ['-f', '2', '-l', '2', outputPath!, '-'], {
+    encoding: 'utf8'
+  });
+  expect(outputFirst.status, outputFirst.stderr).toBe(0);
+  expect(outputSecond.status, outputSecond.stderr).toBe(0);
+  expect(normalize(outputFirst.stdout)).toBe(normalize(sourceSecond.stdout));
+  expect(normalize(outputSecond.stdout)).toBe(normalize(sourceFirst.stdout));
+
+  const renderPrefix = join(tmpdir(), 'pdf-utils-real-world-organized-first-page');
+  const rendered = spawnSync(
+    'pdftoppm',
+    ['-f', '1', '-l', '1', '-singlefile', '-png', outputPath!, renderPrefix],
+    { encoding: 'utf8' }
+  );
+  expect(rendered.status, rendered.stderr).toBe(0);
+  const png = await readFile(`${renderPrefix}.png`);
+  expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+});
