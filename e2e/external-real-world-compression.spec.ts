@@ -22,7 +22,9 @@ test('compresses the licensed real-world PDF and verifies raster output with Pop
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open compress PDF tool' }).click();
   await page.locator('#compress-pdf-input').setInputFiles(fixturePath);
-  await expect(page.getByText('arxiv-rational-cherednik-torus-knots.pdf', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('arxiv-rational-cherednik-torus-knots.pdf', { exact: true })
+  ).toBeVisible();
   await page.getByLabel('Compression preset').selectOption('screen');
   await page.getByRole('button', { name: 'Preview first page' }).click();
   await expect(page.locator('img[alt^="First page preview"]')).toBeVisible();
@@ -44,8 +46,8 @@ test('compresses the licensed real-world PDF and verifies raster output with Pop
 
   const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
   expect(info.status, info.stderr).toBe(0);
-  expect(info.stdout).toMatch(/Pages:\\s+28/);
-  expect(info.stdout).toMatch(/Page size:\\s+612(?:\\.0+)? x 792(?:\\.0+)? pts/);
+  expect(info.stdout).toMatch(/Pages:\s+28/);
+  expect(info.stdout).toMatch(/Page size:\s+612(?:\.0+)? x 792(?:\.0+)? pts/);
 
   // Compression is intentionally raster-based: the source text layer is not preserved.
   const extracted = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
