@@ -50,18 +50,18 @@
 - Malformed fixtures must be intentionally malformed and must assert a bounded, user-visible failure rather than a specific parser-internal error string.
 - Never weaken a test or silently skip a fixture to make CI pass.
 
-## Current limitations and next QA increments
+## Current limitations and deferred QA work
 
-1. The existing suite primarily uses deterministic PDFs generated with pdf-lib. This is useful for repeatability but does not represent the diversity of real-world PDFs.
-2. pdf-lib reopen checks validate structure; PDF.js checks provide a second parser/rendering path. Neither is an independent desktop-reader interoperability check.
-3. No external-reader verification is claimed until a separate implementation and version are recorded in CI or a documented manual run.
-4. Start with round-trip checks for operations whose tests currently assert only helper logic or UI completion, then add licensed real-world fixtures and malformed-object cases.
-5. Keep lossy operations (compression, rasterization) distinct from structure-preserving operations and assert their documented trade-offs explicitly.
+1. The automated suite combines deterministic generated PDFs, explicitly labelled synthetic CC0 samples, and one authentic CC-BY-4.0 28-page arXiv document. This is meaningful representative coverage, not a diverse real-world PDF corpus.
+2. pdf-lib structural reopen checks and PDF.js secondary-parser checks are complemented by Poppler and MuPDF independent-reader checks. The CI browser job installs both readers and prints their versions; operation-specific coverage is listed in the matrix above.
+3. Independent-reader checks are not universal: some operations still rely on browser/UI, pdf-lib and PDF.js assertions. A separate real-world fixture is not claimed for every operation or PDF feature.
+4. Remaining corpus work includes authentic forms, annotations, image-only scans, unusual page boxes/rotations, object-stream variants and damaged real-world PDFs. The current form/scan references are synthetic CC0 samples, not substitutes for those real documents.
+5. Keep lossy operations (compression, rasterization) distinct from structure-preserving operations and assert their documented trade-offs explicitly. Compression intentionally rasterizes and loses selectable text; exact quality thresholds are deferred.
 
 ## Object graph stress coverage
 
 - `e2e/object-graph-stress.spec.ts` retains baseline coverage for 1,200 additional indirect objects and a 64-level indirect page-tree chain, and adds larger stress cases with 10,000 additional indirect objects and a 128-level chain. The larger fixtures are explicitly capped at 4 MiB and must open through the browser viewer and render sentinel text within the test timeout. These are bounded regression inputs, not a general memory/CPU benchmark.
-- These are deterministic synthetic stress fixtures, not real-world PDFs. Their CI result must be recorded before treating the coverage as passing.
+- These are deterministic synthetic stress fixtures, not real-world PDFs. PR #131 and post-merge main CI passed; the tests establish bounded parsing/rendering evidence only, not arbitrary-input safety or process memory limits.
 - The earlier exav example-corpus candidate note is superseded by the pinned arXiv v1 fixture documented below. The CC0 sample corpus remains synthetic and must not be described as authentic real-world coverage.
 
 ## Licensed real-world fixture
