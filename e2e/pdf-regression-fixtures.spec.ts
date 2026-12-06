@@ -161,7 +161,6 @@ test('handles a PDF stream with an incorrect declared length without remaining s
   });
 });
 
-
 test('handles a PDF with an unsupported stream filter without remaining stuck', async ({
   page
 }) => {
