@@ -9,11 +9,11 @@ Its README states that the PDFs contain no real data and may be copied, modified
 redistributed. The upstream license is available at
 https://github.com/tinytoolkit-org/pdf-sample-files/blob/4fd733c47ead5446b06372ab910cb78d1c7da55e/LICENSE.
 
-| Stored file | Upstream file | Size (decoded) | Purpose | Upstream Git blob |
-| --- | --- | ---: | --- | --- |
-| `sample-10-pages.pdf.b64` | `out/sample-10-pages.pdf` | 20,337 bytes | Multi-page selectable-text document | `cd24d9ed7c7ac203712c7aa2f21ab85e5d9c3d5f` |
-| `sample-form.pdf.b64` | `out/sample-form.pdf` | 10,768 bytes | AcroForm text, multiline, checkbox, radio and dropdown fields | `db0c3360486b827e02e2929d9234a6d95f19bb47` |
-| `sample-scanned.pdf.b64` | `out/sample-scanned.pdf` | 432,160 bytes | Three image-only scanned pages with no text layer | `be086b3e2a18235a2d72c3b70a2ecd2733ad148f` |
+| Stored file               | Upstream file             | Size (decoded) | Purpose                                                       | Upstream Git blob                          |
+| ------------------------- | ------------------------- | -------------: | ------------------------------------------------------------- | ------------------------------------------ |
+| `sample-10-pages.pdf.b64` | `out/sample-10-pages.pdf` |   20,337 bytes | Multi-page selectable-text document                           | `cd24d9ed7c7ac203712c7aa2f21ab85e5d9c3d5f` |
+| `sample-form.pdf.b64`     | `out/sample-form.pdf`     |   10,768 bytes | AcroForm text, multiline, checkbox, radio and dropdown fields | `db0c3360486b827e02e2929d9234a6d95f19bb47` |
+| `sample-scanned.pdf.b64`  | `out/sample-scanned.pdf`  |  432,160 bytes | Three image-only scanned pages with no text layer             | `be086b3e2a18235a2d72c3b70a2ecd2733ad148f` |
 
 The `.b64` files are base64-encoded copies of the upstream PDF bytes so they can be
 stored through the repository's UTF-8 file API. The E2E test decodes them to temporary

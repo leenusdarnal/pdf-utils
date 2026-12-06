@@ -6,7 +6,10 @@ import { join } from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 
 async function decodeExternalPdf(name: string, directory: string): Promise<string> {
-  const encoded = await readFile(new URL(`./fixtures/external-cc0/${name}.b64`, import.meta.url), 'utf8');
+  const encoded = await readFile(
+    new URL(`./fixtures/external-cc0/${name}.b64`, import.meta.url),
+    'utf8'
+  );
   const path = join(directory, `${name}.pdf`);
   await writeFile(path, Buffer.from(encoded.trim(), 'base64'));
   return path;
