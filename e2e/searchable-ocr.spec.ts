@@ -105,7 +105,6 @@ test('runs the self-hosted English OCR engine and downloads a searchable PDF cop
   expect(extractedWords).toContain('42');
 });
 
-
 test('creates a searchable copy from the external CC0 multi-page scan', async ({ page }) => {
   test.setTimeout(180_000);
 
