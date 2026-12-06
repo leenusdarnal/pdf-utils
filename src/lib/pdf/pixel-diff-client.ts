@@ -41,10 +41,11 @@ export async function calculatePixelDifferenceInWorker(
     const abort = () => finish(() => reject(new Error('PDF operation cancelled.')));
 
     worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
-      if (event.data.type === 'complete') {
-        finish(() => resolve(event.data.differencePercent));
+      const message = event.data;
+      if (message.type === 'complete') {
+        finish(() => resolve(message.differencePercent));
       } else {
-        finish(() => reject(new Error(event.data.message)));
+        finish(() => reject(new Error(message.message)));
       }
     };
     worker.onerror = () =>
