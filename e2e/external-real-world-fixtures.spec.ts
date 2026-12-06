@@ -127,7 +127,7 @@ test('reorders pages from the licensed real-world PDF and verifies the export wi
   });
   expect(sourceFirst.status, sourceFirst.stderr).toBe(0);
   expect(sourceSecond.status, sourceSecond.stderr).toBe(0);
-  const normalize = (value: string) => value.replace(/\\s+/g, ' ').trim().toLowerCase();
+  const normalize = (value: string) => value.replace(/\s+/g, ' ').trim().toLowerCase();
   expect(normalize(sourceFirst.stdout).length).toBeGreaterThan(0);
   expect(normalize(sourceSecond.stdout).length).toBeGreaterThan(0);
 
@@ -154,7 +154,7 @@ test('reorders pages from the licensed real-world PDF and verifies the export wi
 
   const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
   expect(info.status, info.stderr).toBe(0);
-  expect(info.stdout).toMatch(/Pages:\\s+28/);
+  expect(info.stdout).toMatch(/Pages:\s+28/);
 
   const outputFirst = spawnSync('pdftotext', ['-f', '1', '-l', '1', outputPath!, '-'], {
     encoding: 'utf8'
