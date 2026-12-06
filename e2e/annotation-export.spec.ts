@@ -1,4 +1,7 @@
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -53,6 +56,51 @@ async function readDownload(download: { path: () => Promise<string | null> }): P
   return new Uint8Array(await readFile(path!));
 }
 
+async function verifyAnnotationExportWithPoppler(bytes: Uint8Array): Promise<void> {
+  const directory = await mkdtemp(join(tmpdir(), 'pdf-utils-annotation-poppler-'));
+  const pdfPath = join(directory, 'annotated.pdf');
+
+  try {
+    await writeFile(pdfPath, bytes);
+    const info = spawnSync('pdfinfo', ['-f', '1', '-l', '2', '-box', pdfPath], {
+      encoding: 'utf8'
+    });
+    expect(info.status, info.stderr).toBe(0);
+    expect(info.stdout).toMatch(/Pages:\s+2/);
+    expect(info.stdout).toMatch(/Page\s+2 rot:\s+90/);
+
+    const extracted = spawnSync('pdftotext', [pdfPath, '-'], { encoding: 'utf8' });
+    expect(extracted.status, extracted.stderr).toBe(0);
+    const normalizedText = extracted.stdout.replace(/\s+/g, ' ');
+    expect(normalizedText).toContain('ANNOTATION EXPORT SOURCE PAGE ONE');
+    expect(normalizedText).toContain('QA annotation export note');
+
+    for (const pageNumber of [1, 2]) {
+      const prefix = join(directory, `page-${pageNumber}`);
+      const rendered = spawnSync(
+        'pdftoppm',
+        [
+          '-f',
+          String(pageNumber),
+          '-l',
+          String(pageNumber),
+          '-singlefile',
+          '-png',
+          pdfPath,
+          prefix
+        ],
+        { encoding: 'utf8' }
+      );
+      expect(rendered.status, rendered.stderr).toBe(0);
+      const png = await readFile(`${prefix}.png`);
+      expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+      expect(png.length).toBeGreaterThan(1_000);
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
 test('exports UI annotations into a new PDF and preserves selectable content and page geometry', async ({
   page
 }) => {
@@ -105,6 +153,7 @@ test('exports UI annotations into a new PDF and preserves selectable content and
   await expect(page.getByRole('status').last()).toContainText('The original is unchanged.');
 
   const outputBytes = await readDownload(download);
+  await verifyAnnotationExportWithPoppler(outputBytes);
   const output = await PDFDocument.load(outputBytes);
   const original = await PDFDocument.load(originalBytes);
 

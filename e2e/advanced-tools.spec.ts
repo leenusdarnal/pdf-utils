@@ -1,4 +1,7 @@
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import {
   degrees,
@@ -150,6 +153,75 @@ async function downloadBytes(download: {
   return new Uint8Array(await readFile(path!));
 }
 
+async function assertExternalFormRender(
+  sourceBytes: Uint8Array,
+  outputBytes: Uint8Array,
+  expectedFlattenedText?: string
+): Promise<void> {
+  const directory = await mkdtemp(join(tmpdir(), 'pdf-utils-form-poppler-'));
+  const sourcePath = join(directory, 'source.pdf');
+  const outputPath = join(directory, 'output.pdf');
+
+  try {
+    await Promise.all([writeFile(sourcePath, sourceBytes), writeFile(outputPath, outputBytes)]);
+
+    for (const path of [sourcePath, outputPath]) {
+      const info = spawnSync('pdfinfo', [path], { encoding: 'utf8' });
+      expect(info.status, info.stderr).toBe(0);
+      expect(info.stdout).toMatch(/Pages:\s+1/);
+    }
+
+    const render = (path: string, prefix: string) =>
+      spawnSync('pdftoppm', ['-f', '1', '-l', '1', '-singlefile', '-png', path, prefix], {
+        encoding: 'utf8'
+      });
+    const sourcePrefix = join(directory, 'source-page');
+    const outputPrefix = join(directory, 'output-page');
+    const sourceRender = render(sourcePath, sourcePrefix);
+    const outputRender = render(outputPath, outputPrefix);
+    expect(sourceRender.status, sourceRender.stderr).toBe(0);
+    expect(outputRender.status, outputRender.stderr).toBe(0);
+
+    const [sourcePng, outputPng] = await Promise.all([
+      readFile(`${sourcePrefix}.png`),
+      readFile(`${outputPrefix}.png`)
+    ]);
+    const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+    expect(sourcePng.subarray(0, 8)).toEqual(pngSignature);
+    expect(outputPng.subarray(0, 8)).toEqual(pngSignature);
+    expect(outputPng.length).toBeGreaterThan(1_000);
+    expect(outputPng.equals(sourcePng)).toBe(false);
+
+    if (expectedFlattenedText) {
+      const extracted = spawnSync('pdftotext', [outputPath, '-'], { encoding: 'utf8' });
+      expect(extracted.status, extracted.stderr).toBe(0);
+      expect(extracted.stdout.replace(/\s+/g, ' ')).toContain(expectedFlattenedText);
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+async function assertMuPdfStructure(
+  bytes: Uint8Array,
+  section: 'form' | 'outline',
+  expectedValues: string[]
+): Promise<void> {
+  const directory = await mkdtemp(join(tmpdir(), `pdf-utils-mupdf-${section}-`));
+  const pdfPath = join(directory, 'output.pdf');
+
+  try {
+    await writeFile(pdfPath, bytes);
+    const result = spawnSync('mutool', ['show', pdfPath, section], { encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(0);
+    for (const expected of expectedValues) {
+      expect(result.stdout).toContain(expected);
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
 async function extractPageText(bytes: Uint8Array): Promise<string[]> {
   const loadingTask = pdfjs.getDocument({ data: bytes.slice() });
   const document = await loadingTask.promise;
@@ -279,10 +351,11 @@ test('fills form fields and only removes interactivity after explicit flattening
   await page.goto('/advanced');
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByLabel('Choose a tool').selectOption('forms');
+  const sourceBytes = await makeFormPdf();
   await page.locator('#single-file').setInputFiles({
     name: 'form-regression.pdf',
     mimeType: 'application/pdf',
-    buffer: Buffer.from(await makeFormPdf())
+    buffer: Buffer.from(sourceBytes)
   });
   await expect(page.locator('[id="field-applicant.name"]')).toBeVisible();
   await page.locator('[id="field-applicant.name"]').fill('Ada Lovelace');
@@ -302,6 +375,12 @@ test('fills form fields and only removes interactivity after explicit flattening
   expect(output.getForm().getCheckBox('applicant.confirmed').isChecked()).toBe(true);
   expect(output.getForm().getDropdown('applicant.delivery').getSelected()).toEqual(['Express']);
   expect(output.getForm().getRadioGroup('applicant.contact').getSelected()).toBe('Phone');
+  await assertExternalFormRender(sourceBytes, outputBytes);
+  await assertMuPdfStructure(outputBytes, 'form', [
+    'applicant.name',
+    'Ada Lovelace',
+    'applicant.delivery'
+  ]);
 
   await page
     .locator('label')
@@ -317,6 +396,7 @@ test('fills form fields and only removes interactivity after explicit flattening
   output = await PDFDocument.load(outputBytes);
   expect(output.getForm().getFields()).toHaveLength(0);
   expect((await extractPageText(outputBytes))[0]).toContain('Ada Lovelace');
+  await assertExternalFormRender(sourceBytes, outputBytes, 'Ada Lovelace');
 });
 
 test('updates metadata in a downloaded PDF copy', async ({ page }) => {
@@ -408,7 +488,9 @@ test('imports and exports nested bookmark hierarchies with valid destinations', 
     page.waitForEvent('download'),
     page.getByRole('link', { name: 'Download PDF' }).click()
   ]);
-  const output = await PDFDocument.load(await downloadBytes(download));
+  const outputBytes = await downloadBytes(download);
+  const output = await PDFDocument.load(outputBytes);
+  await assertMuPdfStructure(outputBytes, 'outline', ['Overview', 'Section 1', 'Appendix']);
   const outlines = output.catalog.lookup(PDFName.of('Outlines'), PDFDict);
   const overview = outlines.lookup(PDFName.of('First'), PDFDict);
   expect(overview.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Overview');

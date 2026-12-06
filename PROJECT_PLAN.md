@@ -201,3 +201,17 @@ Phase 3 continuation (6 December 2026): Added `e2e/external-real-world-watermark
 
 
 The visual control is intentionally strict: source and output are rasterized by the same Poppler installation during one browser test, so byte equality is a meaningful unchanged-page check rather than a cross-version PNG comparison.
+
+## Phase 3 close-out checkpoint — 6 December 2026
+
+Phase 3 QA is being consolidated in PR #135 (https://github.com/leenusdarnal/pdf-utils/pull/135). In addition to the previously merged malformed-input regressions, 10,000-object/128-level bounded stress fixtures, and Poppler-backed checks for merge, repair, OCR, overlays, AES-256, real-world split, page organization, compression and watermarking, this increment adds:
+
+- A real-world page-rotation workflow over the pinned CC-BY-4.0 28-page arXiv fixture. Poppler checks page rotation, retained text, swapped render dimensions and an unchanged unselected-page control.
+- Embedded-font inspection of the authentic fixture with Poppler pdffonts and MuPDF font-resource traversal.
+- External Poppler appearance checks for filled and flattened AcroForms and for annotation export; MuPDF inspection of form values and nested bookmark outlines.
+- Independent Poppler checks for images-to-PDF exports and stricter rotated/non-letter PDF-to-image PNG and ZIP byte checks.
+- A browser-CI independent-reader toolchain with Poppler and MuPDF version output.
+
+The QA matrix now distinguishes verified coverage from deferred checks and explicitly records that there is one authentic real-world document; the CC0 form and scan PDFs are synthetic external samples. It also records the limits of the 4 MiB/10,000-object/128-level stress tests, operation-specific rather than universal external-reader coverage, lossy compression, English-only OCR, and untested advanced PDF features.
+
+**Phase 3 status at this checkpoint: in progress until PR #135 formatting, quality and browser checks pass, the PR is merged, and post-merge main CI plus GitHub Pages deployment are green.** Do not mark Phase 3 done merely because the pull request was opened. Once those checks pass, update this entry with the merge commit and workflow run identifiers and set the phase status to done with the matrix's explicit exclusions retained.
