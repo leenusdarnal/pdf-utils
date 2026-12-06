@@ -63,3 +63,54 @@ test('renders the pinned real-world PDF in the application viewer', async ({ pag
   );
   await expect(page.locator('[data-pdf-continuous-page="1"] canvas')).toBeVisible();
 });
+
+test('splits the licensed real-world PDF and verifies each export with Poppler', async ({
+  page
+}) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open split tool — Open tool' }).click();
+  await page.locator('#split-file-input').setInputFiles(fixturePath);
+
+  await expect(page.getByLabel('Page range for output 1')).toHaveValue('1-28');
+  await page.getByLabel('Page range for output 1').fill('1-2');
+  await page.getByRole('button', { name: /Add output/ }).click();
+  await page.getByLabel('Page range for output 2').fill('27-28');
+  await page.getByRole('button', { name: 'Create output PDFs' }).click();
+
+  const outputs = [
+    { selector: '[data-split-output="1"]', expectedText: /Rational Cherednik/i },
+    { selector: '[data-split-output="2"]', expectedText: null }
+  ] as const;
+
+  for (const [index, output] of outputs.entries()) {
+    const card = page.locator(output.selector);
+    await expect(card).toBeVisible();
+    await expect(card).toContainText(`Part ${index + 1}`);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      card.getByRole('button', { name: /Download part/ }).click()
+    ]);
+    const path = await download.path();
+    expect(path, 'Split output should be available for independent inspection').toBeTruthy();
+
+    const info = spawnSync('pdfinfo', [path!], { encoding: 'utf8' });
+    expect(info.status, info.stderr).toBe(0);
+    expect(info.stdout).toMatch(/Pages:\\s+2/);
+
+    const extracted = spawnSync('pdftotext', [path!, '-'], { encoding: 'utf8' });
+    expect(extracted.status, extracted.stderr).toBe(0);
+    expect(extracted.stdout.trim().length).toBeGreaterThan(0);
+    if (output.expectedText) expect(extracted.stdout).toMatch(output.expectedText);
+
+    const renderPrefix = join(tmpdir(), `pdf-utils-real-world-split-${index + 1}`);
+    const rendered = spawnSync(
+      'pdftoppm',
+      ['-f', '1', '-l', '1', '-singlefile', '-png', path!, renderPrefix],
+      { encoding: 'utf8' }
+    );
+    expect(rendered.status, rendered.stderr).toBe(0);
+    const png = await readFile(`${renderPrefix}.png`);
+    expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  }
+});
