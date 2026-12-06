@@ -2,6 +2,7 @@ import type { PDFPage } from 'pdf-lib';
 import { createPdfDocumentTask, type PdfPage } from './pdfjs-client';
 import { calculatePixelDifferenceInWorker } from './pixel-diff-client';
 import { rebuildPdfInWorker } from './repair-pdf-client';
+import { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
 
 export interface PdfRepairProgress {
   phase: 'opening' | 'rebuilding' | 'verifying';
@@ -21,11 +22,9 @@ export interface PdfRepairResult {
   verification: 'passed';
 }
 
-import { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
 export { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
 
 const PDF_HEADER = [0x25, 0x50, 0x44, 0x46, 0x2d] as const;
-const BYTE_RANGE_MARKER = '/ByteRange';
 
 export function hasPdfRepairHeader(bytes: Uint8Array): boolean {
   const limit = Math.min(bytes.length, 1_024);
