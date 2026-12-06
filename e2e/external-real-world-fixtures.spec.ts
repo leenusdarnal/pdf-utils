@@ -54,7 +54,7 @@ test('confirms embedded fonts in the authentic real-world fixture with Poppler a
   expect(poppler.stdout).toMatch(/name\s+type\s+encoding\s+emb\s+sub\s+uni/i);
   const fontRows = poppler.stdout
     .split('\n')
-    .filter((line) => /\b(?:yes|no)\s+(?:yes|no)\s+(?:yes|no)\s+\\d+\s+\\d+\s*$/.test(line));
+    .filter((line) => /\b(?:yes|no)\s+(?:yes|no)\s+(?:yes|no)\s+\d+\s+\d+\s*$/.test(line));
   expect(fontRows.length).toBeGreaterThan(0);
   expect(fontRows.some((line) => /\byes\s+/.test(line))).toBe(true);
 
