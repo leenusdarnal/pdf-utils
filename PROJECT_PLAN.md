@@ -198,3 +198,6 @@ Phase 3 continuation (6 December 2026): A new real-world compression regression 
 
 
 Phase 3 continuation (6 December 2026): Added `e2e/external-real-world-watermark.spec.ts` to drive the watermark UI using the pinned CC-BY-4.0 28-page arXiv PDF. The workflow applies a watermark to pages 1–2 only and uses Poppler to verify page count, page dimensions and retained source text. It compares independent source/output PNG renders to prove that pages 1–2 changed visually while unselected page 3 remained identical. Since watermark glyphs are vector outlines, the test does not rely on text extraction to identify the watermark. This broadens real-world operation-output checks to watermarking without adding another external fixture. The regression and documentation are awaiting PR CI; do not count the coverage as passed until all checks complete. Pixel-level placement, crop-box/rotation comparisons and additional authentic PDF structures remain open. Phase 3 remains in progress.
+
+
+The visual control is intentionally strict: source and output are rasterized by the same Poppler installation during one browser test, so byte equality is a meaningful unchanged-page check rather than a cross-version PNG comparison.
