@@ -6,6 +6,7 @@ import {
   createInvalidStreamLengthPdf,
   createMissingReferencedObjectPdf,
   createPasswordProtectedPdf,
+  createUnsupportedFilterPdf,
   createTruncatedPdf
 } from './fixtures/pdf-regression-fixtures';
 
@@ -153,6 +154,22 @@ test('handles a PDF stream with an incorrect declared length without remaining s
     name: 'invalid-stream-length.pdf',
     mimeType: 'application/pdf',
     buffer: createInvalidStreamLengthPdf()
+  });
+
+  await expect(page.locator('[aria-label="PDF viewer"], [role="alert"]').first()).toBeVisible({
+    timeout: 20_000
+  });
+});
+
+
+test('handles a PDF with an unsupported stream filter without remaining stuck', async ({
+  page
+}) => {
+  await visitHome(page);
+  await page.locator('#file-input').setInputFiles({
+    name: 'unsupported-stream-filter.pdf',
+    mimeType: 'application/pdf',
+    buffer: createUnsupportedFilterPdf()
   });
 
   await expect(page.locator('[aria-label="PDF viewer"], [role="alert"]').first()).toBeVisible({
