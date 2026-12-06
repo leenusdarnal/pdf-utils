@@ -1,13 +1,15 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 
 async function createTwoPagePdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
   const font = await document.embedFont(StandardFonts.Helvetica);
-  for (const label of ['First image export page', 'Second image export page']) {
-    const page = document.addPage([612, 792]);
-    page.drawText(label, { x: 72, y: 700, size: 24, font });
-  }
+  const firstPage = document.addPage([612, 792]);
+  firstPage.drawText('First image export page', { x: 72, y: 700, size: 24, font });
+  const rotatedNonLetterPage = document.addPage([420, 300]);
+  rotatedNonLetterPage.setRotation(degrees(90));
+  rotatedNonLetterPage.drawText('Second rotated non-letter page', { x: 36, y: 240, size: 18, font });
   return Buffer.from(await document.save());
 }
 
@@ -50,12 +52,25 @@ test('exports selected PDF pages as images and creates a ZIP download', async ({
     page.getByRole('button', { name: 'Download page 2' }).click()
   ]);
   expect(imageDownload.suggestedFilename()).toBe('pdf-utils-images-page-2.png');
+  const imagePath = await imageDownload.path();
+  expect(imagePath).toBeTruthy();
+  const imageBytes = await readFile(imagePath!);
+  expect(imageBytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  expect(imageBytes.length).toBeGreaterThan(1_000);
+  const renderedWidth = imageBytes.readUInt32BE(16);
+  const renderedHeight = imageBytes.readUInt32BE(20);
+  expect(renderedWidth / renderedHeight).toBeCloseTo(300 / 420, 1);
 
   const [zipDownload] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download all as ZIP' }).click()
   ]);
   expect(zipDownload.suggestedFilename()).toBe('pdf-utils-images-images.zip');
+  const zipPath = await zipDownload.path();
+  expect(zipPath).toBeTruthy();
+  const zipBytes = await readFile(zipPath!);
+  expect(zipBytes.subarray(0, 4)).toEqual(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
+  expect(zipBytes.length).toBeGreaterThan(imageBytes.length);
 });
 
 test('persists the selected dark theme after reload', async ({ page }) => {
