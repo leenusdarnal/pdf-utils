@@ -41,12 +41,12 @@ describe('calculatePixelDifferenceInWorker', () => {
   });
 
   it('transfers pixel buffers to the worker and returns its result', async () => {
-    let instance: {
+    const workers: Array<{
       onmessage: ((event: MessageEvent) => void) | null;
       onerror: (() => void) | null;
       postMessage: ReturnType<typeof vi.fn>;
       terminate: ReturnType<typeof vi.fn>;
-    } | null = null;
+    }> = [];
 
     class FakeWorker {
       onmessage: ((event: MessageEvent) => void) | null = null;
@@ -55,7 +55,7 @@ describe('calculatePixelDifferenceInWorker', () => {
       terminate = vi.fn();
 
       constructor() {
-        instance = this;
+        workers.push(this);
       }
     }
     vi.stubGlobal('Worker', FakeWorker);
@@ -68,9 +68,9 @@ describe('calculatePixelDifferenceInWorker', () => {
       updated,
       { channelThreshold: 32, precision: 2 }
     );
-
-    expect(instance?.postMessage).toHaveBeenCalledOnce();
-    const [message, transfer] = instance!.postMessage.mock.calls[0];
+    const instance = workers[0]!;
+    expect(instance.postMessage).toHaveBeenCalledOnce();
+    const [message, transfer] = instance.postMessage.mock.calls[0];
     expect(message).toMatchObject({ type: 'compare', options: { channelThreshold: 32 } });
     expect(transfer).toHaveLength(2);
     instance!.onmessage?.({ data: { type: 'complete', differencePercent: 100 } } as MessageEvent);
@@ -80,14 +80,14 @@ describe('calculatePixelDifferenceInWorker', () => {
   });
 
   it('terminates the worker and rejects when cancelled', async () => {
-    let instance: { terminate: ReturnType<typeof vi.fn> } | null = null;
+    const workers: Array<{ terminate: ReturnType<typeof vi.fn> }> = [];
     class FakeWorker {
       onmessage: ((event: MessageEvent) => void) | null = null;
       onerror: (() => void) | null = null;
       postMessage = vi.fn();
       terminate = vi.fn();
       constructor() {
-        instance = this;
+        workers.push(this);
       }
     }
     vi.stubGlobal('Worker', FakeWorker);
@@ -103,6 +103,6 @@ describe('calculatePixelDifferenceInWorker', () => {
     controller.abort();
 
     await expect(result).rejects.toThrow('PDF operation cancelled');
-    expect(instance!.terminate).toHaveBeenCalledOnce();
+    expect(workers[0]!.terminate).toHaveBeenCalledOnce();
   });
 });
