@@ -81,8 +81,11 @@ test('rotates one real-world page and preserves an unselected page in Poppler ou
 
     const sourceFirstText = runPoppler('pdftotext', ['-f', '1', '-l', '1', fixturePath, '-']);
     const outputFirstText = runPoppler('pdftotext', ['-f', '1', '-l', '1', outputPath!, '-']);
-    const normalize = (value: string) => value.replace(/\s+/g, ' ').trim();
-    expect(normalize(outputFirstText)).toBe(normalize(sourceFirstText));
+    // Rotation can change Poppler's reading-order heuristic. Compare the complete token
+    // multiset so missing or duplicated extracted text still fails without requiring layout order.
+    const textTokens = (value: string) =>
+      value.replace(/\s+/g, ' ').trim().toLowerCase().split(' ').sort();
+    expect(textTokens(outputFirstText)).toEqual(textTokens(sourceFirstText));
 
     const outputPageOne = await renderPage(outputPath!, 1, join(directory, 'output-page-one'));
     const outputPageTwo = await renderPage(outputPath!, 2, join(directory, 'output-page-two'));
