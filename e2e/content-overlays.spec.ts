@@ -1,5 +1,8 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 
 async function createSourcePdf(pageCount = 1, rotation = 0): Promise<Buffer> {
@@ -238,7 +241,38 @@ test('adds rotated-page text, a drawn signature and a stamp to one PDF copy', as
   await page.getByRole('button', { name: 'Add stamp' }).click();
   await expect(page.getByRole('button', { name: /APPROVED stamp.*Page 1/ })).toBeVisible();
 
-  const exportedBytes = await exportAndReadDownload(page);
+  await page.getByRole('button', { name: 'Export PDF copy' }).click();
+  await expect(page.getByText('New PDF copy ready')).toBeVisible({ timeout: 20_000 });
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download PDF' }).click()
+  ]);
+  expect(download.suggestedFilename()).toBe('content-overlay-source-with-overlays.pdf');
+  const outputPath = await download.path();
+  expect(outputPath).toBeTruthy();
+  const exportedBytes = await readFile(outputPath!);
+
+  const pdfInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
+  expect(pdfInfo.status, pdfInfo.stderr).toBe(0);
+  expect(pdfInfo.stdout).toMatch(/Pages:\s+1/);
+  expect(pdfInfo.stdout).toMatch(/Page rot:\s+90/);
+
+  const renderDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-poppler-'));
+  const renderPrefix = join(renderDirectory, 'overlay-first-page');
+  try {
+    const render = spawnSync(
+      'pdftoppm',
+      ['-f', '1', '-l', '1', '-singlefile', '-png', outputPath!, renderPrefix],
+      { encoding: 'utf8' }
+    );
+    expect(render.status, render.stderr).toBe(0);
+    const renderedPng = await readFile(`${renderPrefix}.png`);
+    expect(renderedPng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(renderedPng.length).toBeGreaterThan(1_000);
+  } finally {
+    await rm(renderDirectory, { recursive: true, force: true });
+  }
+
   const exportedDocument = await PDFDocument.load(exportedBytes);
   expect(exportedDocument.getPageCount()).toBe(1);
   expect(exportedDocument.getPage(0).getRotation().angle).toBe(90);
