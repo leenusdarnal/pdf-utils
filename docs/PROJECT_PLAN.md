@@ -331,3 +331,8 @@ Phase 9 starts with behavior-preserving extraction from the oversized viewer and
 
 
 **Phase 9 third increment — homepage tool-gallery extraction:** The repeated tool-discovery cards are moved from `src/routes/+page.svelte` into `HomeToolGallery.svelte`. The route retains ownership of theme state, file validation, lazy-import orchestration and active tool lifecycle. The gallery receives explicit loader, close and organizer-picker callbacks; each tool remains dynamically imported only after the user selects it. A focused browser regression asserts representative entries and the merge action are present. This reduces route markup without eagerly loading tool bundles or moving application state into the presentation component.
+
+
+**Phase 10 targeted interoperability increment — N-up cell placement:** the existing five-page, two-up landscape browser regression now checks PDF.js text-item transforms on all three exported sheets. It asserts left-to-right ordering for pages 1/2 and 3/4 and verifies the partial final sheet contains page 5 but not page 4. Poppler continues to validate output page count, landscape sheet dimensions and rasterization. The fixture is deliberately uniform-size; mixed-size, rotated-page and custom-grid pixel placement remains deferred and is not claimed as covered.
+
+**Roadmap tracking:** all remaining in-scope implementation and release gates are consolidated in [GitHub issue #149](https://github.com/leenusdarnal/pdf-utils/issues/149). This issue remains open until each automated and manual acceptance criterion has recorded evidence or an explicit owner disposition.
