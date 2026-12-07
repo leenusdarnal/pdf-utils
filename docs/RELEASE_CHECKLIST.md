@@ -26,9 +26,11 @@ This checklist prepares the current `main` build for a responsible release. A ch
 
 - [x] Root `LICENSE` contains the MIT License and copyright notice.
 - [x] README states that third-party dependencies retain their own licences and identifies the bundled Noto Sans Devanagari font's SIL Open Font License 1.1.
-- [ ] Generate and review a complete direct and transitive dependency licence inventory from the committed lockfile.
+- [x] Generate a direct and transitive dependency licence inventory from the committed lockfile in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md): 164 package records, including 22 direct dependency records; all 164 declare licence metadata.
+- [x] Add `npm run license:check` to the static verification pipeline so missing lockfile licence metadata fails CI.
+- [ ] Review upstream licence texts and bundled notices for every direct/transitive dependency; lockfile metadata is an inventory aid, not legal clearance.
 - [ ] Confirm every bundled font, WASM/runtime asset, fixture and copied resource has an attributable source and compatible licence.
-- [ ] Add or update a consolidated third-party notices document if the inventory shows that it is needed.
+- [x] Add a consolidated third-party notices inventory documenting declared package licences and the separately licensed font.
 - [ ] Verify fixture attribution and licence notices, including the CC-BY-4.0 real-world PDF fixture and CC0 synthetic fixtures.
 
 ## 3. Privacy and security disclosures
@@ -45,7 +47,7 @@ This checklist prepares the current `main` build for a responsible release. A ch
 
 ## 4. Required verification
 
-- [ ] Run `npm ci` using the Node version pinned in `.nvmrc`.
+- [ ] Run `npm ci` using the Node version pinned in `.nvmrc` and confirm `npm run license:check` reports all locked package records.
 - [ ] Run `npm run verify` against the exact release candidate.
 - [ ] Confirm formatting, Svelte/type checks, unit tests, dependency audit, root build, Pages base-path build and all configured browser projects pass.
 - [ ] Confirm browser diagnostics are reviewed for any failed or skipped tests.
