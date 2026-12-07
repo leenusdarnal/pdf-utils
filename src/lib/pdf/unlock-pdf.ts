@@ -1,4 +1,5 @@
 import { getPdfToolkit } from './pdf-toolkit';
+import { validatePdfInput } from './pdf-validation';
 
 export const UNLOCK_PDF_MAX_BYTES = 100 * 1024 * 1024;
 
@@ -7,19 +8,9 @@ export const UNLOCK_PDF_MAX_BYTES = 100 * 1024 * 1024;
  * qpdf rewrites the PDF structure; it does not rasterize or rebuild page content.
  */
 export async function removePdfPassword(bytes: Uint8Array, password: string): Promise<Uint8Array> {
-  if (!(bytes instanceof Uint8Array) || bytes.length < 8) {
-    throw new Error('Choose a readable PDF document.');
-  }
-  if (bytes.length > UNLOCK_PDF_MAX_BYTES) {
-    throw new Error('This tool supports PDFs up to 100 MB.');
-  }
+  validatePdfInput(bytes, UNLOCK_PDF_MAX_BYTES);
   if (typeof password !== 'string') {
     throw new Error('Enter the PDF user or owner password.');
-  }
-
-  const header = new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
-  if (!header.includes('%PDF-')) {
-    throw new Error('Choose a readable PDF document.');
   }
 
   const toolkit = await getPdfToolkit();

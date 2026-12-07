@@ -13,3 +13,6 @@ coverage
 playwright-report
 test-results
 static/tesseract/
+
+# Downloaded and generated local QA fixtures
+.cache/
