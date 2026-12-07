@@ -36,6 +36,7 @@ See [Features and limitations](docs/FEATURES.md) for details, constraints and cu
 - [Deferred engine and security gates](IMPLEMENTATION_GATES.md)
 - [Implementation tracker](PROJECT_PLAN.md)
 - [Browser compatibility checklist](docs/verification/browser-compatibility-matrix.md)
+- [Final release readiness checklist](docs/RELEASE_CHECKLIST.md)
 
 ## Development
 
