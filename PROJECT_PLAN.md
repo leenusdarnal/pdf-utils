@@ -274,3 +274,17 @@ A targeted password-retention issue found during the Phase 6 review has been fix
 
 
 The Protect PDF password-clearing regression and its component change were added after the first Phase 6 CI run. That run exposed a Prettier formatting issue in `e2e/protect-pdf.spec.ts`; the automated formatter has since committed the correction. A fresh CI run is required for the post-format head before PR #141 can be merged.
+
+### Phase 6 continuation — runtime audit, privacy controls and verification guardrail (7 December 2026)
+
+PR #141 is merged into `main` at `cb544a20ccaeb0d181d6c7f6ceecb8160bb15d83`. Its post-merge CI run #47791297630 passed quality and browser jobs; GitHub Pages deployment run #47791297620 passed build and deployment.
+
+The next Phase 6 increment adds a source-level privacy/security audit covering all 73 runtime TypeScript, JavaScript and Svelte files. The review found one direct `fetch()`, used only to load the Vite-bundled Noto Sans Devanagari font asset. PDF.js receives local file bytes directly; OCR uses same-origin application worker/WASM/language paths with worker Blob URLs disabled; workers exchange in-memory data. No application telemetry, console logging, clipboard API, cookie access, service-worker registration, XHR, WebSocket, EventSource or `sendBeacon` usage was found in the reviewed runtime source. The scope and limitations are recorded in `docs/verification/phase-6-runtime-audit.md`.
+
+A new `scripts/audit-runtime-boundaries.mjs` check and `npm run privacy:check` command are added to `verify:static`. The check fails on unreviewed network, logging or browser-storage API additions, while narrowly allowlisting the existing bundled-font fetch, theme/workflow localStorage and opt-in annotation IndexedDB. This is a source regression guard, not a browser network capture or security certification.
+
+The audit clarified that the saved advanced batch preset stores not only operation settings but also user-entered metadata fields (title, author, subject, keywords, creator, producer and language). README, feature and architecture documentation now disclose this. The advanced workspace adds **Clear saved preset**, with a browser regression verifying that clearing removes the preset across reloads. PDF bytes are not included in that preset. Optional IndexedDB drafts can contain annotation note text and a local file fingerprint, but not PDF bytes.
+
+The source review also checked password cleanup and disclosures: Protect PDF requests AES-256 and verifies the encrypted output, supplied password and selected permission flags; Unlock PDF checks that the returned output is no longer encrypted; both clear password state after processing. Documentation now clarifies that PDF permission flags are reader-enforced rather than DRM and that encrypting/decrypting invalidates digital-signature validation on the resulting copy. This is not an independent cryptographic review.
+
+**Phase 6 implementation status:** documentation and source-level audit deliverables are implemented in branch `release/phase-6-audit-completion`; PR checks must pass before merge. **Phase 6 release sign-off remains blocked** by production browser network capture and smoke tests, independent-reader verification, upstream licence/legal review, exact-release verification and the Phase 5 manual keyboard, screen-reader, real-Safari and physical-device sessions. Do not mark those gates complete without evidence or an explicit documented owner acceptance.
