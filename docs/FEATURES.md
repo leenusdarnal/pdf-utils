@@ -55,7 +55,7 @@ The `/advanced` workspace provides:
 
 ## PDF security
 
-- Protect PDFs locally with AES-256 encryption, confirmed open passwords, optional separate owner passwords and optional reader restrictions for printing, modification and copying. The generated file is checked for encryption, password validity and selected permission flags before download. A distinct owner password is required whenever restrictions are selected.
+- Protect PDFs locally with AES-256 encryption, confirmed open passwords, optional separate owner passwords and optional reader restrictions for full printing, modification and copying. The generated file is checked for encryption, password validity and selected permission flags before download. Low-resolution-only printing is not offered because the current PDF inspection library cannot independently verify that permission. A distinct owner password is required whenever restrictions are selected.
 - Remove standard PDF encryption only with a password the user knows or is otherwise authorized to use. The operation rewrites the PDF structure rather than rasterizing pages.
 - Unlocking or encrypting a PDF can invalidate existing digital signatures. The original file is not modified.
 - Redaction is not implemented. A crop, black rectangle, annotation or overlay is not redaction. True redaction requires removal of underlying content, sanitization and independent verification.
