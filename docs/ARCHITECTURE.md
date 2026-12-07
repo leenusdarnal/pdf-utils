@@ -2,6 +2,12 @@
 
 PDF Utils is built with SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4 and Vite. The visual system follows _Refactoring UI_ principles: clear hierarchy, deliberate spacing, restrained color, readable type and minimal decorative borders.
 
+## Component boundaries
+
+- The homepage route (`src/routes/+page.svelte`) owns file validation, theme persistence, lazy tool loading and active-workspace lifecycle.
+- `HomeToolGallery.svelte` owns the tool discovery cards and receives the route's lazy loader, close callback and organizer-picker callback. Tools remain dynamically imported only after a user chooses one.
+- `TextImageOverlayHeader.svelte` presents the text/image overlay workspace identity and file controls; PDF parsing, PDF.js preview lifecycle, gesture state and export remain in `TextImageOverlay.svelte`.
+
 ## Runtime boundaries
 
 - **UI:** SvelteKit routes and components coordinate user workflows, file selection, progress, errors and downloads.
