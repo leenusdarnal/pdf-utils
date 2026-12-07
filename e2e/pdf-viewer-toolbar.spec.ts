@@ -15,6 +15,7 @@ test('viewer toolbar keeps navigation, zoom, information, and close actions wire
   page
 }) => {
   await page.goto('/');
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.locator('#file-input').setInputFiles({
     name: 'toolbar-component-test.pdf',
     mimeType: 'application/pdf',
