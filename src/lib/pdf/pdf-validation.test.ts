@@ -26,6 +26,10 @@ describe('validatePdfInput', () => {
   });
 
   it('enforces the caller-provided size limit', () => {
-    expect(() => validatePdfInput(validPdf, 8)).toThrow('This tool supports PDFs up to 0 MB.');
+    const oversizedPdf = new Uint8Array(1024 * 1024 + 1);
+    oversizedPdf.set(validPdf);
+    expect(() => validatePdfInput(oversizedPdf, 1024 * 1024)).toThrow(
+      'This tool supports PDFs up to 1 MB.'
+    );
   });
 });
