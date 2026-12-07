@@ -149,10 +149,10 @@
     const last = focusable[focusable.length - 1];
     const active = window.document.activeElement;
 
-    if (event.shiftKey && (active === first || !dialogElement.contains(active))) {
+    if (event.shiftKey && (active === first || active === dialogElement || !dialogElement.contains(active))) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && (active === last || !dialogElement.contains(active))) {
+    } else if (!event.shiftKey && (active === last || active === dialogElement || !dialogElement.contains(active))) {
       event.preventDefault();
       first.focus();
     }
