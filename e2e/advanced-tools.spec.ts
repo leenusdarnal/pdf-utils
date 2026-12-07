@@ -602,3 +602,27 @@ test('batch workflow isolates a bad PDF and verifies the successful export', asy
   expect(output.getPageCount()).toBe(2);
   expect(output.getTitle()).toBe('Verified batch output');
 });
+
+test('batch workflow preset can be explicitly cleared from this browser', async ({ page }) => {
+  await page.goto('/advanced');
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByLabel('Choose a tool').selectOption('batch');
+  await page.locator('#batch-meta-title').fill('Private workflow metadata');
+  await page.getByRole('button', { name: 'Save workflow preset' }).click();
+
+  await expect(page.getByRole('status').last()).toContainText(
+    'Workflow settings saved on this device'
+  );
+  await expect(page.getByRole('button', { name: 'Load saved preset' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Clear saved preset' }).click();
+  await expect(page.getByRole('status').last()).toContainText(
+    'Saved workflow preset removed from this browser'
+  );
+  await expect(page.getByRole('button', { name: 'Load saved preset' })).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByLabel('Choose a tool').selectOption('batch');
+  await expect(page.getByRole('button', { name: 'Load saved preset' })).toHaveCount(0);
+});
