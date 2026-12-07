@@ -15,6 +15,7 @@ The Firefox and WebKit projects are limited to `e2e/browser-compatibility.spec.t
 The Chromium accessibility suite runs pinned local axe-core audits against the homepage in both themes, all 13 button-driven tool workspaces, the advanced workspace, Protect PDF, Unlock PDF, and the full PDF preview dialog. The preview-dialog regression also checks initial focus, forward/reverse Tab containment, Escape dismissal, and focus restoration to the invoking control. These checks validate the dialog's keyboard contract; they do not establish screen-reader announcement quality.
 
 The cross-engine smoke suite additionally checks:
+
 - Skip-link keyboard navigation and persistent theme selection.
 - Local PDF import, selectable text, and continuous-page scrolling.
 - PDF-to-image PNG and ZIP export.

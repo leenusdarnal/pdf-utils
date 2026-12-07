@@ -363,7 +363,6 @@ test('supports Enter and Space activation for the theme control', async ({ page 
   await expect(button).toHaveAttribute('aria-pressed', before);
 });
 
-
 test('keeps the local PDF viewer usable through mobile portrait and landscape rotation', async ({
   page,
   browserName
