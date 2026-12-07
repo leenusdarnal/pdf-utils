@@ -43,7 +43,7 @@ Store geometry in normalized page coordinates (0..1) relative to the visible bou
 5. Export a new output file without silently modifying the source.
 6. Release worker, PDF.js, canvas, and object URL resources when the document closes.
 
-Optional draft persistence must be explicit, local-only, quota-aware, and clearable by the user.
+Optional draft persistence must be explicit, local-only, quota-aware, and clearable by the user. Saved batch presets are also browser-local and must expose a clear action because metadata fields can contain sensitive user-entered values.
 
 ## Security and privacy
 
