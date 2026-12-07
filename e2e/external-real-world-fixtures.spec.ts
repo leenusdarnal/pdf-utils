@@ -348,9 +348,9 @@ test('merges the licensed real-world PDF twice and verifies page order with Popp
 
   const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
   expect(info.status, info.stderr).toBe(0);
-  expect(info.stdout).toMatch(/Pages:\\s+56/);
+  expect(info.stdout).toMatch(/Pages:\s+56/);
 
-  const normalize = (value: string) => value.replace(/\\s+/g, ' ').trim();
+  const normalize = (value: string) => value.replace(/\s+/g, ' ').trim();
   for (const pageNumber of [1, 29]) {
     const extracted = spawnSync(
       'pdftotext',
