@@ -31,7 +31,8 @@ This checklist prepares the current `main` build for a responsible release. A ch
 - [ ] Review upstream licence texts and bundled notices for every direct/transitive dependency; lockfile metadata is an inventory aid, not legal clearance.
 - [ ] Confirm every bundled font, WASM/runtime asset, fixture and copied resource has an attributable source and compatible licence.
 - [x] Add a consolidated third-party notices inventory documenting declared package licences and the separately licensed font.
-- [ ] Verify fixture attribution and licence notices, including the CC-BY-4.0 real-world PDF fixture and CC0 synthetic fixtures.
+- [x] Record source, pinned revision, provenance and licence attribution for the three CC0 synthetic fixtures and the CC BY 4.0 arXiv real-world fixture in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+- [ ] Independently verify that all fixture and asset redistribution terms remain compatible before release.
 
 ## 3. Privacy and security disclosures
 
@@ -40,6 +41,8 @@ This checklist prepares the current `main` build for a responsible release. A ch
 - [x] README and feature catalogue explicitly state that secure redaction is unavailable.
 - [x] Documentation distinguishes visual signatures/stamps from cryptographic signatures and describes lossy compression and crop limitations.
 - [ ] Audit all runtime network requests and confirm no document bytes, extracted text, passwords or sensitive metadata are transmitted.
+
+  Preliminary scoped review: PDF.js receives the selected local Blob bytes directly; OCR config points to self-hosted worker, WebAssembly core and English language assets with worker Blob URLs disabled. The arXiv fixture download is a CI-only script, not a browser document-processing path. This is not an exhaustive source/runtime network audit, so the release gate remains open.
 - [ ] Confirm no document content or bytes enter logs, telemetry, crash reports or test artifacts.
 - [ ] Review object-URL, IndexedDB, clipboard, download and worker lifecycles for sensitive-data retention.
 - [ ] Re-run dependency and static security audits against the final release commit.
