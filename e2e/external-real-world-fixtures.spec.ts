@@ -486,7 +486,7 @@ test('exports annotations on the authentic real-world PDF and preserves untouche
   );
   expect(sourcePageTwo.status, sourcePageTwo.stderr).toBe(0);
   expect(outputPageTwo.status, outputPageTwo.stderr).toBe(0);
-  const normalize = (value: string) => value.replace(/\\s+/g, ' ').trim();
+  const normalize = (value: string) => value.replace(/\s+/g, ' ').trim();
   expect(normalize(outputPageTwo.stdout)).toBe(normalize(sourcePageTwo.stdout));
 
   const firstPageTextOutput = spawnSync(
