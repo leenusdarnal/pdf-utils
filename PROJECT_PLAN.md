@@ -257,3 +257,14 @@ The release candidate baseline is main commit `e93ca2a075e79c03c84616b026ef08e75
 The initial Phase 6 deliverable is `docs/RELEASE_CHECKLIST.md`, linked from the README. It tracks documentation reconciliation, third-party licence inventory and attribution, privacy/security review, exact-commit regression and deployment verification, Phase 5 manual release gates, and final release decision criteria.
 
 **Current release status: NOT READY FOR FINAL SIGN-OFF.** The automated build/deployment baseline is green, but actual manual keyboard/screen-reader/browser/device verification remains outstanding. The complete dependency licence inventory, runtime network/privacy audit, and release-candidate smoke checks also remain open. Keep those items visible and evidence-based; do not mark Phase 5 complete or describe the product as comprehensively verified until its manual exit criteria are satisfied or explicitly accepted with documented limitations.
+
+
+### Phase 6 continuation — dependency notices and privacy review (7 December 2026)
+
+PR #141 adds `THIRD_PARTY_NOTICES.md`, generated from the committed npm lockfile: 164 package records (22 direct and 142 transitive) across nine declared licence identifiers; every locked package record currently has a non-empty `license` field. The inventory includes locked package versions, the bundled Noto Sans Devanagari SIL Open Font License 1.1 notice, the three externally sourced CC0 synthetic fixture provenance records, and attribution for Xinchun Ma, *Rational Cherednik Algebras and Torus Knot Invariants*, arXiv:2402.18770v1 (CC BY 4.0). This is package metadata/provenance inventory only, not legal clearance of upstream licence texts.
+
+A Node-based `scripts/audit-licenses.mjs` and `npm run license:check` have been added to `verify:static`; the audit fails when any locked package record lacks non-empty licence metadata. README development instructions now include the command and link to both release documents.
+
+A preliminary scoped code review confirmed that PDF.js receives the selected local Blob bytes directly and OCR uses repository-hosted worker, WASM core and English model paths with worker Blob URLs disabled. The arXiv download is only in a CI fixture script. This is not an exhaustive runtime network, telemetry or retention audit; all corresponding release checklist items remain open.
+
+The first CI attempt on the pre-format PR merge ref failed the Prettier check for `docs/RELEASE_CHECKLIST.md` and `THIRD_PARTY_NOTICES.md`. The repository formatter corrected those files in an automated formatting commit. The resulting current PR head must receive a fresh quality and browser run before merge; the failed pre-format run is not evidence against the formatted final head.
