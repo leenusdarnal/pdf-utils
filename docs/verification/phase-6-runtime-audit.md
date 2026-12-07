@@ -23,11 +23,11 @@ The source review found no code path intentionally sending PDF bytes, extracted 
 
 ## Browser-local persistence
 
-| Storage | Purpose and contents | User control / retention |
-| --- | --- | --- |
-| `localStorage` key `pdf-utils-theme` | The selected light/dark theme only | Can be cleared through browser site-data controls |
-| `localStorage` key `pdf-utils-batch-workflow` | Explicitly saved batch settings: selected operations, crop margins, page size, orientation, fit, page selection and the metadata form values (title, author, subject, keywords, creator, producer and language) | The advanced workspace now exposes **Clear saved preset**; users can also clear browser site data |
-| IndexedDB database `pdf-utils-local-drafts` | Optional annotation-only draft snapshots. A draft includes a local file name/size/modified-time fingerprint, timestamps, annotation geometry and text-note content; PDF bytes are not stored | Draft recovery is opt-in; users can restore or discard drafts. Limits: 12 drafts, 30 days, 4 MiB per serialized draft |
+| Storage                                       | Purpose and contents                                                                                                                                                                                            | User control / retention                                                                                              |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `localStorage` key `pdf-utils-theme`          | The selected light/dark theme only                                                                                                                                                                              | Can be cleared through browser site-data controls                                                                     |
+| `localStorage` key `pdf-utils-batch-workflow` | Explicitly saved batch settings: selected operations, crop margins, page size, orientation, fit, page selection and the metadata form values (title, author, subject, keywords, creator, producer and language) | The advanced workspace now exposes **Clear saved preset**; users can also clear browser site data                     |
+| IndexedDB database `pdf-utils-local-drafts`   | Optional annotation-only draft snapshots. A draft includes a local file name/size/modified-time fingerprint, timestamps, annotation geometry and text-note content; PDF bytes are not stored                    | Draft recovery is opt-in; users can restore or discard drafts. Limits: 12 drafts, 30 days, 4 MiB per serialized draft |
 
 Treat saved batch metadata and annotation note text as potentially sensitive because they may contain user-entered personal or document information. They remain in browser-local storage unless the user exports or otherwise shares them. Clearing a saved batch preset does not clear annotation drafts; those are managed separately in the viewer.
 

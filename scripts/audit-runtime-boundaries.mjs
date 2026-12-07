@@ -25,11 +25,7 @@ async function collectFiles(directory) {
     }
 
     const extension = entry.name.slice(entry.name.lastIndexOf('.'));
-    if (
-      entry.isFile() &&
-      runtimeExtensions.has(extension) &&
-      !/\.test\./.test(entry.name)
-    ) {
+    if (entry.isFile() && runtimeExtensions.has(extension) && !/\.test\./.test(entry.name)) {
       files.push(absolutePath);
     }
   }
@@ -54,7 +50,10 @@ for (const absolutePath of files) {
       /fetch\(notoSansDevanagariUrl\)/.test(source);
 
     if (!isExpectedBundledFontFetch) {
-      addViolation(file, 'unexpected fetch() call; runtime network access must be reviewed and explicitly allowlisted');
+      addViolation(
+        file,
+        'unexpected fetch() call; runtime network access must be reviewed and explicitly allowlisted'
+      );
     }
   }
 
@@ -87,8 +86,12 @@ for (const absolutePath of files) {
   }
 }
 
-console.log(`Scanned ${files.length} runtime source files for network, logging and browser-storage boundaries.`);
-console.log('Reviewed local-only exceptions: bundled font asset fetch, theme/workflow preferences, and opt-in annotation drafts.');
+console.log(
+  `Scanned ${files.length} runtime source files for network, logging and browser-storage boundaries.`
+);
+console.log(
+  'Reviewed local-only exceptions: bundled font asset fetch, theme/workflow preferences, and opt-in annotation drafts.'
+);
 
 if (violations.length > 0) {
   console.error('Runtime boundary audit failed:');
