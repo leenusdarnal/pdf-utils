@@ -137,7 +137,9 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
     const secondSheetPositions = await readTextPositions(reopened, 2);
     const finalSheetPositions = await readTextPositions(reopened, 3);
     for (const label of ['Source page 1', 'Source page 2']) {
-      expect(firstSheetPositions.has(label), label + ' should appear on the first sheet').toBe(true);
+      expect(firstSheetPositions.has(label), label + ' should appear on the first sheet').toBe(
+        true
+      );
     }
     expect(firstSheetPositions.get('Source page 1')!).toBeLessThan(
       firstSheetPositions.get('Source page 2')!
