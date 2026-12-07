@@ -18,9 +18,7 @@ test('homepage upload panel keeps file validation and accessible feedback in the
     buffer: Buffer.from('This is not a PDF document.')
   });
 
-  await expect(page.getByRole('alert')).toContainText(
-    'This file does not look like a valid PDF.'
-  );
+  await expect(page.getByRole('alert')).toContainText('This file does not look like a valid PDF.');
   await expect(fileInput).toHaveValue('');
   await expect(uploadRegion).toBeVisible();
 });
