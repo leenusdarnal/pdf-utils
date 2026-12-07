@@ -2,7 +2,7 @@
 
 Last reviewed: 7 December 2026
 
-This checklist prepares the current `main` build for a responsible release. A checked item must have reproducible evidence. An automated green build does not waive the manual Phase 5 accessibility and device-verification gates.
+This checklist prepares the current `main` build for a responsible release. A checked item must have reproducible evidence. The source-level findings are recorded in [the Phase 6 runtime privacy and security audit](verification/phase-6-runtime-audit.md). An automated green build does not waive the manual Phase 5 accessibility and device-verification gates.
 
 ## Release candidate
 
@@ -40,15 +40,15 @@ This checklist prepares the current `main` build for a responsible release. A ch
 - [x] README discloses optional annotation-only IndexedDB draft recovery and that PDF bytes are not stored there.
 - [x] README and feature catalogue explicitly state that secure redaction is unavailable.
 - [x] Documentation distinguishes visual signatures/stamps from cryptographic signatures and describes lossy compression and crop limitations.
-- [ ] Audit all runtime network requests and confirm no document bytes, extracted text, passwords or sensitive metadata are transmitted.
-
-  Preliminary scoped review: PDF.js receives the selected local Blob bytes directly; OCR config points to self-hosted worker, WebAssembly core and English language assets with worker Blob URLs disabled. The arXiv fixture download is a CI-only script, not a browser document-processing path. This is not an exhaustive source/runtime network audit, so the release gate remains open.
-
-- [ ] Confirm no document content or bytes enter logs, telemetry, crash reports or test artifacts.
-- [ ] Review object-URL, IndexedDB, clipboard, download and worker lifecycles for sensitive-data retention.
+- [x] Complete a source-level audit of all 73 runtime TypeScript/JavaScript/Svelte files. Findings and scope limitations are recorded in [the Phase 6 runtime audit](verification/phase-6-runtime-audit.md).
+- [x] Confirm the reviewed source has no app telemetry integration, application console logging, clipboard API, cookies, service-worker registration, XHR, WebSocket, EventSource or `sendBeacon` usage. The sole direct `fetch()` loads the Vite-bundled Devanagari font asset; OCR worker/core/language assets use same-origin application paths.
+- [x] Review browser-local storage contents and add a **Clear saved preset** action for advanced batch workflow settings. The saved preset includes metadata form values; README and feature documentation now disclose this. Annotation drafts remain opt-in and annotation-only.
+- [x] Review source-level object-URL, worker, IndexedDB, download and password-input cleanup paths. Runtime memory profiling and browser network capture remain required verification tasks.
+- [ ] Capture and inspect network traffic on the deployed production site using representative local PDF workflows; the source review is not a network trace.
+- [ ] Confirm test diagnostics and browser crash artifacts contain no sensitive user content; CI currently retains Playwright failure diagnostics for seven days.
+- [ ] Review upstream dependency licence texts and bundled notices; lockfile metadata is not legal clearance.
 - [ ] Re-run dependency and static security audits against the final release commit.
-- [x] Clear open/owner password and confirmation fields after an actual protection attempt; E2E regression covers cleanup when protection fails because the source is already encrypted. Unlock already clears its password field in its processing `finally` path.
-- [ ] Complete the broader review of password handling, encryption/decryption limitations and digital-signature invalidation disclosures.
+- [x] Review password handling and disclosures: protection requests AES-256 and verifies output/password/permission flags; unlock checks that output is no longer encrypted; both clear password state after processing. Documentation now notes that permission flags are reader-enforced and encryption/decryption invalidates digital signatures on the output. The source review is not an independent cryptographic audit.
 
 ## 4. Required verification
 
