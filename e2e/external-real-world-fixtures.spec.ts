@@ -222,6 +222,19 @@ test('splits the licensed real-world PDF and verifies each export with Poppler',
     const card = page.locator(output.selector);
     await expect(card).toBeVisible();
     await expect(card).toContainText(`Part ${index + 1}`);
+
+    const previewButton = card.getByRole('button', { name: /^View PDF — preview / });
+    await expect(previewButton).toBeVisible();
+    await previewButton.click();
+    const previewDialog = page.getByRole('dialog', { name: /^PDF preview: / });
+    await expect(previewDialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(previewDialog).toHaveCount(0);
+
+    await expect(card.locator('img[alt^="Exact first-page thumbnail of "]')).toBeVisible({
+      timeout: 30_000
+    });
+
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       card.getByRole('button', { name: /Download part/ }).click()
