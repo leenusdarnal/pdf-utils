@@ -417,3 +417,97 @@ test('merges the licensed real-world PDF twice and verifies page order with Popp
     expect(png.length).toBeGreaterThan(1_000);
   }
 });
+
+
+test('exports annotations on the authentic real-world PDF and preserves untouched pages', async ({
+  page
+}) => {
+  test.setTimeout(180_000);
+  const sourceBytes = await readFile(fixturePath);
+  const originalBytes = Buffer.from(sourceBytes);
+  const source = await PDFDocument.load(sourceBytes);
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('#file-input').setInputFiles(fixturePath);
+  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible({ timeout: 30_000 });
+  const firstPageText = page.locator('[data-pdf-continuous-page="1"] .textLayer');
+  await expect(firstPageText).toContainText('Rational Cherednik', { timeout: 30_000 });
+
+  await page.getByRole('button', { name: 'Switch to page tools' }).click();
+  await expect(page.locator('[data-page-surface]')).toBeVisible();
+  await firstPageText.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  });
+  await firstPageText.dispatchEvent('mouseup');
+  const highlightButton = page.getByRole('button', { name: 'Highlight selection' });
+  await expect(highlightButton).toBeEnabled();
+  await highlightButton.click();
+  await expect(page.locator('[data-annotation-type="highlight"]').first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Place note' }).click();
+  await page.locator('[data-page-surface]').first().click({ position: { x: 180, y: 220 } });
+  const noteInput = page.getByRole('textbox', { name: 'Note text' });
+  await expect(noteInput).toBeVisible();
+  await noteInput.fill('Real-world interoperability QA note');
+  await page.getByRole('button', { name: 'Save note' }).click();
+
+  const exportButton = page.getByRole('button', { name: 'Export annotations into a new PDF' });
+  await expect(exportButton).toBeEnabled();
+  const [download] = await Promise.all([page.waitForEvent('download'), exportButton.click()]);
+  expect(download.suggestedFilename()).toMatch(/\.pdf$/i);
+  await expect(page.getByRole('status').last()).toContainText('The original is unchanged.');
+  const outputPath = await download.path();
+  expect(outputPath, 'Annotated authentic PDF must be available for external inspection').toBeTruthy();
+  const outputBytes = new Uint8Array(await readFile(outputPath!));
+  const output = await PDFDocument.load(outputBytes);
+
+  expect(output.getPageCount()).toBe(28);
+  expect(output.getPage(0).getMediaBox()).toMatchObject(source.getPage(0).getMediaBox());
+  expect(output.getPage(1).getMediaBox()).toMatchObject(source.getPage(1).getMediaBox());
+  expect(output.getPage(1).getCropBox()).toMatchObject(source.getPage(1).getCropBox());
+  expect(output.getPage(1).getRotation().angle).toBe(source.getPage(1).getRotation().angle);
+
+  const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
+  expect(info.status, info.stderr).toBe(0);
+  expect(info.stdout).toMatch(/Pages:\\s+28/);
+  const sourcePageTwo = spawnSync(
+    'pdftotext',
+    ['-f', '2', '-l', '2', fixturePath, '-'],
+    { encoding: 'utf8' }
+  );
+  const outputPageTwo = spawnSync(
+    'pdftotext',
+    ['-f', '2', '-l', '2', outputPath!, '-'],
+    { encoding: 'utf8' }
+  );
+  expect(sourcePageTwo.status, sourcePageTwo.stderr).toBe(0);
+  expect(outputPageTwo.status, outputPageTwo.stderr).toBe(0);
+  const normalize = (value: string) => value.replace(/\\s+/g, ' ').trim();
+  expect(normalize(outputPageTwo.stdout)).toBe(normalize(sourcePageTwo.stdout));
+
+  const firstPageTextOutput = spawnSync(
+    'pdftotext',
+    ['-f', '1', '-l', '1', outputPath!, '-'],
+    { encoding: 'utf8' }
+  );
+  expect(firstPageTextOutput.status, firstPageTextOutput.stderr).toBe(0);
+  expect(firstPageTextOutput.stdout).toMatch(/Rational Cherednik/i);
+  expect(firstPageTextOutput.stdout).toContain('Real-world interoperability QA note');
+
+  const renderPrefix = join(tmpdir(), 'pdf-utils-real-world-annotated-first-page');
+  const rendered = spawnSync(
+    'pdftoppm',
+    ['-f', '1', '-l', '1', '-singlefile', '-png', outputPath!, renderPrefix],
+    { encoding: 'utf8' }
+  );
+  expect(rendered.status, rendered.stderr).toBe(0);
+  const png = await readFile(renderPrefix + '.png');
+  expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  expect(png.length).toBeGreaterThan(1_000);
+  expect(sourceBytes).toEqual(originalBytes);
+  expect(await readFile(fixturePath)).toEqual(originalBytes);
+});
