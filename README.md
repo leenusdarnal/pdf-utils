@@ -38,6 +38,7 @@ See [Features and limitations](docs/FEATURES.md) for details, constraints and cu
 - [Implementation tracker](PROJECT_PLAN.md)
 - [Browser compatibility checklist](docs/verification/browser-compatibility-matrix.md)
 - [Final release readiness checklist](docs/RELEASE_CHECKLIST.md)
+- [Phase 6 runtime privacy and security audit](docs/verification/phase-6-runtime-audit.md)
 - [Third-party dependency and asset notices](THIRD_PARTY_NOTICES.md)
 
 ## Development
