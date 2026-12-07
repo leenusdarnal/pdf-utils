@@ -432,8 +432,6 @@ test('exports annotations on the authentic real-world PDF and preserves untouche
   const firstPageText = page.locator('[data-pdf-continuous-page="1"] .textLayer');
   await expect(firstPageText).toContainText('Rational Cherednik', { timeout: 30_000 });
 
-  await page.getByRole('button', { name: 'Switch to page tools' }).click();
-  await expect(page.locator('[data-page-surface]')).toBeVisible();
   await firstPageText.evaluate((element) => {
     const range = document.createRange();
     range.selectNodeContents(element);
@@ -447,11 +445,11 @@ test('exports annotations on the authentic real-world PDF and preserves untouche
   await highlightButton.click();
   await expect(page.locator('[data-annotation-type="highlight"]').first()).toBeVisible();
 
+  await page.getByRole('button', { name: 'Switch to page tools' }).click();
+  const pageSurface = page.locator('[data-page-surface]').first();
+  await expect(pageSurface).toBeVisible();
   await page.getByRole('button', { name: 'Place note' }).click();
-  await page
-    .locator('[data-page-surface]')
-    .first()
-    .click({ position: { x: 180, y: 220 } });
+  await pageSurface.click({ position: { x: 180, y: 220 } });
   const noteInput = page.getByRole('textbox', { name: 'Note text' });
   await expect(noteInput).toBeVisible();
   await noteInput.fill('Real-world interoperability QA note');
