@@ -418,7 +418,6 @@ test('merges the licensed real-world PDF twice and verifies page order with Popp
   }
 });
 
-
 test('exports annotations on the authentic real-world PDF and preserves untouched pages', async ({
   page
 }) => {
@@ -449,7 +448,10 @@ test('exports annotations on the authentic real-world PDF and preserves untouche
   await expect(page.locator('[data-annotation-type="highlight"]').first()).toBeVisible();
 
   await page.getByRole('button', { name: 'Place note' }).click();
-  await page.locator('[data-page-surface]').first().click({ position: { x: 180, y: 220 } });
+  await page
+    .locator('[data-page-surface]')
+    .first()
+    .click({ position: { x: 180, y: 220 } });
   const noteInput = page.getByRole('textbox', { name: 'Note text' });
   await expect(noteInput).toBeVisible();
   await noteInput.fill('Real-world interoperability QA note');
@@ -461,7 +463,10 @@ test('exports annotations on the authentic real-world PDF and preserves untouche
   expect(download.suggestedFilename()).toMatch(/\.pdf$/i);
   await expect(page.getByRole('status').last()).toContainText('The original is unchanged.');
   const outputPath = await download.path();
-  expect(outputPath, 'Annotated authentic PDF must be available for external inspection').toBeTruthy();
+  expect(
+    outputPath,
+    'Annotated authentic PDF must be available for external inspection'
+  ).toBeTruthy();
   const outputBytes = new Uint8Array(await readFile(outputPath!));
   const output = await PDFDocument.load(outputBytes);
 
@@ -474,26 +479,20 @@ test('exports annotations on the authentic real-world PDF and preserves untouche
   const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
   expect(info.status, info.stderr).toBe(0);
   expect(info.stdout).toMatch(/Pages:\s+28/);
-  const sourcePageTwo = spawnSync(
-    'pdftotext',
-    ['-f', '2', '-l', '2', fixturePath, '-'],
-    { encoding: 'utf8' }
-  );
-  const outputPageTwo = spawnSync(
-    'pdftotext',
-    ['-f', '2', '-l', '2', outputPath!, '-'],
-    { encoding: 'utf8' }
-  );
+  const sourcePageTwo = spawnSync('pdftotext', ['-f', '2', '-l', '2', fixturePath, '-'], {
+    encoding: 'utf8'
+  });
+  const outputPageTwo = spawnSync('pdftotext', ['-f', '2', '-l', '2', outputPath!, '-'], {
+    encoding: 'utf8'
+  });
   expect(sourcePageTwo.status, sourcePageTwo.stderr).toBe(0);
   expect(outputPageTwo.status, outputPageTwo.stderr).toBe(0);
   const normalize = (value: string) => value.replace(/\s+/g, ' ').trim();
   expect(normalize(outputPageTwo.stdout)).toBe(normalize(sourcePageTwo.stdout));
 
-  const firstPageTextOutput = spawnSync(
-    'pdftotext',
-    ['-f', '1', '-l', '1', outputPath!, '-'],
-    { encoding: 'utf8' }
-  );
+  const firstPageTextOutput = spawnSync('pdftotext', ['-f', '1', '-l', '1', outputPath!, '-'], {
+    encoding: 'utf8'
+  });
   expect(firstPageTextOutput.status, firstPageTextOutput.stderr).toBe(0);
   expect(firstPageTextOutput.stdout).toMatch(/Rational Cherednik/i);
   expect(firstPageTextOutput.stdout).toContain('Real-world interoperability QA note');
