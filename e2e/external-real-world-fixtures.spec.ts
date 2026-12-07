@@ -234,11 +234,14 @@ test('splits the licensed real-world PDF and verifies each export with Poppler',
     await expect(card.locator('img[alt^="Exact first-page thumbnail of "]')).toBeVisible({
       timeout: 30_000
     });
+    const displayedFilename = await card.locator('div[title]').getAttribute('title');
+    expect(displayedFilename).toBeTruthy();
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       card.getByRole('button', { name: /Download part/ }).click()
     ]);
+    expect(download.suggestedFilename()).toBe(displayedFilename);
     const path = await download.path();
     expect(path, 'Split output should be available for independent inspection').toBeTruthy();
 
