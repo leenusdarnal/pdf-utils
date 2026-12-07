@@ -300,3 +300,86 @@ test('reorders pages from the licensed real-world PDF and verifies the export wi
   const png = await readFile(`${renderPrefix}.png`);
   expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
 });
+
+test('merges the licensed real-world PDF twice and verifies page order with Poppler', async ({
+  page
+}) => {
+  test.setTimeout(180_000);
+  const sourceBytes = await readFile(fixturePath);
+  const sourceFirstPage = spawnSync('pdftotext', ['-f', '1', '-l', '1', fixturePath, '-'], {
+    encoding: 'utf8'
+  });
+  expect(sourceFirstPage.status, sourceFirstPage.stderr).toBe(0);
+  expect(sourceFirstPage.stdout.trim().length).toBeGreaterThan(0);
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open merge tool' }).click();
+  await expect(page.getByRole('heading', { name: 'Merge PDFs' })).toBeVisible();
+  await page.locator('#merge-file-input').setInputFiles([
+    {
+      name: 'real-world-source-a.pdf',
+      mimeType: 'application/pdf',
+      buffer: sourceBytes
+    },
+    {
+      name: 'real-world-source-b.pdf',
+      mimeType: 'application/pdf',
+      buffer: sourceBytes
+    }
+  ]);
+  await expect(page.locator('[data-merge-source]')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Merge PDFs', exact: true }).click();
+
+  const outputPreview = page.getByRole('region', { name: 'Merged PDF output' });
+  await expect(outputPreview).toBeVisible({ timeout: 60_000 });
+  await expect(outputPreview.getByRole('heading', { name: 'Merged PDF preview' })).toBeVisible();
+  await expect(
+    outputPreview.getByRole('button', { name: 'View PDF — preview merged-document.pdf' })
+  ).toBeVisible();
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    outputPreview.getByRole('button', { name: 'Download PDF', exact: true }).click()
+  ]);
+  expect(download.suggestedFilename()).toBe('merged-document.pdf');
+  const outputPath = await download.path();
+  expect(outputPath, 'Merged authentic PDF must be available for external inspection').toBeTruthy();
+
+  const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
+  expect(info.status, info.stderr).toBe(0);
+  expect(info.stdout).toMatch(/Pages:\s+56/);
+
+  const normalize = (value: string) => value.replace(/\s+/g, ' ').trim();
+  for (const pageNumber of [1, 29]) {
+    const extracted = spawnSync(
+      'pdftotext',
+      ['-f', String(pageNumber), '-l', String(pageNumber), outputPath!, '-'],
+      { encoding: 'utf8' }
+    );
+    expect(extracted.status, extracted.stderr).toBe(0);
+    expect(normalize(extracted.stdout)).toBe(normalize(sourceFirstPage.stdout));
+  }
+
+  const renderPrefix = join(tmpdir(), 'pdf-utils-real-world-merge');
+  for (const pageNumber of [1, 29]) {
+    const rendered = spawnSync(
+      'pdftoppm',
+      [
+        '-f',
+        String(pageNumber),
+        '-l',
+        String(pageNumber),
+        '-singlefile',
+        '-png',
+        outputPath!,
+        renderPrefix + '-' + pageNumber
+      ],
+      { encoding: 'utf8' }
+    );
+    expect(rendered.status, rendered.stderr).toBe(0);
+    const png = await readFile(renderPrefix + '-' + pageNumber + '.png');
+    expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(png.length).toBeGreaterThan(1_000);
+  }
+});

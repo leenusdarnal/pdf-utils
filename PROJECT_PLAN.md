@@ -300,3 +300,12 @@ PR #142 is merged as `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`. Formatting pass
 The deployed production route check observed 219 HTTP 200 response events across the homepage, advanced, protect, unlock and deployed-bundle navigations, with no failed network requests, uncaught runtime exceptions or page-console calls. The saved-preset control was verified as conditional on an existing saved preset. No file or password was submitted. Details are in `docs/verification/phase-6-runtime-audit.md`.
 
 **Phase 6 implementation and automated verification are complete. Final release sign-off is not complete.** The remaining release gates are upstream licence/legal clearance, operation-level production network and PDF workflow smoke testing, export reopening/independent-reader checks, independent cryptographic review, and the outstanding Phase 5 manual keyboard, screen-reader, real Safari and physical Android/iOS sessions. These cannot be marked passed based solely on repository automation or a read-only route check.
+
+
+## Phase 7 start — real-world interoperability and release hardening (7 December 2026)
+
+Phase 6 implementation and automated verification are complete on `main`; final release sign-off remains open for manual platform sessions, operation-level production smoke checks, upstream licence review and independent cryptographic review. Phase 7 therefore continues implementation without treating those external acceptance gates as passed.
+
+**First Phase 7 increment:** add an authentic-fixture merge regression using the pinned 28-page CC-BY-4.0 arXiv PDF. The actual Merge PDFs UI receives two named copies in a deterministic order. The downloaded 56-page output is independently inspected with Poppler for page count, exact first-page text at the beginning of each source copy (pages 1 and 29), and successful raster rendering of both. Update the Phase 3 operation matrix to distinguish this new external-reader evidence from generated-fixture structural checks.
+
+This is targeted interoperability coverage, not proof of general PDF conformance. The repeated-source test does not exercise mixed real-world document vendors, interactive forms, bookmarks, attachments or metadata preservation. Continue to disclose those gaps. Phase 5 physical-device and assistive-technology sessions and the remaining Phase 6 release gates stay open until dated evidence or explicit owner acceptance is recorded.
