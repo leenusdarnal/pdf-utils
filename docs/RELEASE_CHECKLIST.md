@@ -58,8 +58,9 @@ This checklist prepares the current `main` build for a responsible release. A ch
 - [ ] Run `npm run verify` against the exact release candidate.
 - [ ] Confirm formatting, Svelte/type checks, unit tests, dependency audit, root build, Pages base-path build and all configured browser projects pass.
 - [ ] Confirm browser diagnostics are reviewed for any failed or skipped tests.
-- [ ] Confirm the production GitHub Pages deployment corresponds to the exact release commit and the live URL serves the expected build.
-- [ ] Smoke-test representative import, view, split, merge, conversion, annotation, compression, OCR and password-protection workflows on the deployed site.
+- [x] Read-only production baseline route smoke check: homepage, `/advanced`, `/protect-pdf` and `/unlock-pdf` rendered their expected headings and controls; no visible error page, failed request event or uncaught runtime exception was observed in the immediate post-navigation windows. See [the runtime audit](verification/phase-6-runtime-audit.md). This verifies the current main baseline only, not the pending PR #142 candidate.
+- [ ] Confirm the production GitHub Pages deployment corresponds to the exact final release commit.
+- [ ] Smoke-test representative import, view, split, merge, conversion, annotation, compression, OCR and password-protection workflows on the deployed site; no PDFs or passwords were submitted during the read-only route check.
 - [ ] Confirm exports reopen and source files remain unchanged.
 
 ## 5. Phase 5 manual release gates
