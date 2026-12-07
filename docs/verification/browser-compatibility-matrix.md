@@ -14,13 +14,13 @@ The Firefox and WebKit projects are limited to `e2e/browser-compatibility.spec.t
 
 Automated checks are evidence, not a substitute for actual assistive technology, actual Safari, or physical mobile devices. For every manual session, record exact browser/OS/device versions, viewport, fixture, date, tester, result, and linked issue. Do not mark a row passed without a recorded session.
 
-| Platform | Required checks | Evidence to record | Status |
-| --- | --- | --- | --- |
-| Desktop Chrome / Chromium | Full tool workflows; keyboard-only navigation; focus order/visibility; zoom; print; dialogs; upload and download | Chrome version, OS, viewport, fixture, keyboard checklist, screenshots/issues | Required |
-| Desktop Firefox | Import; selectable text; continuous scroll; search; zoom; print; theme persistence; tool workflows | Firefox version, OS, fixture, results/issues | Required |
-| Safari on macOS | Import; selectable text; continuous scroll; search; zoom; print; theme persistence; dialogs and downloads | Safari/macOS versions, device, fixture, results/issues | Required |
-| Safari on iOS | File picker; touch scrolling; thumbnail controls; portrait/landscape rotation; zoom; print/share; theme persistence; memory/reload behavior | iOS/Safari version, device model, orientation, fixture, results/issues | Required |
-| Chrome on Android | File picker; touch targets; portrait/landscape rotation; zoom; scrolling; no horizontal overflow; browser back/reload | Android/Chrome versions, device model, orientation, fixture, results/issues | Required |
+| Platform                  | Required checks                                                                                                                             | Evidence to record                                                            | Status   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------- |
+| Desktop Chrome / Chromium | Full tool workflows; keyboard-only navigation; focus order/visibility; zoom; print; dialogs; upload and download                            | Chrome version, OS, viewport, fixture, keyboard checklist, screenshots/issues | Required |
+| Desktop Firefox           | Import; selectable text; continuous scroll; search; zoom; print; theme persistence; tool workflows                                          | Firefox version, OS, fixture, results/issues                                  | Required |
+| Safari on macOS           | Import; selectable text; continuous scroll; search; zoom; print; theme persistence; dialogs and downloads                                   | Safari/macOS versions, device, fixture, results/issues                        | Required |
+| Safari on iOS             | File picker; touch scrolling; thumbnail controls; portrait/landscape rotation; zoom; print/share; theme persistence; memory/reload behavior | iOS/Safari version, device model, orientation, fixture, results/issues        | Required |
+| Chrome on Android         | File picker; touch targets; portrait/landscape rotation; zoom; scrolling; no horizontal overflow; browser back/reload                       | Android/Chrome versions, device model, orientation, fixture, results/issues   | Required |
 
 ## Keyboard-only walkthrough
 
