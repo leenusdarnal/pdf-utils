@@ -315,3 +315,6 @@ This is targeted interoperability coverage, not proof of general PDF conformance
 
 
 **Split output preview verification:** the authentic split regression also opens the preview for each exported part, confirms the modal is displayed, closes it with Escape, and waits for the exact first-page thumbnail to render before downloading and inspecting the output. This exercises the user-facing review-before-download path alongside the independent Poppler content checks.
+
+
+**Split filename consistency:** each real-world split output's displayed filename is captured from its output card and compared with the browser download's suggested filename. This guards the review-before-download flow against a mismatch between the name shown to the user and the actual exported file.
