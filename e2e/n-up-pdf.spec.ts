@@ -16,6 +16,19 @@ async function createFivePagePdf(): Promise<Buffer> {
   return Buffer.from(await document.save());
 }
 
+async function readTextPositions(
+  document: pdfjs.PDFDocumentProxy,
+  pageNumber: number
+): Promise<Map<string, number>> {
+  const page = await document.getPage(pageNumber);
+  const content = await page.getTextContent();
+  const positions = new Map<string, number>();
+  for (const item of content.items) {
+    if ('str' in item) positions.set(item.str, item.transform[4]);
+  }
+  return positions;
+}
+
 test('creates a vector N-up PDF with a final partially filled sheet', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -119,6 +132,23 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
     expect(text).toContain('Source page 2');
     const operators = await firstPage.getOperatorList();
     expect(operators.fnArray.length).toBeGreaterThan(0);
+
+    const firstSheetPositions = await readTextPositions(reopened, 1);
+    const secondSheetPositions = await readTextPositions(reopened, 2);
+    const finalSheetPositions = await readTextPositions(reopened, 3);
+    for (const label of ['Source page 1', 'Source page 2']) {
+      expect(firstSheetPositions.has(label), label + ' should appear on the first sheet').toBe(true);
+    }
+    expect(firstSheetPositions.get('Source page 1')!).toBeLessThan(
+      firstSheetPositions.get('Source page 2')!
+    );
+    expect(secondSheetPositions.has('Source page 3')).toBe(true);
+    expect(secondSheetPositions.has('Source page 4')).toBe(true);
+    expect(secondSheetPositions.get('Source page 3')!).toBeLessThan(
+      secondSheetPositions.get('Source page 4')!
+    );
+    expect(finalSheetPositions.has('Source page 5')).toBe(true);
+    expect(finalSheetPositions.has('Source page 4')).toBe(false);
   } finally {
     await loadingTask.destroy();
   }
