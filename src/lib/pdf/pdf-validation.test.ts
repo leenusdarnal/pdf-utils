@@ -14,9 +14,7 @@ describe('validatePdfInput', () => {
     expect(() => validatePdfInput('not bytes' as unknown as Uint8Array)).toThrow(
       'Choose a readable PDF document.'
     );
-    expect(() => validatePdfInput(new Uint8Array(7))).toThrow(
-      'Choose a readable PDF document.'
-    );
+    expect(() => validatePdfInput(new Uint8Array(7))).toThrow('Choose a readable PDF document.');
   });
 
   it('rejects data without a PDF signature', () => {
