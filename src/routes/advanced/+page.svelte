@@ -435,6 +435,16 @@
     }
   }
 
+  function clearSavedWorkflow() {
+    try {
+      localStorage.removeItem('pdf-utils-batch-workflow');
+      hasSavedWorkflow = false;
+      status = 'Saved workflow preset removed from this browser.';
+    } catch {
+      error = 'The saved workflow preset could not be removed from this browser.';
+    }
+  }
+
   function loadWorkflow() {
     try {
       const raw = localStorage.getItem('pdf-utils-batch-workflow');
@@ -826,6 +836,13 @@
           onclick={loadWorkflow}
         >
           Load saved preset
+        </button>
+        <button
+          class="mr-2 rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-muted"
+          type="button"
+          onclick={clearSavedWorkflow}
+        >
+          Clear saved preset
         </button>
       {/if}
       <button
