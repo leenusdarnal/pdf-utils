@@ -148,7 +148,9 @@ test('uses the open password as the owner password when no separate owner passwo
   ).resolves.toBeInstanceOf(Uint8Array);
 });
 
-test('does not offer unverifiable low-resolution printing and supports full printing', async ({ page }) => {
+test('does not offer unverifiable low-resolution printing and supports full printing', async ({
+  page
+}) => {
   const source = await createSourcePdf();
   await selectFile(page, source);
   const printing = page.getByLabel('Printing');
