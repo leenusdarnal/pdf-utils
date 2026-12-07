@@ -40,7 +40,7 @@ This checklist prepares the current `main` build for a responsible release. A ch
 - [x] README discloses optional annotation-only IndexedDB draft recovery and that PDF bytes are not stored there.
 - [x] README and feature catalogue explicitly state that secure redaction is unavailable.
 - [x] Documentation distinguishes visual signatures/stamps from cryptographic signatures and describes lossy compression and crop limitations.
-- [x] Complete a source-level audit of all 73 runtime TypeScript/JavaScript/Svelte files. Findings and scope limitations are recorded in [the Phase 6 runtime audit](verification/phase-6-runtime-audit.md).
+- [x] Complete a source-level audit of all 74 runtime TypeScript/JavaScript/Svelte files. Findings and scope limitations are recorded in [the Phase 6 runtime audit](verification/phase-6-runtime-audit.md).
 - [x] Confirm the reviewed source has no app telemetry integration, application console logging, clipboard API, cookies, service-worker registration, XHR, WebSocket, EventSource or `sendBeacon` usage. The sole direct `fetch()` loads the Vite-bundled Devanagari font asset; OCR worker/core/language assets use same-origin application paths.
 - [x] Review browser-local storage contents and add a **Clear saved preset** action for advanced batch workflow settings. The saved preset includes metadata form values; README and feature documentation now disclose this. Annotation drafts remain opt-in and annotation-only.
 - [x] Review source-level object-URL, worker, IndexedDB, download and password-input cleanup paths. Runtime memory profiling and browser network capture remain required verification tasks.
