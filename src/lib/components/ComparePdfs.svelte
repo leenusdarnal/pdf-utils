@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import {
     comparePdfFiles,
     type PdfComparisonProgress,
@@ -7,6 +8,8 @@
   } from '#lib/pdf/compare-pdfs.ts';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
+  import PdfOperationProgress from '#lib/components/PdfOperationProgress.svelte';
+  import PdfWorkspaceHeader from '#lib/components/PdfWorkspaceHeader.svelte';
 
   export let onClose: () => void;
 
@@ -16,6 +19,13 @@
   let baselineFile: File | null = null;
   let updatedFile: File | null = null;
   let isComparing = false;
+  let comparisonAbortController: AbortController | null = null;
+
+  onDestroy(() => comparisonAbortController?.abort());
+
+  function cancelComparison() {
+    comparisonAbortController?.abort();
+  }
   let progress = 0;
   let progressLabel = '';
   let result: PdfComparisonResult | null = null;
@@ -66,6 +76,8 @@
     progressLabel = 'Preparing documents…';
     statusMessage = 'Comparing both PDFs in this browser…';
 
+    const controller = new AbortController();
+    comparisonAbortController = controller;
     try {
       const comparison = await comparePdfFiles(
         baselineFile,
@@ -74,7 +86,8 @@
           progress = Math.round((details.completedPages / details.totalPages) * 100);
           progressLabel = 'Comparing page ' + details.currentPage + ' of ' + details.totalPages;
           statusMessage = progressLabel + '…';
-        }
+        },
+        controller.signal
       );
       result = comparison;
       progress = 100;
@@ -90,9 +103,15 @@
         comparison.removedPages +
         ' removed pages.';
     } catch (error) {
-      errorMessage = error instanceof Error ? error.message : 'PDF comparison failed.';
-      statusMessage = 'Comparison failed.';
+      if (error instanceof Error && error.message === 'PDF comparison cancelled.') {
+        errorMessage = '';
+        statusMessage = 'Comparison cancelled. No output was created.';
+      } else {
+        errorMessage = error instanceof Error ? error.message : 'PDF comparison failed.';
+        statusMessage = 'Comparison failed.';
+      }
     } finally {
+      comparisonAbortController = null;
       isComparing = false;
     }
   }
@@ -132,26 +151,11 @@
   class="mb-12 mt-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_8px_30px_rgb(30_40_70_/_0.05)]"
   aria-label="PDF comparison workspace"
 >
-  <header
-    class="flex flex-wrap items-center justify-between gap-4 border-b border-line px-6 py-5 max-[600px]:px-4"
-  >
-    <div>
-      <p class="mb-1 text-[9px] font-bold uppercase tracking-[1.6px] text-brand-600">
-        PDF WORKSPACE · QUALITY
-      </p>
-      <h1 class="m-0 font-display text-[23px] font-bold tracking-[-.7px] text-ink">Compare PDFs</h1>
-      <p class="mb-0 mt-1 text-[11px] leading-[1.6] text-muted">
-        Find page-level text and visual differences without uploading either file.
-      </p>
-    </div>
-    <button
-      type="button"
-      class="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-line bg-surface px-3 text-[11px] font-semibold text-muted hover:border-brand-300 hover:bg-brand-50"
-      onclick={onClose}
-    >
-      ← Back to tools
-    </button>
-  </header>
+  <PdfWorkspaceHeader
+    title="Compare PDFs"
+    description="Find page-level text and visual differences without uploading either file."
+    {onClose}
+  />
 
   <div class="space-y-5 p-6 max-[600px]:p-4">
     <div class="grid gap-4 md:grid-cols-2">
@@ -252,24 +256,12 @@
     </div>
 
     {#if isComparing}
-      <div>
-        <div class="mb-1 flex items-center justify-between text-[10px] text-muted">
-          <span>{progressLabel}</span><span>{progress}%</span>
-        </div>
-        <div
-          class="h-2 overflow-hidden rounded-full bg-line"
-          role="progressbar"
-          aria-label="PDF comparison progress"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow={progress}
-        >
-          <div
-            class="h-full bg-brand-600 transition-[width]"
-            style={'width:' + progress + '%'}
-          ></div>
-        </div>
-      </div>
+      <PdfOperationProgress
+        label={progressLabel}
+        value={progress}
+        ariaLabel="PDF comparison progress"
+        onCancel={cancelComparison}
+      />
     {/if}
 
     <p class="mb-0 text-[11px] text-muted" role="status" aria-live="polite">{statusMessage}</p>

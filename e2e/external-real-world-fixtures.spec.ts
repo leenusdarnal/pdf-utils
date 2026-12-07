@@ -67,22 +67,126 @@ test('confirms embedded fonts in the authentic real-world fixture with Poppler a
   expect(mupdf.stdout.trim().length).toBeGreaterThan(0);
 });
 
-test('renders the pinned real-world PDF in the application viewer', async ({ page }) => {
+test('profiles lazy rendering and memory for the pinned real-world PDF', async ({
+  page,
+  browserName
+}) => {
+  test.skip(browserName !== 'chromium', 'Renderer memory profiling uses Chromium CDP metrics.');
+  await page.setViewportSize({ width: 1365, height: 900 });
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('#file-input')).toHaveCount(1);
-  await page.locator('#file-input').setInputFiles(fixturePath);
 
-  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('[role="status"]').last()).toContainText('Page 1 of 28', {
-    timeout: 30_000
-  });
-  await expect(page.locator('[data-pdf-continuous-page="1"] .textLayer')).toContainText(
-    'Rational Cherednik',
-    { timeout: 30_000 }
-  );
-  await expect(page.locator('[data-pdf-continuous-page="1"] canvas')).toBeVisible();
+  const memorySession = await page.context().newCDPSession(page);
+  try {
+    await memorySession.send('Performance.enable');
+    const readMemory = async () => {
+      const { metrics } = await memorySession.send('Performance.getMetrics');
+      const values = new Map(metrics.map((metric) => [metric.name, metric.value]));
+      const heap = values.get('JSHeapUsedSize');
+      const nodes = values.get('Nodes');
+      const documents = values.get('Documents');
+      const listeners = values.get('JSEventListeners');
+      if (
+        heap === undefined ||
+        nodes === undefined ||
+        documents === undefined ||
+        listeners === undefined
+      ) {
+        throw new Error('Chromium did not return the expected renderer memory metrics.');
+      }
+      return {
+        jsHeapUsedBytes: Math.round(heap),
+        domNodes: Math.round(nodes),
+        documents: Math.round(documents),
+        jsEventListeners: Math.round(listeners)
+      };
+    };
+
+    const importStartedAt = Date.now();
+    await page.locator('#file-input').setInputFiles(fixturePath);
+    await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[role="status"]').last()).toContainText('Page 1 of 28', {
+      timeout: 30_000
+    });
+    await expect(page.locator('[data-pdf-continuous-page="1"] .textLayer')).toContainText(
+      'Rational Cherednik',
+      { timeout: 30_000 }
+    );
+    const viewport = page.getByRole('region', { name: 'Document page area' });
+    const pages = page.locator('[data-pdf-continuous-page]');
+    await expect(pages).toHaveCount(28);
+    const firstCanvas = page.locator('[data-pdf-continuous-page="1"] canvas');
+    await expect
+      .poll(
+        () =>
+          firstCanvas.evaluate((canvas) => {
+            const width = (canvas as HTMLCanvasElement).style.width;
+            return width.length > 0 && width !== '0px';
+          }),
+        { timeout: 30_000 }
+      )
+      .toBe(true);
+
+    const samples = [
+      { checkpoint: 'initial', elapsedMs: Date.now() - importStartedAt, ...(await readMemory()) }
+    ];
+    const sweepTimes: number[] = [];
+    for (const targetPage of [28, 1, 14, 28]) {
+      const startedAt = Date.now();
+      const target = page.locator('[data-pdf-continuous-page="' + targetPage + '"]');
+      await target.scrollIntoViewIfNeeded();
+      const canvas = target.locator('canvas');
+      await expect
+        .poll(
+          () =>
+            canvas.evaluate((element) => {
+              const width = (element as HTMLCanvasElement).style.width;
+              return width.length > 0 && width !== '0px';
+            }),
+          { timeout: 30_000 }
+        )
+        .toBe(true);
+
+      const activeCanvases = await viewport.locator('canvas').evaluateAll(
+        (canvases) =>
+          canvases.filter((element) => {
+            const width = (element as HTMLCanvasElement).style.width;
+            return width.length > 0 && width !== '0px';
+          }).length
+      );
+      expect(activeCanvases).toBeLessThanOrEqual(6);
+      sweepTimes.push(Date.now() - startedAt);
+      samples.push({
+        checkpoint: 'page-' + targetPage,
+        elapsedMs: Date.now() - importStartedAt,
+        ...(await readMemory())
+      });
+    }
+
+    await expect
+      .poll(() =>
+        firstCanvas.evaluate((canvas) => (canvas as HTMLCanvasElement).style.width === '0px')
+      )
+      .toBe(true);
+    expect(Math.max(...samples.map((sample) => sample.jsHeapUsedBytes))).toBeLessThan(
+      512 * 1024 * 1024
+    );
+    expect(Math.max(...samples.map((sample) => sample.domNodes))).toBeLessThan(50_000);
+    console.info(
+      '[pdf-real-world-memory-profile] ' +
+        JSON.stringify({
+          source: 'Xinchun Ma, arXiv:2402.18770v1, CC BY 4.0',
+          pageCount: 28,
+          fixtureBytes: (await readFile(fixturePath)).byteLength,
+          sweepTimesMs: sweepTimes,
+          sweepMedianMs: [...sweepTimes].sort((a, b) => a - b)[Math.floor(sweepTimes.length / 2)],
+          memorySamples: samples
+        })
+    );
+  } finally {
+    await memorySession.detach().catch(() => undefined);
+  }
 });
-
 test('splits the licensed real-world PDF and verifies each export with Poppler', async ({
   page
 }) => {

@@ -35,6 +35,7 @@
   let renderError = '';
   let destroyed = false;
   let renderSequence = 0;
+  const pendingRenderOperations = new Set<Promise<void>>();
   let lastZoom = zoom;
 
   $: pageWidth = Math.max(1, Math.ceil(baseWidth * zoom));
@@ -116,7 +117,20 @@
     };
   });
 
-  async function renderPage() {
+  function renderPage(): Promise<void> {
+    if (!page || !canvasElement || !textLayerElement || destroyed || !isNearViewport) {
+      return Promise.resolve();
+    }
+    const operation = performRenderPage();
+    pendingRenderOperations.add(operation);
+    void operation.then(
+      () => pendingRenderOperations.delete(operation),
+      () => pendingRenderOperations.delete(operation)
+    );
+    return operation;
+  }
+
+  async function performRenderPage() {
     if (!page || !canvasElement || !textLayerElement || destroyed || !isNearViewport) return;
 
     const sequence = ++renderSequence;
@@ -190,11 +204,13 @@
     }
   }
 
-  function unloadPage() {
+  function unloadPage(): Promise<void> {
+    const activeRenderTask = renderTask;
+    const activeTextLayerTask = textLayerTask;
     renderSequence += 1;
-    renderTask?.cancel();
+    activeRenderTask?.cancel();
     renderTask = null;
-    textLayerTask?.cancel();
+    activeTextLayerTask?.cancel();
     textLayerTask = null;
     if (canvasElement) {
       canvasElement.width = 0;
@@ -204,15 +220,24 @@
     }
     textLayerElement?.replaceChildren();
     hasRendered = false;
+
+    // PDFPage.cleanup() must not race an active render or text-layer stream.
+    // Both tasks reject when cancelled, so consume those expected rejections.
+    const activeOperations = [...pendingRenderOperations];
+    return Promise.all([
+      ...activeOperations.map((operation) => operation.catch(() => undefined)),
+      activeRenderTask ? activeRenderTask.promise.catch(() => undefined) : Promise.resolve(),
+      activeTextLayerTask ? activeTextLayerTask.promise.catch(() => undefined) : Promise.resolve()
+    ]).then(() => undefined);
   }
 
   function cleanup() {
     destroyed = true;
     loadObserver?.disconnect();
     focusObserver?.disconnect();
-    unloadPage();
-    page?.cleanup();
+    const pageToCleanup = page;
     page = null;
+    void unloadPage().then(() => pageToCleanup?.cleanup());
   }
 </script>
 

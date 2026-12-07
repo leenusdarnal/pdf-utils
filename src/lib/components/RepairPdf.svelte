@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import {
     repairPdfStructure,
@@ -7,6 +8,8 @@
   } from '#lib/pdf/repair-pdf.ts';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
+  import PdfOperationProgress from '#lib/components/PdfOperationProgress.svelte';
+  import PdfWorkspaceHeader from '#lib/components/PdfWorkspaceHeader.svelte';
 
   export let onClose: () => void;
 
@@ -17,6 +20,13 @@
   let outputFileName = '';
   let result: PdfRepairResult | null = null;
   let isRepairing = false;
+  let repairAbortController: AbortController | null = null;
+
+  onDestroy(() => repairAbortController?.abort());
+
+  function cancelRepair() {
+    repairAbortController?.abort();
+  }
   let progress = 0;
   let progressLabel = '';
   let statusMessage = 'Choose a PDF to check whether its structure can be safely rebuilt.';
@@ -77,29 +87,35 @@
     progressLabel = 'Opening original PDF…';
     statusMessage = 'Checking the document locally. The original file will not be changed.';
 
+    const controller = new AbortController();
+    repairAbortController = controller;
     try {
-      const repaired = await repairPdfStructure(sourceFile, (details: PdfRepairProgress) => {
-        if (details.phase === 'opening') {
-          progressLabel = 'Opening and inspecting PDF…';
-          statusMessage = 'Checking the source structure…';
-          return;
-        }
-        if (details.phase === 'rebuilding') {
-          progressLabel = 'Rebuilding PDF structure…';
-          statusMessage = 'Writing a new PDF with a standard cross-reference table…';
-          return;
-        }
-        progress = details.totalPages
-          ? Math.round((details.completedPages / details.totalPages) * 100)
-          : 0;
-        progressLabel =
-          'Verifying page ' +
-          (details.currentPage ?? details.completedPages) +
-          ' of ' +
-          details.totalPages;
-        statusMessage =
-          'Reopening the rebuilt file and checking page text, dimensions, and visual appearance…';
-      });
+      const repaired = await repairPdfStructure(
+        sourceFile,
+        (details: PdfRepairProgress) => {
+          if (details.phase === 'opening') {
+            progressLabel = 'Opening and inspecting PDF…';
+            statusMessage = 'Checking the source structure…';
+            return;
+          }
+          if (details.phase === 'rebuilding') {
+            progressLabel = 'Rebuilding PDF structure…';
+            statusMessage = 'Writing a new PDF with a standard cross-reference table…';
+            return;
+          }
+          progress = details.totalPages
+            ? Math.round((details.completedPages / details.totalPages) * 100)
+            : 0;
+          progressLabel =
+            'Verifying page ' +
+            (details.currentPage ?? details.completedPages) +
+            ' of ' +
+            details.totalPages;
+          statusMessage =
+            'Reopening the rebuilt file and checking page text, dimensions, and visual appearance…';
+        },
+        controller.signal
+      );
 
       result = repaired;
       outputBlob = new Blob([repaired.bytes as BlobPart], { type: 'application/pdf' });
@@ -109,10 +125,16 @@
       statusMessage =
         'The rebuilt copy passed the supported page checks. This does not prove complete document-feature preservation.';
     } catch (error) {
-      errorMessage =
-        error instanceof Error ? error.message : 'The PDF could not be safely rebuilt.';
-      statusMessage = 'No repaired file was created. Your original PDF remains unchanged.';
+      if (error instanceof Error && error.message === 'PDF repair cancelled.') {
+        errorMessage = '';
+        statusMessage = 'Repair cancelled. Your original PDF remains unchanged.';
+      } else {
+        errorMessage =
+          error instanceof Error ? error.message : 'The PDF could not be safely rebuilt.';
+        statusMessage = 'No repaired file was created. Your original PDF remains unchanged.';
+      }
     } finally {
+      repairAbortController = null;
       isRepairing = false;
     }
   }
@@ -147,28 +169,11 @@
   class="mb-12 mt-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_8px_30px_rgb(30_40_70_/_0.05)]"
   aria-label="PDF repair workspace"
 >
-  <header
-    class="flex flex-wrap items-center justify-between gap-4 border-b border-line px-6 py-5 max-[600px]:px-4"
-  >
-    <div>
-      <p class="mb-1 text-[9px] font-bold uppercase tracking-[1.6px] text-brand-600">
-        PDF WORKSPACE · QUALITY
-      </p>
-      <h1 class="m-0 font-display text-[23px] font-bold tracking-[-.7px] text-ink">Repair PDF</h1>
-      <p class="mb-0 mt-1 text-[11px] leading-[1.6] text-muted">
-        Rebuild supported, parseable PDF structure and compare page text, geometry, and a bounded
-        rendering. This is not general recovery or a guarantee that every document feature is
-        preserved.
-      </p>
-    </div>
-    <button
-      type="button"
-      class="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-line bg-surface px-3 text-[11px] font-semibold text-muted hover:border-brand-300 hover:bg-brand-50"
-      onclick={onClose}
-    >
-      ← Back to tools
-    </button>
-  </header>
+  <PdfWorkspaceHeader
+    title="Repair PDF"
+    description="Rebuild supported, parseable PDF structure and verify page text, geometry, and rendered appearance locally."
+    {onClose}
+  />
 
   <div class="space-y-5 p-6 max-[600px]:p-4">
     <div class="rounded-xl border border-dashed border-brand-300 bg-surface-muted p-5 text-center">
@@ -256,24 +261,12 @@
     </div>
 
     {#if isRepairing}
-      <div>
-        <div class="mb-1 flex items-center justify-between text-[10px] text-muted">
-          <span>{progressLabel}</span><span>{progress}%</span>
-        </div>
-        <div
-          class="h-2 overflow-hidden rounded-full bg-line"
-          role="progressbar"
-          aria-label="PDF repair verification progress"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow={progress}
-        >
-          <div
-            class="h-full bg-brand-600 transition-[width]"
-            style={'width:' + progress + '%'}
-          ></div>
-        </div>
-      </div>
+      <PdfOperationProgress
+        label={progressLabel}
+        value={progress}
+        ariaLabel="PDF repair verification progress"
+        onCancel={cancelRepair}
+      />
     {/if}
 
     {#if errorMessage}

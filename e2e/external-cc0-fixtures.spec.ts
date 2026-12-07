@@ -61,3 +61,113 @@ test('opens and independently validates external CC0 multi-page, form and scanne
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+test('profiles lazy rendering and memory for the external image-only CC0 scan', async ({
+  page,
+  browserName
+}) => {
+  test.skip(browserName !== 'chromium', 'Renderer memory profiling uses Chromium CDP metrics.');
+  const directory = await mkdtemp(join(tmpdir(), 'pdf-utils-image-memory-'));
+  let memorySession: Awaited<ReturnType<ReturnType<typeof page.context>['newCDPSession']>> | null =
+    null;
+
+  try {
+    const scannedPath = await decodeExternalPdf('sample-scanned.pdf', directory);
+    const images = spawnSync('pdfimages', ['-list', scannedPath], { encoding: 'utf8' });
+    expect(images.status, images.stderr).toBe(0);
+    expect(images.stdout).toMatch(/page\s+num\s+type/i);
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('#file-input')).toHaveCount(1);
+    memorySession = await page.context().newCDPSession(page);
+    await memorySession.send('Performance.enable');
+    const readMemory = async () => {
+      const { metrics } = await memorySession!.send('Performance.getMetrics');
+      const values = new Map(metrics.map((metric) => [metric.name, metric.value]));
+      const heap = values.get('JSHeapUsedSize');
+      const nodes = values.get('Nodes');
+      const listeners = values.get('JSEventListeners');
+      if (heap === undefined || nodes === undefined || listeners === undefined) {
+        throw new Error('Chromium did not return the expected renderer memory metrics.');
+      }
+      return {
+        jsHeapUsedBytes: Math.round(heap),
+        domNodes: Math.round(nodes),
+        jsEventListeners: Math.round(listeners)
+      };
+    };
+
+    const importStartedAt = Date.now();
+    await page.locator('#file-input').setInputFiles(scannedPath);
+    await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[role="status"]').last()).toContainText('Page 1 of 3');
+    const viewport = page.getByRole('region', { name: 'Document page area' });
+    const pageOne = page.locator('[data-pdf-continuous-page="1"]');
+    const firstCanvas = pageOne.locator('canvas');
+    await expect
+      .poll(
+        () =>
+          firstCanvas.evaluate((canvas) => {
+            const width = (canvas as HTMLCanvasElement).style.width;
+            return width.length > 0 && width !== '0px';
+          }),
+        { timeout: 30_000 }
+      )
+      .toBe(true);
+
+    const samples = [
+      { checkpoint: 'initial', elapsedMs: Date.now() - importStartedAt, ...(await readMemory()) }
+    ];
+    const sweepTimes: number[] = [];
+    for (const targetPage of [3, 1, 2, 3]) {
+      const startedAt = Date.now();
+      const target = page.locator('[data-pdf-continuous-page="' + targetPage + '"]');
+      await target.scrollIntoViewIfNeeded();
+      const canvas = target.locator('canvas');
+      await expect
+        .poll(
+          () =>
+            canvas.evaluate((element) => {
+              const width = (element as HTMLCanvasElement).style.width;
+              return width.length > 0 && width !== '0px';
+            }),
+          { timeout: 30_000 }
+        )
+        .toBe(true);
+
+      const activeCanvases = await viewport.locator('canvas').evaluateAll(
+        (canvases) =>
+          canvases.filter((canvas) => {
+            const width = (canvas as HTMLCanvasElement).style.width;
+            return width.length > 0 && width !== '0px';
+          }).length
+      );
+      expect(activeCanvases).toBeLessThanOrEqual(6);
+      sweepTimes.push(Date.now() - startedAt);
+      samples.push({
+        checkpoint: 'page-' + targetPage,
+        elapsedMs: Date.now() - importStartedAt,
+        ...(await readMemory())
+      });
+    }
+
+    const maximumHeap = Math.max(...samples.map((sample) => sample.jsHeapUsedBytes));
+    const maximumNodes = Math.max(...samples.map((sample) => sample.domNodes));
+    expect(maximumHeap).toBeLessThan(512 * 1024 * 1024);
+    expect(maximumNodes).toBeLessThan(50_000);
+    console.info(
+      '[pdf-image-memory-profile] ' +
+        JSON.stringify({
+          source: 'external CC0 synthetic image-only scan',
+          pageCount: 3,
+          fixtureBytes: (await readFile(scannedPath)).byteLength,
+          sweepTimesMs: sweepTimes,
+          sweepMedianMs: [...sweepTimes].sort((a, b) => a - b)[Math.floor(sweepTimes.length / 2)],
+          memorySamples: samples
+        })
+    );
+  } finally {
+    if (memorySession) await memorySession.detach().catch(() => undefined);
+    await rm(directory, { recursive: true, force: true });
+  }
+});

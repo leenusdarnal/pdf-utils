@@ -1,4 +1,5 @@
 import { createPdfDocumentTask, type PdfPage } from './pdfjs-client';
+import { calculatePixelDifferenceInWorker } from './pixel-diff-client';
 
 export type PdfPageComparisonStatus = 'unchanged' | 'changed' | 'added' | 'removed';
 
@@ -38,6 +39,10 @@ const MAX_CANVAS_PIXELS = 1_500_000;
 const MAX_RENDER_SIDE = 1_400;
 const PIXEL_CHANNEL_THRESHOLD = 32;
 const VISUAL_CHANGE_THRESHOLD_PERCENT = 0.1;
+
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) throw new Error('PDF comparison cancelled.');
+}
 
 /** Normalize layout-only whitespace while preserving actual text and punctuation changes. */
 export function normalizeComparisonText(text: string): string {
@@ -87,7 +92,8 @@ async function renderPagePixels(
   page: PdfPage,
   scale: number,
   canvasWidth: number,
-  canvasHeight: number
+  canvasHeight: number,
+  signal?: AbortSignal
 ): Promise<Uint8ClampedArray> {
   const canvas = document.createElement('canvas');
   canvas.width = canvasWidth;
@@ -99,12 +105,21 @@ async function renderPagePixels(
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, canvasWidth, canvasHeight);
     const viewport = page.getViewport({ scale });
-    await page.render({
+    throwIfAborted(signal);
+    const renderTask = page.render({
       canvas,
       viewport,
       background: '#ffffff'
-    }).promise;
-    return new Uint8ClampedArray(context.getImageData(0, 0, canvasWidth, canvasHeight).data);
+    });
+    const cancelRender = () => renderTask.cancel();
+    signal?.addEventListener('abort', cancelRender, { once: true });
+    try {
+      await renderTask.promise;
+      throwIfAborted(signal);
+      return new Uint8ClampedArray(context.getImageData(0, 0, canvasWidth, canvasHeight).data);
+    } finally {
+      signal?.removeEventListener('abort', cancelRender);
+    }
   } finally {
     canvas.width = 0;
     canvas.height = 0;
@@ -113,7 +128,8 @@ async function renderPagePixels(
 
 async function comparePageVisuals(
   baselinePage: PdfPage,
-  updatedPage: PdfPage
+  updatedPage: PdfPage,
+  signal?: AbortSignal
 ): Promise<{ differencePercent: number; pageSizeChanged: boolean }> {
   const baselineViewport = baselinePage.getViewport({ scale: 1 });
   const updatedViewport = updatedPage.getViewport({ scale: 1 });
@@ -133,12 +149,20 @@ async function comparePageVisuals(
   const canvasWidth = Math.max(1, Math.ceil(maxWidth * scale));
   const canvasHeight = Math.max(1, Math.ceil(maxHeight * scale));
   const [baselinePixels, updatedPixels] = await Promise.all([
-    renderPagePixels(baselinePage, scale, canvasWidth, canvasHeight),
-    renderPagePixels(updatedPage, scale, canvasWidth, canvasHeight)
+    renderPagePixels(baselinePage, scale, canvasWidth, canvasHeight, signal),
+    renderPagePixels(updatedPage, scale, canvasWidth, canvasHeight, signal)
   ]);
+  throwIfAborted(signal);
+
+  const differencePercent = await calculatePixelDifferenceInWorker(
+    baselinePixels,
+    updatedPixels,
+    { channelThreshold: PIXEL_CHANNEL_THRESHOLD, precision: 2 },
+    signal
+  );
 
   return {
-    differencePercent: calculatePixelDifferencePercent(baselinePixels, updatedPixels),
+    differencePercent,
     pageSizeChanged:
       Math.abs(baselineViewport.width - updatedViewport.width) > 0.5 ||
       Math.abs(baselineViewport.height - updatedViewport.height) > 0.5
@@ -152,8 +176,10 @@ async function comparePageVisuals(
 export async function comparePdfFiles(
   baselineFile: Blob,
   updatedFile: Blob,
-  onProgress?: (progress: PdfComparisonProgress) => void
+  onProgress?: (progress: PdfComparisonProgress) => void,
+  signal?: AbortSignal
 ): Promise<PdfComparisonResult> {
+  throwIfAborted(signal);
   for (const [label, file] of [
     ['baseline', baselineFile],
     ['updated', updatedFile]
@@ -190,6 +216,7 @@ export async function comparePdfFiles(
     let visualChangedPages = 0;
 
     for (let pageNumber = 1; pageNumber <= comparedPages; pageNumber += 1) {
+      throwIfAborted(signal);
       let baselinePageForCleanup: PdfPage | null = null;
       let updatedPageForCleanup: PdfPage | null = null;
       try {
@@ -198,8 +225,9 @@ export async function comparePdfFiles(
         const [baselineText, updatedText, visual] = await Promise.all([
           extractPageText(baselinePage),
           extractPageText(updatedPage),
-          comparePageVisuals(baselinePage, updatedPage)
+          comparePageVisuals(baselinePage, updatedPage, signal)
         ]);
+        throwIfAborted(signal);
         charactersRead += baselineText.length + updatedText.length;
         if (charactersRead > MAX_TEXT_CHARACTERS) {
           throw new Error('PDF comparison exceeded the 20-million-character text limit.');
@@ -224,6 +252,7 @@ export async function comparePdfFiles(
           updatedTextPreview: getTextPreview(updatedText)
         });
       } catch (error) {
+        if (signal?.aborted) throw new Error('PDF comparison cancelled.');
         const detail = error instanceof Error ? error.message : 'Unknown rendering error';
         throw new Error('Page ' + pageNumber + ' could not be compared: ' + detail);
       } finally {
@@ -263,6 +292,7 @@ export async function comparePdfFiles(
       pages
     };
   } catch (error) {
+    if (signal?.aborted) throw new Error('PDF comparison cancelled.');
     if (error instanceof Error && error.message.startsWith('Page ')) throw error;
     const detail = error instanceof Error ? error.message : 'Unknown PDF comparison error';
     throw new Error(
