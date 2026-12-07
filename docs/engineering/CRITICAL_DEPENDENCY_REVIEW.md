@@ -17,6 +17,8 @@ Do not replace or upgrade either dependency solely because a package is old or a
 - The project pins `1.17.1`; npm currently still lists `1.17.1` as the latest release and says it was published about five years ago.
 - The npm package is MIT-licensed and has a very large downstream user base (tens of millions of weekly downloads shown by npm's package page).
 - The long period without a new npm release is a maintenance and issue-response risk, not proof of a known exploitable vulnerability.
+
+The repository's production dependency audit on the review branch also reported zero known vulnerabilities at the time of CI run [#47917630225](https://github.com/leenusdarnal/pdf-utils/actions/runs/47917630225). That run stopped later at the repository-wide Prettier check, so it is evidence only for the completed audit step, not a passing full build.
 - This dependency underpins multiple editing/export paths. A broad replacement would affect page manipulation, image/text embedding, metadata, forms and many regression fixtures.
 
 Sources: [npm package and release history](https://www.npmjs.com/package/pdf-lib?activeTab=versions), [upstream repository](https://github.com/Hopding/pdf-lib).
