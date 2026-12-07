@@ -1189,7 +1189,7 @@
     onOpenPdfForPrinting={openPdfForPrinting}
     onToggleInfo={() => (isInfoOpen = !isInfoOpen)}
     {onClose}
-/>
+  />
 
   {#if isInfoOpen}
     <section
