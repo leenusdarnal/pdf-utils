@@ -47,7 +47,8 @@ This checklist prepares the current `main` build for a responsible release. A ch
 - [ ] Confirm no document content or bytes enter logs, telemetry, crash reports or test artifacts.
 - [ ] Review object-URL, IndexedDB, clipboard, download and worker lifecycles for sensitive-data retention.
 - [ ] Re-run dependency and static security audits against the final release commit.
-- [ ] Review password handling, encryption/decryption limitations and digital-signature invalidation disclosures.
+- [x] Clear open/owner password and confirmation fields after an actual protection attempt; E2E regression covers cleanup when protection fails because the source is already encrypted. Unlock already clears its password field in its processing `finally` path.
+- [ ] Complete the broader review of password handling, encryption/decryption limitations and digital-signature invalidation disclosures.
 
 ## 4. Required verification
 
