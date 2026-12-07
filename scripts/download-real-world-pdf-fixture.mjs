@@ -36,7 +36,7 @@ try {
   }
 }
 
-let lastError: unknown;
+let lastError;
 for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
   try {
     const response = await fetch(source, { signal: AbortSignal.timeout(30_000) });
