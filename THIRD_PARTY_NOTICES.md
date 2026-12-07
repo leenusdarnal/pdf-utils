@@ -195,8 +195,8 @@ The table below records the package name, locked version, declared licence metad
 
 ## Test fixtures and external assets
 
-- Synthetic PDF fixtures are documented in [docs/verification/pdf-regression-fixtures.md](docs/verification/pdf-regression-fixtures.md); verify the source and CC0 terms recorded there when updating fixtures.
-- The pinned real-world arXiv PDF fixture is CC BY 4.0 and requires its attribution and source link to remain with the fixture documentation and test corpus. See [docs/verification/pdf-regression-fixtures.md](docs/verification/pdf-regression-fixtures.md).
+- Three synthetic external PDF samples are sourced from [tinytoolkit-org/pdf-sample-files](https://github.com/tinytoolkit-org/pdf-sample-files), pinned to commit `4fd733c47ead5446b06372ab910cb78d1c7da55e`. The upstream project dedicates them to CC0 1.0 Universal. The exact source paths, Git blob IDs and test purpose are recorded in [e2e/fixtures/external-cc0/README.md](e2e/fixtures/external-cc0/README.md). Preserve that attribution/provenance note when updating the samples.
+- The pinned real-world fixture is Xinchun Ma, *Rational Cherednik Algebras and Torus Knot Invariants*, arXiv:2402.18770v1 ([source PDF](https://arxiv.org/pdf/2402.18770v1)), licensed CC BY 4.0. Preserve author/title/version attribution and the licence reference when redistributing the fixture. The CI downloader pins its byte length and SHA-256; see [scripts/download-real-world-pdf-fixture.mjs](scripts/download-real-world-pdf-fixture.mjs) and [e2e/external-real-world-fixtures.spec.ts](e2e/external-real-world-fixtures.spec.ts).
 
 ## Maintenance
 
