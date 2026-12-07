@@ -58,6 +58,12 @@ jobs:
         run: npx playwright install-deps chromium firefox webkit
       - name: Install independent PDF reader utilities
         run: sudo apt-get update && sudo apt-get install --yes poppler-utils mupdf-tools && pdfinfo -v && mutool -v
+      - name: Cache verified real-world PDF fixture
+        id: fixture-cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/real-world-fixtures
+          key: real-world-pdf-fixture-2b22841d8a64b271d7def6fa15aa0b5b98f533ae259e4108eb7104320f07cf10
       - name: Download and verify pinned real-world PDF fixture
         run: node scripts/download-real-world-pdf-fixture.mjs
       - name: Browser regression tests
