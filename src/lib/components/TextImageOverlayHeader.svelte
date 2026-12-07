@@ -18,9 +18,7 @@
   class="flex flex-wrap items-center justify-between gap-4 border-b border-line px-6 py-5 max-[600px]:px-4"
 >
   <div>
-    <p class="mb-1 text-[9px] font-bold uppercase tracking-[1.6px] text-brand-600">
-      PDF WORKSPACE
-    </p>
+    <p class="mb-1 text-[9px] font-bold uppercase tracking-[1.6px] text-brand-600">PDF WORKSPACE</p>
     <h1 class="m-0 font-display text-[23px] font-bold tracking-[-.7px] text-ink">
       Add Text &amp; Images
     </h1>
