@@ -247,7 +247,6 @@
               disabled={busy}
             >
               <option value="full">Allow full printing</option>
-              <option value="low">Allow low-resolution printing</option>
               <option value="none">Disallow printing</option>
             </select>
           </div>
