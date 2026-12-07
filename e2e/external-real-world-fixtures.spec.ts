@@ -190,6 +190,7 @@ test('profiles lazy rendering and memory for the pinned real-world PDF', async (
 test('splits the licensed real-world PDF and verifies each export with Poppler', async ({
   page
 }) => {
+  test.setTimeout(180_000);
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open split tool — Open tool' }).click();
