@@ -5,7 +5,7 @@ Audit baseline: `cb544a20ccaeb0d181d6c7f6ceecb8160bb15d83` (main after PR #141)
 
 ## Scope and method
 
-A source-level review covered all **73 runtime TypeScript, JavaScript and Svelte files** under `src/` (test files excluded). The review searched for network APIs, browser storage, logging, clipboard access, cookies, service-worker registration, worker messaging and object-URL creation/cleanup. The runtime-boundary check is now automated by `npm run privacy:check` and included in `npm run verify:static`.
+A source-level review covered all **74 runtime TypeScript, JavaScript and Svelte files** under `src/` (test files excluded). The review searched for network APIs, browser storage, logging, clipboard access, cookies, service-worker registration, worker messaging and object-URL creation/cleanup. The runtime-boundary check is now automated by `npm run privacy:check` and included in `npm run verify:static`.
 
 This is a source-code audit, not a browser network capture, penetration test, legal opinion or proof against compromised dependencies, browser extensions, operating-system capture or malicious PDF content. The source scanner is a deliberately narrow regression guard; it is not a JavaScript parser and cannot detect every aliased or dynamically constructed API.
 
