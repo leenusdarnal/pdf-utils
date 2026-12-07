@@ -81,3 +81,16 @@ The check scans runtime source for unreviewed network, logging and browser-stora
 - Record any accepted compatibility gaps and obtain explicit release-owner sign-off before declaring the product release-ready.
 
 **Audit outcome: source-level privacy and password-handling review completed; release sign-off remains blocked by the gates above.**
+
+## Production baseline smoke check — 7 December 2026
+
+A read-only browser session checked the currently deployed GitHub Pages baseline at `cb544a20ccaeb0d181d6c7f6ceecb8160bb15d83`:
+
+- Homepage loaded with the expected PDF Utils title, main heading, toolkit section, tool cards and navigation.
+- `/advanced` loaded with the Advanced PDF workspace heading and basic controls.
+- `/protect-pdf` loaded with the Protect PDF heading and password/permission controls.
+- `/unlock-pdf` loaded with the Unlock PDF heading and file/password controls.
+- No visible error/404 page, browser-reported failed request or uncaught runtime exception was observed in the post-navigation diagnostic windows.
+- The browser reported two non-blocking accessibility recommendations: Protect PDF could include an optionally hidden username field for password managers; Unlock PDF's password input is not inside a form. No form was submitted, no file was uploaded, no password was entered and no settings were changed.
+
+The diagnostic view did not expose HTTP status codes and covered only the immediate post-navigation windows. This is a route/render smoke check, not a full network trace, representative PDF operation test, or verification of the not-yet-merged PR #142 candidate. The full deployed workflow smoke suite remains open.
