@@ -429,7 +429,9 @@ test('exports annotations on the authentic real-world PDF and preserves untouche
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.locator('#file-input').setInputFiles(fixturePath);
   await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible({ timeout: 30_000 });
-  const firstPageText = page.locator('[data-pdf-continuous-page="1"] .textLayer');
+  await page.getByRole('button', { name: 'Switch to page tools' }).click();
+  await expect(page.locator('[data-page-surface]')).toBeVisible();
+  const firstPageText = page.getByRole('group', { name: 'Selectable text for page 1' });
   await expect(firstPageText).toContainText('Rational Cherednik', { timeout: 30_000 });
 
   await firstPageText.evaluate((element) => {
@@ -445,7 +447,6 @@ test('exports annotations on the authentic real-world PDF and preserves untouche
   await highlightButton.click();
   await expect(page.locator('[data-annotation-type="highlight"]').first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'Switch to page tools' }).click();
   const pageSurface = page.locator('[data-page-surface]').first();
   await expect(pageSurface).toBeVisible();
   await page.getByRole('button', { name: 'Place note' }).click();
