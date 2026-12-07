@@ -2,10 +2,11 @@ import { readdir, readFile } from 'node:fs/promises';
 import { relative, resolve, sep } from 'node:path';
 
 const sourceRoot = resolve('src');
-const runtimeExtensions = new Set(['.ts', '.svelte', '.js', '.mjs']);
+const runtimeExtensions = new Set(['.ts', '.svelte', '.js', '.mjs', '.html']);
 const violations = [];
 
 const allowedLocalStorage = new Set([
+  'src/app.html',
   'src/routes/+page.svelte',
   'src/routes/advanced/+page.svelte'
 ]);
