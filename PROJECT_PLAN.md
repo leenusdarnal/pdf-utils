@@ -271,3 +271,6 @@ The first CI attempt on the pre-format PR merge ref failed the Prettier check fo
 
 
 A targeted password-retention issue found during the Phase 6 review has been fixed in the Phase 6 branch: the Protect PDF page now clears open-password, confirmation, owner-password and owner-confirmation fields in the processing `finally` path, including failed encryption attempts. A browser regression verifies that all four inputs are cleared when an already-encrypted source is rejected. Unlock PDF already clears its password in its `finally` path. This closes only the password-input cleanup item; broader cryptographic/security review remains open.
+
+
+The Protect PDF password-clearing regression and its component change were added after the first Phase 6 CI run. That run exposed a Prettier formatting issue in `e2e/protect-pdf.spec.ts`; the automated formatter has since committed the correction. A fresh CI run is required for the post-format head before PR #141 can be merged.
