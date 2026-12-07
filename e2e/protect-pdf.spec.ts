@@ -214,6 +214,6 @@ test('clears password inputs after a failed encryption attempt', async ({ page }
   });
   await expect(page.getByLabel('Open password', { exact: true })).toHaveValue('');
   await expect(page.getByLabel('Confirm open password')).toHaveValue('');
-  await expect(page.getByLabel('Owner password', { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel('Owner password', { exact: true })).toHaveValue('');
   await expect(page.getByLabel('Confirm owner password')).toHaveCount(0);
 });
