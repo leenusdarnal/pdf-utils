@@ -301,7 +301,6 @@ test('reorders pages from the licensed real-world PDF and verifies the export wi
   expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
 });
 
-
 test('merges the licensed real-world PDF twice and verifies page order with Poppler', async ({
   page
 }) => {
@@ -366,7 +365,16 @@ test('merges the licensed real-world PDF twice and verifies page order with Popp
   for (const pageNumber of [1, 29]) {
     const rendered = spawnSync(
       'pdftoppm',
-      ['-f', String(pageNumber), '-l', String(pageNumber), '-singlefile', '-png', outputPath!, renderPrefix + '-' + pageNumber],
+      [
+        '-f',
+        String(pageNumber),
+        '-l',
+        String(pageNumber),
+        '-singlefile',
+        '-png',
+        outputPath!,
+        renderPrefix + '-' + pageNumber
+      ],
       { encoding: 'utf8' }
     );
     expect(rendered.status, rendered.stderr).toBe(0);
