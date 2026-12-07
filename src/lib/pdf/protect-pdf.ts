@@ -1,10 +1,11 @@
 import { getPdfToolkit } from './pdf-toolkit';
+import { validatePdfInput } from './pdf-validation';
 
 export const PROTECT_PDF_MAX_BYTES = 100 * 1024 * 1024;
 const MAX_PASSWORD_BYTES = 127;
 
 export interface PdfProtectionPermissions {
-  print?: 'full' | 'low' | 'none';
+  print?: 'full' | 'none';
   modify?: 'all' | 'annotate' | 'form' | 'assembly' | 'none';
   extract?: boolean;
 }
@@ -13,20 +14,6 @@ export interface ProtectPdfOptions {
   userPassword: string;
   ownerPassword?: string;
   permissions?: PdfProtectionPermissions;
-}
-
-function validatePdf(bytes: Uint8Array): void {
-  if (!(bytes instanceof Uint8Array) || bytes.length < 8) {
-    throw new Error('Choose a readable PDF document.');
-  }
-  if (bytes.length > PROTECT_PDF_MAX_BYTES) {
-    throw new Error('This tool supports PDFs up to 100 MB.');
-  }
-
-  const header = new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
-  if (!header.includes('%PDF-')) {
-    throw new Error('Choose a readable PDF document.');
-  }
 }
 
 function validatePassword(password: string, label: string): void {
@@ -58,7 +45,7 @@ export async function protectPdf(
   bytes: Uint8Array,
   options: ProtectPdfOptions
 ): Promise<Uint8Array> {
-  validatePdf(bytes);
+  validatePdfInput(bytes, PROTECT_PDF_MAX_BYTES);
   validatePassword(options.userPassword, 'open');
 
   if (options.ownerPassword !== undefined) {
@@ -107,8 +94,6 @@ export async function protectPdf(
   if (requestedPermissions?.print === 'none' && actualPermissions.print) {
     throw new Error('The output printing restriction could not be verified.');
   }
-  // pdfstudio's summary reports high-resolution printing when defined,
-  // so low-resolution-only printing cannot be distinguished from no printing.
   if (requestedPermissions?.print === 'full' && !actualPermissions.print) {
     throw new Error('The output full-printing permission could not be verified.');
   }
