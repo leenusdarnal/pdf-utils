@@ -13,7 +13,8 @@ This checklist prepares the current `main` build for a responsible release. A ch
 - GitHub Pages run: https://github.com/leenusdarnal/pdf-utils/actions/runs/47774649571 — build and deployment jobs passed.
 - Project source licence: MIT (`LICENSE`).
 - Phase 6 preparation baseline now merged to `main`: `cb544a20ccaeb0d181d6c7f6ceecb8160bb15d83` (PR #141); post-merge CI run #47791297630 and Pages deployment run #47791297620 both passed.
-- The current audit and privacy-control increment is tracked in PR #142; its exact-head checks and production deployment must pass before its changes are treated as integrated.
+- Phase 6 audit/privacy controls merged through PR #142 as `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`. PR formatting passed; post-merge CI #47844844963 passed quality and browser jobs (149 browser tests); Pages deployment #47844844540 passed build and deploy for the same commit.
+- Post-merge production smoke check observed 219 HTTP 200 responses across the homepage, advanced, protect, unlock and deployed-bundle navigations; zero failed-request events and zero uncaught runtime exceptions. No files or passwords were submitted.
 
 ## 1. Documentation reconciliation
 
@@ -46,20 +47,21 @@ This checklist prepares the current `main` build for a responsible release. A ch
 - [x] Confirm the reviewed source has no app telemetry integration, application console logging, clipboard API, cookies, service-worker registration, XHR, WebSocket, EventSource or `sendBeacon` usage. The sole direct `fetch()` loads the Vite-bundled Devanagari font asset; OCR worker/core/language assets use same-origin application paths.
 - [x] Review browser-local storage contents and add a **Clear saved preset** action for advanced batch workflow settings. The saved preset includes metadata form values; README and feature documentation now disclose this. Annotation drafts remain opt-in and annotation-only.
 - [x] Review source-level object-URL, worker, IndexedDB, download and password-input cleanup paths. Runtime memory profiling and browser network capture remain required verification tasks.
-- [ ] Capture and inspect network traffic on the deployed production site using representative local PDF workflows; the source review is not a network trace.
+- [x] Perform a read-only production route/bundle network and runtime check after the PR #142 deployment: 219 observed responses returned HTTP 200, with zero failed-request events and zero uncaught runtime exceptions. This did not exercise PDF processing or upload a file.
+- [ ] Capture and inspect network traffic during representative local PDF workflows; route navigation is not a substitute for an operation-level trace.
 - [ ] Confirm test diagnostics and browser crash artifacts contain no sensitive user content; CI currently retains Playwright failure diagnostics for seven days.
 - [ ] Review upstream dependency licence texts and bundled notices; lockfile metadata is not legal clearance.
-- [ ] Re-run dependency and static security audits against the final release commit.
+- [x] Re-run dependency and static security audits against the final release commit: post-merge quality CI passed on `094d2f76`, including npm audit, licence metadata audit and the runtime privacy check.
 - [x] Review password handling and disclosures: protection requests AES-256 and verifies output/password/permission flags; unlock checks that output is no longer encrypted; both clear password state after processing. Documentation now notes that permission flags are reader-enforced and encryption/decryption invalidates digital signatures on the output. The source review is not an independent cryptographic audit.
 
 ## 4. Required verification
 
-- [ ] Run `npm ci` using the Node version pinned in `.nvmrc` and confirm `npm run license:check` reports all locked package records.
-- [ ] Run `npm run verify` against the exact release candidate.
-- [ ] Confirm formatting, Svelte/type checks, unit tests, dependency audit, root build, Pages base-path build and all configured browser projects pass.
-- [ ] Confirm browser diagnostics are reviewed for any failed or skipped tests.
-- [x] Read-only production baseline route smoke check: homepage, `/advanced`, `/protect-pdf` and `/unlock-pdf` rendered their expected headings and controls; no visible error page, failed request event or uncaught runtime exception was observed in the immediate post-navigation windows. See [the runtime audit](verification/phase-6-runtime-audit.md). This verifies the current main baseline only, not the pending PR #142 candidate.
-- [ ] Confirm the production GitHub Pages deployment corresponds to the exact final release commit.
+- [x] Run `npm ci` using the Node version pinned in `.nvmrc` and confirm `npm run license:check` reports all 164 locked package records.
+- [x] Run the full `npm run verify` pipeline against the exact release candidate through CI: dependency audit, static verification, unit tests and all configured browser projects passed on the PR head; post-merge CI also passed on `094d2f76`.
+- [x] Confirm formatting, Svelte/type checks, unit tests, dependency audit, root build, Pages base-path build and all configured browser projects pass. Post-merge CI #47844844963 passed quality and browser jobs; PR formatting check passed.
+- [x] Review browser diagnostics: all 149 configured Playwright tests passed on the post-merge run; no failed test was reported.
+- [x] Read-only production smoke check after deployment: homepage, `/advanced`, `/protect-pdf` and `/unlock-pdf` rendered expected headings; 219 observed responses returned HTTP 200, with zero failed-request events and zero uncaught runtime exceptions. See [the runtime audit](verification/phase-6-runtime-audit.md). No files or passwords were submitted.
+- [x] Confirm the production GitHub Pages deployment corresponds to exact release commit `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`; deployment run #47844844540 passed build and deployment.
 - [ ] Smoke-test representative import, view, split, merge, conversion, annotation, compression, OCR and password-protection workflows on the deployed site; no PDFs or passwords were submitted during the read-only route check.
 - [ ] Confirm exports reopen and source files remain unchanged.
 
@@ -87,4 +89,4 @@ Release sign-off is permitted only when:
 4. The exact release commit has green CI and a successful production deployment.
 5. The release notes describe known limitations, unsupported features and any material compatibility gaps.
 
-**Current decision: NOT READY FOR FINAL SIGN-OFF.** Automated CI and GitHub Pages deployment passed for commit `e93ca2a075e79c03c84616b026ef08e753612ca7`, but the manual Phase 5 checks and several licensing, privacy and release verification tasks above remain open. This checklist is a preparation tracker, not a declaration that the release is complete.
+**Current decision: NOT READY FOR FINAL SIGN-OFF.** Phase 6 source-audit implementation is merged and deployed at `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`; post-merge CI and GitHub Pages deployment passed. Upstream licence/legal clearance, operation-level production network/smoke checks, independent-reader/cryptographic verification and Phase 5 manual keyboard, screen-reader, actual Safari and physical-device checks remain open. This checklist is a preparation tracker, not a declaration that the product is release-ready.

@@ -94,3 +94,20 @@ A read-only browser session checked the currently deployed GitHub Pages baseline
 - The browser reported two non-blocking accessibility recommendations: Protect PDF could include an optionally hidden username field for password managers; Unlock PDF's password input is not inside a form. No form was submitted, no file was uploaded, no password was entered and no settings were changed.
 
 The diagnostic view did not expose HTTP status codes and covered only the immediate post-navigation windows. This is a route/render smoke check, not a full network trace, representative PDF operation test, or verification of the not-yet-merged PR #142 candidate. The full deployed workflow smoke suite remains open.
+
+## Post-merge production verification — 7 December 2026
+
+The audit/privacy-control implementation was merged as `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`. Post-merge CI run [#47844844963](https://github.com/leenusdarnal/pdf-utils/actions/runs/47844844963) passed quality and browser jobs; the Playwright suite reported **149 passed**. GitHub Pages deployment [#47844844540](https://github.com/leenusdarnal/pdf-utils/actions/runs/47844844540) passed build and deploy for the same commit.
+
+A second read-only production browser check then visited:
+
+- [Homepage](https://leenusdarnal.github.io/pdf-utils/)
+- [Advanced PDF workspace](https://leenusdarnal.github.io/pdf-utils/advanced)
+- [Protect PDF](https://leenusdarnal.github.io/pdf-utils/protect-pdf)
+- [Unlock PDF](https://leenusdarnal.github.io/pdf-utils/unlock-pdf)
+
+All four pages rendered their expected headings. Across route navigation and a read-only deployed-bundle inspection, **219 observed response events reported HTTP 200**, with zero `Network.loadingFailed` events, zero uncaught `Runtime.exceptionThrown` events and no page-console calls observed. The advanced batch toolbar is conditional: in a clean browser session without a saved preset, the Clear saved preset control is correctly absent; the deployed bundle confirms it is rendered when the saved-preset flag is true. No file was uploaded, no password was entered, and no preset was saved or cleared.
+
+Chromium emitted non-fatal DOM accessibility recommendations on the password pages (password-manager form semantics). These are not runtime exceptions or failed network requests and should be considered during the outstanding manual accessibility review.
+
+This verification establishes the deployed routes and static asset delivery, not the behavior of representative PDF operations over a production session. Operation-level network inspection, actual file processing smoke tests, export reopening and independent-reader checks remain open.
