@@ -20,7 +20,8 @@ See [Features and limitations](docs/FEATURES.md) for details, constraints and cu
 ## Privacy and document fidelity
 
 - PDF parsing and document operations are performed locally in the browser for core workflows.
-- Annotation draft recovery is optional. When enabled, only annotation data is stored in this browser's IndexedDB; the PDF itself is not stored.
+- Annotation draft recovery is optional. When enabled, annotation geometry and note text plus a local file fingerprint are stored in this browser's IndexedDB; the PDF bytes are not stored. Drafts can be restored or discarded.
+- Theme choice and explicitly saved advanced batch presets are stored in browser `localStorage`. A batch preset includes operation settings and metadata form values (such as title and author), but never PDF bytes. Use **Clear saved preset** in the advanced batch workspace or clear this site's browser data to remove it.
 - Export operations create a separate output file and leave the selected source unchanged.
 - Compression is intentionally lossy and removes selectable text and interactive/vector content.
 - Merging creates a new PDF and may not preserve source bookmarks, interactive forms or metadata.
