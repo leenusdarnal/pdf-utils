@@ -321,3 +321,8 @@ This is targeted interoperability coverage, not proof of general PDF conformance
 
 
 **Third Phase 7 increment:** exercise annotation export against the pinned authentic CC-BY-4.0 28-page arXiv fixture. The browser workflow adds a text highlight and note to page 1, exports a new PDF, and independently checks page count, source text plus note with Poppler, page-2 text preservation, page geometry and raster rendering. It also asserts the original fixture bytes remain unchanged. This adds one authentic annotation-export case; image/vector/background preservation, rotated/cropped-page annotations and broader document diversity remain deferred until independently tested. The regression is gated on both static and browser CI before merge.
+
+
+## Phase 11 dependency assurance increment — 8 December 2026
+
+A preliminary critical-dependency review is recorded in [CRITICAL_DEPENDENCY_REVIEW.md](engineering/CRITICAL_DEPENDENCY_REVIEW.md) and linked from the release checklist. The review confirms the npm release-age risk for the pinned `pdf-lib@1.17.1`, records the provenance and integrity questions around `pdfstudio@0.4.0` / qpdf WASM, and identifies `@cantoo/pdf-lib` only as a candidate for a separate compatibility spike. No production dependency was changed. npm audit in the Phase 9 quality run reported zero known vulnerabilities in the audited production dependency graph; that result is not a substitute for provenance, licensing or independent cryptographic review. Phase 11 remains open until the documented follow-up evidence and independent review are completed.
