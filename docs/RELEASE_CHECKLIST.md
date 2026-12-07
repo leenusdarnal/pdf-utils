@@ -12,6 +12,8 @@ This checklist prepares the current `main` build for a responsible release. A ch
 - CI run #769: https://github.com/leenusdarnal/pdf-utils/actions/runs/47774649084 — quality and browser jobs passed.
 - GitHub Pages run: https://github.com/leenusdarnal/pdf-utils/actions/runs/47774649571 — build and deployment jobs passed.
 - Project source licence: MIT (`LICENSE`).
+- Phase 6 preparation baseline now merged to `main`: `cb544a20ccaeb0d181d6c7f6ceecb8160bb15d83` (PR #141); post-merge CI run #47791297630 and Pages deployment run #47791297620 both passed.
+- The current audit and privacy-control increment is tracked in PR #142; its exact-head checks and production deployment must pass before its changes are treated as integrated.
 
 ## 1. Documentation reconciliation
 
