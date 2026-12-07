@@ -190,6 +190,7 @@ test('profiles lazy rendering and memory for the pinned real-world PDF', async (
 test('splits the licensed real-world PDF and verifies each export with Poppler', async ({
   page
 }) => {
+  test.setTimeout(180_000);
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open split tool — Open tool' }).click();
@@ -201,19 +202,47 @@ test('splits the licensed real-world PDF and verifies each export with Poppler',
   await page.getByLabel('Page range for output 2').fill('27-28');
   await page.getByRole('button', { name: 'Create output PDFs' }).click();
 
+  const normalize = (value: string) => value.replace(/\\s+/g, ' ').trim();
+  const expectedPageText = new Map<number, string>();
+  for (const pageNumber of [1, 2, 27, 28]) {
+    const sourcePage = spawnSync(
+      'pdftotext',
+      ['-f', String(pageNumber), '-l', String(pageNumber), fixturePath, '-'],
+      { encoding: 'utf8' }
+    );
+    expect(sourcePage.status, sourcePage.stderr).toBe(0);
+    expectedPageText.set(pageNumber, normalize(sourcePage.stdout));
+  }
+
   const outputs = [
-    { selector: '[data-split-output="1"]', expectedText: /Rational Cherednik/i },
-    { selector: '[data-split-output="2"]', expectedText: null }
+    { selector: '[data-split-output="1"]', expectedPages: [1, 2] },
+    { selector: '[data-split-output="2"]', expectedPages: [27, 28] }
   ] as const;
 
   for (const [index, output] of outputs.entries()) {
     const card = page.locator(output.selector);
     await expect(card).toBeVisible();
     await expect(card).toContainText(`Part ${index + 1}`);
+
+    const previewButton = card.getByRole('button', { name: /^View PDF — preview / });
+    await expect(previewButton).toBeVisible();
+    await previewButton.click();
+    const previewDialog = page.getByRole('dialog', { name: /^PDF preview: / });
+    await expect(previewDialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(previewDialog).toHaveCount(0);
+
+    await expect(card.locator('img[alt^="Exact first-page thumbnail of "]')).toBeVisible({
+      timeout: 30_000
+    });
+    const displayedFilename = await card.locator('div[title]').getAttribute('title');
+    expect(displayedFilename).toBeTruthy();
+
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       card.getByRole('button', { name: /Download part/ }).click()
     ]);
+    expect(download.suggestedFilename()).toBe(displayedFilename);
     const path = await download.path();
     expect(path, 'Split output should be available for independent inspection').toBeTruthy();
 
@@ -222,10 +251,15 @@ test('splits the licensed real-world PDF and verifies each export with Poppler',
     expect(info.stdout).toMatch(/Pages:\s+2/);
     expect(info.stdout).toMatch(/Page size:\s+\d+(?:\.\d+)? x \d+(?:\.\d+)? pts/);
 
-    const extracted = spawnSync('pdftotext', [path!, '-'], { encoding: 'utf8' });
-    expect(extracted.status, extracted.stderr).toBe(0);
-    expect(extracted.stdout.trim().length).toBeGreaterThan(0);
-    if (output.expectedText) expect(extracted.stdout).toMatch(output.expectedText);
+    for (const [outputPageIndex, sourcePageNumber] of output.expectedPages.entries()) {
+      const extracted = spawnSync(
+        'pdftotext',
+        ['-f', String(outputPageIndex + 1), '-l', String(outputPageIndex + 1), path!, '-'],
+        { encoding: 'utf8' }
+      );
+      expect(extracted.status, extracted.stderr).toBe(0);
+      expect(normalize(extracted.stdout)).toBe(expectedPageText.get(sourcePageNumber));
+    }
 
     const renderPrefix = join(tmpdir(), `pdf-utils-real-world-split-${index + 1}`);
     const rendered = spawnSync(
