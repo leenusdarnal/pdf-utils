@@ -47,9 +47,20 @@ Sources: [official npm package page](https://www.npmjs.com/package/@cantoo/pdf-l
 
 **Disposition:** Candidate for a separate compatibility spike only. Do not switch dependencies in this hardening PR.
 
+## Lockfile integrity anchors
+
+The committed npm v3 lockfile pins exact registry tarballs and SHA-512 integrity values for the critical dependencies:
+
+| Package | Locked version | Registry tarball | Lockfile integrity |
+| --- | --- | --- | --- |
+| `pdf-lib` | `1.17.1` | [pdf-lib-1.17.1.tgz](https://registry.npmjs.org/pdf-lib/-/pdf-lib-1.17.1.tgz) | `sha512-V/mpyJAoTsN4cnP31vc0wfNA1+p20evqqnap0KLoRUN0Yk/p3wN52DOEsL4oBFcLdb76hlpKPtzJIgo67j/XLw==` |
+| `pdfstudio` | `0.4.0` | [pdfstudio-0.4.0.tgz](https://registry.npmjs.org/pdfstudio/-/pdfstudio-0.4.0.tgz) | `sha512-yFHlp/VHxKmrYxYA45ACkh24c4mCBa/Al3EmajnlBnN9FzfynZz63sR2do2kBH34XoTAQSXy+ywijAcq0DUcSQ==` |
+
+These are the integrity fields recorded in the repository's `package-lock.json` (`lockfileVersion: 3`). `npm ci` checks the downloaded tarballs against the lockfile integrity values. This anchors the exact npm package bytes expected by the lockfile; it does not independently establish who built the package, whether its embedded qpdf WebAssembly matches a source build, or whether the published release has a verifiable provenance attestation.
+
 ## Required follow-up checks
 
-- [ ] Capture lockfile-resolved package tarball URLs, integrity hashes and exact transitive dependency graph for both critical packages.
+- [x] Record lockfile-resolved package tarball URLs and SHA-512 integrity hashes for both critical packages; a complete transitive dependency graph and provenance attestation review remains pending.
 - [ ] Verify package publisher/provenance attestations where available; document when they are absent or not verifiable.
 - [ ] Compare the published `pdfstudio@0.4.0` WASM/glue artifacts against source build outputs or independently verified release checksums.
 - [ ] Review all embedded qpdf, zlib and libjpeg license/notice files against the delivered artifacts and distribution model.
