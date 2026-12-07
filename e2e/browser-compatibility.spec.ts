@@ -362,3 +362,44 @@ test('supports Enter and Space activation for the theme control', async ({ page 
   await page.keyboard.press('Space');
   await expect(button).toHaveAttribute('aria-pressed', before);
 });
+
+test('keeps the local PDF viewer usable through mobile portrait and landscape rotation', async ({
+  page,
+  browserName
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await visitHome(page);
+  await page.locator('#file-input').setInputFiles({
+    name: 'mobile-orientation.pdf',
+    mimeType: 'application/pdf',
+    buffer: await createCompatibilityPdf()
+  });
+
+  const viewer = page.locator('[aria-label="PDF viewer"]');
+  await expect(viewer).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-pdf-continuous-page="1"]')).toBeVisible({
+    timeout: 20_000
+  });
+
+  const assertNoHorizontalOverflow = async (width: number) => {
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth
+    }));
+    expect(dimensions.viewport).toBe(width);
+    expect(dimensions.document, JSON.stringify(dimensions)).toBeLessThanOrEqual(width);
+    expect(dimensions.body, JSON.stringify(dimensions)).toBeLessThanOrEqual(width);
+  };
+
+  await assertNoHorizontalOverflow(390);
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(viewer).toBeVisible();
+  await expect(page.locator('[data-pdf-continuous-page="1"]')).toBeVisible();
+  await assertNoHorizontalOverflow(844);
+
+  console.log(
+    `[browser-compatibility] engine=${browserName} viewer_portrait_landscape_rotation=passed`
+  );
+});

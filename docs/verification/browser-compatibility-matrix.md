@@ -10,6 +10,22 @@
 
 The Firefox and WebKit projects are limited to `e2e/browser-compatibility.spec.ts` so that the full PDF-tool suite is not triplicated on every CI run. The Chromium project continues to run every end-to-end spec.
 
+## Expanded automated accessibility and responsive coverage
+
+The Chromium accessibility suite runs pinned local axe-core audits against the homepage in both themes, all 13 button-driven tool workspaces, the advanced workspace, Protect PDF, Unlock PDF, and the full PDF preview dialog. The preview-dialog regression also checks initial focus, forward/reverse Tab containment, Escape dismissal, and focus restoration to the invoking control. These checks validate the dialog's keyboard contract; they do not establish screen-reader announcement quality.
+
+The cross-engine smoke suite additionally checks:
+
+- Skip-link keyboard navigation and persistent theme selection.
+- Local PDF import, selectable text, and continuous-page scrolling.
+- PDF-to-image PNG and ZIP export.
+- Accessible upload labels and tool action names.
+- WCAG AA contrast for the measured text and icon/category surfaces in both themes.
+- Narrow 320 CSS-pixel homepage layout without horizontal overflow.
+- Local PDF viewer usability and horizontal-overflow checks after 390×844 portrait to 844×390 landscape viewport changes.
+
+Viewport emulation and Playwright WebKit are automated browser-engine regressions only. They do not replace physical touch/orientation checks or actual Safari testing.
+
 ## Phase 5 manual verification protocol
 
 Automated checks are evidence, not a substitute for actual assistive technology, actual Safari, or physical mobile devices. For every manual session, record exact browser/OS/device versions, viewport, fixture, date, tester, result, and linked issue. Do not mark a row passed without a recorded session.

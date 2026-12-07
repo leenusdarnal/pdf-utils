@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
   import PdfViewer from '#lib/components/PdfViewer.svelte';
   import {
     createPdfDocumentTask,
@@ -11,6 +11,8 @@
   export let file: File;
 
   let thumbnailElement: HTMLDivElement;
+  let openButtonElement: HTMLButtonElement;
+  let dialogElement: HTMLDivElement;
   let thumbnailUrl: string | null = null;
   let thumbnailFailed = false;
   let thumbnailLoading = false;
@@ -108,12 +110,68 @@
     }
   }
 
-  function closePreview() {
+  async function openPreview() {
+    previewOpen = true;
+    await tick();
+    dialogElement?.focus();
+  }
+
+  async function closePreview() {
     previewOpen = false;
+    await tick();
+    openButtonElement?.focus();
   }
 
   function handleWindowKeydown(event: KeyboardEvent) {
-    if (previewOpen && event.key === 'Escape') closePreview();
+    if (!previewOpen) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      void closePreview();
+      return;
+    }
+
+    if (event.key !== 'Tab' || !dialogElement) return;
+
+    const focusable = Array.from(
+      dialogElement.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((element) => {
+      const style = window.getComputedStyle(element);
+      return (
+        element.getClientRects().length > 0 &&
+        style.display !== 'none' &&
+        style.visibility !== 'hidden' &&
+        style.visibility !== 'collapse' &&
+        !element.hasAttribute('hidden') &&
+        element.getAttribute('aria-hidden') !== 'true'
+      );
+    });
+
+    if (focusable.length === 0) {
+      event.preventDefault();
+      dialogElement.focus();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = window.document.activeElement;
+
+    if (
+      event.shiftKey &&
+      (active === first || active === dialogElement || !dialogElement.contains(active))
+    ) {
+      event.preventDefault();
+      last.focus();
+    } else if (
+      !event.shiftKey &&
+      (active === last || active === dialogElement || !dialogElement.contains(active))
+    ) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   onDestroy(() => {
@@ -152,7 +210,8 @@
     aria-label={'View PDF — preview ' + file.name}
     title="Open the PDF viewer with exact page thumbnails"
     data-testid="pdf-preview-open"
-    onclick={() => (previewOpen = true)}
+    bind:this={openButtonElement}
+    onclick={openPreview}
   >
     View PDF
   </button>
@@ -161,8 +220,10 @@
 {#if previewOpen}
   <div
     class="fixed inset-0 z-[120] overflow-y-auto bg-slate-950/75 p-2 sm:p-5"
+    bind:this={dialogElement}
     role="dialog"
     aria-modal="true"
+    tabindex="-1"
     aria-label={'PDF preview: ' + file.name}
     data-testid="pdf-preview-dialog"
   >
