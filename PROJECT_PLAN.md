@@ -160,7 +160,7 @@ Still open from the review: additional non-Latin scripts beyond the current Deva
 
 ## Final implementation roadmap — December 2026
 
-The final implementation and release work must be completed in this fixed sequence. Do not begin the next phase until the current phase meets its exit criteria and its changes are integrated into `main`.
+The final implementation and release work must be completed in this fixed sequence. Do not close a phase or grant release sign-off until its exit criteria are met and its changes are integrated into `main`. With explicit project-owner direction, non-invasive documentation and release-readiness preparation for a later phase may proceed while earlier manual verification remains open; this does not waive or satisfy the earlier phase's exit criteria.
 
 1. **Phase 1 — Stabilise CI:** resolve existing CI failures and flaky tests at their root cause; require formatting, static checks, dependency audit, unit tests, production builds and all configured browser suites to pass.
 2. **Phase 2 — Complete the file experience:** standardise selected-file name and size display, exact first-page thumbnails, document preview and output preview across every applicable tool; verify empty, loading, invalid-file and error states.
@@ -246,3 +246,14 @@ Phase 4 is complete and integrated into `main`. Phase 5 now focuses on hands-on 
 The automated Phase 5 increment adds keyboard focus management to the PDF preview modal: opening moves focus into the dialog, Tab and Shift+Tab remain within it, Escape closes it, and focus returns to the invoking View PDF control. The accessibility E2E suite asserts this contract. Cross-engine browser smoke coverage now also checks the local PDF viewer after emulated 390×844 portrait to 844×390 landscape resizing, including horizontal-overflow guards. The verification matrix documents the expanded automated coverage and its limits. The first browser run exposed that the preview focus trap included CSS-hidden viewer controls; the candidate now filters computed display/visibility and hidden/aria-hidden states, and the keyboard regression targets visible controls only. Prettier's automatic PR formatting passes were applied in commits `97117d1bcf66af39bcbb60092a0d2a02a156ce0f` and `95e503e86c6c19f12859b3e7cbb19ecc94945655`; all final checks must run against the formatted head.
 
 **Phase 5 is not marked complete.** Automated Chromium, Firefox and Playwright WebKit evidence cannot substitute for hands-on keyboard-only and screen-reader sessions, actual Firefox desktop and macOS/iOS Safari sessions, or physical Android/iOS touch and orientation checks. The manual matrix rows remain Required until dated sessions record exact OS/browser/device versions, tester, fixture, outcomes and issue links. Playwright WebKit is not actual Safari, and viewport emulation is not physical-device testing. Do not close Phase 5 or begin Phase 6 release sign-off until the feasible manual sessions are recorded and findings are fixed or explicitly accepted.
+
+
+## Phase 6 start — final release readiness preparation (7 December 2026)
+
+Phase 6 preparation has started at the project owner's direction. This is preparation only; it does not close Phase 5 or authorize final release sign-off.
+
+The release candidate baseline is main commit `e93ca2a075e79c03c84616b026ef08e753612ca7`. Post-merge CI run #769 (`47774649084`) passed both quality and browser jobs. GitHub Pages deployment run `47774649571` passed build and deployment. The root `LICENSE` contains the MIT License. The README already describes local browser processing, optional annotation-only IndexedDB recovery, redaction unavailability, and the separately licensed Noto Sans Devanagari font.
+
+The initial Phase 6 deliverable is `docs/RELEASE_CHECKLIST.md`, linked from the README. It tracks documentation reconciliation, third-party licence inventory and attribution, privacy/security review, exact-commit regression and deployment verification, Phase 5 manual release gates, and final release decision criteria.
+
+**Current release status: NOT READY FOR FINAL SIGN-OFF.** The automated build/deployment baseline is green, but actual manual keyboard/screen-reader/browser/device verification remains outstanding. The complete dependency licence inventory, runtime network/privacy audit, and release-candidate smoke checks also remain open. Keep those items visible and evidence-based; do not mark Phase 5 complete or describe the product as comprehensively verified until its manual exit criteria are satisfied or explicitly accepted with documented limitations.
