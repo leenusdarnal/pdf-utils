@@ -14,6 +14,8 @@ PDF Utils is built with SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4 and V
 
 See the [detailed runtime architecture](architecture/README.md) for the module map, data lifecycle and annotation coordinate contract.
 
+The text/image overlay workspace keeps PDF parsing, PDF.js preview lifecycle, pointer-gesture state and export orchestration in `TextImageOverlay.svelte`. Its document identity, workspace heading, back navigation and file-selection controls are presented by `TextImageOverlayHeader.svelte` through explicit file/count/disabled-state props and callbacks.
+
 ## Data lifecycle
 
 1. The user selects or drops a local file.
