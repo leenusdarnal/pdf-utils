@@ -43,6 +43,7 @@ This checklist prepares the current `main` build for a responsible release. A ch
 - [ ] Audit all runtime network requests and confirm no document bytes, extracted text, passwords or sensitive metadata are transmitted.
 
   Preliminary scoped review: PDF.js receives the selected local Blob bytes directly; OCR config points to self-hosted worker, WebAssembly core and English language assets with worker Blob URLs disabled. The arXiv fixture download is a CI-only script, not a browser document-processing path. This is not an exhaustive source/runtime network audit, so the release gate remains open.
+
 - [ ] Confirm no document content or bytes enter logs, telemetry, crash reports or test artifacts.
 - [ ] Review object-URL, IndexedDB, clipboard, download and worker lifecycles for sensitive-data retention.
 - [ ] Re-run dependency and static security audits against the final release commit.
