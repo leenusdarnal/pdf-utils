@@ -473,7 +473,7 @@ test('exports annotations on the authentic real-world PDF and preserves untouche
 
   const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
   expect(info.status, info.stderr).toBe(0);
-  expect(info.stdout).toMatch(/Pages:\\s+28/);
+  expect(info.stdout).toMatch(/Pages:\s+28/);
   const sourcePageTwo = spawnSync(
     'pdftotext',
     ['-f', '2', '-l', '2', fixturePath, '-'],
