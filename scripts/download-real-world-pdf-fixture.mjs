@@ -9,7 +9,7 @@ const outputDirectory = join(process.cwd(), '.cache', 'real-world-fixtures');
 const outputPath = join(outputDirectory, 'arxiv-rational-cherednik-torus-knots.pdf');
 const maxAttempts = 3;
 
-function verifyFixture(bytes: Buffer): void {
+function verifyFixture(bytes) {
   if (bytes.length !== expectedBytes) {
     throw new Error(`Unexpected fixture size: received ${bytes.length} bytes.`);
   }
@@ -31,7 +31,7 @@ try {
   process.stdout.write(`Reused verified real-world PDF fixture cache: ${outputPath}\n`);
   process.exit(0);
 } catch (error) {
-  if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+  if (error?.code !== 'ENOENT') {
     process.stderr.write(`Discarding invalid cached PDF fixture: ${String(error)}\n`);
   }
 }
