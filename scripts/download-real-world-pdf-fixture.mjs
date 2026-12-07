@@ -28,11 +28,11 @@ await mkdir(outputDirectory, { recursive: true });
 try {
   const cachedBytes = await readFile(outputPath);
   verifyFixture(cachedBytes);
-  process.stdout.write(`Reused verified real-world PDF fixture cache: ${outputPath}\\n`);
+  process.stdout.write(`Reused verified real-world PDF fixture cache: ${outputPath}\n`);
   process.exit(0);
 } catch (error) {
   if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-    process.stderr.write(`Discarding invalid cached PDF fixture: ${String(error)}\\n`);
+    process.stderr.write(`Discarding invalid cached PDF fixture: ${String(error)}\n`);
   }
 }
 
@@ -47,14 +47,14 @@ for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const bytes = Buffer.from(await response.arrayBuffer());
     verifyFixture(bytes);
     await writeFile(outputPath, bytes);
-    process.stdout.write(`Verified and staged real-world PDF fixture: ${outputPath}\\n`);
+    process.stdout.write(`Verified and staged real-world PDF fixture: ${outputPath}\n`);
     process.exit(0);
   } catch (error) {
     lastError = error;
     if (attempt < maxAttempts) {
       const delayMs = 1_000 * 2 ** (attempt - 1);
       process.stderr.write(
-        `Fixture download attempt ${attempt}/${maxAttempts} failed: ${String(error)}. Retrying in ${delayMs} ms.\\n`
+        `Fixture download attempt ${attempt}/${maxAttempts} failed: ${String(error)}. Retrying in ${delayMs} ms.\n`
       );
       await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
