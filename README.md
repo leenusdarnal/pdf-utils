@@ -27,6 +27,7 @@ See [Features and limitations](docs/FEATURES.md) for details, constraints and cu
 - Merging creates a new PDF and may not preserve source bookmarks, interactive forms or metadata.
 - Cropping changes the visible CropBox; it does not erase hidden content.
 - Annotation export and drawn signatures/stamps are page-content overlays, not interactive PDF annotations or cryptographic signatures. Devanagari text notes use local HarfBuzz shaping and vector outlines, so they are visible but not selectable/searchable; other characters unsupported by the bundled Latin font are rejected rather than replaced. Interactive form fields currently reject text their standard appearance font cannot encode, including Devanagari and other unsupported non-Latin scripts.
+- PDF permission flags are enforced by compatible PDF readers and are not DRM. Encrypting or decrypting a signed PDF invalidates signature validation on the resulting copy; the source remains unchanged.
 - Redaction is not available. It will not be implemented as a black rectangle, crop or other visual overlay.
 
 ## Documentation
