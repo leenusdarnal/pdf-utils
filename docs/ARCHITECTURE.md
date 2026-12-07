@@ -6,6 +6,7 @@ PDF Utils is built with SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4 and V
 
 - The homepage route (`src/routes/+page.svelte`) owns file validation, theme persistence, lazy tool loading and active-workspace lifecycle.
 - `HomeToolGallery.svelte` owns the tool discovery cards and receives the route's lazy loader, close callback and organizer-picker callback. Tools remain dynamically imported only after a user chooses one.
+- `HomeUploadPanel.svelte` presents the hero/drop zone and file feedback. The route retains PDF signature validation and file-selection orchestration, passing drag, drop and pick callbacks so IDs and accessible labels stay stable.
 - `TextImageOverlayHeader.svelte` presents the text/image overlay workspace identity and file controls; PDF parsing, PDF.js preview lifecycle, gesture state and export remain in `TextImageOverlay.svelte`.
 
 ## Runtime boundaries
