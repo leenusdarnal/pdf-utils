@@ -1,5 +1,7 @@
 # Phase 8 — Security, maintainability and repository hardening
 
+**Status:** implementation submitted for CI verification; see the open Phase 8 pull request.
+
 ## Implemented in this branch
 
 - Blocking pull-request dependency audit now checks production dependencies at moderate severity or higher. This avoids failing ordinary feature CI solely because of a development-only advisory while retaining a meaningful production security gate.
