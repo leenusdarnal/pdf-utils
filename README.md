@@ -20,12 +20,14 @@ See [Features and limitations](docs/FEATURES.md) for details, constraints and cu
 ## Privacy and document fidelity
 
 - PDF parsing and document operations are performed locally in the browser for core workflows.
-- Annotation draft recovery is optional. When enabled, only annotation data is stored in this browser's IndexedDB; the PDF itself is not stored.
+- Annotation draft recovery is optional. When enabled, annotation geometry and note text plus a local file fingerprint are stored in this browser's IndexedDB; the PDF bytes are not stored. Drafts can be restored or discarded.
+- Theme choice and explicitly saved advanced batch presets are stored in browser `localStorage`. A batch preset includes operation settings and metadata form values (such as title and author), but never PDF bytes. Use **Clear saved preset** in the advanced batch workspace or clear this site's browser data to remove it.
 - Export operations create a separate output file and leave the selected source unchanged.
 - Compression is intentionally lossy and removes selectable text and interactive/vector content.
 - Merging creates a new PDF and may not preserve source bookmarks, interactive forms or metadata.
 - Cropping changes the visible CropBox; it does not erase hidden content.
 - Annotation export and drawn signatures/stamps are page-content overlays, not interactive PDF annotations or cryptographic signatures. Devanagari text notes use local HarfBuzz shaping and vector outlines, so they are visible but not selectable/searchable; other characters unsupported by the bundled Latin font are rejected rather than replaced. Interactive form fields currently reject text their standard appearance font cannot encode, including Devanagari and other unsupported non-Latin scripts.
+- PDF permission flags are enforced by compatible PDF readers and are not DRM. Encrypting or decrypting a signed PDF invalidates signature validation on the resulting copy; the source remains unchanged.
 - Redaction is not available. It will not be implemented as a black rectangle, crop or other visual overlay.
 
 ## Documentation
@@ -37,6 +39,7 @@ See [Features and limitations](docs/FEATURES.md) for details, constraints and cu
 - [Implementation tracker](PROJECT_PLAN.md)
 - [Browser compatibility checklist](docs/verification/browser-compatibility-matrix.md)
 - [Final release readiness checklist](docs/RELEASE_CHECKLIST.md)
+- [Phase 6 runtime privacy and security audit](docs/verification/phase-6-runtime-audit.md)
 - [Third-party dependency and asset notices](THIRD_PARTY_NOTICES.md)
 
 ## Development
@@ -53,13 +56,14 @@ Useful checks:
 ```bash
 npm run lint
 npm run license:check
+npm run privacy:check
 npm run check
 npm test
 npm run build
 npm run test:e2e
 ```
 
-CI runs dependency vulnerability audits, lockfile licence-metadata checks, formatting, Svelte/TypeScript checks, unit tests, production builds and Playwright browser regressions. Chromium runs the full browser suite; Firefox and Playwright WebKit run focused compatibility checks. Playwright WebKit is not a substitute for testing real Safari. Physical-device, manual screen-reader, keyboard-only and independent-PDF-reader verification remain open items.
+CI runs dependency vulnerability audits, lockfile licence-metadata checks, a runtime privacy-boundary source audit, formatting, Svelte/TypeScript checks, unit tests, production builds and Playwright browser regressions. Chromium runs the full browser suite; Firefox and Playwright WebKit run focused compatibility checks. Playwright WebKit is not a substitute for testing real Safari. Physical-device, manual screen-reader, keyboard-only and independent-PDF-reader verification remain open items.
 
 ## Deployment
 

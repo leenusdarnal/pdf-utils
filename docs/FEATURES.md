@@ -51,7 +51,7 @@ The `/advanced` workspace provides:
 - Supported AcroForm field inspection and filling, plus explicit form flattening. Flattening removes field interactivity in the exported copy. Text values are preflighted against the current standard form appearance font; Devanagari and other unsupported non-Latin scripts are rejected with a field-specific error instead of creating missing-glyph output.
 - Standard PDF Info metadata editing and supported XMP updates. Unrecognized or unsupported XMP structures are not silently discarded.
 - Bookmark editing for supported outline structures. The editor does not promise preservation of nested outlines or named destinations.
-- Repeatable batch workflows for crop, resize, metadata updates and form flattening. Workflow settings can be saved locally; PDF bytes are not persisted. Batch input is limited to 500 MB combined, and retained batch outputs are limited to 400 MB. Cancellation is cooperative between file-processing steps.
+- Repeatable batch workflows for crop, resize, metadata updates and form flattening. An explicitly saved preset is stored in browser `localStorage` and includes operation settings plus metadata form values (title, author, subject, keywords, creator, producer and language); PDF bytes are not persisted. Use **Clear saved preset** to remove the saved preset from this browser. Batch input is limited to 500 MB combined, and retained batch outputs are limited to 400 MB. Cancellation is cooperative between file-processing steps.
 
 ## PDF security
 
