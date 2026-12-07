@@ -17,9 +17,10 @@
     "prebuild": "node scripts/copy-ocr-assets.mjs",
     "audit": "npm audit --audit-level=low",
     "build:pages": "node scripts/build-pages.mjs",
-    "verify:static": "npm run lint && npm run check && npm test && npm run build && npm run build:pages",
+    "verify:static": "npm run lint && npm run check && npm run license:check && npm test && npm run build && npm run build:pages",
     "verify": "npm run audit && npm run verify:static && npm run test:e2e",
-    "prepare": "node scripts/install-hooks.mjs"
+    "prepare": "node scripts/install-hooks.mjs",
+    "license:check": "node scripts/audit-licenses.mjs"
   },
   "devDependencies": {
     "@sveltejs/kit": "3.4.1",

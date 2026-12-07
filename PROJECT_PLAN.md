@@ -160,7 +160,7 @@ Still open from the review: additional non-Latin scripts beyond the current Deva
 
 ## Final implementation roadmap — December 2026
 
-The final implementation and release work must be completed in this fixed sequence. Do not begin the next phase until the current phase meets its exit criteria and its changes are integrated into `main`.
+The final implementation and release work must be completed in this fixed sequence. Do not close a phase or grant release sign-off until its exit criteria are met and its changes are integrated into `main`. With explicit project-owner direction, non-invasive documentation and release-readiness preparation for a later phase may proceed while earlier manual verification remains open; this does not waive or satisfy the earlier phase's exit criteria.
 
 1. **Phase 1 — Stabilise CI:** resolve existing CI failures and flaky tests at their root cause; require formatting, static checks, dependency audit, unit tests, production builds and all configured browser suites to pass.
 2. **Phase 2 — Complete the file experience:** standardise selected-file name and size display, exact first-page thumbnails, document preview and output preview across every applicable tool; verify empty, loading, invalid-file and error states.
@@ -246,3 +246,31 @@ Phase 4 is complete and integrated into `main`. Phase 5 now focuses on hands-on 
 The automated Phase 5 increment adds keyboard focus management to the PDF preview modal: opening moves focus into the dialog, Tab and Shift+Tab remain within it, Escape closes it, and focus returns to the invoking View PDF control. The accessibility E2E suite asserts this contract. Cross-engine browser smoke coverage now also checks the local PDF viewer after emulated 390×844 portrait to 844×390 landscape resizing, including horizontal-overflow guards. The verification matrix documents the expanded automated coverage and its limits. The first browser run exposed that the preview focus trap included CSS-hidden viewer controls; the candidate now filters computed display/visibility and hidden/aria-hidden states, and the keyboard regression targets visible controls only. Prettier's automatic PR formatting passes were applied in commits `97117d1bcf66af39bcbb60092a0d2a02a156ce0f` and `95e503e86c6c19f12859b3e7cbb19ecc94945655`; all final checks must run against the formatted head.
 
 **Phase 5 is not marked complete.** Automated Chromium, Firefox and Playwright WebKit evidence cannot substitute for hands-on keyboard-only and screen-reader sessions, actual Firefox desktop and macOS/iOS Safari sessions, or physical Android/iOS touch and orientation checks. The manual matrix rows remain Required until dated sessions record exact OS/browser/device versions, tester, fixture, outcomes and issue links. Playwright WebKit is not actual Safari, and viewport emulation is not physical-device testing. Do not close Phase 5 or begin Phase 6 release sign-off until the feasible manual sessions are recorded and findings are fixed or explicitly accepted.
+
+
+## Phase 6 start — final release readiness preparation (7 December 2026)
+
+Phase 6 preparation has started at the project owner's direction. This is preparation only; it does not close Phase 5 or authorize final release sign-off.
+
+The release candidate baseline is main commit `e93ca2a075e79c03c84616b026ef08e753612ca7`. Post-merge CI run #769 (`47774649084`) passed both quality and browser jobs. GitHub Pages deployment run `47774649571` passed build and deployment. The root `LICENSE` contains the MIT License. The README already describes local browser processing, optional annotation-only IndexedDB recovery, redaction unavailability, and the separately licensed Noto Sans Devanagari font.
+
+The initial Phase 6 deliverable is `docs/RELEASE_CHECKLIST.md`, linked from the README. It tracks documentation reconciliation, third-party licence inventory and attribution, privacy/security review, exact-commit regression and deployment verification, Phase 5 manual release gates, and final release decision criteria.
+
+**Current release status: NOT READY FOR FINAL SIGN-OFF.** The automated build/deployment baseline is green, but actual manual keyboard/screen-reader/browser/device verification remains outstanding. The complete dependency licence inventory, runtime network/privacy audit, and release-candidate smoke checks also remain open. Keep those items visible and evidence-based; do not mark Phase 5 complete or describe the product as comprehensively verified until its manual exit criteria are satisfied or explicitly accepted with documented limitations.
+
+
+### Phase 6 continuation — dependency notices and privacy review (7 December 2026)
+
+PR #141 adds `THIRD_PARTY_NOTICES.md`, generated from the committed npm lockfile: 164 package records (22 direct and 142 transitive) across nine declared licence identifiers; every locked package record currently has a non-empty `license` field. The inventory includes locked package versions, the bundled Noto Sans Devanagari SIL Open Font License 1.1 notice, the three externally sourced CC0 synthetic fixture provenance records, and attribution for Xinchun Ma, *Rational Cherednik Algebras and Torus Knot Invariants*, arXiv:2402.18770v1 (CC BY 4.0). This is package metadata/provenance inventory only, not legal clearance of upstream licence texts.
+
+A Node-based `scripts/audit-licenses.mjs` and `npm run license:check` have been added to `verify:static`; the audit fails when any locked package record lacks non-empty licence metadata. README development instructions now include the command and link to both release documents.
+
+A preliminary scoped code review confirmed that PDF.js receives the selected local Blob bytes directly and OCR uses repository-hosted worker, WASM core and English model paths with worker Blob URLs disabled. The arXiv download is only in a CI fixture script. This is not an exhaustive runtime network, telemetry or retention audit; all corresponding release checklist items remain open.
+
+The first CI attempt on the pre-format PR merge ref failed the Prettier check for `docs/RELEASE_CHECKLIST.md` and `THIRD_PARTY_NOTICES.md`. The repository formatter corrected those files in an automated formatting commit. The resulting current PR head must receive a fresh quality and browser run before merge; the failed pre-format run is not evidence against the formatted final head.
+
+
+A targeted password-retention issue found during the Phase 6 review has been fixed in the Phase 6 branch: the Protect PDF page now clears open-password, confirmation, owner-password and owner-confirmation fields in the processing `finally` path, including failed encryption attempts. A browser regression verifies that all four inputs are cleared when an already-encrypted source is rejected. Unlock PDF already clears its password in its `finally` path. This closes only the password-input cleanup item; broader cryptographic/security review remains open.
+
+
+The Protect PDF password-clearing regression and its component change were added after the first Phase 6 CI run. That run exposed a Prettier formatting issue in `e2e/protect-pdf.spec.ts`; the automated formatter has since committed the correction. A fresh CI run is required for the post-format head before PR #141 can be merged.

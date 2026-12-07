@@ -88,16 +88,16 @@
       output = new Blob([protectedBytes as BlobPart], { type: 'application/pdf' });
       outputName = sourceFile.name.replace(/\.pdf$/i, '') + '-protected.pdf';
       progress = 'PDF protected with AES-256. The encrypted download has been verified.';
-      userPassword = '';
-      confirmUserPassword = '';
-      ownerPassword = '';
-      confirmOwnerPassword = '';
     } catch (reason) {
       const exception = reason as { message?: string };
       error =
         exception?.message || 'This PDF could not be protected. The original file is unchanged.';
       progress = '';
     } finally {
+      userPassword = '';
+      confirmUserPassword = '';
+      ownerPassword = '';
+      confirmOwnerPassword = '';
       busy = false;
     }
   }

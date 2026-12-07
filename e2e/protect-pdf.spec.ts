@@ -197,3 +197,23 @@ test('rejects mismatched passwords and never exposes a download', async ({ page 
   await expect(page.getByRole('alert')).toContainText('do not match');
   await expect(page.getByRole('button', { name: 'Download protected PDF' })).toHaveCount(0);
 });
+
+test('clears password inputs after a failed encryption attempt', async ({ page }) => {
+  const source = await createSourcePdf();
+  const alreadyEncrypted = await toolkit.lock(source, { userPassword: 'existing-secret-2026' });
+  await selectFile(page, alreadyEncrypted);
+
+  await page.getByLabel('Open password', { exact: true }).fill('reader-secret-2026');
+  await page.getByLabel('Confirm open password').fill('reader-secret-2026');
+  await page.getByLabel('Owner password', { exact: true }).fill('owner-secret-2026');
+  await page.getByLabel('Confirm owner password').fill('owner-secret-2026');
+  await page.getByRole('button', { name: 'Protect PDF' }).click();
+
+  await expect(page.getByRole('alert')).toContainText('already password-protected', {
+    timeout: 30_000
+  });
+  await expect(page.getByLabel('Open password', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Confirm open password')).toHaveValue('');
+  await expect(page.getByLabel('Owner password', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Confirm owner password')).toHaveCount(0);
+});

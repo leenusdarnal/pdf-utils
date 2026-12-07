@@ -36,6 +36,8 @@ See [Features and limitations](docs/FEATURES.md) for details, constraints and cu
 - [Deferred engine and security gates](IMPLEMENTATION_GATES.md)
 - [Implementation tracker](PROJECT_PLAN.md)
 - [Browser compatibility checklist](docs/verification/browser-compatibility-matrix.md)
+- [Final release readiness checklist](docs/RELEASE_CHECKLIST.md)
+- [Third-party dependency and asset notices](THIRD_PARTY_NOTICES.md)
 
 ## Development
 
@@ -50,13 +52,14 @@ Useful checks:
 
 ```bash
 npm run lint
+npm run license:check
 npm run check
 npm test
 npm run build
 npm run test:e2e
 ```
 
-CI runs dependency audits, formatting, Svelte/TypeScript checks, unit tests, production builds and Playwright browser regressions. Chromium runs the full browser suite; Firefox and Playwright WebKit run focused compatibility checks. Playwright WebKit is not a substitute for testing real Safari. Physical-device, manual screen-reader, keyboard-only and independent-PDF-reader verification remain open items.
+CI runs dependency vulnerability audits, lockfile licence-metadata checks, formatting, Svelte/TypeScript checks, unit tests, production builds and Playwright browser regressions. Chromium runs the full browser suite; Firefox and Playwright WebKit run focused compatibility checks. Playwright WebKit is not a substitute for testing real Safari. Physical-device, manual screen-reader, keyboard-only and independent-PDF-reader verification remain open items.
 
 ## Deployment
 
