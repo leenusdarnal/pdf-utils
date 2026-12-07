@@ -42,9 +42,7 @@ test('viewer toolbar keeps navigation, zoom, information, and close actions wire
   );
 
   await toolbar.getByRole('button', { name: 'Switch to page tools' }).click();
-  await expect(
-    toolbar.getByRole('button', { name: 'Switch to continuous scroll' })
-  ).toBeVisible();
+  await expect(toolbar.getByRole('button', { name: 'Switch to continuous scroll' })).toBeVisible();
   await toolbar.getByRole('button', { name: 'Switch to continuous scroll' }).click();
   await expect(toolbar.getByRole('button', { name: 'Switch to page tools' })).toBeVisible();
 
