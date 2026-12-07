@@ -55,13 +55,14 @@ Useful checks:
 ```bash
 npm run lint
 npm run license:check
+npm run privacy:check
 npm run check
 npm test
 npm run build
 npm run test:e2e
 ```
 
-CI runs dependency vulnerability audits, lockfile licence-metadata checks, formatting, Svelte/TypeScript checks, unit tests, production builds and Playwright browser regressions. Chromium runs the full browser suite; Firefox and Playwright WebKit run focused compatibility checks. Playwright WebKit is not a substitute for testing real Safari. Physical-device, manual screen-reader, keyboard-only and independent-PDF-reader verification remain open items.
+CI runs dependency vulnerability audits, lockfile licence-metadata checks, a runtime privacy-boundary source audit, formatting, Svelte/TypeScript checks, unit tests, production builds and Playwright browser regressions. Chromium runs the full browser suite; Firefox and Playwright WebKit run focused compatibility checks. Playwright WebKit is not a substitute for testing real Safari. Physical-device, manual screen-reader, keyboard-only and independent-PDF-reader verification remain open items.
 
 ## Deployment
 
