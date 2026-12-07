@@ -39,6 +39,8 @@ async function openOverlayTool(page: import('@playwright/test').Page, source: Bu
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open text and image overlay tool' }).click();
+  await expect(page.getByRole('heading', { name: 'Add Text & Images' })).toBeVisible();
+  await expect(page.getByText('No PDF selected', { exact: true })).toBeVisible();
   await page.locator('#content-overlay-file-input').setInputFiles({
     name: 'content-overlay-source.pdf',
     mimeType: 'application/pdf',
