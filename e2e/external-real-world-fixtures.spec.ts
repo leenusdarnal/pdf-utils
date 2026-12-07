@@ -201,9 +201,21 @@ test('splits the licensed real-world PDF and verifies each export with Poppler',
   await page.getByLabel('Page range for output 2').fill('27-28');
   await page.getByRole('button', { name: 'Create output PDFs' }).click();
 
+  const normalize = (value: string) => value.replace(/\\s+/g, ' ').trim();
+  const expectedPageText = new Map<number, string>();
+  for (const pageNumber of [1, 2, 27, 28]) {
+    const sourcePage = spawnSync(
+      'pdftotext',
+      ['-f', String(pageNumber), '-l', String(pageNumber), fixturePath, '-'],
+      { encoding: 'utf8' }
+    );
+    expect(sourcePage.status, sourcePage.stderr).toBe(0);
+    expectedPageText.set(pageNumber, normalize(sourcePage.stdout));
+  }
+
   const outputs = [
-    { selector: '[data-split-output="1"]', expectedText: /Rational Cherednik/i },
-    { selector: '[data-split-output="2"]', expectedText: null }
+    { selector: '[data-split-output="1"]', expectedPages: [1, 2] },
+    { selector: '[data-split-output="2"]', expectedPages: [27, 28] }
   ] as const;
 
   for (const [index, output] of outputs.entries()) {
@@ -222,10 +234,15 @@ test('splits the licensed real-world PDF and verifies each export with Poppler',
     expect(info.stdout).toMatch(/Pages:\s+2/);
     expect(info.stdout).toMatch(/Page size:\s+\d+(?:\.\d+)? x \d+(?:\.\d+)? pts/);
 
-    const extracted = spawnSync('pdftotext', [path!, '-'], { encoding: 'utf8' });
-    expect(extracted.status, extracted.stderr).toBe(0);
-    expect(extracted.stdout.trim().length).toBeGreaterThan(0);
-    if (output.expectedText) expect(extracted.stdout).toMatch(output.expectedText);
+    for (const [outputPageIndex, sourcePageNumber] of output.expectedPages.entries()) {
+      const extracted = spawnSync(
+        'pdftotext',
+        ['-f', String(outputPageIndex + 1), '-l', String(outputPageIndex + 1), path!, '-'],
+        { encoding: 'utf8' }
+      );
+      expect(extracted.status, extracted.stderr).toBe(0);
+      expect(normalize(extracted.stdout)).toBe(expectedPageText.get(sourcePageNumber));
+    }
 
     const renderPrefix = join(tmpdir(), `pdf-utils-real-world-split-${index + 1}`);
     const rendered = spawnSync(
