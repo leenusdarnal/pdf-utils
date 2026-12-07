@@ -1,0 +1,80 @@
+# Phase 6 — Release readiness checklist
+
+Last reviewed: 7 December 2026
+
+This checklist prepares the current `main` build for a responsible release. A checked item must have reproducible evidence. An automated green build does not waive the manual Phase 5 accessibility and device-verification gates.
+
+## Release candidate
+
+- Repository: `leenusdarnal/pdf-utils`
+- Production URL: https://leenusdarnal.github.io/pdf-utils/
+- Candidate commit at checklist creation: `e93ca2a075e79c03c84616b026ef08e753612ca7`
+- CI run #769: https://github.com/leenusdarnal/pdf-utils/actions/runs/47774649084 — quality and browser jobs passed.
+- GitHub Pages run: https://github.com/leenusdarnal/pdf-utils/actions/runs/47774649571 — build and deployment jobs passed.
+- Project source licence: MIT (`LICENSE`).
+
+## 1. Documentation reconciliation
+
+- [x] README links to the feature catalogue, architecture, implementation gates, project plan and browser compatibility matrix.
+- [x] Feature catalogue describes supported workflows and important fidelity limitations.
+- [x] Browser matrix distinguishes automated Chromium/Firefox/Playwright WebKit coverage from actual Safari and physical-device testing.
+- [ ] Reconcile every public feature claim against the shipped UI and current QA evidence.
+- [ ] Confirm all user-visible limits, file-size/page-count caps, lossy operations and unsupported PDF structures are documented consistently.
+- [ ] Review deployment and development instructions from a clean checkout.
+
+## 2. Licensing and notices
+
+- [x] Root `LICENSE` contains the MIT License and copyright notice.
+- [x] README states that third-party dependencies retain their own licences and identifies the bundled Noto Sans Devanagari font's SIL Open Font License 1.1.
+- [ ] Generate and review a complete direct and transitive dependency licence inventory from the committed lockfile.
+- [ ] Confirm every bundled font, WASM/runtime asset, fixture and copied resource has an attributable source and compatible licence.
+- [ ] Add or update a consolidated third-party notices document if the inventory shows that it is needed.
+- [ ] Verify fixture attribution and licence notices, including the CC-BY-4.0 real-world PDF fixture and CC0 synthetic fixtures.
+
+## 3. Privacy and security disclosures
+
+- [x] README states that core PDF workflows run locally and that PDFs are not uploaded to an application server.
+- [x] README discloses optional annotation-only IndexedDB draft recovery and that PDF bytes are not stored there.
+- [x] README and feature catalogue explicitly state that secure redaction is unavailable.
+- [x] Documentation distinguishes visual signatures/stamps from cryptographic signatures and describes lossy compression and crop limitations.
+- [ ] Audit all runtime network requests and confirm no document bytes, extracted text, passwords or sensitive metadata are transmitted.
+- [ ] Confirm no document content or bytes enter logs, telemetry, crash reports or test artifacts.
+- [ ] Review object-URL, IndexedDB, clipboard, download and worker lifecycles for sensitive-data retention.
+- [ ] Re-run dependency and static security audits against the final release commit.
+- [ ] Review password handling, encryption/decryption limitations and digital-signature invalidation disclosures.
+
+## 4. Required verification
+
+- [ ] Run `npm ci` using the Node version pinned in `.nvmrc`.
+- [ ] Run `npm run verify` against the exact release candidate.
+- [ ] Confirm formatting, Svelte/type checks, unit tests, dependency audit, root build, Pages base-path build and all configured browser projects pass.
+- [ ] Confirm browser diagnostics are reviewed for any failed or skipped tests.
+- [ ] Confirm the production GitHub Pages deployment corresponds to the exact release commit and the live URL serves the expected build.
+- [ ] Smoke-test representative import, view, split, merge, conversion, annotation, compression, OCR and password-protection workflows on the deployed site.
+- [ ] Confirm exports reopen and source files remain unchanged.
+
+## 5. Phase 5 manual release gates
+
+These checks remain required. Do not mark them passed based on Playwright, axe-core or viewport emulation.
+
+- [ ] Desktop Chrome/Chromium keyboard-only walkthrough.
+- [ ] Desktop Firefox manual workflow and keyboard checks.
+- [ ] macOS Safari and VoiceOver.
+- [ ] iOS Safari, VoiceOver, file picker, touch and orientation.
+- [ ] Android Chrome, TalkBack, file picker, touch and orientation.
+- [ ] Record OS, browser, assistive-technology and device versions, date, tester, fixture, outcomes and issue links in `docs/verification/browser-compatibility-matrix.md`.
+- [ ] Fix findings or document an explicit, reviewed acceptance with rationale.
+
+Where a platform/device is genuinely unavailable, retain the item as outstanding and state that limitation in release notes. Do not imply comprehensive compatibility.
+
+## 6. Release decision
+
+Release sign-off is permitted only when:
+
+1. Sections 1–4 are complete with evidence.
+2. Phase 5 exit criteria are satisfied, or every unavailable manual platform is explicitly retained as a release limitation and accepted by the project owner.
+3. No unresolved critical/high security or data-loss issue remains.
+4. The exact release commit has green CI and a successful production deployment.
+5. The release notes describe known limitations, unsupported features and any material compatibility gaps.
+
+**Current decision: NOT READY FOR FINAL SIGN-OFF.** Automated CI and GitHub Pages deployment passed for commit `e93ca2a075e79c03c84616b026ef08e753612ca7`, but the manual Phase 5 checks and several licensing, privacy and release verification tasks above remain open. This checklist is a preparation tracker, not a declaration that the release is complete.
