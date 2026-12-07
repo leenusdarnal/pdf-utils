@@ -276,12 +276,31 @@ test('axe scans the full PDF preview dialog in light and dark themes', async ({ 
       name: 'View PDF — preview preview-accessibility.pdf'
     })
     .click();
-  await expect(page.getByTestId('pdf-preview-dialog')).toBeVisible();
+  const previewDialog = page.getByTestId('pdf-preview-dialog');
+  await expect(previewDialog).toBeVisible();
   await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
+  await expect(previewDialog).toBeFocused();
+
+  const dialogControls = previewDialog.locator(
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  );
+  const controlCount = await dialogControls.count();
+  expect(controlCount).toBeGreaterThan(0);
+
+  await page.keyboard.press('Shift+Tab');
+  await expect(dialogControls.last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(dialogControls.first()).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(dialogControls.last()).toBeFocused();
+
   await auditCurrentScreen(page, 'pdf-preview-dialog-light');
 
   await page.keyboard.press('Escape');
-  await expect(page.getByTestId('pdf-preview-dialog')).toHaveCount(0);
+  await expect(previewDialog).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'View PDF — preview preview-accessibility.pdf' })
+  ).toBeFocused();
 
   await setTheme(page, 'dark');
   await page
