@@ -39,6 +39,8 @@ async function openOverlayTool(page: import('@playwright/test').Page, source: Bu
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open text and image overlay tool' }).click();
+  await expect(page.getByRole('heading', { name: 'Add Text & Images' })).toBeVisible();
+  await expect(page.getByText('No PDF selected', { exact: true })).toBeVisible();
   await page.locator('#content-overlay-file-input').setInputFiles({
     name: 'content-overlay-source.pdf',
     mimeType: 'application/pdf',
@@ -280,4 +282,16 @@ test('adds rotated-page text, a drawn signature and a stamp to one PDF copy', as
   await openExportInViewer(page, exportedBytes);
   const textLayer = page.locator('[data-pdf-continuous-page="1"] .textLayer');
   await expect(textLayer).toContainText('ROTATED PAGE TEXT', { timeout: 20_000 });
+});
+
+test('homepage renders the extracted tool gallery with core actions', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  const gallery = page.locator('#tools');
+  await expect(gallery.getByRole('heading', { name: 'View & read' })).toBeVisible();
+  await expect(gallery.getByRole('heading', { name: 'Merge PDFs' })).toBeVisible();
+  await expect(gallery.getByRole('heading', { name: 'Add text & images' })).toBeVisible();
+  await expect(gallery.getByRole('heading', { name: 'Searchable OCR' })).toBeVisible();
+  await expect(gallery.getByRole('heading', { name: 'Advanced PDF workspace' })).toBeVisible();
+  await expect(gallery.getByRole('button', { name: 'Open merge tool — Open tool' })).toBeVisible();
 });

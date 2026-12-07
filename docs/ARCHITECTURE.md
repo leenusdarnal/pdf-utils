@@ -2,6 +2,13 @@
 
 PDF Utils is built with SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4 and Vite. The visual system follows _Refactoring UI_ principles: clear hierarchy, deliberate spacing, restrained color, readable type and minimal decorative borders.
 
+## Component boundaries
+
+- The homepage route (`src/routes/+page.svelte`) owns file validation, theme persistence, lazy tool loading and active-workspace lifecycle.
+- `HomeToolGallery.svelte` owns the tool discovery cards and receives the route's lazy loader, close callback and organizer-picker callback. Tools remain dynamically imported only after a user chooses one.
+- `HomeUploadPanel.svelte` presents the hero/drop zone and file feedback. The route retains PDF signature validation and file-selection orchestration, passing drag, drop and pick callbacks so IDs and accessible labels stay stable.
+- `TextImageOverlayHeader.svelte` presents the text/image overlay workspace identity and file controls; PDF parsing, PDF.js preview lifecycle, gesture state and export remain in `TextImageOverlay.svelte`.
+
 ## Runtime boundaries
 
 - **UI:** SvelteKit routes and components coordinate user workflows, file selection, progress, errors and downloads.
@@ -13,6 +20,8 @@ PDF Utils is built with SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4 and V
 - **Workers:** PDF merge runs in a dedicated module worker (`src/lib/workers/merge-pdf.worker.ts`) through `src/lib/pdf/merge-pdf-client.ts`, with per-file progress and immediate termination on cancellation. Other heavy operations remain candidates for the same worker pattern.
 
 See the [detailed runtime architecture](architecture/README.md) for the module map, data lifecycle and annotation coordinate contract.
+
+The text/image overlay workspace keeps PDF parsing, PDF.js preview lifecycle, pointer-gesture state and export orchestration in `TextImageOverlay.svelte`. Its document identity, workspace heading, back navigation and file-selection controls are presented by `TextImageOverlayHeader.svelte` through explicit file/count/disabled-state props and callbacks.
 
 ## Data lifecycle
 

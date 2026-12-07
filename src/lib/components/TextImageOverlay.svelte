@@ -1,7 +1,7 @@
 <script lang="ts">
   import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import { onDestroy, tick } from 'svelte';
-  import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
+  import TextImageOverlayHeader from '#lib/components/TextImageOverlayHeader.svelte';
   import { PDFDocument } from 'pdf-lib';
   import {
     createPdfDocumentTask,
@@ -103,11 +103,6 @@
         (draft.overlay.type !== 'image' || Boolean(draft.imageFile))
     )
   );
-
-  function formatFileSize(bytes: number): string {
-    if (bytes < 1_048_576) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
-    return (bytes / 1_048_576).toFixed(2) + ' MB';
-  }
 
   function resetOutput() {
     outputBlob = null;
@@ -724,65 +719,23 @@
   ondragover={(event) => event.preventDefault()}
   ondrop={handleDrop}
 >
-  <header
-    class="flex flex-wrap items-center justify-between gap-4 border-b border-line px-6 py-5 max-[600px]:px-4"
-  >
-    <div>
-      <p class="mb-1 text-[9px] font-bold uppercase tracking-[1.6px] text-brand-600">
-        PDF WORKSPACE
-      </p>
-      <h1 class="m-0 font-display text-[23px] font-bold tracking-[-.7px] text-ink">
-        Add Text &amp; Images
-      </h1>
-      <p class="mb-0 mt-1 max-w-[590px] text-[11px] leading-[1.6] text-muted">
-        Add, select, move, resize and arrange multiple text or image overlays on one or more pages.
-      </p>
-    </div>
-    <button
-      type="button"
-      class="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-line bg-surface px-3 text-[11px] font-semibold text-ink transition-colors hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2"
-      onclick={onClose}
-    >
-      ← Back to tools
-    </button>
-  </header>
-
-  <div
-    class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-muted px-5 py-3 max-[600px]:px-3"
-  >
-    <div class="min-w-0 text-[10px] text-muted">
-      {#if sourceFile}
-        <span class="font-semibold text-ink">{sourceFile.name}</span>
-        <span class="ml-1">
-          · {pageInfos.length}
-          {pageInfos.length === 1 ? 'page' : 'pages'} · {overlayDrafts.length}
-          {overlayDrafts.length === 1 ? 'overlay' : 'overlays'} · {formatFileSize(sourceFile.size)}
-        </span>
-      {:else}
-        No PDF selected
-      {/if}
-    </div>
-    <div class="flex flex-wrap items-center gap-2">
-      {#if sourceFile}<PdfPreviewControl file={sourceFile} />{/if}
-      <input
-        bind:this={fileInput}
-        id="content-overlay-file-input"
-        class="sr-only"
-        type="file"
-        accept="application/pdf,.pdf"
-        onchange={handlePick}
-        aria-label="Select a PDF file"
-      />
-      <button
-        type="button"
-        class="inline-flex min-h-[34px] items-center justify-center rounded-lg border border-line bg-surface px-3 text-[10px] font-semibold text-ink transition-colors hover:border-brand-300 hover:bg-brand-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-2 disabled:opacity-50"
-        disabled={isLoading || isExporting}
-        onclick={() => fileInput?.click()}
-      >
-        {sourceFile ? 'Change PDF' : 'Choose PDF'}
-      </button>
-    </div>
-  </div>
+  <TextImageOverlayHeader
+    {sourceFile}
+    pageCount={pageInfos.length}
+    overlayCount={overlayDrafts.length}
+    disabled={isLoading || isExporting}
+    {onClose}
+    onChooseFile={() => fileInput?.click()}
+  />
+  <input
+    bind:this={fileInput}
+    id="content-overlay-file-input"
+    class="sr-only"
+    type="file"
+    accept="application/pdf,.pdf"
+    onchange={handlePick}
+    aria-label="Select a PDF file"
+  />
 
   <div class="grid gap-5 bg-surface-muted p-5 lg:grid-cols-[minmax(0,1fr)_310px] max-[600px]:p-3">
     <div class="min-w-0">
