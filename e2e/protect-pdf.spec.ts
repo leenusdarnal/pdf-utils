@@ -198,7 +198,6 @@ test('rejects mismatched passwords and never exposes a download', async ({ page 
   await expect(page.getByRole('button', { name: 'Download protected PDF' })).toHaveCount(0);
 });
 
-
 test('clears password inputs after a failed encryption attempt', async ({ page }) => {
   const source = await createSourcePdf();
   const alreadyEncrypted = await toolkit.lock(source, { userPassword: 'existing-secret-2026' });
