@@ -278,3 +278,84 @@ test('tool icon and category chip colours meet WCAG contrast thresholds', async 
   await expect(themeButton).toHaveAttribute('aria-pressed', 'true');
   await assertContrast();
 });
+
+test('keeps keyboard focus visible and follows a logical homepage tab order', async ({ page }) => {
+  await visitHome(page);
+
+  const focused = async () =>
+    page.evaluate(() => {
+      const element = document.activeElement;
+      if (!(element instanceof HTMLElement)) return null;
+      const style = getComputedStyle(element);
+      const outline = style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) > 0;
+      const shadow = style.boxShadow !== 'none';
+      return {
+        tag: element.tagName,
+        id: element.id,
+        label: element.getAttribute('aria-label') ?? element.textContent?.trim().slice(0, 80) ?? '',
+        visible:
+          element.getClientRects().length > 0 &&
+          style.visibility !== 'hidden' &&
+          style.display !== 'none',
+        focusIndicator: outline || shadow
+      };
+    });
+
+  const tabStops: Array<NonNullable<Awaited<ReturnType<typeof focused>>>> = [];
+  for (let index = 0; index < 12; index += 1) {
+    await page.keyboard.press('Tab');
+    const target = await focused();
+    if (!target?.visible) continue;
+    tabStops.push(target);
+    expect(target.focusIndicator, `Focused control should show a focus indicator: ${JSON.stringify(target)}`).toBe(true);
+  }
+
+  expect(tabStops.length).toBeGreaterThan(4);
+  expect(tabStops[0].tag).toBe('A');
+  expect(tabStops[0].label).toContain('Skip to main content');
+});
+
+test('announces invalid PDF selection with an accessible alert', async ({ page }) => {
+  await visitHome(page);
+  await page.locator('#file-input').setInputFiles({
+    name: 'not-a-pdf.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('This is deliberately not a PDF.')
+  });
+
+  const alert = page.getByRole('alert');
+  await expect(alert).toBeVisible();
+  await expect(alert).toContainText('does not look like a valid PDF');
+  await expect(page.locator('[aria-label="PDF viewer"]')).toHaveCount(0);
+});
+
+test('keeps homepage tool cards within a narrow mobile viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await visitHome(page);
+
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth
+  }));
+  expect(dimensions.document, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport);
+  expect(dimensions.body, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport);
+
+  const themeButton = page.locator('#theme-toggle');
+  await expect(themeButton).toBeVisible();
+  const themeBounds = await themeButton.boundingBox();
+  expect(themeBounds).not.toBeNull();
+  expect(themeBounds!.x).toBeGreaterThanOrEqual(0);
+  expect(themeBounds!.x + themeBounds!.width).toBeLessThanOrEqual(320);
+});
+
+test('supports Enter and Space activation for the theme control', async ({ page }) => {
+  await visitHome(page);
+  const button = page.locator('#theme-toggle');
+  await button.focus();
+  const before = await button.getAttribute('aria-pressed');
+  await page.keyboard.press('Enter');
+  await expect(button).toHaveAttribute('aria-pressed', before === 'true' ? 'false' : 'true');
+  await page.keyboard.press('Space');
+  await expect(button).toHaveAttribute('aria-pressed', before);
+});
