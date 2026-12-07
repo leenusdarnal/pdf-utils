@@ -1,0 +1,62 @@
+# Critical dependency review
+
+**Review date:** 8 December 2026  
+**Scope:** Critical PDF-processing and cryptographic dependencies pinned in `package.json` and `package-lock.json`.  
+**Status:** Preliminary maintenance and provenance review; not a security audit or legal clearance.
+
+## Executive assessment
+
+The application currently pins `pdf-lib@1.17.1` for most PDF structure editing and `pdfstudio@0.4.0` for qpdf-backed encryption/decryption. Both are currently present in the committed dependency graph. The standard npm production audit passed with zero reported vulnerabilities in the latest Phase 9 quality job, but this does not establish that the packages are actively maintained, safe against all malformed PDFs, or legally cleared for every distribution model.
+
+Do not replace or upgrade either dependency solely because a package is old or a fork appears more active. Use the compatibility gates below before changing the lockfile.
+
+## Package findings
+
+### `pdf-lib@1.17.1`
+
+- The project pins `1.17.1`; npm currently still lists `1.17.1` as the latest release and says it was published about five years ago.
+- The npm package is MIT-licensed and has a very large downstream user base (tens of millions of weekly downloads shown by npm's package page).
+- The long period without a new npm release is a maintenance and issue-response risk, not proof of a known exploitable vulnerability.
+- This dependency underpins multiple editing/export paths. A broad replacement would affect page manipulation, image/text embedding, metadata, forms and many regression fixtures.
+
+Sources: [npm package and release history](https://www.npmjs.com/package/pdf-lib?activeTab=versions), [upstream repository](https://github.com/Hopding/pdf-lib).
+
+**Disposition:** Keep pinned for now. Continue the production and scheduled full dependency audits. Track upstream security advisories and issue responses. Do not claim active release cadence.
+
+### `pdfstudio@0.4.0`
+
+- The project uses this package as a typed browser wrapper around qpdf compiled to WebAssembly for Protect/Unlock PDF.
+- The published package page describes qpdf 12.3.2, Apache-2.0 licensing for the wrapper/qpdf, and separate third-party notices for bundled zlib and libjpeg components.
+- The public repository snapshot is small (six commits, 99 stars and seven forks on the retrieved repository page). This is a limited ecosystem/maintenance signal; it is not a code-quality judgement.
+- A small wrapper can still be suitable when its critical behavior is the established qpdf engine, but the package boundary, WebAssembly binary and glue code need reproducible provenance and integrity checks.
+
+Sources: [pdfstudio package and release information](https://www.jsdelivr.com/package/npm/pdfstudio), [upstream pdfstudio repository](https://github.com/fayazara/pdfstudio), [qpdf project](https://github.com/qpdf/qpdf).
+
+**Disposition:** Keep the exact pin while the security and provenance review is completed. Record the upstream qpdf version, package tarball integrity, licence texts for all bundled components and the relationship between the published WASM/glue and documented build inputs. Prefer a reproducible source build or verified checksums for future upgrades.
+
+### Candidate: `@cantoo/pdf-lib`
+
+- npm describes `@cantoo/pdf-lib` as a more actively maintained fork of Hopding/pdf-lib with additional parsing, incremental-update, SVG, XFA and attachment functionality.
+- The current npm page lists version `2.11.1`. Version history and an independent changelog aggregator report multiple API/behavior changes across recent releases (including 14 breaking changes in 2.11.0).
+- Its own package description says it maintains the original API/docs but does not guarantee support for every issue outside its roadmap. This should not be treated as a drop-in replacement without evidence.
+
+Sources: [official npm package page](https://www.npmjs.com/package/@cantoo/pdf-lib), [version change summary](https://since.dev/packages/npm/%40cantoo/pdf-lib).
+
+**Disposition:** Candidate for a separate compatibility spike only. Do not switch dependencies in this hardening PR.
+
+## Required follow-up checks
+
+- [ ] Capture lockfile-resolved package tarball URLs, integrity hashes and exact transitive dependency graph for both critical packages.
+- [ ] Verify package publisher/provenance attestations where available; document when they are absent or not verifiable.
+- [ ] Compare the published `pdfstudio@0.4.0` WASM/glue artifacts against source build outputs or independently verified release checksums.
+- [ ] Review all embedded qpdf, zlib and libjpeg license/notice files against the delivered artifacts and distribution model.
+- [ ] Review upstream security advisories, issue activity and release practices before every critical version update.
+- [ ] Run the complete PDF operation matrix, external-reader suite, password/permission tests and browser bundle-size checks for any candidate upgrade.
+- [ ] For `@cantoo/pdf-lib`, build a compatibility branch with adapter-level tests before considering migration; compare parsing, form preservation, object streams, rendering, annotations, encryption interoperability and output sizes.
+- [ ] Obtain independent security and licensing review for encryption/decryption and bundled WebAssembly before final release sign-off.
+
+## Audit boundaries
+
+The successful `npm audit --omit=dev --audit-level=moderate` run reports known advisories in the audited npm graph at that point in time. It does not inspect runtime behavior, malicious package provenance, PDF parser correctness, qpdf cryptographic implementation, WASM binary reproducibility, upstream licence compliance or every transitive native/WASM component. These checks require their own evidence and reviewer.
+
+**Release status:** This report records a preliminary review and a conservative dependency decision. The provenance, independent security, legal and cross-reader follow-up items remain open.
