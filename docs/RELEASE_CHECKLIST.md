@@ -56,6 +56,7 @@ This checklist prepares the current `main` build for a responsible release. A ch
 
 ## 3A. Critical dependency assurance
 
+- [x] Record exact npm tarball URLs and SHA-512 integrity values for `pdf-lib` and `pdfstudio` in the [critical dependency review](engineering/CRITICAL_DEPENDENCY_REVIEW.md).
 - [ ] Complete the [critical dependency review](engineering/CRITICAL_DEPENDENCY_REVIEW.md), including package provenance and qpdf WebAssembly integrity evidence.
 - [ ] Obtain independent security and licensing review for the PDF encryption/decryption path and bundled WASM components.
 - [ ] Run a compatibility spike for any proposed PDF engine replacement; do not treat `@cantoo/pdf-lib` as a drop-in upgrade.
