@@ -282,7 +282,7 @@ test('axe scans the full PDF preview dialog in light and dark themes', async ({ 
   await expect(previewDialog).toBeFocused();
 
   const dialogControls = previewDialog.locator(
-    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    'a[href]:visible, button:not([disabled]):visible, input:not([disabled]):visible, select:not([disabled]):visible, textarea:not([disabled]):visible, [tabindex]:not([tabindex="-1"]):visible'
   );
   const controlCount = await dialogControls.count();
   expect(controlCount).toBeGreaterThan(0);
