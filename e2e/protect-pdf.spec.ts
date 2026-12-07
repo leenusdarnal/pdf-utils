@@ -148,14 +148,16 @@ test('uses the open password as the owner password when no separate owner passwo
   ).resolves.toBeInstanceOf(Uint8Array);
 });
 
-test('supports low-resolution printing with a distinct owner password', async ({ page }) => {
+test('does not offer unverifiable low-resolution printing and supports full printing', async ({ page }) => {
   const source = await createSourcePdf();
   await selectFile(page, source);
+  const printing = page.getByLabel('Printing');
+  await expect(printing.locator('option[value="low"]')).toHaveCount(0);
   await page.getByLabel('Open password', { exact: true }).fill('reader-secret-2026');
   await page.getByLabel('Confirm open password').fill('reader-secret-2026');
   await page.getByLabel('Owner password', { exact: true }).fill('owner-secret-2026');
   await page.getByLabel('Confirm owner password').fill('owner-secret-2026');
-  await page.getByLabel('Printing').selectOption('low');
+  await printing.selectOption('full');
   await page.getByRole('button', { name: 'Protect PDF' }).click();
   await expect(page.getByRole('status')).toContainText('AES-256', { timeout: 30_000 });
 });
