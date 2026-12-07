@@ -307,7 +307,10 @@ test('keeps keyboard focus visible and follows a logical homepage tab order', as
     const target = await focused();
     if (!target?.visible) continue;
     tabStops.push(target);
-    expect(target.focusIndicator, `Focused control should show a focus indicator: ${JSON.stringify(target)}`).toBe(true);
+    expect(
+      target.focusIndicator,
+      `Focused control should show a focus indicator: ${JSON.stringify(target)}`
+    ).toBe(true);
   }
 
   expect(tabStops.length).toBeGreaterThan(4);
