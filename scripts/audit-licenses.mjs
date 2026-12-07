@@ -9,7 +9,7 @@ const missing = packages.filter(([, metadata]) => {
 
 const summary = new Map();
 for (const [, metadata] of packages) {
-  const license = metadata.license.trim();
+  const license = typeof metadata.license === 'string' ? metadata.license.trim() : '(missing)';
   summary.set(license, (summary.get(license) ?? 0) + 1);
 }
 
