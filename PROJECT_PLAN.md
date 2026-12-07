@@ -312,3 +312,6 @@ This is targeted interoperability coverage, not proof of general PDF conformance
 
 
 **Second Phase 7 increment:** strengthen the authentic split regression. For both exported parts (source pages 1–2 and 27–28), extract each page separately from the source and downloaded output using Poppler and compare normalized text page-by-page. This detects incorrect page selection/order and content substitution that a two-page count and non-empty-document check would miss. The test continues to check geometry and raster validity. This remains one uniform-page text/vector fixture; it does not replace diverse scanned, rotated, form-heavy or mixed-page-size samples.
+
+
+**Split output preview verification:** the authentic split regression also opens the preview for each exported part, confirms the modal is displayed, closes it with Escape, and waits for the exact first-page thumbnail to render before downloading and inspecting the output. This exercises the user-facing review-before-download path alongside the independent Poppler content checks.
