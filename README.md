@@ -36,7 +36,7 @@ See [Features and limitations](docs/FEATURES.md) for details, constraints and cu
 - [Architecture and engineering constraints](docs/ARCHITECTURE.md)
 - [Detailed runtime architecture](docs/architecture/README.md)
 - [Deferred engine and security gates](IMPLEMENTATION_GATES.md)
-- [Implementation tracker](PROJECT_PLAN.md)
+- [Implementation tracker](docs/PROJECT_PLAN.md)
 - [Browser compatibility checklist](docs/verification/browser-compatibility-matrix.md)
 - [Final release readiness checklist](docs/RELEASE_CHECKLIST.md)
 - [Phase 6 runtime privacy and security audit](docs/verification/phase-6-runtime-audit.md)
@@ -61,9 +61,10 @@ npm run check
 npm test
 npm run build
 npm run test:e2e
+npm run audit:full
 ```
 
-CI runs dependency vulnerability audits, lockfile licence-metadata checks, a runtime privacy-boundary source audit, formatting, Svelte/TypeScript checks, unit tests, production builds and Playwright browser regressions. Chromium runs the full browser suite; Firefox and Playwright WebKit run focused compatibility checks. Playwright WebKit is not a substitute for testing real Safari. Physical-device, manual screen-reader, keyboard-only and independent-PDF-reader verification remain open items.
+Pull-request CI blocks on moderate-or-higher production dependency advisories. A scheduled weekly audit checks the full production and development dependency tree at the strict low-severity threshold. CI also runs lockfile licence-metadata checks, a runtime privacy-boundary source audit, formatting, Svelte/TypeScript checks, unit tests, production builds and Playwright browser regressions. Chromium runs the full browser suite; Firefox and Playwright WebKit run focused compatibility checks. Playwright WebKit is not a substitute for testing real Safari. Physical-device, manual screen-reader, keyboard-only and independent-PDF-reader verification remain open items.
 
 ## Deployment
 
