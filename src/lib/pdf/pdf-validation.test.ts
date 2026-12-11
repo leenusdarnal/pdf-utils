@@ -30,4 +30,20 @@ describe('validatePdfInput', () => {
       'This tool supports PDFs up to 1 MB.'
     );
   });
+
+  it('accepts a PDF exactly equal to the caller-provided size limit', () => {
+    expect(() => validatePdfInput(validPdf, validPdf.length)).not.toThrow();
+  });
+
+  it.each([
+    ['NaN', Number.NaN],
+    ['positive infinity', Number.POSITIVE_INFINITY],
+    ['negative infinity', Number.NEGATIVE_INFINITY],
+    ['zero', 0],
+    ['a negative value', -1],
+    ['a fractional value', 1.5],
+    ['an unsafe integer', Number.MAX_SAFE_INTEGER + 1]
+  ])('rejects %s as a size limit', (_description, maxBytes) => {
+    expect(() => validatePdfInput(validPdf, maxBytes)).toThrow('Invalid PDF size limit.');
+  });
 });

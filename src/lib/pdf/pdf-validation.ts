@@ -5,6 +5,9 @@ export const DEFAULT_PDF_MAX_BYTES = 100 * 1024 * 1024;
  * before passing user-controlled bytes to a PDF parser or encryption engine.
  */
 export function validatePdfInput(bytes: Uint8Array, maxBytes = DEFAULT_PDF_MAX_BYTES): void {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) {
+    throw new Error('Invalid PDF size limit.');
+  }
   if (!(bytes instanceof Uint8Array) || bytes.length < 8) {
     throw new Error('Choose a readable PDF document.');
   }
