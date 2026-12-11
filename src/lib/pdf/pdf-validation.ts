@@ -3,6 +3,8 @@ export const DEFAULT_PDF_MAX_BYTES = 100 * 1024 * 1024;
 /**
  * Validate the byte-level PDF envelope and the operation-specific size limit
  * before passing user-controlled bytes to a PDF parser or encryption engine.
+ *
+ * @param maxBytes Must be a positive safe integer representing bytes.
  */
 export function validatePdfInput(bytes: Uint8Array, maxBytes = DEFAULT_PDF_MAX_BYTES): void {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) {
