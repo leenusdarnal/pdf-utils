@@ -40,9 +40,7 @@ describe('validatePdfInput', () => {
     ];
 
     for (const limit of invalidLimits) {
-      expect(() => validatePdfInput(validPdf, limit)).toThrow(
-        'The PDF size limit is invalid.'
-      );
+      expect(() => validatePdfInput(validPdf, limit)).toThrow('The PDF size limit is invalid.');
     }
   });
 
