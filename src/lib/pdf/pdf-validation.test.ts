@@ -23,6 +23,27 @@ describe('validatePdfInput', () => {
     );
   });
 
+  it('accepts a PDF exactly at the caller-provided size limit', () => {
+    expect(() => validatePdfInput(validPdf, validPdf.length)).not.toThrow();
+  });
+
+  it('rejects invalid caller-provided size limits', () => {
+    const invalidLimits = [
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+      0,
+      -1,
+      1.5,
+      Number.MAX_SAFE_INTEGER + 1,
+      '1024' as unknown as number
+    ];
+
+    for (const limit of invalidLimits) {
+      expect(() => validatePdfInput(validPdf, limit)).toThrow('The PDF size limit is invalid.');
+    }
+  });
+
   it('enforces the caller-provided size limit', () => {
     const oversizedPdf = new Uint8Array(1024 * 1024 + 1);
     oversizedPdf.set(validPdf);
