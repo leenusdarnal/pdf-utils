@@ -162,7 +162,6 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
   }
 });
 
-
 test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up grid', async () => {
   const sourceDocument = await PDFDocument.create();
   const font = await sourceDocument.embedFont(StandardFonts.Helvetica);
@@ -177,7 +176,10 @@ test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up gri
   pageSpecs.forEach((spec, index) => {
     const page = sourceDocument.addPage([spec.width, spec.height]);
     page.drawText(`CUSTOM GRID PAGE ${index + 1}`, {
-      x: spec.width / 2 - 90, y: spec.height / 2, size: 16, font
+      x: spec.width / 2 - 90,
+      y: spec.height / 2,
+      size: 16,
+      font
     });
     if (spec.crop) page.setCropBox(...spec.crop);
     if (spec.rotation) page.setRotation(degrees(spec.rotation));
@@ -189,8 +191,15 @@ test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up gri
   const sheetSize = resolveNUpSheetSize('a3', 'landscape');
   const cells = calculateNUpCells(sheetSize.width, sheetSize.height, grid, 8, 3);
   const result = await createNUpPdf(source, {
-    layout: 'custom', rows: 2, columns: 3, pageSize: 'a3', orientation: 'landscape',
-    marginMm: 8, gutterMm: 3, pageNumbers: [1, 2, 3, 4, 5, 6], reverseOrder: false
+    layout: 'custom',
+    rows: 2,
+    columns: 3,
+    pageSize: 'a3',
+    orientation: 'landscape',
+    marginMm: 8,
+    gutterMm: 3,
+    pageNumbers: [1, 2, 3, 4, 5, 6],
+    reverseOrder: false
   });
 
   expect(result.outputPages).toBe(1);
@@ -201,7 +210,9 @@ test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up gri
   const pdfPath = join(directory, 'mixed-custom-grid.pdf');
   try {
     await writeFile(pdfPath, result.bytes);
-    const info = spawnSync('pdfinfo', ['-f', '1', '-l', '1', '-box', pdfPath], { encoding: 'utf8' });
+    const info = spawnSync('pdfinfo', ['-f', '1', '-l', '1', '-box', pdfPath], {
+      encoding: 'utf8'
+    });
     expect(info.status, info.stderr).toBe(0);
     expect(info.stdout).toMatch(/Pages:\s+1/);
     expect(info.stdout).toMatch(/Page size:\s+1190\.55 x 841\.89 pts/);
@@ -212,9 +223,11 @@ test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up gri
       expect(extracted.stdout).toContain(`CUSTOM GRID PAGE ${pageNumber}`);
     }
 
-    const render = spawnSync('pdftoppm', [
-      '-f', '1', '-l', '1', '-singlefile', '-png', '-r', '72', pdfPath, join(directory, 'sheet')
-    ], { encoding: 'utf8' });
+    const render = spawnSync(
+      'pdftoppm',
+      ['-f', '1', '-l', '1', '-singlefile', '-png', '-r', '72', pdfPath, join(directory, 'sheet')],
+      { encoding: 'utf8' }
+    );
     expect(render.status, render.stderr).toBe(0);
     const png = await readFile(join(directory, 'sheet.png'));
     expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
@@ -230,8 +243,11 @@ test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up gri
       expect(viewport.height).toBeCloseTo(sheetSize.height, 0);
       const textContent = await outputPage.getTextContent();
       const items = textContent.items.flatMap((item) => {
-        if (!('str' in item) || !('transform' in item) || !item.str.startsWith('CUSTOM GRID PAGE')) return [];
-        return [{ str: item.str, transform: item.transform, width: item.width, height: item.height }];
+        if (!('str' in item) || !('transform' in item) || !item.str.startsWith('CUSTOM GRID PAGE'))
+          return [];
+        return [
+          { str: item.str, transform: item.transform, width: item.width, height: item.height }
+        ];
       });
       expect(items).toHaveLength(6);
       for (let index = 0; index < 6; index += 1) {

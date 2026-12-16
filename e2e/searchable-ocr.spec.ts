@@ -3,7 +3,6 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 
-
 function normalizedOcrTokens(value: string): string[] {
   return value.toUpperCase().match(/[A-Z0-9]+/g) ?? [];
 }
@@ -13,8 +12,11 @@ function editDistance(left: readonly string[], right: readonly string[]): number
   for (let row = 1; row <= left.length; row += 1) {
     const current = [row];
     for (let column = 1; column <= right.length; column += 1) {
-      current[column] = Math.min(current[column - 1] + 1, previous[column] + 1,
-        previous[column - 1] + (left[row - 1] === right[column - 1] ? 0 : 1));
+      current[column] = Math.min(
+        current[column - 1] + 1,
+        previous[column] + 1,
+        previous[column - 1] + (left[row - 1] === right[column - 1] ? 0 : 1)
+      );
     }
     previous = current;
   }
@@ -27,13 +29,15 @@ function measureOcrAccuracy(expectedText: string, actualText: string) {
   const expectedCharacters = expectedWords.join('');
   const actualCharacters = actualWords.join('');
   const wordErrorRate = editDistance(expectedWords, actualWords) / expectedWords.length;
-  const characterErrorRate = editDistance([...expectedCharacters], [...actualCharacters]) /
-    expectedCharacters.length;
+  const characterErrorRate =
+    editDistance([...expectedCharacters], [...actualCharacters]) / expectedCharacters.length;
   return {
-    wordErrorRate, characterErrorRate,
+    wordErrorRate,
+    characterErrorRate,
     wordAccuracy: Math.max(0, 1 - wordErrorRate),
     characterAccuracy: Math.max(0, 1 - characterErrorRate),
-    expectedWords: expectedWords.length, recognizedWords: actualWords.length
+    expectedWords: expectedWords.length,
+    recognizedWords: actualWords.length
   };
 }
 
