@@ -7,6 +7,11 @@ test('loads the OCR tool and keeps its recognition engine lazy', async ({ page }
   await page.goto('/');
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
 
+  const gallery = page.locator('#tools');
+  await expect(gallery.getByRole('heading', { name: 'Merge PDFs' })).toBeVisible();
+  await expect(gallery.getByRole('heading', { name: 'Searchable OCR' })).toBeVisible();
+  await expect(gallery.getByRole('heading', { name: 'Advanced PDF workspace' })).toBeVisible();
+
   expect(requestedUrls.some((url) => url.includes('SearchableOcr.svelte'))).toBe(false);
   expect(requestedUrls.some((url) => url.includes('tesseract.js'))).toBe(false);
 
