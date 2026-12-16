@@ -4,6 +4,8 @@
 **Status:** Automated verification expanded; manual and broader-corpus acceptance remains open.  
 **Independent readers in CI:** Poppler utilities (`pdfinfo`, `pdftotext`, `pdffonts`, `pdftoppm`) and MuPDF (`mutool`), installed by `.github/workflows/ci.yml`.
 
+The cross-reader test prints the exact Poppler and MuPDF runtime version strings under the `[independent-pdf-readers]` log prefix so results can be tied to the reader versions used in that run.
+
 ## Evidence added in this increment
 
 | Workflow                                   | Automated evidence                                                                                                                                                                                                                                                                                                                                  | Acceptance boundary                                                                                                                               |
