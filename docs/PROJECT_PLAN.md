@@ -346,3 +346,13 @@ Phase 9 starts with behavior-preserving extraction from the oversized viewer and
 ## Phase 11 dependency assurance increment — 17 December 2026
 
 A preliminary critical-dependency review is recorded in [CRITICAL_DEPENDENCY_REVIEW.md](engineering/CRITICAL_DEPENDENCY_REVIEW.md) and linked from the release checklist. It documents the maintenance/release-age risk for the pinned `pdf-lib@1.17.1`, the provenance and integrity questions for `pdfstudio@0.4.0` and its qpdf WebAssembly/glue artifacts, and `@cantoo/pdf-lib` as a candidate for a separate compatibility spike only. No production dependency or lockfile change is proposed by this documentation update. The review remains preliminary: package integrity fields do not prove publisher provenance or WASM reproducibility, and npm audit results do not replace independent security, cryptographic or legal review. Phase 11 remains open until its follow-up evidence and independent reviews are completed.
+
+## Phase 9 close-out — component architecture (16 December 2026)
+
+**Implementation and PR verification: complete.** PR #148 extracted the PDF viewer toolbar and was merged before PR #150. PR #150 merged as `999829d2a6643cb52b52c31617340b383883034f`. Its final-head formatting workflow and CI passed, including quality and the Chromium/Firefox/WebKit browser regression suite. Post-merge main CI run [#49861793786](https://github.com/leenusdarnal/pdf-utils/actions/runs/49861793786) and GitHub Pages deployment [#49861793861](https://github.com/leenusdarnal/pdf-utils/actions/runs/49861793861) both completed successfully.
+
+The Phase 9 extractions are `PdfViewerToolbar.svelte`, `TextImageOverlayHeader.svelte`, `HomeToolGallery.svelte`, `HomeUploadPanel.svelte`, and the pure `content-overlay-interactions.ts` module with unit tests. Route ownership of file validation, theme persistence, lazy loading, organizer selection and workspace lifecycle remains in the route. PDF preview lifecycle, pointer capture, selection state, resource cleanup and export orchestration remain in the overlay parent.
+
+**Phase 9 implementation is closed; external acceptance is not.** Manual Safari/device/screen-reader sessions, broader real-world PDF corpus validation, independent security/licence review and release sign-off remain open and tracked in issue #149. Do not represent these external gates as passed based on automated browser coverage.
+
+**Related Phase 10 evidence:** the N-up regression checks PDF.js text placement and left-to-right ordering across the first two sheets and the final partially filled sheet; Poppler checks output page count, sheet dimensions and rasterization. Mixed-size, rotated-page and custom-grid pixel-placement coverage remains outstanding.
