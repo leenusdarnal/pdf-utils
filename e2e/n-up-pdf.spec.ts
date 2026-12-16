@@ -162,7 +162,9 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
   }
 });
 
-test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up grid', async ({ browserName }) => {
+test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up grid', async ({
+  browserName
+}) => {
   test.skip(browserName !== 'chromium', 'The Node-based Poppler/PDF.js check runs once.');
   const sourceDocument = await PDFDocument.create();
   const font = await sourceDocument.embedFont(StandardFonts.Helvetica);
