@@ -5,6 +5,12 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import {
+  calculateNUpCells,
+  createNUpPdf,
+  resolveNUpGrid,
+  resolveNUpSheetSize
+} from '../src/lib/pdf/n-up-pdf';
 
 async function createFivePagePdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
@@ -153,5 +159,96 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
     expect(finalSheetPositions.has('Source page 4')).toBe(false);
   } finally {
     await loadingTask.destroy();
+  }
+});
+
+
+test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up grid', async () => {
+  const sourceDocument = await PDFDocument.create();
+  const font = await sourceDocument.embedFont(StandardFonts.Helvetica);
+  const pageSpecs = [
+    { width: 612, height: 792, rotation: 0 },
+    { width: 792, height: 612, rotation: 0 },
+    { width: 420, height: 300, rotation: 90 },
+    { width: 300, height: 420, rotation: 270 },
+    { width: 500, height: 700, rotation: 180, crop: [30, 40, 440, 620] as const },
+    { width: 600, height: 400, rotation: 90 }
+  ];
+  pageSpecs.forEach((spec, index) => {
+    const page = sourceDocument.addPage([spec.width, spec.height]);
+    page.drawText(`CUSTOM GRID PAGE ${index + 1}`, {
+      x: spec.width / 2 - 90, y: spec.height / 2, size: 16, font
+    });
+    if (spec.crop) page.setCropBox(...spec.crop);
+    if (spec.rotation) page.setRotation(degrees(spec.rotation));
+  });
+
+  const source = new Blob([await sourceDocument.save()], { type: 'application/pdf' });
+  const originalBytes = new Uint8Array(await source.arrayBuffer());
+  const grid = resolveNUpGrid('custom', 'landscape', 2, 3);
+  const sheetSize = resolveNUpSheetSize('a3', 'landscape');
+  const cells = calculateNUpCells(sheetSize.width, sheetSize.height, grid, 8, 3);
+  const result = await createNUpPdf(source, {
+    layout: 'custom', rows: 2, columns: 3, pageSize: 'a3', orientation: 'landscape',
+    marginMm: 8, gutterMm: 3, pageNumbers: [1, 2, 3, 4, 5, 6], reverseOrder: false
+  });
+
+  expect(result.outputPages).toBe(1);
+  expect(result.pagesPerSheet).toBe(6);
+  expect(new Uint8Array(await source.arrayBuffer())).toEqual(originalBytes);
+
+  const directory = await mkdtemp(join(tmpdir(), 'pdf-utils-custom-nup-'));
+  const pdfPath = join(directory, 'mixed-custom-grid.pdf');
+  try {
+    await writeFile(pdfPath, result.bytes);
+    const info = spawnSync('pdfinfo', ['-f', '1', '-l', '1', '-box', pdfPath], { encoding: 'utf8' });
+    expect(info.status, info.stderr).toBe(0);
+    expect(info.stdout).toMatch(/Pages:\s+1/);
+    expect(info.stdout).toMatch(/Page size:\s+1190\.55 x 841\.89 pts/);
+
+    const extracted = spawnSync('pdftotext', [pdfPath, '-'], { encoding: 'utf8' });
+    expect(extracted.status, extracted.stderr).toBe(0);
+    for (let pageNumber = 1; pageNumber <= 6; pageNumber += 1) {
+      expect(extracted.stdout).toContain(`CUSTOM GRID PAGE ${pageNumber}`);
+    }
+
+    const render = spawnSync('pdftoppm', [
+      '-f', '1', '-l', '1', '-singlefile', '-png', '-r', '72', pdfPath, join(directory, 'sheet')
+    ], { encoding: 'utf8' });
+    expect(render.status, render.stderr).toBe(0);
+    const png = await readFile(join(directory, 'sheet.png'));
+    expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(png.length).toBeGreaterThan(10_000);
+
+    const loadingTask = pdfjs.getDocument({ data: result.bytes.slice() });
+    const reopened = await loadingTask.promise;
+    try {
+      expect(reopened.numPages).toBe(1);
+      const outputPage = await reopened.getPage(1);
+      const viewport = outputPage.getViewport({ scale: 1 });
+      expect(viewport.width).toBeCloseTo(sheetSize.width, 0);
+      expect(viewport.height).toBeCloseTo(sheetSize.height, 0);
+      const textContent = await outputPage.getTextContent();
+      const items = textContent.items.flatMap((item) => {
+        if (!('str' in item) || !('transform' in item) || !item.str.startsWith('CUSTOM GRID PAGE')) return [];
+        return [{ str: item.str, transform: item.transform, width: item.width, height: item.height }];
+      });
+      expect(items).toHaveLength(6);
+      for (let index = 0; index < 6; index += 1) {
+        const item = items.find((candidate) => candidate.str === `CUSTOM GRID PAGE ${index + 1}`);
+        expect(item, `Page ${index + 1} must be present in its assigned cell`).toBeDefined();
+        const centerX = item!.transform[4] + item!.width / 2;
+        const centerY = item!.transform[5] + item!.height / 2;
+        const cell = cells[index];
+        expect(centerX).toBeGreaterThan(cell.x);
+        expect(centerX).toBeLessThan(cell.x + cell.width);
+        expect(centerY).toBeGreaterThan(cell.y);
+        expect(centerY).toBeLessThan(cell.y + cell.height);
+      }
+    } finally {
+      await loadingTask.destroy();
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
   }
 });

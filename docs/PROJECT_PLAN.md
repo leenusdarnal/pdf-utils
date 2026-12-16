@@ -367,3 +367,10 @@ Phase 10 is **not closed**: OCR accuracy scoring on ground-truth real scans, mul
 **Phase 11 — security/dependency assurance:** exact direct dependency pins, root/lockfile consistency, HTTPS npm tarball locations and SHA-512 integrity anchors are now enforced by `npm run security:lockfile` in the static CI pipeline. Existing production audit and weekly full-audit policy remains explicit. Protect PDF browser tests assert AES encryption and selected print/copy/change restrictions using Poppler's independent `pdfinfo` output. Unlock PDF output is reopened using Poppler for page count, unencrypted state and selectable text. A standalone [secure-redaction decision](engineering/REDACTION_SECURITY_DECISION.md) defers the feature and prohibits presenting overlays/crops as redaction.
 
 Phase 11 remains **open** for publisher attestations, source/build provenance comparison for `pdfstudio` qpdf WASM/glue, complete upstream and bundled-component licence review, independent cryptographic/security review and legal clearance. Source and CI checks do not replace those external reviews.
+
+
+## Phase 10 follow-up — custom N-up and OCR quality calibration
+
+The next Phase 10 increment adds a controlled six-page N-up regression with mixed portrait/landscape dimensions, 0/90/180/270-degree rotations and a non-default CropBox. It exports a custom 2×3 A3 landscape sheet, checks each source-page text bounding-box centre against its expected grid cell using PDF.js, and independently extracts/rasterizes the output with Poppler.
+
+The synthetic OCR browser regression now calculates word error rate and character error rate against its exact generated text and enforces minimum accuracy thresholds. This is a reproducible calibration test only; it does not establish accuracy on real scans. Ground-truth evaluation on representative independently sourced scans and multilingual OCR remain open.
