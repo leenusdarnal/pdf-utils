@@ -34,8 +34,11 @@ test('viewer toolbar keeps navigation, zoom, information, and close actions wire
   await toolbar.getByRole('button', { name: 'Previous page' }).click();
   await expect(pageNavigation).toContainText('1');
 
+  const zoomLevel = toolbar.getByTestId('pdf-zoom-level');
+  const initialZoom = Number((await zoomLevel.textContent())?.replace('%', '').trim());
+  expect(Number.isFinite(initialZoom)).toBe(true);
   await toolbar.getByRole('button', { name: 'Zoom in' }).click();
-  await expect(toolbar).toContainText('125%');
+  await expect(zoomLevel).toHaveText(`${initialZoom + 25}%`);
   await toolbar.getByRole('button', { name: 'Fit width' }).click();
   await expect(toolbar.getByRole('button', { name: 'Fit width' })).toHaveAttribute(
     'aria-pressed',
