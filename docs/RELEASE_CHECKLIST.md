@@ -54,6 +54,17 @@ This checklist prepares the current `main` build for a responsible release. A ch
 - [x] Re-run dependency and static security audits against the final release commit: post-merge quality CI passed on `094d2f76`, including npm audit, licence metadata audit and the runtime privacy check.
 - [x] Review password handling and disclosures: protection requests AES-256 and verifies output/password/permission flags; unlock checks that output is no longer encrypted; both clear password state after processing. Documentation now notes that permission flags are reader-enforced and encryption/decryption invalidates digital signatures on the output. The source review is not an independent cryptographic audit.
 
+## 3A. Critical dependency assurance
+
+- [x] Record exact npm tarball URLs and SHA-512 integrity values for `pdf-lib` and `pdfstudio` in the [critical dependency review](engineering/CRITICAL_DEPENDENCY_REVIEW.md).
+- [ ] Verify package publisher/provenance attestations where available; record when absent or unverifiable.
+- [ ] Compare the published `pdfstudio@0.4.0` WASM/glue artifacts against source build outputs or independently verified release checksums.
+- [ ] Review embedded qpdf, zlib and libjpeg licence/notice files against delivered artifacts and the distribution model.
+- [ ] Review upstream security advisories, issue activity and release practices before critical dependency updates.
+- [ ] Run the complete PDF operation matrix, external-reader suite, password/permission tests and bundle-size checks for any candidate engine upgrade.
+- [ ] Run a compatibility spike for `@cantoo/pdf-lib`; do not treat it as a drop-in replacement.
+- [ ] Obtain independent security and licensing review for encryption/decryption and bundled WebAssembly before final release sign-off.
+
 ## 4. Required verification
 
 - [x] Run `npm ci` using the Node version pinned in `.nvmrc` and confirm `npm run license:check` reports all 164 locked package records.
