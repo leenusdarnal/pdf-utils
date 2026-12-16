@@ -19,6 +19,7 @@ The current product therefore:
 A future implementation requires a separately scoped design and threat model covering text, vector graphics, image regions, OCR text layers, metadata, attachments, incremental revisions, object streams, shared resources and document sanitization. The output must remove or irreversibly replace the source content, not merely obscure it.
 
 Before shipping, require:
+
 1. adversarial fixtures with known hidden text, raster pixels, vector paths, metadata, attachments and prior revisions;
 2. extraction and rendering checks using at least two independent PDF implementations;
 3. searches for redacted source strings/pixels across page content, metadata, forms and embedded objects;

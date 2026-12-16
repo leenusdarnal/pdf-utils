@@ -102,7 +102,6 @@ Release sign-off is permitted only when:
 
 **Current decision: NOT READY FOR FINAL SIGN-OFF.** Phase 6 source-audit implementation is merged and deployed at `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`; post-merge CI and GitHub Pages deployment passed. Upstream licence/legal clearance, operation-level production network/smoke checks, independent-reader/cryptographic verification and Phase 5 manual keyboard, screen-reader, actual Safari and physical-device checks remain open. This checklist is a preparation tracker, not a declaration that the product is release-ready.
 
-
 ## Phase 10/11 follow-up — 17 December 2026
 
 - [x] Add Poppler verification for page-organizer output order, rotation, duplication and deletion.

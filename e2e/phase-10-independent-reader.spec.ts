@@ -124,7 +124,14 @@ test('reopens crop, resize, metadata and filled/flattened-form exports with inde
 
     const cropInfo = run('pdfinfo', ['-f', '1', '-l', '1', '-box', join(directory, 'cropped.pdf')]);
     expect(cropInfo).toMatch(/CropBox:/);
-    const resizeInfo = run('pdfinfo', ['-f', '1', '-l', '1', '-box', join(directory, 'resized.pdf')]);
+    const resizeInfo = run('pdfinfo', [
+      '-f',
+      '1',
+      '-l',
+      '1',
+      '-box',
+      join(directory, 'resized.pdf')
+    ]);
     expect(resizeInfo).toMatch(/MediaBox:/);
   } finally {
     await rm(directory, { recursive: true, force: true });

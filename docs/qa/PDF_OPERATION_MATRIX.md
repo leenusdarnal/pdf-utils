@@ -108,7 +108,6 @@ The following are known limitations, not silently passing acceptance claims:
 
 These boundaries must remain visible in the project documentation and user-facing feature descriptions. New corpus diversity, quantitative fidelity benchmarking and broader edge-case support can be pursued as later improvements without misrepresenting the verified Phase 3 scope.
 
-
 ## Phase 10/11 cross-reader increment — 17 December 2026
 
 - `e2e/page-organizer.spec.ts` now uses Poppler `pdfinfo` and `pdftotext` after the UI export to independently verify three-page output, first-page rotation, reordered text, duplicated page text and deleted-page absence.

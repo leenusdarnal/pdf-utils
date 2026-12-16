@@ -75,12 +75,12 @@ The successful `npm audit --omit=dev --audit-level=moderate` run reports known a
 
 **Release status:** This report records a preliminary review and a conservative dependency decision. The provenance, independent security, legal and cross-reader follow-up items remain open.
 
-
 ## CI enforcement increment — 17 December 2026
 
 The repository now runs `npm run security:lockfile` inside `npm run verify:static`. The check requires critical direct packages (`pdf-lib`, `pdfstudio`, PDF.js, Tesseract.js, its core, HarfBuzz and the English model data) to have exact semantic-version pins in `package.json`, matching root and package entries in the npm v3 lockfile, HTTPS npm registry tarball URLs and SHA-512 integrity fields. A clean `npm ci` remains the authoritative reproducibility check for the full dependency graph.
 
 The automated audit policy remains split:
+
 - Pull-request and main CI: `npm audit --omit=dev --audit-level=moderate`; production dependency vulnerabilities at moderate or higher fail the quality gate.
 - Weekly scheduled/manual full audit: `npm audit --audit-level=low`, including development dependencies, so lower-severity advisories are visible in maintenance CI rather than silently ignored.
 

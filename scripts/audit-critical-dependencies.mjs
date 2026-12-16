@@ -25,7 +25,9 @@ for (const name of criticalPackages) {
   const locked = lock.packages?.[`node_modules/${name}`];
 
   if (typeof declaredVersion !== 'string' || !exactVersion.test(declaredVersion)) {
-    problems.push(`${name}: package.json must pin an exact version (found ${declaredVersion ?? 'missing'}).`);
+    problems.push(
+      `${name}: package.json must pin an exact version (found ${declaredVersion ?? 'missing'}).`
+    );
     continue;
   }
   if (rootVersion !== declaredVersion) {
@@ -45,8 +47,10 @@ for (const name of criticalPackages) {
       if (url.protocol !== 'https:' || url.hostname !== 'registry.npmjs.org') {
         problems.push(`${name}: expected an HTTPS npm registry tarball URL.`);
       }
-      if (!url.pathname.endsWith(`-${declaredVersion}.tgz`) ||
-          !url.pathname.includes(`/${tarballName}/-/`)) {
+      if (
+        !url.pathname.endsWith(`-${declaredVersion}.tgz`) ||
+        !url.pathname.includes(`/${tarballName}/-/`)
+      ) {
         problems.push(`${name}: resolved tarball path does not match the pinned package/version.`);
       }
     } catch {
@@ -54,13 +58,18 @@ for (const name of criticalPackages) {
     }
   }
 
-  if (typeof locked.integrity !== 'string' || !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(locked.integrity)) {
+  if (
+    typeof locked.integrity !== 'string' ||
+    !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(locked.integrity)
+  ) {
     problems.push(`${name}: lockfile must contain a SHA-512 integrity anchor.`);
   }
 
   console.log(`${name}@${declaredVersion}: exact pin and lockfile integrity anchor present.`);
   if (locked.hasInstallScript) {
-    console.warn(`${name}@${declaredVersion}: package declares an install script; inspect it on updates.`);
+    console.warn(
+      `${name}@${declaredVersion}: package declares an install script; inspect it on updates.`
+    );
   }
 }
 
