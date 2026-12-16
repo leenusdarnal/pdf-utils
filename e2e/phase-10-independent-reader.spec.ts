@@ -86,8 +86,8 @@ test('reopens crop, resize, metadata and filled/flattened-form exports with inde
     for (const [name, bytes] of outputs) {
       const path = await writePdf(directory, name, bytes);
       const info = run('pdfinfo', ['-f', '1', '-l', '2', '-box', path]);
-      expect(info).toMatch(/Pages:\\s+2/);
-      expect(info).toMatch(/Page\\s+2 rot:\\s+90/);
+      expect(info).toMatch(/Pages:\s+2/);
+      expect(info).toMatch(/Page\s+2 rot:\s+90/);
 
       const text = run('pdftotext', [path, '-']);
       expect(text).toContain('PHASE TEN PAGE ONE CONTENT');

@@ -13,7 +13,7 @@ const criticalPackages = [
   '@tesseract.js-data/eng'
 ];
 const problems = [];
-const exactVersion = /^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$/;
+const exactVersion = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 if (lock.lockfileVersion !== 3) {
   problems.push(`Expected npm lockfileVersion 3, found ${lock.lockfileVersion ?? 'missing'}.`);
