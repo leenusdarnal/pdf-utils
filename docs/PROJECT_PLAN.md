@@ -356,3 +356,14 @@ The Phase 9 extractions are `PdfViewerToolbar.svelte`, `TextImageOverlayHeader.s
 **Phase 9 implementation is closed; external acceptance is not.** Manual Safari/device/screen-reader sessions, broader real-world PDF corpus validation, independent security/licence review and release sign-off remain open and tracked in issue #149. Do not represent these external gates as passed based on automated browser coverage.
 
 **Related Phase 10 evidence:** the N-up regression checks PDF.js text placement and left-to-right ordering across the first two sheets and the final partially filled sheet; Poppler checks output page count, sheet dimensions and rasterization. Mixed-size, rotated-page and custom-grid pixel-placement coverage remains outstanding.
+
+
+## Phase 10/11 automation increment — 17 December 2026
+
+**Phase 10 — interoperability:** the UI page-organizer regression now reopens exported output with Poppler and checks page count, first-page rotation, page order, duplicated text and removed-page text. The AES-256 unlock output also receives a Poppler reopen check. A new Chromium-only cross-reader suite runs crop, resize, Info metadata and form fill/flatten outputs through `pdfinfo`, `pdftotext`, `pdftoppm` and MuPDF's `mutool info`, using a mixed-size/rotated two-page source and asserting source-byte immutability. Existing external checks for authentic-fixture rotation, watermarking and annotation export plus N-up geometry remain in place. Evidence and remaining gaps are recorded in [the Phase 10 interoperability report](verification/phase-10-interoperability.md).
+
+Phase 10 is **not closed**: OCR accuracy scoring on ground-truth real scans, multilingual OCR, broader real-world compare/repair inputs, bookmark/form behavior in independent desktop readers, mixed-size/rotated/custom-grid N-up placement, larger mixed-document batch stress and manual reader sign-off still need evidence.
+
+**Phase 11 — security/dependency assurance:** exact direct dependency pins, root/lockfile consistency, HTTPS npm tarball locations and SHA-512 integrity anchors are now enforced by `npm run security:lockfile` in the static CI pipeline. Existing production audit and weekly full-audit policy remains explicit. Protect PDF browser tests assert AES encryption and selected print/copy/change restrictions using Poppler's independent `pdfinfo` output. Unlock PDF output is reopened using Poppler for page count, unencrypted state and selectable text. A standalone [secure-redaction decision](engineering/REDACTION_SECURITY_DECISION.md) defers the feature and prohibits presenting overlays/crops as redaction.
+
+Phase 11 remains **open** for publisher attestations, source/build provenance comparison for `pdfstudio` qpdf WASM/glue, complete upstream and bundled-component licence review, independent cryptographic/security review and legal clearance. Source and CI checks do not replace those external reviews.

@@ -101,3 +101,15 @@ Release sign-off is permitted only when:
 5. The release notes describe known limitations, unsupported features and any material compatibility gaps.
 
 **Current decision: NOT READY FOR FINAL SIGN-OFF.** Phase 6 source-audit implementation is merged and deployed at `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`; post-merge CI and GitHub Pages deployment passed. Upstream licence/legal clearance, operation-level production network/smoke checks, independent-reader/cryptographic verification and Phase 5 manual keyboard, screen-reader, actual Safari and physical-device checks remain open. This checklist is a preparation tracker, not a declaration that the product is release-ready.
+
+## Phase 10/11 follow-up — 17 December 2026
+
+- [x] Add Poppler verification for page-organizer output order, rotation, duplication and deletion.
+- [x] Reopen crop, resize, metadata and filled/flattened-form exports with Poppler and MuPDF in the Chromium CI job.
+- [x] Check AES encryption and requested permission flags with Poppler; reopen unlocked output independently.
+- [x] Enforce exact critical direct dependency pins and SHA-512 lockfile integrity anchors in static CI.
+- [x] Keep production audit at moderate severity and the scheduled/manual full dependency audit at low severity.
+- [x] Record a separate decision to defer secure redaction and prohibit overlay-only redaction claims.
+- [ ] Verify publisher provenance/attestations and compare `pdfstudio` qpdf WASM/glue with reproducible source builds.
+- [ ] Complete upstream and bundled-component licence review, independent security/cryptographic review and legal clearance.
+- [ ] Complete remaining Phase 10 broader-corpus, OCR accuracy, mixed-grid, large-batch and independent-reader manual acceptance items (see [Phase 10 interoperability report](verification/phase-10-interoperability.md)).

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
 async function createThreePagePdf(): Promise<Buffer> {
@@ -85,6 +86,22 @@ test('organizes, rotates, duplicates, deletes and exports pages in the requested
   if (!downloadPath) throw new Error('The organized PDF was not available to the test.');
 
   const outputBytes = new Uint8Array(await readFile(downloadPath));
+
+  const externalInfo = spawnSync('pdfinfo', ['-f', '1', '-l', '3', '-box', downloadPath], {
+    encoding: 'utf8'
+  });
+  expect(externalInfo.status, externalInfo.stderr).toBe(0);
+  expect(externalInfo.stdout).toMatch(/Pages:\s+3/);
+  expect(externalInfo.stdout).toMatch(/Page\s+1 rot:\s+90/);
+
+  const externalText = spawnSync('pdftotext', [downloadPath, '-'], { encoding: 'utf8' });
+  expect(externalText.status, externalText.stderr).toBe(0);
+  expect(externalText.stdout.indexOf('PAGE TWO SENTINEL')).toBeLessThan(
+    externalText.stdout.indexOf('PAGE ONE SENTINEL')
+  );
+  expect((externalText.stdout.match(/PAGE ONE SENTINEL/g) ?? []).length).toBe(2);
+  expect(externalText.stdout).not.toContain('PAGE THREE SENTINEL');
+
   const output = await PDFDocument.load(outputBytes);
   expect(output.getPageCount()).toBe(3);
   expect(output.getPage(0).getRotation().angle).toBe(90);

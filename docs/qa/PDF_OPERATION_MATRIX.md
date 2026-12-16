@@ -107,3 +107,12 @@ The following are known limitations, not silently passing acceptance claims:
 5. XFA, portfolios, embedded files, multimedia, JavaScript actions, advanced tagging/accessibility structure, hybrid-reference PDFs, and all PDF version/extension combinations are not covered comprehensively.
 
 These boundaries must remain visible in the project documentation and user-facing feature descriptions. New corpus diversity, quantitative fidelity benchmarking and broader edge-case support can be pursued as later improvements without misrepresenting the verified Phase 3 scope.
+
+## Phase 10/11 cross-reader increment — 17 December 2026
+
+- `e2e/page-organizer.spec.ts` now uses Poppler `pdfinfo` and `pdftotext` after the UI export to independently verify three-page output, first-page rotation, reordered text, duplicated page text and deleted-page absence.
+- `e2e/phase-10-independent-reader.spec.ts` exercises crop, resize, Info metadata, form filling and explicit form flattening against a mixed-size/rotated source. Output is reopened and rasterized by Poppler and inspected with MuPDF; flattened/filled form text and metadata are checked through independent extraction.
+- `e2e/protect-pdf.spec.ts` checks Poppler's reported AES encryption and print/copy/change flags in addition to the qpdf WASM toolkit's output verification.
+- `e2e/unlock-pdf.spec.ts` reopens decrypted output with Poppler and checks the unencrypted state and selectable text.
+
+These additions supplement, rather than replace, authentic-fixture rotation, watermark, annotation, OCR, N-up and generated compare/repair regressions. Remaining gaps are enumerated in [the Phase 10 interoperability report](../verification/phase-10-interoperability.md).
