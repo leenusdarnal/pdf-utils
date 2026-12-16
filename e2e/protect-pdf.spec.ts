@@ -89,6 +89,10 @@ test('creates and verifies AES-256 output while preserving selectable text', asy
   });
   expect(externalInfo.status, externalInfo.stderr).toBe(0);
   expect(externalInfo.stdout).toMatch(/Pages:\s+1/);
+  expect(externalInfo.stdout).toMatch(/Encrypted:\s+yes/i);
+  expect(externalInfo.stdout).toMatch(/print:no/i);
+  expect(externalInfo.stdout).toMatch(/copy:no/i);
+  expect(externalInfo.stdout).toMatch(/change:no/i);
 
   const externalText = spawnSync('pdftotext', ['-upw', 'reader-secret-2026', encryptedPath!, '-'], {
     encoding: 'utf8'

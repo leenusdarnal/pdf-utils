@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { createPdfToolkit, type PdfToolkit } from 'pdfstudio';
@@ -87,8 +88,19 @@ test('removes AES-256 without flattening text or forms', async ({ page }) => {
     page.getByRole('button', { name: 'Download unlocked PDF' }).click()
   ]);
   expect(download.suggestedFilename()).toBe('structure-preservation-unlocked.pdf');
-  const outputBytes = await downloadBytes(download);
+  const outputPath = await download.path();
+  expect(outputPath).toBeTruthy();
+  const outputBytes = new Uint8Array(await readFile(outputPath!));
   expect(await pdf.isEncrypted(outputBytes)).toBe(false);
+
+  const externalInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
+  expect(externalInfo.status, externalInfo.stderr).toBe(0);
+  expect(externalInfo.stdout).toMatch(/Pages:\s+1/);
+  expect(externalInfo.stdout).toMatch(/Encrypted:\s+no/i);
+
+  const externalText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
+  expect(externalText.status, externalText.stderr).toBe(0);
+  expect(externalText.stdout).toContain('UNLOCKED TEXT REMAINS SELECTABLE');
 
   const output = await PDFDocument.load(outputBytes);
   expect(output.getPageCount()).toBe(1);
