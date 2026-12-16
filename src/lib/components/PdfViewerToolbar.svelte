@@ -112,6 +112,7 @@
       </button>
       <span
         class="min-w-[43px] text-center text-[10px] text-[#6d7380] [font-variant-numeric:tabular-nums]"
+        data-testid="pdf-zoom-level"
         aria-live="off"
       >
         {Math.round(zoom * 100)}%
