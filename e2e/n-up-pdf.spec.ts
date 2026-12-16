@@ -162,7 +162,8 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
   }
 });
 
-test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up grid', async () => {
+test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up grid', async ({ browserName }) => {
+  test.skip(browserName !== 'chromium', 'The Node-based Poppler/PDF.js check runs once.');
   const sourceDocument = await PDFDocument.create();
   const font = await sourceDocument.embedFont(StandardFonts.Helvetica);
   const pageSpecs = [
@@ -185,7 +186,7 @@ test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up gri
     if (spec.rotation) page.setRotation(degrees(spec.rotation));
   });
 
-  const source = new Blob([await sourceDocument.save()], { type: 'application/pdf' });
+  const source = createPdfBlob(await sourceDocument.save());
   const originalBytes = new Uint8Array(await source.arrayBuffer());
   const grid = resolveNUpGrid('custom', 'landscape', 2, 3);
   const sheetSize = resolveNUpSheetSize('a3', 'landscape');
