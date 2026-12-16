@@ -20,6 +20,8 @@ The cross-reader test prints the exact Poppler and MuPDF runtime version strings
 | Compare and repair                         | `e2e/compare-pdfs.spec.ts`, `e2e/repair-pdf.spec.ts` and focused unit tests cover generated valid/changed/damaged structures, bounded rebuilds and cancellation.                                                                                                                                                                                    | Diverse real-world damaged/scanned/image-only corpus and quantitative visual-fidelity scores are not established.                                                                                           |
 | Metadata, bookmarks and forms              | `src/lib/pdf/advanced-pdf.test.ts` checks Info/XMP updates, preservation of an unrelated XMP property, top-level bookmark destinations, form filling and explicit flattening. The new cross-reader suite verifies Info metadata and flattened/filled form text with Poppler, and records the exact Poppler and MuPDF version strings in the CI log. | Nested outlines, named destinations, form actions/scripts, attachments and universal interactive preservation are not promised.                                                                             |
 
+**OCR calibration interpretation:** WER and CER are computed after case-folding and retaining alphanumeric tokens. The generated fixture has an exact known transcription and fixed high-contrast rendering; threshold success is a regression signal for this fixture, not a general OCR accuracy claim.
+
 ## Preservation and output limits
 
 - Original input bytes must remain unchanged; output operations create new files.
