@@ -51,6 +51,14 @@ test('reopens crop, resize, metadata and filled/flattened-form exports with inde
   test.skip(browserName !== 'chromium', 'Independent Poppler/MuPDF CLI verification runs once.');
   test.setTimeout(60_000);
 
+  const popplerVersion = spawnSync('pdfinfo', ['-v'], { encoding: 'utf8' });
+  expect(popplerVersion.status, popplerVersion.stderr).toBe(0);
+  const mupdfVersion = spawnSync('mutool', ['-v'], { encoding: 'utf8' });
+  expect(mupdfVersion.status, mupdfVersion.stderr).toBe(0);
+  console.log(
+    `[independent-pdf-readers] Poppler: ${(popplerVersion.stdout + popplerVersion.stderr).trim()}; MuPDF: ${(mupdfVersion.stdout + mupdfVersion.stderr).trim()}`
+  );
+
   const source = await createMixedGeometryPdf();
   const original = source.slice();
   const cropped = await cropPdfPages(source, {
