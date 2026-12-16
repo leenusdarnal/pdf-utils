@@ -1,5 +1,5 @@
 # Project Plan and Implementation Tracker
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 ## Product goal
 
@@ -341,3 +341,8 @@ Phase 9 starts with behavior-preserving extraction from the oversized viewer and
 **Phase 9 fourth increment — homepage upload panel extraction:** The hero and upload/drop panel are moved into `HomeUploadPanel.svelte`. The route keeps file signature validation, selected-file state and organizer/tool orchestration; the child receives drag/drop/pick callbacks and current validation state. The organizer file input remains route-owned so the gallery's organizer action still targets it. A focused browser test verifies the extracted upload region, privacy hint, invalid-file alert and reset file input after validation. Existing upload IDs and accessible labels are retained.
 
 **Phase 9 fifth increment — overlay interaction module extraction:** Move the pure percentage clamping, pointer move/resize geometry, keyboard arrow-key positioning and immutable draft patching logic into `src/lib/pdf/content-overlay-interactions.ts`. The Svelte workspace retains DOM event handling, pointer capture, selection/control synchronization, preview lifecycle, object-URL cleanup and export. Add unit coverage for movement direction, resizing bounds, invalid preview dimensions, keyboard step sizes, edge clamping and immutable draft metadata preservation. This separates deterministic interaction logic from browser lifecycle code without changing user-facing behavior.
+
+
+## Phase 11 dependency assurance increment — 17 December 2026
+
+A preliminary critical-dependency review is recorded in [CRITICAL_DEPENDENCY_REVIEW.md](engineering/CRITICAL_DEPENDENCY_REVIEW.md) and linked from the release checklist. It documents the maintenance/release-age risk for the pinned `pdf-lib@1.17.1`, the provenance and integrity questions for `pdfstudio@0.4.0` and its qpdf WebAssembly/glue artifacts, and `@cantoo/pdf-lib` as a candidate for a separate compatibility spike only. No production dependency or lockfile change is proposed by this documentation update. The review remains preliminary: package integrity fields do not prove publisher provenance or WASM reproducibility, and npm audit results do not replace independent security, cryptographic or legal review. Phase 11 remains open until its follow-up evidence and independent reviews are completed.
