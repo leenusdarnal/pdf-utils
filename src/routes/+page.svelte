@@ -264,14 +264,6 @@
         <p class="text-sm text-muted">Loading tool…</p>
       </section>
     {:else}
-      <input
-        class="sr-only"
-        type="file"
-        accept="application/pdf,.pdf"
-        aria-label="Choose a PDF to organize"
-        bind:this={organizerInput}
-        onchange={handleOrganizerPick}
-      />
       <HomeUploadPanel
         {isDragging}
         {isValidating}
@@ -280,6 +272,14 @@
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onPick={handlePick}
+      />
+      <input
+        class="sr-only"
+        type="file"
+        accept="application/pdf,.pdf"
+        aria-label="Choose a PDF to organize"
+        bind:this={organizerInput}
+        onchange={handleOrganizerPick}
       />
 
       <section class="border-t border-[#e9ebef] pb-[65px] pt-10" id="tools">
