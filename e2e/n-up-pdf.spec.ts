@@ -1,7 +1,3 @@
-function createPdfBlob(bytes: Uint8Array): Blob {
-  return new Blob([bytes.slice().buffer as ArrayBuffer], { type: 'application/pdf' });
-}
-
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -15,6 +11,10 @@ import {
   resolveNUpGrid,
   resolveNUpSheetSize
 } from '../src/lib/pdf/n-up-pdf';
+
+function createPdfBlob(bytes: Uint8Array): Blob {
+  return new Blob([bytes.slice().buffer as ArrayBuffer], { type: 'application/pdf' });
+}
 
 async function createFivePagePdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
