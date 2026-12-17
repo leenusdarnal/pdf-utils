@@ -113,3 +113,10 @@ Release sign-off is permitted only when:
 - [ ] Verify publisher provenance/attestations and compare `pdfstudio` qpdf WASM/glue with reproducible source builds.
 - [ ] Complete upstream and bundled-component licence review, independent security/cryptographic review and legal clearance.
 - [ ] Complete remaining Phase 10 broader-corpus, OCR accuracy, mixed-grid, large-batch and independent-reader manual acceptance items (see [Phase 10 interoperability report](verification/phase-10-interoperability.md)).
+
+## Phase 10 follow-up — custom N-up and OCR calibration
+
+- [x] Add a mixed-size, rotated, cropped six-page custom 2×3 N-up export regression with cell-placement assertions and Poppler rasterization.
+- [x] Add word/character error-rate thresholds for the generated synthetic OCR fixture.
+- [ ] Measure OCR accuracy against ground-truth text on independently sourced real scanned documents.
+- [ ] Validate additional custom-grid layouts and print-device rendering.

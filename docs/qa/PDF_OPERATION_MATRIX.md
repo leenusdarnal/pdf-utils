@@ -116,3 +116,8 @@ These boundaries must remain visible in the project documentation and user-facin
 - `e2e/unlock-pdf.spec.ts` reopens decrypted output with Poppler and checks the unencrypted state and selectable text.
 
 These additions supplement, rather than replace, authentic-fixture rotation, watermark, annotation, OCR, N-up and generated compare/repair regressions. Remaining gaps are enumerated in [the Phase 10 interoperability report](../verification/phase-10-interoperability.md).
+
+## Phase 10 follow-up — custom N-up and OCR calibration
+
+- `e2e/n-up-pdf.spec.ts` now exercises a custom 2×3 A3 landscape sheet with six mixed-size pages, all quarter-turn rotation classes and a CropBox. PDF.js checks text bounding-box centres against each expected grid cell; Poppler independently extracts and rasterizes the output.
+- `e2e/searchable-ocr.spec.ts` reports word error rate and character error rate against exact generated synthetic text, with minimum thresholds. These metrics are a deterministic calibration gate only; the external CC0 scanned fixture still has no ground-truth transcription and remains a smoke test.
