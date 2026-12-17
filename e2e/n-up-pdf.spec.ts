@@ -222,7 +222,7 @@ test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up gri
     });
     expect(info.status, info.stderr).toBe(0);
     expect(info.stdout).toMatch(/Pages:\s+1/);
-    expect(info.stdout).toMatch(/Page size:\s+1190\.55 x 841\.89 pts/);
+    expect(info.stdout).toMatch(/Page\s+1 size:\s+1190\.55 x 841\.89 pts/);
 
     const extracted = spawnSync('pdftotext', [pdfPath, '-'], { encoding: 'utf8' });
     expect(extracted.status, extracted.stderr).toBe(0);
