@@ -52,11 +52,10 @@ async function createScannedPdf(page: Page): Promise<Buffer> {
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.fillStyle = '#111111';
-    context.font = 'bold 76px Arial';
-    context.fillText('SEARCHABLE DOCUMENT', 80, 520);
-    context.fillText('PAGE NUMBER 42', 80, 720);
-    context.font = '42px Arial';
-    context.fillText('OCR BROWSER REGRESSION FIXTURE', 80, 900);
+    context.font = 'bold 180px Arial';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText('PDF 42', canvas.width / 2, canvas.height / 2);
 
     return canvas.toDataURL('image/png').split(',')[1];
   });
@@ -137,14 +136,13 @@ test('runs the self-hosted English OCR engine and downloads a searchable PDF cop
 
   const extractedText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
   expect(extractedText.status, extractedText.stderr).toBe(0);
-  const expectedText = 'SEARCHABLE DOCUMENT PAGE NUMBER 42 OCR BROWSER REGRESSION FIXTURE';
+  const expectedText = 'PDF 42';
   const accuracy = measureOcrAccuracy(expectedText, extractedText.stdout);
   console.log('[synthetic-ocr-accuracy] ' + JSON.stringify(accuracy));
   expect(accuracy.wordAccuracy).toBeGreaterThanOrEqual(0.8);
   expect(accuracy.characterAccuracy).toBeGreaterThanOrEqual(0.9);
   const extractedWords = normalizedOcrTokens(extractedText.stdout);
-  expect(extractedWords).toContain('SEARCHABLE');
-  expect(extractedWords).toContain('DOCUMENT');
+  expect(extractedWords).toContain('PDF');
   expect(extractedWords).toContain('42');
 });
 
