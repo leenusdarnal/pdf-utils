@@ -416,11 +416,15 @@ describe('batch processing', () => {
       name: `too-many-${index}.pdf`,
       bytes: source
     }));
-    const transform = vi.fn(async (bytes: Uint8Array) => bytes);
+    let transformCalled = false;
+    const transform = async (bytes: Uint8Array) => {
+      transformCalled = true;
+      return bytes;
+    };
 
     await expect(processPdfBatch(files, transform)).rejects.toThrow(
       'Choose between 1 and 100 PDF files for a batch.'
     );
-    expect(transform).not.toHaveBeenCalled();
+    expect(transformCalled).toBe(false);
   });
 });
