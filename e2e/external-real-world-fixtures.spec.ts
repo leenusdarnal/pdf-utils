@@ -509,3 +509,36 @@ test('exports annotations on the authentic real-world PDF and preserves untouche
   expect(sourceBytes).toEqual(originalBytes);
   expect(await readFile(fixturePath)).toEqual(originalBytes);
 });
+
+test('compares the authentic licensed 28-page PDF against an identical baseline', async ({ page }) => {
+  test.setTimeout(180_000);
+  const bytes = await readFile(fixturePath);
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open PDF comparison tool' }).click();
+  await expect(page.getByRole('heading', { name: 'Compare PDFs' })).toBeVisible();
+
+  await page.locator('#compare-baseline-input').setInputFiles({
+    name: 'licensed-baseline.pdf',
+    mimeType: 'application/pdf',
+    buffer: bytes
+  });
+  await page.locator('#compare-updated-input').setInputFiles({
+    name: 'licensed-updated.pdf',
+    mimeType: 'application/pdf',
+    buffer: bytes
+  });
+  const compareButton = page.getByRole('button', { name: 'Compare PDFs' });
+  await expect(compareButton).toBeEnabled();
+  await compareButton.click();
+
+  await expect(page.getByRole('status')).toContainText(
+    '0 changed, 28 unchanged, 0 added, and 0 removed pages',
+    { timeout: 120_000 }
+  );
+  const results = page.locator('[aria-label="PDF comparison results"]');
+  await expect(results.getByText('28 baseline pages · 28 updated pages')).toBeVisible();
+  await expect(results.locator('article')).toHaveCount(28);
+  await expect(results.getByText('No detected change')).toHaveCount(28);
+});

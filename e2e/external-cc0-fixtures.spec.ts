@@ -171,3 +171,48 @@ test('profiles lazy rendering and memory for the external image-only CC0 scan', 
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+test('compares an external image-only CC0 scan visually without requiring a text layer', async ({
+  page
+}) => {
+  test.setTimeout(120_000);
+  const directory = await mkdtemp(join(tmpdir(), 'pdf-utils-scan-compare-'));
+
+  try {
+    const scannedPath = await decodeExternalPdf('sample-scanned.pdf', directory);
+    const scannedBytes = await readFile(scannedPath);
+    const extracted = spawnSync('pdftotext', [scannedPath, '-'], { encoding: 'utf8' });
+    expect(extracted.status, extracted.stderr).toBe(0);
+    expect(extracted.stdout.trim()).toBe('');
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+    await page.getByRole('button', { name: 'Open PDF comparison tool' }).click();
+    await expect(page.getByRole('heading', { name: 'Compare PDFs' })).toBeVisible();
+
+    await page.locator('#compare-baseline-input').setInputFiles({
+      name: 'image-only-baseline.pdf',
+      mimeType: 'application/pdf',
+      buffer: scannedBytes
+    });
+    await page.locator('#compare-updated-input').setInputFiles({
+      name: 'image-only-updated.pdf',
+      mimeType: 'application/pdf',
+      buffer: scannedBytes
+    });
+    const compareButton = page.getByRole('button', { name: 'Compare PDFs' });
+    await expect(compareButton).toBeEnabled();
+    await compareButton.click();
+
+    await expect(page.getByRole('status')).toContainText(
+      '0 changed, 3 unchanged, 0 added, and 0 removed pages',
+      { timeout: 90_000 }
+    );
+    const results = page.locator('[aria-label="PDF comparison results"]');
+    await expect(results.getByText('3 baseline pages · 3 updated pages')).toBeVisible();
+    await expect(results.locator('article')).toHaveCount(3);
+    await expect(results.getByText('No detected change')).toHaveCount(3);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
