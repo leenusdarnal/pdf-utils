@@ -396,7 +396,9 @@ describe('batch processing', () => {
     );
 
     expect(results).toHaveLength(40);
-    expect(results.every((result) => result.error === null && result.bytes instanceof Uint8Array)).toBe(true);
+    expect(
+      results.every((result) => result.error === null && result.bytes instanceof Uint8Array)
+    ).toBe(true);
     expect(maximumActiveTransforms).toBe(1);
     expect(progress).toHaveLength(40);
     expect(progress[0]).toEqual({ completed: 1, total: 40, name: 'batch-01.pdf' });
