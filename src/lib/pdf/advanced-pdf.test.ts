@@ -371,4 +371,62 @@ describe('batch processing', () => {
     expect(results[0].bytes).toBeInstanceOf(Uint8Array);
     expect(results[1].error).toMatch(/readable PDF/);
   });
+
+  it('processes a bounded mixed batch sequentially without mutating source bytes', async () => {
+    const source = await createPdf();
+    const original = source.slice();
+    const files = Array.from({ length: 40 }, (_, index) => ({
+      name: `batch-${String(index + 1).padStart(2, '0')}.pdf`,
+      bytes: source
+    }));
+    const progress: Array<{ completed: number; total: number; name: string }> = [];
+    let activeTransforms = 0;
+    let maximumActiveTransforms = 0;
+
+    const results = await processPdfBatch(
+      files,
+      async (bytes, file) => {
+        activeTransforms += 1;
+        maximumActiveTransforms = Math.max(maximumActiveTransforms, activeTransforms);
+        const output = await updatePdfMetadata(bytes, { title: file.name });
+        activeTransforms -= 1;
+        return output;
+      },
+      (completed, total, name) => progress.push({ completed, total, name })
+    );
+
+    expect(results).toHaveLength(40);
+    expect(
+      results.every((result) => result.error === null && result.bytes instanceof Uint8Array)
+    ).toBe(true);
+    expect(maximumActiveTransforms).toBe(1);
+    expect(progress).toHaveLength(40);
+    expect(progress[0]).toEqual({ completed: 1, total: 40, name: 'batch-01.pdf' });
+    expect(progress.at(-1)).toEqual({ completed: 40, total: 40, name: 'batch-40.pdf' });
+    expect(source).toEqual(original);
+
+    for (const [index, result] of results.entries()) {
+      const output = await PDFDocument.load(result.bytes!);
+      expect(output.getTitle()).toBe(files[index].name);
+      expect(output.getPageCount()).toBe(1);
+    }
+  });
+
+  it('rejects batches beyond the documented file-count limit before processing', async () => {
+    const source = await createPdf();
+    const files = Array.from({ length: 101 }, (_, index) => ({
+      name: `too-many-${index}.pdf`,
+      bytes: source
+    }));
+    let transformCalled = false;
+    const transform = async (bytes: Uint8Array) => {
+      transformCalled = true;
+      return bytes;
+    };
+
+    await expect(processPdfBatch(files, transform)).rejects.toThrow(
+      'Choose between 1 and 100 PDF files for a batch.'
+    );
+    expect(transformCalled).toBe(false);
+  });
 });
