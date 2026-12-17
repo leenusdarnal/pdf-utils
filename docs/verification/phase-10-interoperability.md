@@ -43,7 +43,6 @@ The cross-reader test prints the exact Poppler and MuPDF runtime version strings
 
 Phase 10 is **not declared fully closed** by these automated tests. They convert selected assumptions into reproducible CI gates and make remaining evidence explicit.
 
-
 ## Phase 10 follow-up — bounded batch lifecycle regression
 
 - `src/lib/pdf/advanced-pdf.test.ts` runs a 40-file generated batch through the production sequential batch service, checks per-file progress, reopens every successful output to verify its file-specific metadata and page count, and confirms the shared source bytes remain unchanged.
