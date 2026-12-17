@@ -510,7 +510,9 @@ test('exports annotations on the authentic real-world PDF and preserves untouche
   expect(await readFile(fixturePath)).toEqual(originalBytes);
 });
 
-test('compares the authentic licensed 28-page PDF against an identical baseline', async ({ page }) => {
+test('compares the authentic licensed 28-page PDF against an identical baseline', async ({
+  page
+}) => {
   test.setTimeout(180_000);
   const bytes = await readFile(fixturePath);
 
