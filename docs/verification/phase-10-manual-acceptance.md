@@ -38,13 +38,13 @@ Release acceptance still requires validating the process-level profile on CI and
 The first successful browser comparison completed on 18 December 2026 using nine expert-transcribed pages. The comparison validator confirmed identical fixture IDs, source-image SHA-256 hashes and ground-truth SHA-256 hashes for PaddleOCR.js and Tesseract.js. Raw per-page JSONL outputs are retained as the GitHub Actions artifact **phase-10-ocr-benchmark-results** (run 50355859631; artifact 17251799966).
 
 | Metric (unweighted mean of nine page scores) | PaddleOCR.js 0.4.2 (PP-OCRv5/en) | Tesseract.js 7.0.0 (eng/4.0.0_best_int) |
-| --- | ---: | ---: |
-| Normalized WER | 21.81% | 7.05% |
-| Normalized CER | 17.03% | 2.67% |
-| Diplomatic WER | 24.70% | 10.41% |
-| Diplomatic CER | 18.05% | 3.88% |
-| Mean inference time per page | 14.38 s | 2.73 s |
-| Initialization time | 21.22 s | 0.24 s |
+| -------------------------------------------- | -------------------------------: | --------------------------------------: |
+| Normalized WER                               |                           21.81% |                                   7.05% |
+| Normalized CER                               |                           17.03% |                                   2.67% |
+| Diplomatic WER                               |                           24.70% |                                  10.41% |
+| Diplomatic CER                               |                           18.05% |                                   3.88% |
+| Mean inference time per page                 |                          14.38 s |                                  2.73 s |
+| Initialization time                          |                          21.22 s |                                  0.24 s |
 
 PaddleOCR's median normalized WER/CER is 3.13% / 1.34%, which hides a severe long-tail failure: Conchologia Iconica (1849), page 60, has 86.04% normalized WER and 69.60% normalized CER; page 260 has 79.73% WER and 68.56% CER. Paddle's worst WER page is therefore dramatically worse than Tesseract's 17.57% worst-page WER (also Conchologia page 60). Tesseract's worst normalized CER is 9.22% on Birds of Great Britain page 51.
 
