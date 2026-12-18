@@ -93,6 +93,7 @@ describe('createSearchableOcrPdf export fidelity', () => {
           ]
         }
       })),
+      setParameters: vi.fn(async () => undefined),
       terminate: vi.fn(async () => undefined)
     };
 
@@ -100,7 +101,8 @@ describe('createSearchableOcrPdf export fidelity', () => {
       createPdfDocumentTask: vi.fn(async () => loadingTask)
     }));
     vi.doMock('tesseract.js', () => ({
-      createWorker: vi.fn(async () => worker)
+      createWorker: vi.fn(async () => worker),
+      PSM: { AUTO: '3' }
     }));
     vi.stubGlobal('document', {
       createElement: vi.fn(() => ({
@@ -121,6 +123,10 @@ describe('createSearchableOcrPdf export fidelity', () => {
     expect(result.processedPages).toBe(1);
     expect(result.recognizedWords).toBe(3);
     expect(worker.recognize).toHaveBeenCalledTimes(1);
+    expect(worker.setParameters).toHaveBeenCalledWith({
+      tessedit_pageseg_mode: '3',
+      preserve_interword_spaces: '1'
+    });
     expect(new Uint8Array(await source.arrayBuffer())).toEqual(originalBytes);
 
     const reopenedDocument = await PDFDocument.load(result.bytes);
