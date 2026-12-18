@@ -102,17 +102,30 @@ jobs:
       - name: Install Chromium for actual OCR execution
         run: npx playwright install --with-deps chromium
       - name: Execute PaddleOCR.js on the nine-page corpus
+        id: paddle
+        continue-on-error: true
         run: node experiments/ocr-benchmark/scripts/run-browser-benchmark.mjs paddleocr-js
       - name: Execute Tesseract.js on the identical nine-page corpus
+        id: tesseract
+        if: always()
+        continue-on-error: true
         run: node experiments/ocr-benchmark/scripts/run-browser-benchmark.mjs tesseract-js
-      - name: Compare engine results and verify identical inputs
-        run: node experiments/ocr-benchmark/scripts/compare-results.mjs artifacts/ocr-benchmark/paddleocr-js.jsonl artifacts/ocr-benchmark/tesseract-js.jsonl
+      - name: Compare engine results and require both runs to succeed
+        if: always()
+        env:
+          PADDLE_OUTCOME: ${{ steps.paddle.outcome }}
+          TESSERACT_OUTCOME: ${{ steps.tesseract.outcome }}
+        run: |
+          test "$PADDLE_OUTCOME" = success
+          test "$TESSERACT_OUTCOME" = success
+          node experiments/ocr-benchmark/scripts/compare-results.mjs artifacts/ocr-benchmark/paddleocr-js.jsonl artifacts/ocr-benchmark/tesseract-js.jsonl
       - name: Upload reproducible OCR benchmark results
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: phase-10-ocr-benchmark-results
           path: artifacts/ocr-benchmark/*.jsonl
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 30
       - name: Validate benchmark adapters
         run: |
