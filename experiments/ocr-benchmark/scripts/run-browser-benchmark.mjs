@@ -19,10 +19,14 @@ const vite = spawn(
   process.execPath,
   [
     resolve(root, 'node_modules/vite/bin/vite.js'),
+    'preview',
     '--config',
     'experiments/ocr-benchmark/vite.config.ts',
     '--host',
-    '127.0.0.1'
+    '127.0.0.1',
+    '--port',
+    String(port),
+    '--strictPort'
   ],
   { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] }
 );
