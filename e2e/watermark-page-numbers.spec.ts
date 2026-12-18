@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 async function createTwoPagePdf(): Promise<Buffer> {
@@ -25,6 +28,12 @@ test('adds watermark and page numbers to selected pages and downloads a new PDF'
   await expect(page.getByLabel('Pages to update')).toHaveValue('1-2');
   await page.getByLabel('Pages to update').fill('2');
   await page.getByLabel('Watermark text').fill('CONFIDENTIAL');
+  await page.getByRole('checkbox', { name: 'Add page numbers' }).check();
+  await page
+    .locator('label')
+    .filter({ hasText: 'Number format' })
+    .locator('select')
+    .selectOption('page-of-total');
   await expect(page.getByText('Live preview')).toBeVisible();
   await page.getByRole('button', { name: 'Apply overlays' }).click();
   await expect(page.getByRole('heading', { name: 'Your updated PDF is ready' })).toBeVisible();
@@ -59,6 +68,49 @@ test('adds watermark and page numbers to selected pages and downloads a new PDF'
   expect(output.getPageCount()).toBe(2);
   expect(output.getPage(0).getWidth()).toBe(612);
   expect(output.getPage(1).getWidth()).toBe(420);
+
+  const info = spawnSync('pdfinfo', ['-box', path!], { encoding: 'utf8' });
+  expect(info.status, info.stderr).toBe(0);
+  expect(info.stdout).toMatch(/Pages:\s+2/);
+  expect(info.stdout).toContain('612 x 792 pts');
+  expect(info.stdout).toContain('420 x 300 pts');
+
+  const firstPagePopplerText = spawnSync(
+    'pdftotext',
+    ['-f', '1', '-l', '1', path!, '-'],
+    { encoding: 'utf8' }
+  );
+  const secondPagePopplerText = spawnSync(
+    'pdftotext',
+    ['-f', '2', '-l', '2', path!, '-'],
+    { encoding: 'utf8' }
+  );
+  expect(firstPagePopplerText.status, firstPagePopplerText.stderr).toBe(0);
+  expect(secondPagePopplerText.status, secondPagePopplerText.stderr).toBe(0);
+  expect(firstPagePopplerText.stdout).not.toContain('CONFIDENTIAL');
+  expect(firstPagePopplerText.stdout).not.toContain('Page 1 of 2');
+  expect(secondPagePopplerText.stdout).toContain('CONFIDENTIAL');
+  expect(secondPagePopplerText.stdout).toContain('Page 2 of 2');
+
+  const renderDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-poppler-page-numbers-'));
+  const renderPrefix = join(renderDirectory, 'watermark-numbered');
+  try {
+    const render = spawnSync(
+      'pdftoppm',
+      ['-f', '1', '-l', '2', '-png', path!, renderPrefix],
+      { encoding: 'utf8' }
+    );
+    expect(render.status, render.stderr).toBe(0);
+    for (const pageNumber of [1, 2]) {
+      const renderedPng = await readFile(renderPrefix + '-' + pageNumber + '.png');
+      expect(renderedPng.subarray(0, 8)).toEqual(
+        Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+      );
+      expect(renderedPng.length).toBeGreaterThan(1_000);
+    }
+  } finally {
+    await rm(renderDirectory, { recursive: true, force: true });
+  }
 
   const loadingTask = pdfjs.getDocument({ data: outputBytes.slice() });
   const reopened = await loadingTask.promise;
