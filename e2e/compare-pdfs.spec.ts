@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 async function createComparisonPdfs(): Promise<{ baseline: Buffer; updated: Buffer }> {
   const createDocument = async (version: 'baseline' | 'updated') => {
@@ -114,4 +115,75 @@ test('cancels an in-progress PDF comparison and releases its worker', async ({ p
   );
   await expect(page.getByRole('button', { name: 'Compare PDFs' })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(0);
+});
+
+async function createTextlessComparisonPdfs(): Promise<{ baseline: Buffer; updated: Buffer }> {
+  const createDocument = async (addVisualChange: boolean) => {
+    const document = await PDFDocument.create();
+    document.addPage([612, 792]);
+    const secondPage = document.addPage([612, 792]);
+    if (addVisualChange) {
+      // A small vector mark changes appearance without adding selectable text.
+      secondPage.drawRectangle({
+        x: 300,
+        y: 400,
+        width: 30,
+        height: 30
+      });
+    }
+    return Buffer.from(await document.save());
+  };
+
+  const [baseline, updated] = await Promise.all([createDocument(false), createDocument(true)]);
+  return { baseline, updated };
+}
+
+test('detects a localized visual-only change on a later textless page', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open PDF comparison tool' }).click();
+
+  const documents = await createTextlessComparisonPdfs();
+  const originalBaseline = Buffer.from(documents.baseline);
+  const originalUpdated = Buffer.from(documents.updated);
+  for (const bytes of [documents.baseline, documents.updated]) {
+    const task = pdfjs.getDocument({ data: new Uint8Array(bytes) });
+    const document = await task.promise;
+    try {
+      for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+        const text = await document.getPage(pageNumber).then((pdfPage) => pdfPage.getTextContent());
+        expect(
+          text.items.filter((item) => 'str' in item && item.str.trim().length > 0)
+        ).toHaveLength(0);
+      }
+    } finally {
+      await task.destroy();
+    }
+  }
+  await page.locator('#compare-baseline-input').setInputFiles({
+    name: 'textless-baseline.pdf',
+    mimeType: 'application/pdf',
+    buffer: documents.baseline
+  });
+  await page.locator('#compare-updated-input').setInputFiles({
+    name: 'textless-updated.pdf',
+    mimeType: 'application/pdf',
+    buffer: documents.updated
+  });
+  await page.getByRole('button', { name: 'Compare PDFs' }).click();
+
+  await expect(page.getByRole('status')).toContainText(
+    'Comparison complete. 1 changed, 1 unchanged, 0 added, and 0 removed pages.',
+    { timeout: 20_000 }
+  );
+  const results = page.locator('[aria-label="PDF comparison results"]');
+  await expect(results.getByText('Changed pages', { exact: true })).toBeVisible();
+  await expect(results.getByText('Changed', { exact: true })).toHaveCount(1);
+  await expect(results.getByText('No detected change', { exact: true })).toHaveCount(1);
+  const changedPage = results.locator('article').nth(1);
+  await expect(changedPage.getByRole('heading', { name: 'Page 2' })).toBeVisible();
+  await expect(changedPage.getByText('Text unchanged')).toBeVisible();
+  await expect(changedPage.getByText(/\d+\.\d{2}% pixels differ/)).toBeVisible();
+  expect(documents.baseline).toEqual(originalBaseline);
+  expect(documents.updated).toEqual(originalUpdated);
 });
