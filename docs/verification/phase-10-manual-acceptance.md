@@ -35,7 +35,7 @@ Release acceptance still requires validating the process-level profile on CI and
 
 ## OCR benchmark pilot — three-engine comparison
 
-The reproducible three-engine benchmark completed on 18 December 2026 using nine expert-transcribed pages. The comparison validator confirmed that all three JSONL outputs contain identical fixture IDs, source-image SHA-256 hashes and ground-truth SHA-256 hashes. Results are retained in the GitHub Actions artifact **phase-10-ocr-three-engine-results** (run 50358287104; artifact 17255704215).
+The reproducible three-engine benchmark completed on 18 December 2026 using nine expert-transcribed pages. The comparison validator confirmed that all three JSONL outputs contain identical fixture IDs, source-image SHA-256 hashes and ground-truth SHA-256 hashes. Results are retained in the GitHub Actions artifact **phase-10-ocr-three-engine-results** (run 50362725779; artifact 17257372406 (follow-up exact-head run; all three engines rerun successfully)).
 
 | Metric (unweighted mean of nine page scores) | Kraken 7.2 / PP-OCRv6 medium multilingual | Tesseract.js 7.0.0 / eng best_int | PaddleOCR.js 0.4.2 / PP-OCRv5 en |
 | -------------------------------------------- | ----------------------------------------: | --------------------------------: | -------------------------------: |
@@ -46,7 +46,7 @@ The reproducible three-engine benchmark completed on 18 December 2026 using nine
 
 Kraken's worst normalized WER/CER is 11.51% / 8.74% on Birds of Great Britain page 51. Tesseract's worst normalized WER is 17.57% on Conchologia page 60 and worst CER is 9.22% on Birds of Great Britain page 51. PaddleOCR's worst normalized WER/CER is 86.04% / 69.60% on Conchologia page 60; page 260 is also a severe outlier at 79.73% WER / 68.56% CER. Paddle's median normalized WER/CER (3.12% / 1.34%) masks these failures.
 
-The Kraken JSONL timing fields are null, so no measured Kraken latency or initialization comparison is available from this run. Do not infer performance from its CLI execution duration. The pilot is small and its pages are not a statistically representative sample.
+The initial Kraken JSONL timing fields were null. The follow-up exact-head run records per-page end-to-end CLI duration (including process/model startup): mean 55.07 s, median 49.79 s, range 40.66–74.56 s across nine pages. InitializationMs and inferenceMs remain null; these are not isolated model-inference timings and must not be compared directly with browser-engine inference timings. The pilot is small and its pages are not a statistically representative sample.
 
 **Decision:** Kraken is the strongest accuracy candidate in this nine-page pilot and should proceed to expanded, expert-reviewed evaluation. It is an offline Python/PyTorch engine, not a browser replacement. Do not promote it to production or claim it is release-ready. Keep Tesseract.js as the current production baseline pending broader evaluation; this does not certify Tesseract as release-ready. Do not promote PaddleOCR.js: its mean and worst-page results are materially worse on this corpus.
 
