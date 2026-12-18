@@ -177,7 +177,7 @@ export async function createSearchableOcrPdf(
           });
 
           try {
-            const { createWorker } = await import('tesseract.js');
+            const { createWorker, PSM } = await import('tesseract.js');
             worker = await createWorker('eng', 1, {
               workerPath: assetRoot + '/worker.min.js',
               corePath: assetRoot + '/core',
@@ -209,7 +209,7 @@ export async function createSearchableOcrPdf(
             // Use automatic layout analysis for multi-column and mixed-layout
             // document pages, and preserve inter-word spacing in extracted text.
             await worker.setParameters({
-              tessedit_pageseg_mode: '3',
+              tessedit_pageseg_mode: PSM.AUTO,
               preserve_interword_spaces: '1'
             });
           } catch {
