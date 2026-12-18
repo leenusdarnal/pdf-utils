@@ -545,7 +545,6 @@ test('compares the authentic licensed 28-page PDF against an identical baseline'
   await expect(results.getByText('No detected change')).toHaveCount(28);
 });
 
-
 test('detects a controlled visual change in the authentic licensed 28-page PDF', async ({
   page
 }) => {
