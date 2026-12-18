@@ -1,0 +1,107 @@
+# Phase 10 OCR engine evaluation plan
+
+**Status:** research completed; candidate engines are not yet benchmarked in this repository.  
+**Decision:** retain the production Tesseract.js pipeline and its current defaults until a reproducible same-image comparison demonstrates a material improvement.
+
+## Why this evaluation is needed
+
+**Repository baseline pinned for this evaluation:** `tesseract.js` 7.0.0 with the `eng` `4.0.0_best_int` model package. Benchmark reports must distinguish the JS wrapper version from the underlying language-data model version.
+
+The existing six-page FineBooks/BHL experiment shows that parameter tuning on one scan is not sufficient to establish OCR quality. On the six-page corpus, Tesseract PSM.AUTO + Otsu had mean normalized WER 6.90% and CER 2.99%, but the worst page reached WER 17.57% and CER 9.22%. Other configurations improved some pages but regressed others. The page-19 export defect was separately fixed by writing one invisible PDF text object per recognized line (PR #182); its pinned-page Poppler-default result is normalized WER 4.57% / CER 2.40%. These results are limited to the named fixtures and are not a general OCR certification.
+
+## Candidate assessment
+
+| Candidate                                | Browser feasibility                                                                                                                   | Historical-print relevance                                                                                                        | Current disposition                                                                          |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Tesseract.js 7 + existing English model  | Proven in this application using WebAssembly and a dedicated worker                                                                   | Strong reproducible baseline; current corpus has material page-level outliers                                                     | Keep as baseline; do not change production parameters from a single-page win                 |
+| PaddleOCR.js (`@paddleocr/paddleocr-js`) | Official PaddleOCR browser SDK. Supports browser inference, worker mode, ONNX Runtime Web WASM backend, and PP-OCRv5 model selection. | Modern detector/recognizer and layout pipeline; historical English performance on our scans is unknown                            | **First browser candidate to prototype and benchmark**                                       |
+| Kraken                                   | Python/PyTorch toolkit, not a drop-in browser library                                                                                 | Specifically designed for historical/non-Latin material; trainable layout, reading order and recognition; public model repository | **Offline reference/accuracy ceiling**, not a browser production candidate                   |
+| OCR4all / Calamari                       | Desktop/server-oriented workflow                                                                                                      | Published historical-print workflows and high-quality results with training/manual correction                                     | Optional offline comparator if Kraken does not cover the source typography                   |
+| OCRmyPDF / Tesseract CLI                 | Server/desktop workflow                                                                                                               | Useful independent searchable-PDF reference; not a browser engine                                                                 | Use for cross-checks, not a client-side replacement                                          |
+| Vision-language OCR                      | Usually remote or multi-billion-parameter local models                                                                                | Promising in selected historical-document studies                                                                                 | Out of scope for the privacy-first local default; optional separately consented service only |
+
+### PaddleOCR.js implementation facts
+
+The official browser deployment guide documents `@paddleocr/paddleocr-js`, the `PaddleOCR.create()` API, model selection by language and OCR version, custom model assets, worker mode, and ONNX Runtime Web configuration. The SDK exposes recognized line polygons/text/scores and per-call detection/recognition timing. This is enough to justify a small isolated prototype; it does **not** prove the package/model combination is fast, small, accurate, or compatible with this app's supported browsers.
+
+The current browser SDK guide demonstrates PP-OCRv5 and documents a WASM backend; the broader PaddleOCR documentation also describes newer model generations. Treat the SDK-supported model list and the pinned English model artifacts as the source of truth for the prototype. Do not assume that a model available in the Python package is automatically supported by the browser SDK. Model and dictionary licenses must be checked at the exact artifact revision.\n\nBefore adding the dependency to production:
+
+- Pin the exact SDK, ONNX Runtime Web and model artifact versions.
+- Verify the SDK package and each downloaded model/dictionary license independently.
+- Record model file sizes and SHA-256 checksums; do not rely on unpinned remote model URLs.
+- Test WASM SIMD/thread requirements, cross-origin isolation requirements (if any), CSP, CORS, offline caching, worker startup, memory peaks, and browser support.
+- Ensure the model files can be self-hosted under the application's base path and GitHub Pages deployment.
+- Confirm that line polygons can be mapped to the PDF page coordinate system without changing the existing source-page geometry.
+- Check whether the SDK supports the chosen English model explicitly; do not infer this from a Chinese-language quick-start example.
+
+## Existing evidence and literature caveats
+
+The literature review found:
+
+- Historical-print studies describe Kraken as suitable for specialized typefaces and ligatures, and show that engines can be complementary rather than universally ranked. One 19th-century commentary comparison reported a small Tesseract advantage on Latin-dominant text and a larger Kraken advantage on polytonic Greek.
+- A 2025 early-print study reported a Kraken + ByT5 pipeline reducing CER on 15th-century incunabula, while more labor-intensive fine-tuned approaches performed better. This does not predict performance on the FineBooks/BHL English scans.
+- PaddleOCR's technical reports use their own evaluation sets and document benchmarks; those scores are not directly comparable to this repository's expert transcriptions.
+- Reading order is a separate axis from recognition. WER/CER alone can hide column-order errors. Evaluate block/line sequence in addition to character and word edit rates.
+- Post-OCR language-model correction has mixed published results and can damage already-correct text. Do not enable it as an automatic correction step without controlled evaluation and an undoable, clearly labelled workflow.
+
+## Reproducible evaluation protocol
+
+### Corpus
+
+Use the existing expert-transcribed FineBooks/BHL fixtures as the initial fixed test set:
+
+- 1907 _Birds of Great Britain_ pages 19, 23, 25, 26, 41 and 51.
+- 1849 _Conchologia Iconica_ page 60.
+
+Expand only with source images and ground truth whose licenses and transcription provenance are recorded. Stratify additions by print era/typeface, one vs. multiple columns, image quality/degradation, page orientation, illustrations, and unusual glyphs/ligatures. Keep a held-out set untouched during tuning. Record the image and ground-truth SHA-256 hashes.
+
+### Fair engine comparison
+
+1. Run all engines on identical source image bytes and page dimensions.
+2. Preserve an untuned/off-the-shelf baseline for each engine. Any tuned run must be separately labelled and must not replace the baseline.
+3. Record exact engine, SDK, model, runtime and preprocessing versions; model checksums; browser/OS/device; execution backend; warm/cold cache state; and all parameters.
+4. Compare raw OCR output before any post-correction.
+5. Measure diplomatic and normalized WER/CER using the repository's existing accuracy implementation. Report corpus mean, median, per-page values, worst-page values, and confidence intervals or page-bootstrap ranges where appropriate.
+6. Add reading-order evaluation: compare recognized line order with ground-truth line/block order using a documented sequence or successor-edge metric. Keep this separate from WER/CER.
+7. Measure cold-start and warm inference latency, model download bytes, peak browser-process RSS where available, JS heap, and worker cleanup after one page and multi-page batches.
+8. Export searchable PDFs through a common adapter and validate with Poppler `pdfinfo` / `pdftotext`, PDF.js text extraction, and raster comparison. Check text order, coordinates, invisible rendering, page geometry, and source immutability.
+9. Repeat on Chromium, Firefox and WebKit where the runtime supports them. Record unsupported backends as explicit limitations, not silent fallbacks.
+
+### Promotion gates
+
+A candidate must:
+
+- Improve aggregate normalized and diplomatic CER/WER over the existing baseline without a material regression on any corpus stratum or worst-page threshold.
+- Preserve reading order at least as well as the current output.
+- Produce a valid searchable PDF that passes independent-reader checks.
+- Meet agreed cold-start, page latency, model download, memory and cleanup budgets on representative desktop and mobile hardware.
+- Pass the full existing formatting, quality, browser and deployment workflows at the exact PR head.
+
+No production engine or default change is authorized by this research alone.
+
+## Immediate implementation sequence
+
+1. Build an isolated PaddleOCR.js proof-of-concept branch with no change to the production OCR path.
+2. Pin a self-hosted English mobile detection/recognition model pair and record licenses, sizes and hashes.
+3. Add a benchmark adapter that emits the same structured metrics as the existing Tesseract experiments.
+4. Run the fixed corpus and report per-page accuracy, line order, latency and memory.
+5. Compare PaddleOCR.js against Tesseract.js and an offline Kraken run. Decide based on measured evidence; retain Tesseract if the candidate fails any gate.
+
+## References
+
+- PaddleOCR browser deployment guide: https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/inference_deployment/cross_platform/browser.en.md
+- PaddleOCR.js SDK documentation: https://github.com/PaddlePaddle/PaddleOCR/tree/main/paddleocr-js
+- PaddleOCR 3.0 technical report: https://arxiv.org/abs/2507.05595
+- Kraken project and model tooling: https://github.com/mittagessen/kraken
+- Kraken 7.1 release and historical model benchmark table: https://github.com/mittagessen/kraken/releases/tag/v7.1
+- OCR4all historical-print workflow: https://doi.org/10.3390/app9224853
+- Kraken + ByT5 early-print evaluation: https://doi.org/10.3390/electronics14153083
+- 19th-century commentary OCR comparison: https://doi.org/10.1145/3476887.3476911
+- Survey of post-OCR processing: https://doi.org/10.1145/3453476
+- Reading-order inference for complex layouts: https://doi.org/10.1007/978-3-032-36207-0_18
+
+---
+
+Research is decision support, not an accuracy claim. The results must be reproduced against this repository's own fixtures before any implementation decision is promoted.
+
+Evaluation scope: documentation and test planning only; no runtime behavior or production OCR defaults are changed by this PR.
