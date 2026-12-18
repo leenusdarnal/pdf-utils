@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "corpus": "FineBooks/BHL historical print expert ground truth",
   "datasetRevision": "b7bda5fac0471d6d2237360abc799c6d13559465",
+  "attribution": "IMPACT Centre of Competence & Biodiversity Heritage Library (2012), CC-BY 3.0",
   "fixtures": [
     {
       "id": "bhl-1907-page-19",
@@ -52,10 +53,19 @@
       "id": "bhl-1907-page-51",
       "title": "Birds of Great Britain (1907), page 51",
       "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0051_full.webp",
-      "groundTruth": "../../e2e/fixtures/bhl-1907-page-51.txt",
       "width": 2293,
       "height": 3062,
+      "groundTruth": "../../e2e/fixtures/bhl-1907-page-51.txt",
       "strata": ["historical-print", "single-column", "1900s"]
+    },
+    {
+      "id": "bhl-1907-page-301",
+      "title": "Birds of Great Britain (1907), page 301",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0301_full.webp",
+      "groundTruth": "../../e2e/fixtures/bhl-1907-page-301.txt",
+      "width": 2293,
+      "height": 3062,
+      "strata": ["historical-print", "single-column", "1900s", "long-running-text"]
     },
     {
       "id": "conchologia-1849-page-60",
@@ -65,6 +75,15 @@
       "height": 3167,
       "groundTruth": "../../e2e/fixtures/conchologia-1849-page-60.txt",
       "strata": ["historical-print", "illustrated-page", "1840s"]
+    },
+    {
+      "id": "conchologia-1849-page-260",
+      "title": "Conchologia Iconica (1849), page 260",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/conchologiaiconi05reev/conchologiaiconi05reev_0260_full.webp",
+      "groundTruth": "../../e2e/fixtures/conchologia-1849-page-260.txt",
+      "width": 2368,
+      "height": 3167,
+      "strata": ["historical-print", "illustrated-page", "1840s", "mixed-latin-english"]
     }
   ]
 }
