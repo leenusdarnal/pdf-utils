@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { expect, test, type BrowserContext } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
@@ -166,5 +167,154 @@ test('profiles Chromium process RSS and JS heap across repeated Compare and Repa
   expect(samples).toHaveLength(ROUNDS * 2);
   expect(samples.every((sample) => sample.peakProcessRssBytes > 0)).toBe(true);
   expect(samples.every((sample) => sample.postCleanupProcessRssBytes > 0)).toBe(true);
+  await client.detach();
+});
+
+
+async function makeScannedPdf(pageCount: number): Promise<Buffer> {
+  const encoded = await readFile(
+    new URL('./fixtures/external-cc0/sample-scanned.pdf.b64', import.meta.url),
+    'utf8'
+  );
+  const source = await PDFDocument.load(Buffer.from(encoded.replace(/\\s+/gu, ''), 'base64'));
+  const sourcePageIndices = source.getPageIndices();
+  if (sourcePageIndices.length === 0) throw new Error('The scanned PDF fixture has no pages.');
+
+  const output = await PDFDocument.create();
+  for (let offset = 0; offset < pageCount; offset += sourcePageIndices.length) {
+    const indices = sourcePageIndices.slice(0, Math.min(sourcePageIndices.length, pageCount - offset));
+    const pages = await output.copyPages(source, indices);
+    pages.forEach((page) => output.addPage(page));
+  }
+  return Buffer.from(await output.save());
+}
+
+test('profiles scan-heavy Compare and Repair cancellation, worker cleanup, and repeat runs', async ({
+  page,
+  browserName
+}) => {
+  test.skip(
+    process.platform !== 'linux' || browserName !== 'chromium',
+    'Scan-heavy process and worker profiling targets Linux Chromium.'
+  );
+  test.setTimeout(360_000);
+
+  await page.addInitScript(() => {
+    const active = new Set<Worker>();
+    Object.defineProperty(window, '__phase10WorkerCount', {
+      configurable: true,
+      get: () => active.size
+    });
+    const OriginalWorker = window.Worker;
+    window.Worker = new Proxy(OriginalWorker, {
+      construct(target, args) {
+        const worker = Reflect.construct(target, args) as Worker;
+        active.add(worker);
+        const terminate = worker.terminate.bind(worker);
+        worker.terminate = () => {
+          active.delete(worker);
+          terminate();
+        };
+        return worker;
+      }
+    });
+  });
+
+  const scanned = await makeScannedPdf(12);
+  const client = await page.context().newCDPSession(page);
+  await client.send('Performance.enable');
+  await client.send('HeapProfiler.enable');
+  await page.goto('/');
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+
+  const readWorkerCount = () =>
+    page.evaluate(
+      () =>
+        (window as Window & { __phase10WorkerCount?: number }).__phase10WorkerCount ?? 0
+    );
+  const waitForWorkerCleanup = async () => {
+    await expect.poll(readWorkerCount, { timeout: 15_000 }).toBe(0);
+  };
+  const memorySamples: Array<{
+    checkpoint: string;
+    processRssBytes: number;
+    jsHeapBytes: number;
+    activeWorkers: number;
+  }> = [];
+  const sample = async (checkpoint: string) => {
+    memorySamples.push({
+      checkpoint,
+      processRssBytes: readChromiumRssBytes(),
+      jsHeapBytes: await readJsHeapBytes(client),
+      activeWorkers: await readWorkerCount()
+    });
+  };
+
+  await sample('scanned-baseline');
+
+  await page.getByRole('button', { name: 'Open PDF comparison tool' }).click();
+  const comparisonInputs = [
+    { name: 'scanned-baseline.pdf', mimeType: 'application/pdf', buffer: scanned },
+    { name: 'scanned-updated.pdf', mimeType: 'application/pdf', buffer: scanned }
+  ];
+  await page.locator('#compare-baseline-input').setInputFiles(comparisonInputs[0]);
+  await page.locator('#compare-updated-input').setInputFiles(comparisonInputs[1]);
+  await page.getByRole('button', { name: 'Compare PDFs' }).click();
+  await expect(page.getByRole('progressbar', { name: 'PDF comparison progress' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('status')).toContainText('Comparison cancelled.', {
+    timeout: 30_000
+  });
+  await waitForWorkerCleanup();
+  await sample('scanned-compare-cancelled');
+
+  await page.getByRole('button', { name: 'Compare PDFs' }).click();
+  await expect(page.getByRole('status')).toContainText('Comparison complete.', {
+    timeout: 120_000
+  });
+  await waitForWorkerCleanup();
+  await sample('scanned-compare-completed');
+
+  await page.goto('/');
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
+  await page.locator('#repair-pdf-input').setInputFiles({
+    name: 'scanned-repair.pdf',
+    mimeType: 'application/pdf',
+    buffer: scanned
+  });
+  await page.getByRole('button', { name: 'Repair & verify' }).click();
+  await expect(page.getByRole('progressbar', { name: 'PDF repair progress' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('status')).toContainText('Repair cancelled.', {
+    timeout: 30_000
+  });
+  await waitForWorkerCleanup();
+  await sample('scanned-repair-cancelled');
+
+  await page.getByRole('button', { name: 'Repair & verify' }).click();
+  await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toBeVisible({
+    timeout: 120_000
+  });
+  await waitForWorkerCleanup();
+  await sample('scanned-repair-completed');
+
+  expect(memorySamples).toHaveLength(5);
+  expect(memorySamples.every((entry) => entry.processRssBytes > 0)).toBe(true);
+  expect(memorySamples.every((entry) => entry.activeWorkers === 0)).toBe(true);
+  expect(Math.max(...memorySamples.map((entry) => entry.jsHeapBytes))).toBeLessThan(
+    512 * 1024 * 1024
+  );
+
+  console.log(
+    '[compare-repair-scanned-memory-profile] ' +
+      JSON.stringify({
+        fixture: 'e2e/fixtures/external-cc0/sample-scanned.pdf.b64',
+        sourcePageCount: 3,
+        generatedPageCount: 12,
+        fixtureBytes: scanned.byteLength,
+        memorySamples
+      })
+  );
   await client.detach();
 });
