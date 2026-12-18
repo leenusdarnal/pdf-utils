@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run an explicitly installed local Kraken model and emit shared JSONL records."""
+"""Run a reviewed local Kraken model and emit scored, shared JSONL records."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import hashlib
 import json
 import subprocess
 import tempfile
+import unicodedata
 from pathlib import Path
 
 
@@ -17,6 +18,59 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def edit_distance(expected: list[str], actual: list[str], unknown_glyph: bool = False) -> int:
+    previous = list(range(len(actual) + 1))
+    for row, expected_value in enumerate(expected, start=1):
+        current = [row]
+        for column, actual_value in enumerate(actual, start=1):
+            substitution = 0 if expected_value == actual_value or (
+                unknown_glyph and expected_value == "\\uFFFD"
+            ) else 1
+            current.append(min(current[-1] + 1, previous[column] + 1, previous[column - 1] + substitution))
+        previous = current
+    return previous[-1]
+
+
+def profile(expected: str, actual: str, normalized: bool) -> dict[str, float | int]:
+    if normalized:
+        def clean(value: str) -> str:
+            folded = unicodedata.normalize("NFKC", value).upper()
+            return " ".join("".join(
+                char if char == "\\uFFFD" or unicodedata.category(char)[0] in {"L", "N"} else " "
+                for char in folded
+            ).split())
+        expected_text, actual_text = clean(expected), clean(actual)
+    else:
+        expected_text = " ".join(unicodedata.normalize("NFC", expected).split())
+        actual_text = " ".join(unicodedata.normalize("NFC", actual).split())
+
+    expected_words = expected_text.split() if expected_text else []
+    actual_words = actual_text.split() if actual_text else []
+    expected_chars = list(expected_text.replace(" ", "") if normalized else expected_text)
+    actual_chars = list(actual_text.replace(" ", "") if normalized else actual_text)
+    word_errors = edit_distance(expected_words, actual_words)
+    char_errors = edit_distance(expected_chars, actual_chars, unknown_glyph=True)
+    wer = word_errors / len(expected_words) if expected_words else 0.0
+    cer = char_errors / len(expected_chars) if expected_chars else 0.0
+    return {
+        "wordErrorRate": wer,
+        "characterErrorRate": cer,
+        "wordAccuracy": max(0.0, 1.0 - wer),
+        "characterAccuracy": max(0.0, 1.0 - cer),
+        "expectedWords": len(expected_words),
+        "recognizedWords": len(actual_words),
+        "expectedCharacters": len(expected_chars),
+        "recognizedCharacters": len(actual_chars),
+    }
+
+
+def score(expected: str, actual: str) -> dict[str, dict[str, float | int]]:
+    return {
+        "diplomatic": profile(expected, actual, normalized=False),
+        "normalized": profile(expected, actual, normalized=True),
+    }
 
 
 def main() -> None:
@@ -53,6 +107,7 @@ def main() -> None:
                 text=True,
             )
             recognized = output_path.read_text(encoding="utf-8")
+        expected = truth_path.read_text(encoding="utf-8")
 
         records.append({
             "schemaVersion": 1,
@@ -66,11 +121,12 @@ def main() -> None:
             "text": recognized,
             "timing": {"initializationMs": None, "inferenceMs": None},
             "runtime": {"backend": "offline-cli", "worker": False},
+            "metrics": score(expected, recognized),
         })
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in records),
+        "".join(json.dumps(item, ensure_ascii=False) + "\\n" for item in records),
         encoding="utf-8",
     )
 
