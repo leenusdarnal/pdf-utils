@@ -162,18 +162,18 @@ Release sign-off is permitted only when:
 ## Phase 10 OCR text-layer interoperability update — 18 December 2026
 
 - [x] Fix the pinned BHL page-19 searchable-PDF extraction-order regression by emitting one
-  invisible text object per recognized OCR line (PR
-  [#182](https://github.com/leenusdarnal/pdf-utils/pull/182), merged as
-  `88c7d582e4ff54d2c65e3be478f5844de706fb0e`).
+      invisible text object per recognized OCR line (PR
+      [#182](https://github.com/leenusdarnal/pdf-utils/pull/182), merged as
+      `88c7d582e4ff54d2c65e3be478f5844de706fb0e`).
 - [x] Verify independent Poppler default extraction against expert ground truth: normalized
-  WER 4.57% (gate ≤10%), normalized CER 2.40% (gate ≤5%), diplomatic WER 6.42%, and
-  diplomatic CER 3.10%.
+      WER 4.57% (gate ≤10%), normalized CER 2.40% (gate ≤5%), diplomatic WER 6.42%, and
+      diplomatic CER 3.10%.
 - [x] Verify exact-head formatting and CI; all 168 browser tests passed across Chromium,
-  Firefox and WebKit.
+      Firefox and WebKit.
 - [ ] Expand expert-transcribed real-scan coverage. The six-page baseline benchmark still
-  has worst-page normalized WER 17.57% and CER 9.22%; no broad OCR quality certification
-  is claimed.
+      has worst-page normalized WER 17.57% and CER 9.22%; no broad OCR quality certification
+      is claimed.
 - [ ] Validate multilingual OCR and script/font/text-layer support independently; current
-  OCR remains English-only.
+      OCR remains English-only.
 - [ ] Complete manual independent-reader, physical-device, accessibility and release
-  sign-off gates; automated browser checks do not replace them.
+      sign-off gates; automated browser checks do not replace them.
