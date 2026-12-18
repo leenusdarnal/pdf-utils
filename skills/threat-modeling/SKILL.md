@@ -9,6 +9,7 @@ license: MIT
 A threat model is a living risk analysis, not proof of security.
 
 ## Workflow
+
 1. Define feature/system scope, environment, assumptions and exclusions.
 2. Identify assets: PDF bytes, extracted text/OCR, filenames/metadata, passwords, local drafts/presets, user actions and application availability.
 3. Identify actors: users, malicious document authors, compromised dependencies, browser extensions, external services and automation.
@@ -20,13 +21,17 @@ A threat model is a living risk analysis, not proof of security.
 9. Record residual risk, owner, rationale and revisit trigger.
 
 ## PDF Utils focus areas
+
 Malformed/hostile PDFs and parser resource exhaustion; unsafe extracted-text rendering; cross-document data leakage; worker/WASM boundaries; browser storage; password exposure; malicious OCR inputs; dependency/Action provenance; remote AI processing; and false claims of secure redaction.
 
 ## Required output
+
 Scope/assumptions; assets/security objectives; actors; data flows/trust boundaries; threat register with ID, scenario, preconditions, impact and evidence; existing controls/gaps; prioritized mitigations and verification; residual risks/review triggers.
 
 ## Safeguards
+
 Distinguish observed facts, plausible scenarios and unknowns. Do not expose secrets or private document content. Do not probe live systems or exploit vulnerabilities without explicit authorization. Escalate active compromise, exposed credentials, sensitive-data exposure and high-impact unmitigated risks.
 
 ## Completion
+
 Important assets and trust boundaries are visible, credible scenarios map to mitigations and verification, and residual risks are explicit.

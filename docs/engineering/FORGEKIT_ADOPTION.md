@@ -15,13 +15,13 @@ PDF Utils uses ForgeKit as an engineering operating method, not as an applicatio
 
 ## Skill selection
 
-| Skill | Trigger | Expected evidence |
-|---|---|---|
-| research-and-documentation | Version-sensitive engines, standards, licensing, browser support or dependencies | Source-backed decision brief |
-| spec-driven-development | Substantial feature, refactor, migration or architecture change | Requirements, acceptance criteria and delivery slices |
-| debug-and-verify | CI, test, parser, OCR, worker, memory or runtime failure | Root-cause record and exact verification |
-| production-code-review | Pre-merge, pre-release or requested review | Prioritized findings and merge recommendation |
-| threat-modeling | Sensitive data, hostile files, passwords, remote processing or changed trust boundary | Threat register, mitigations and residual risks |
+| Skill                      | Trigger                                                                               | Expected evidence                                     |
+| -------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| research-and-documentation | Version-sensitive engines, standards, licensing, browser support or dependencies      | Source-backed decision brief                          |
+| spec-driven-development    | Substantial feature, refactor, migration or architecture change                       | Requirements, acceptance criteria and delivery slices |
+| debug-and-verify           | CI, test, parser, OCR, worker, memory or runtime failure                              | Root-cause record and exact verification              |
+| production-code-review     | Pre-merge, pre-release or requested review                                            | Prioritized findings and merge recommendation         |
+| threat-modeling            | Sensitive data, hostile files, passwords, remote processing or changed trust boundary | Threat register, mitigations and residual risks       |
 
 Use only the skills relevant to the task. Trivial changes do not require separate artifacts.
 

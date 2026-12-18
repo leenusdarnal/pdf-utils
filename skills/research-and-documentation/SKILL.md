@@ -9,6 +9,7 @@ license: MIT
 Use when a decision depends on external, niche or version-sensitive facts: PDF specifications, PDF.js/pdf-lib/qpdf/MuPDF/Tesseract behavior, OCR engines, browser support, WebAssembly, licensing, security advisories, hosting or CI actions.
 
 ## Workflow
+
 1. Inspect the actual code, pinned versions, lockfile, architecture and relevant implementation gates.
 2. State the exact research question and separate requirements from assumptions.
 3. Prefer primary sources: official project documentation, source repositories, specifications, release notes, license texts and security advisories.
@@ -18,13 +19,17 @@ Use when a decision depends on external, niche or version-sensitive facts: PDF s
 7. Produce a concise decision brief and translate findings into implementation constraints and tests.
 
 ## PDF Utils-specific questions
+
 For PDF engines, examine text extraction order, forms, outlines, annotations, attachments, signatures, incremental updates, object streams, encryption, malformed-input behavior and output interoperability as applicable. For OCR, compare against expert-transcribed ground truth using normalized and diplomatic WER/CER, page-level worst cases and representative scans. For WASM, assess asset provenance, size, worker compatibility, memory ceilings and cancellation.
 
 ## Required output
+
 Research question; verified facts with source URLs, versions and access date; alternatives and trade-offs; recommendation; assumptions and unknowns; license/privacy/security implications; acceptance criteria and verification plan.
 
 ## Safeguards
+
 Never invent APIs, benchmark results, support status, license permissions or sources. Search snippets and marketing claims are not proof. Do not provide legal or security certification. Stop and request owner input when unresolved licensing, privacy, fidelity or cost issues could reverse the recommendation.
 
 ## Completion
+
 Decision-relevant claims are traceable to appropriate sources, version context is recorded, uncertainties are visible and implementation/verification consequences are explicit.
