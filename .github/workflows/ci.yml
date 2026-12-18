@@ -79,7 +79,7 @@ jobs:
   ocr-prototype:
     if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'PaddleOCR')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -99,6 +99,21 @@ jobs:
           npm exec -- svelte-kit sync
       - name: Build isolated browser prototype
         run: npm exec -- vite build --config experiments/ocr-benchmark/vite.config.ts
+      - name: Install Chromium for actual OCR execution
+        run: npx playwright install --with-deps chromium
+      - name: Execute PaddleOCR.js on the nine-page corpus
+        run: node experiments/ocr-benchmark/scripts/run-browser-benchmark.mjs paddleocr-js
+      - name: Execute Tesseract.js on the identical nine-page corpus
+        run: node experiments/ocr-benchmark/scripts/run-browser-benchmark.mjs tesseract-js
+      - name: Compare engine results and verify identical inputs
+        run: node experiments/ocr-benchmark/scripts/compare-results.mjs artifacts/ocr-benchmark/paddleocr-js.jsonl artifacts/ocr-benchmark/tesseract-js.jsonl
+      - name: Upload reproducible OCR benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-10-ocr-benchmark-results
+          path: artifacts/ocr-benchmark/*.jsonl
+          if-no-files-found: error
+          retention-days: 30
       - name: Validate benchmark adapters
         run: |
           node --check experiments/ocr-benchmark/scripts/compare-results.mjs
