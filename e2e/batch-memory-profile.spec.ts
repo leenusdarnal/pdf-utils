@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type BrowserContext } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 
 const BATCH_SIZE = 10;
@@ -11,9 +11,9 @@ async function makePdf(): Promise<Buffer> {
   return Buffer.from(await document.save());
 }
 
-async function readUsedHeapBytes(client: {
-  send: (method: string) => Promise<unknown>;
-}): Promise<number> {
+type CdpSession = Awaited<ReturnType<BrowserContext['newCDPSession']>>;
+
+async function readUsedHeapBytes(client: CdpSession): Promise<number> {
   await client.send('HeapProfiler.collectGarbage');
   const response = (await client.send('Performance.getMetrics')) as {
     metrics: Array<{ name: string; value: number }>;
