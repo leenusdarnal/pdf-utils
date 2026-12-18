@@ -24,7 +24,7 @@ describe('calculatePixelDifferenceInWorker lifecycle', () => {
     const result = calculatePixelDifferenceInWorker(
       new Uint8ClampedArray([255, 255, 255, 255]),
       new Uint8ClampedArray([255, 255, 255, 255]),
-      {},
+      { channelThreshold: 32, precision: 2 },
       controller.signal
     );
     controller.abort();
@@ -53,7 +53,7 @@ describe('calculatePixelDifferenceInWorker lifecycle', () => {
     const result = calculatePixelDifferenceInWorker(
       new Uint8ClampedArray([255, 255, 255, 255]),
       new Uint8ClampedArray([255, 255, 255, 255]),
-      {}
+      { channelThreshold: 32, precision: 2 }
     );
     workers[0]!.onmessage?.({
       data: { type: 'complete', differencePercent: 0 }
