@@ -122,7 +122,6 @@ Release sign-off is permitted only when:
 - [ ] Measure OCR accuracy against ground-truth text on independently sourced real scanned documents.
 - [ ] Validate additional custom-grid layouts and print-device rendering.
 
-
 ## Phase 10 follow-up — authentic comparison change detection (18 December 2026)
 
 - [x] Verify a controlled visible text modification in the authentic 28-page CC-BY-4.0 fixture through the actual Compare PDFs browser workflow; confirm one changed page, 27 unchanged pages, changed excerpt visibility and source fixture immutability (PR #161).
