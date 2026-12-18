@@ -174,7 +174,6 @@ test('cancels a structural repair worker without creating an output', async ({ p
   await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
 });
 
-
 test('repairs the external CC0 image-only scan and preserves its page images', async ({ page }) => {
   test.setTimeout(180_000);
 
@@ -232,14 +231,21 @@ test('repairs the external CC0 image-only scan and preserves its page images', a
         const prefix = join(renderDirectory, `repaired-page-${pageNumber}`);
         const render = spawnSync(
           'pdftoppm',
-          ['-f', String(pageNumber), '-l', String(pageNumber), '-singlefile', '-png', outputPath!, prefix],
+          [
+            '-f',
+            String(pageNumber),
+            '-l',
+            String(pageNumber),
+            '-singlefile',
+            '-png',
+            outputPath!,
+            prefix
+          ],
           { encoding: 'utf8' }
         );
         expect(render.status, render.stderr).toBe(0);
         const png = await readFile(`${prefix}.png`);
-        expect(png.subarray(0, 8)).toEqual(
-          Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
-        );
+        expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
         expect(png.length).toBeGreaterThan(5_000);
       }
     } finally {
