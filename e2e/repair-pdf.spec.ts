@@ -258,7 +258,7 @@ test('repairs the external CC0 image-only scan and preserves its page images', a
   }
 });
 
-test('repairs a recoverable damaged cross-reference pointer and preserves page content', async ({
+test('repairs a recoverable damaged cross-reference entry and preserves page content', async ({
   page
 }) => {
   test.setTimeout(90_000);
@@ -269,8 +269,8 @@ test('repairs a recoverable damaged cross-reference pointer and preserves page c
     input: source,
     encoding: 'utf8'
   });
-  // Poppler may recover this malformed startxref itself; the repair workflow
-  // must still produce a fresh, independently readable output.
+  // Poppler must recover the damaged xref entry, and the repair workflow must
+  // still produce a fresh, independently readable output.
   expect(sourceText.status, sourceText.stderr).toBe(0);
   expect(sourceText.stdout).toContain('BROKEN XREF RECOVERY FIXTURE');
 
