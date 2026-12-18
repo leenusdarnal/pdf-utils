@@ -172,11 +172,18 @@ test('detects a localized visual-only change on a later textless page', async ({
   });
   await page.getByRole('button', { name: 'Compare PDFs' }).click();
 
-  await expect(page.getByRole('status')).toContainText('Comparison complete.', { timeout: 20_000 });
+  await expect(page.getByRole('status')).toContainText(
+    'Comparison complete. 1 changed, 1 unchanged, 0 added, and 0 removed pages.',
+    { timeout: 20_000 }
+  );
   const results = page.locator('[aria-label="PDF comparison results"]');
   await expect(results.getByText('Changed pages', { exact: true })).toBeVisible();
   await expect(results.getByText('Changed', { exact: true })).toHaveCount(1);
   await expect(results.getByText('No detected change', { exact: true })).toHaveCount(1);
+  const changedPage = results.locator('article').nth(1);
+  await expect(changedPage.getByRole('heading', { name: 'Page 2' })).toBeVisible();
+  await expect(changedPage.getByText('Text unchanged')).toBeVisible();
+  await expect(changedPage.getByText(/\\d+\\.\\d{2}% pixels differ/)).toBeVisible();
   expect(documents.baseline).toEqual(originalBaseline);
   expect(documents.updated).toEqual(originalUpdated);
 });
