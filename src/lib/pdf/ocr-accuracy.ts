@@ -42,7 +42,6 @@ function measureProfile(
   actualWords: string[],
   expectedCharacters: string[],
   actualCharacters: string[],
-  unknownCharacterIsWildcard: boolean
 ): OcrAccuracyProfile {
   const wordErrors = editDistance(expectedWords, actualWords);
   const characterErrors = editDistance(
@@ -99,14 +98,12 @@ export function measureOcrAccuracy(expectedText: string, actualText: string): Oc
       actualDiplomatic ? actualDiplomatic.split(' ') : [],
       Array.from(expectedDiplomatic),
       Array.from(actualDiplomatic),
-      true
     ),
     normalized: measureProfile(
       expectedNormalized ? expectedNormalized.split(' ') : [],
       actualNormalized ? actualNormalized.split(' ') : [],
       Array.from(expectedNormalized.replace(/ /g, '')),
       Array.from(actualNormalized.replace(/ /g, '')),
-      true
     )
   };
 }
