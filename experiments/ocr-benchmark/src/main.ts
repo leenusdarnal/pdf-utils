@@ -1,9 +1,25 @@
-import { createHash } from 'node:crypto';
 import { PaddleOCR } from '@paddleocr/paddleocr-js';
 import { measureOcrAccuracy } from '../../../src/lib/pdf/ocr-accuracy';
 import manifest from '../fixtures.json';
+import page19 from '../../../e2e/fixtures/bhl-1907-page-19.txt?raw';
+import page23 from '../../../e2e/fixtures/bhl-1907-page-23.txt?raw';
+import page25 from '../../../e2e/fixtures/bhl-1907-page-25.txt?raw';
+import page26 from '../../../e2e/fixtures/bhl-1907-page-26.txt?raw';
+import page41 from '../../../e2e/fixtures/bhl-1907-page-41.txt?raw';
+import page51 from '../../../e2e/fixtures/bhl-1907-page-51.txt?raw';
+import conchologia60 from '../../../e2e/fixtures/conchologia-1849-page-60.txt?raw';
 
 type Fixture = (typeof manifest.fixtures)[number];
+const groundTruthById: Record<string, string> = {
+  'bhl-1907-page-19': page19,
+  'bhl-1907-page-23': page23,
+  'bhl-1907-page-25': page25,
+  'bhl-1907-page-26': page26,
+  'bhl-1907-page-41': page41,
+  'bhl-1907-page-51': page51,
+  'conchologia-1849-page-60': conchologia60
+};
+
 type ResultRecord = {
   schemaVersion: 1;
   engine: 'paddleocr-js';
@@ -32,14 +48,11 @@ async function sha256(bytes: ArrayBuffer | string): Promise<string> {
 }
 
 async function loadFixture(fixture: Fixture): Promise<{ image: Blob; groundTruth: string }> {
-  const [imageResponse, truthResponse] = await Promise.all([
-    fetch(fixture.imageUrl, { cache: 'no-store' }),
-    fetch(new URL(fixture.groundTruth, import.meta.url))
-  ]);
+  const imageResponse = await fetch(fixture.imageUrl, { cache: 'no-store' });
   if (!imageResponse.ok) throw new Error(`${fixture.id}: scan download failed (${imageResponse.status})`);
-  if (!truthResponse.ok) throw new Error(`${fixture.id}: ground truth unavailable (${truthResponse.status})`);
   const image = await imageResponse.blob();
-  const groundTruth = await truthResponse.text();
+  const groundTruth = groundTruthById[fixture.id];
+  if (!groundTruth) throw new Error(`${fixture.id}: no expert transcription is mapped`);
   if (image.type !== 'image/webp') throw new Error(`${fixture.id}: expected WebP, received ${image.type}`);
   return { image, groundTruth };
 }
@@ -81,7 +94,7 @@ runButton.addEventListener('click', async () => {
         groundTruthSha256,
         text,
         timing: { initializationMs, inferenceMs },
-        runtime: { backend: result.runtime?.provider ?? 'wasm', worker: true },
+        runtime: { backend: String(result.runtime?.provider ?? 'wasm'), worker: true },
         metrics: measureOcrAccuracy(groundTruth, text)
       };
       records.push(record);
