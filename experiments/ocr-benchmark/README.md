@@ -27,7 +27,7 @@ node experiments/ocr-benchmark/scripts/copy-onnx-wasm.mjs
 npm exec -- vite --config experiments/ocr-benchmark/vite.config.ts --host 127.0.0.1
 ```
 
-Open `http://127.0.0.1:4179`, select PaddleOCR.js or Tesseract.js, and run the pinned corpus. Both receive the same source image bytes at native dimensions and the same canonical transcriptions. The UI reports model initialization, per-page inference timings, raw line output, per-page scores and worst-page metrics. Paddle uses PP-OCRv5 English with worker mode and WASM. The helper copies the exact installed `onnxruntime-web` WASM binaries to the static prototype path and records its version, avoiding the SDK worker's fallback CDN version. Use one WASM thread in this initial non-cross-origin-isolated prototype; increase threads only after configuring COOP/COEP headers. No production model or OCR default is changed.
+Open `http://127.0.0.1:4179`, select PaddleOCR.js or Tesseract.js, and run the pinned corpus. Both receive the same source image bytes at native dimensions and the same canonical transcriptions. The UI reports model initialization, per-page inference timings, raw line output, per-page scores and worst-page metrics. To automate the actual browser run and save JSONL output, use `node experiments/ocr-benchmark/scripts/run-browser-benchmark.mjs paddleocr-js` and repeat with `tesseract-js`; the script starts the isolated Vite server, launches Chromium, waits for all nine pages, and saves results under `artifacts/ocr-benchmark/`. Paddle uses PP-OCRv5 English with worker mode and WASM. The helper copies the exact installed `onnxruntime-web` WASM binaries to the static prototype path and records its version, avoiding the SDK worker's fallback CDN version. Use one WASM thread in this initial non-cross-origin-isolated prototype; increase threads only after configuring COOP/COEP headers. No production model or OCR default is changed.
 
 ## Shared adapter record
 
@@ -54,7 +54,7 @@ The same schema is used for Tesseract.js and Kraken. Keep raw output immutable; 
 Compare the exported files:
 
 ```sh
-node experiments/ocr-benchmark/scripts/compare-results.mjs artifacts/paddleocr-js-benchmark.jsonl artifacts/tesseract-js-benchmark.jsonl artifacts/kraken.jsonl
+node experiments/ocr-benchmark/scripts/compare-results.mjs artifacts/ocr-benchmark/paddleocr-js.jsonl artifacts/ocr-benchmark/tesseract-js.jsonl artifacts/ocr-benchmark/kraken.jsonl
 ```
 
 ## Kraken offline adapter
@@ -82,4 +82,4 @@ The adapter deliberately requires an explicit local recognition model path; it d
 
 ## Known limitations
 
-Nine pages are a small, English-dominant pilot, not a statistically representative benchmark. The wider FineBooks/BHL ground-truth corpus contains 2,165 expert-transcribed pages across six volumes and four languages; it is the preferred source for a stratified expansion. Expand with a held-out split and preserve language/model parity. Kraken accuracy and PaddleOCR.js English model behavior remain unmeasured until actual runs are completed.
+Nine pages are a small, English-dominant pilot, not a statistically representative benchmark. The wider FineBooks/BHL ground-truth corpus contains 2,165 expert-transcribed pages across six volumes and four languages; it is the preferred source for a stratified expansion. Expand with a held-out split and preserve language/model parity. CI builds the prototype and executes both PaddleOCR.js and Tesseract.js against all nine pages in Chromium, then uploads the JSONL results as a 30-day workflow artifact. Kraken accuracy remains unmeasured until the offline adapter is run with a reviewed local model. A CI OCR run is a reproducible pilot, not a release-quality statistical evaluation.
