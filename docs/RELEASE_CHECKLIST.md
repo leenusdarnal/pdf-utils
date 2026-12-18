@@ -135,3 +135,13 @@ Release sign-off is permitted only when:
 - [ ] Verify PR #163 post-merge main CI [#50241304230](https://github.com/leenusdarnal/pdf-utils/actions/runs/50241304230) and Pages deployment [#50241304283](https://github.com/leenusdarnal/pdf-utils/actions/runs/50241304283); queued at the time of this update.
 - [ ] Expand meaningful-change detection to diverse authentic/scanned documents and subtle visual changes; this single controlled scan modification is not broad-corpus acceptance.
 - [ ] Complete real-scan OCR ground truth/multilingual validation, representative damaged-file repair, print-device/custom-grid validation, and sustained batch memory/cleanup measurements.
+
+## Phase 10 verification update — 18 December 2026
+
+- [x] Verify PR #163 post-merge main CI #50241304230 and Pages deployment #50241304283; both passed.
+- [x] Verify PR #164 exact-head formatting #50241698138 and CI #50241698111; both passed. PR #164 merged as ba21abd0439128fa49d470e6c80995656206ff07.
+- [ ] Run and pass the final-head external CC0 image-only scan repair regression added in the Phase 10 close-out PR.
+- [ ] Complete authentic real-scan OCR ground-truth evaluation and multilingual model validation.
+- [ ] Validate repair on representative deliberately damaged PDFs and broaden comparison/subtle-change fixtures.
+- [ ] Measure sustained mixed-document batch memory and cleanup behavior.
+- [ ] Record dated manual independent-reader, print-device and physical-device acceptance.
