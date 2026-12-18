@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
@@ -150,4 +151,90 @@ test('creates a searchable copy from the external CC0 multi-page scan', async ({
   const extractedText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
   expect(extractedText.status, extractedText.stderr).toBe(0);
   expect(extractedText.stdout.trim().length).toBeGreaterThan(20);
+});
+
+test('benchmarks English OCR against a real public-domain BHL scan with expert ground truth', async ({
+  page
+}) => {
+  test.setTimeout(240_000);
+
+  const imageUrl =
+    'https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0019_full.webp';
+  const imageResponse = await fetch(imageUrl);
+  expect(imageResponse.ok, 'The pinned BHL scan should be downloadable').toBeTruthy();
+  expect(imageResponse.headers.get('content-type')).toContain('image/webp');
+  const imageBytes = Buffer.from(await imageResponse.arrayBuffer());
+  const imageSha256 = createHash('sha256').update(imageBytes).digest('hex');
+  console.log(
+    '[bhl-ocr-fixture] ' +
+      JSON.stringify({
+        imageSha256,
+        imageBytes: imageBytes.length,
+        source: imageUrl
+      })
+  );
+
+  const imagePage = await page.context().newPage();
+  await imagePage.setViewportSize({ width: 2293, height: 3062 });
+  await imagePage.setContent(
+    '<!doctype html><html><head><style>html,body{margin:0;padding:0;width:2293px;height:3062px;overflow:hidden}img{display:block;width:2293px;height:3062px}</style></head><body><img src="' +
+      imageUrl +
+      '" alt="BHL page 19 scan"></body></html>'
+  );
+  await imagePage.waitForFunction(() => {
+    const image = document.querySelector('img');
+    return image instanceof HTMLImageElement && image.complete && image.naturalWidth === 2293;
+  });
+  const dimensions = await imagePage.locator('img').evaluate((image) => ({
+    width: (image as HTMLImageElement).naturalWidth,
+    height: (image as HTMLImageElement).naturalHeight
+  }));
+  expect(dimensions).toEqual({ width: 2293, height: 3062 });
+  const pngBytes = await imagePage.screenshot({ fullPage: true, type: 'png' });
+  await imagePage.close();
+
+  const document = await PDFDocument.create();
+  const scan = await document.embedPng(pngBytes);
+  const pdfPage = document.addPage([612, 792]);
+  pdfPage.drawImage(scan, { x: 0, y: 0, width: 612, height: 792 });
+  const sourceBytes = Buffer.from(await document.save());
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open searchable OCR tool' }).click();
+  await page.locator('#ocr-file-input').setInputFiles({
+    name: 'bhl-1907-page-19.pdf',
+    mimeType: 'application/pdf',
+    buffer: sourceBytes
+  });
+
+  await expect(page.getByRole('button', { name: 'Make searchable' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Make searchable' }).click();
+  await expect(page.getByRole('heading', { name: 'Your searchable PDF is ready' })).toBeVisible({
+    timeout: 210_000
+  });
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download PDF' }).click()
+  ]);
+  expect(download.suggestedFilename()).toBe('bhl-1907-page-19-searchable.pdf');
+  const outputPath = await download.path();
+  expect(outputPath).toBeTruthy();
+
+  const pdfInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
+  expect(pdfInfo.status, pdfInfo.stderr).toBe(0);
+  expect(pdfInfo.stdout).toMatch(/Pages:\s+1/);
+
+  const extractedText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
+  expect(extractedText.status, extractedText.stderr).toBe(0);
+  const expectedText = await readFile(
+    new URL('./fixtures/bhl-1907-page-19.txt', import.meta.url),
+    'utf8'
+  );
+  const accuracy = measureOcrAccuracy(expectedText, extractedText.stdout);
+  console.log('[bhl-real-scan-ocr-accuracy] ' + JSON.stringify(accuracy));
+  expect(accuracy.normalized.expectedWords).toBeGreaterThan(150);
+  expect(accuracy.normalized.recognizedWords).toBeGreaterThan(50);
+  expect(extractedText.stdout.trim().length).toBeGreaterThan(300);
 });
