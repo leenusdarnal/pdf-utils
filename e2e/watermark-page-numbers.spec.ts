@@ -95,8 +95,12 @@ test('adds watermark and page numbers to selected pages and downloads a new PDF'
   expect(secondPagePopplerText.stdout).toContain('ORIGINAL PAGE TWO');
   // The watermark is rotated and rendered as transformed glyph runs. Poppler may
   // insert line/spacing separators between those runs, so compare normalized text.
-  const firstPageNormalizedText = firstPagePopplerText.stdout.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const secondPageNormalizedText = secondPagePopplerText.stdout.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const firstPageNormalizedText = firstPagePopplerText.stdout
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
+  const secondPageNormalizedText = secondPagePopplerText.stdout
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
   expect(firstPageNormalizedText).toContain('CONFIDENTIAL');
   expect(firstPageNormalizedText).toContain('PAGE1OF2');
   expect(secondPageNormalizedText).toContain('CONFIDENTIAL');
