@@ -9,24 +9,31 @@ function median(values) {
 
 async function loadRecords(path) {
   const content = await readFile(path, 'utf8');
-  return content.split(/\r?\n/u).filter(Boolean).map((line, index) => {
-    try {
-      return JSON.parse(line);
-    } catch {
-      throw new Error(`${path} line ${index + 1} is not valid JSON`);
-    }
-  });
+  return content
+    .split(/\r?\n/u)
+    .filter(Boolean)
+    .map((line, index) => {
+      try {
+        return JSON.parse(line);
+      } catch {
+        throw new Error(`${path} line ${index + 1} is not valid JSON`);
+      }
+    });
 }
 
 const paths = process.argv.slice(2);
 if (paths.length < 2) {
-  throw new Error('Usage: node experiments/ocr-benchmark/scripts/compare-results.mjs paddle.jsonl tesseract.jsonl [kraken.jsonl]');
+  throw new Error(
+    'Usage: node experiments/ocr-benchmark/scripts/compare-results.mjs paddle.jsonl tesseract.jsonl [kraken.jsonl]'
+  );
 }
 
-const datasets = await Promise.all(paths.map(async (path) => ({
-  path,
-  records: await loadRecords(path)
-})));
+const datasets = await Promise.all(
+  paths.map(async (path) => ({
+    path,
+    records: await loadRecords(path)
+  }))
+);
 const reference = new Map(datasets[0].records.map((record) => [record.fixtureId, record]));
 if (!reference.size) throw new Error('Reference result file is empty.');
 
@@ -53,10 +60,14 @@ const summary = datasets.map(({ path, records }) => {
   const wers = records.map((record) => record.metrics.normalized.wordErrorRate);
   const cers = records.map((record) => record.metrics.normalized.characterErrorRate);
   const worstWer = records.reduce((worst, record) =>
-    record.metrics.normalized.wordErrorRate > worst.metrics.normalized.wordErrorRate ? record : worst
+    record.metrics.normalized.wordErrorRate > worst.metrics.normalized.wordErrorRate
+      ? record
+      : worst
   );
   const worstCer = records.reduce((worst, record) =>
-    record.metrics.normalized.characterErrorRate > worst.metrics.normalized.characterErrorRate ? record : worst
+    record.metrics.normalized.characterErrorRate > worst.metrics.normalized.characterErrorRate
+      ? record
+      : worst
   );
   return {
     file: path,
@@ -81,9 +92,15 @@ const summary = datasets.map(({ path, records }) => {
   };
 });
 
-process.stdout.write(JSON.stringify({
-  schemaVersion: 1,
-  identicalInputsVerified: true,
-  fixtureCount: reference.size,
-  engines: summary
-}, null, 2) + '\n');
+process.stdout.write(
+  JSON.stringify(
+    {
+      schemaVersion: 1,
+      identicalInputsVerified: true,
+      fixtureCount: reference.size,
+      engines: summary
+    },
+    null,
+    2
+  ) + '\n'
+);

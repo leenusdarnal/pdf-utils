@@ -46,16 +46,20 @@ let records: ResultRecord[] = [];
 async function sha256(bytes: ArrayBuffer | string): Promise<string> {
   const data = typeof bytes === 'string' ? new TextEncoder().encode(bytes) : bytes;
   const digest = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, '0')).join('');
+  return Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, '0')).join(
+    ''
+  );
 }
 
 async function loadFixture(fixture: Fixture): Promise<{ image: Blob; groundTruth: string }> {
   const imageResponse = await fetch(fixture.imageUrl, { cache: 'no-store' });
-  if (!imageResponse.ok) throw new Error(`${fixture.id}: scan download failed (${imageResponse.status})`);
+  if (!imageResponse.ok)
+    throw new Error(`${fixture.id}: scan download failed (${imageResponse.status})`);
   const image = await imageResponse.blob();
   const groundTruth = groundTruthById[fixture.id];
   if (!groundTruth) throw new Error(`${fixture.id}: no expert transcription is mapped`);
-  if (image.type !== 'image/webp') throw new Error(`${fixture.id}: expected WebP, received ${image.type}`);
+  if (image.type !== 'image/webp')
+    throw new Error(`${fixture.id}: expected WebP, received ${image.type}`);
   return { image, groundTruth };
 }
 
@@ -125,17 +129,22 @@ runButton.addEventListener('click', async () => {
         metrics: measureOcrAccuracy(groundTruth, text)
       };
       records.push(record);
-      output.textContent += JSON.stringify({
-        engine: record.engine,
-        fixtureId: record.fixtureId,
-        normalizedWer: record.metrics.normalized.wordErrorRate,
-        normalizedCer: record.metrics.normalized.characterErrorRate,
-        diplomaticWer: record.metrics.diplomatic.wordErrorRate,
-        diplomaticCer: record.metrics.diplomatic.characterErrorRate,
-        inferenceMs,
-        imageSha256,
-        groundTruthSha256
-      }, null, 2) + '\n';
+      output.textContent +=
+        JSON.stringify(
+          {
+            engine: record.engine,
+            fixtureId: record.fixtureId,
+            normalizedWer: record.metrics.normalized.wordErrorRate,
+            normalizedCer: record.metrics.normalized.characterErrorRate,
+            diplomaticWer: record.metrics.diplomatic.wordErrorRate,
+            diplomaticCer: record.metrics.diplomatic.characterErrorRate,
+            inferenceMs,
+            imageSha256,
+            groundTruthSha256
+          },
+          null,
+          2
+        ) + '\n';
     }
 
     const worstWer = [...records].sort(
@@ -144,19 +153,30 @@ runButton.addEventListener('click', async () => {
     const worstCer = [...records].sort(
       (a, b) => b.metrics.normalized.characterErrorRate - a.metrics.normalized.characterErrorRate
     )[0];
-    const meanWer = records.reduce((sum, item) => sum + item.metrics.normalized.wordErrorRate, 0) / records.length;
-    const meanCer = records.reduce((sum, item) => sum + item.metrics.normalized.characterErrorRate, 0) / records.length;
-    output.textContent += '\nSUMMARY\n' + JSON.stringify({
-      engine,
-      pages: records.length,
-      meanNormalizedWer: meanWer,
-      meanNormalizedCer: meanCer,
-      worstPageByWer: worstWer?.fixtureId,
-      worstNormalizedWer: worstWer?.metrics.normalized.wordErrorRate,
-      worstPageByCer: worstCer?.fixtureId,
-      worstNormalizedCer: worstCer?.metrics.normalized.characterErrorRate
-    }, null, 2);
-    status.textContent = 'Completed. Export JSONL; compare only records with matching scan and transcription hashes.';
+    const meanWer =
+      records.reduce((sum, item) => sum + item.metrics.normalized.wordErrorRate, 0) /
+      records.length;
+    const meanCer =
+      records.reduce((sum, item) => sum + item.metrics.normalized.characterErrorRate, 0) /
+      records.length;
+    output.textContent +=
+      '\nSUMMARY\n' +
+      JSON.stringify(
+        {
+          engine,
+          pages: records.length,
+          meanNormalizedWer: meanWer,
+          meanNormalizedCer: meanCer,
+          worstPageByWer: worstWer?.fixtureId,
+          worstNormalizedWer: worstWer?.metrics.normalized.wordErrorRate,
+          worstPageByCer: worstCer?.fixtureId,
+          worstNormalizedCer: worstCer?.metrics.normalized.characterErrorRate
+        },
+        null,
+        2
+      );
+    status.textContent =
+      'Completed. Export JSONL; compare only records with matching scan and transcription hashes.';
     downloadButton.disabled = false;
   } catch (error) {
     status.textContent = error instanceof Error ? error.message : String(error);
