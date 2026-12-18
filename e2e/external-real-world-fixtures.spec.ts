@@ -545,6 +545,71 @@ test('compares the authentic licensed 28-page PDF against an identical baseline'
   await expect(results.getByText('No detected change')).toHaveCount(28);
 });
 
+test('detects a visual-only change in the external CC0 image-only scan', async ({ page }) => {
+  test.setTimeout(180_000);
+  const encoded = await readFile(
+    new URL('./fixtures/external-cc0/sample-scanned.pdf.b64', import.meta.url),
+    'utf8'
+  );
+  const originalBytes = Buffer.from(encoded.trim(), 'base64');
+  const sourceDocument = await PDFDocument.load(originalBytes);
+  expect(sourceDocument.getPageCount()).toBe(3);
+
+  const sourceText = spawnSync('pdftotext', ['-', '-'], {
+    input: originalBytes,
+    encoding: 'utf8'
+  });
+  expect(sourceText.status, sourceText.stderr).toBe(0);
+  expect(sourceText.stdout.trim()).toBe('');
+
+  sourceDocument.getPage(0).drawRectangle({
+    x: 48,
+    y: 48,
+    width: 150,
+    height: 90,
+    color: { type: 'RGB', red: 0.85, green: 0.08, blue: 0.08 }
+  });
+  const changedBytes = Buffer.from(await sourceDocument.save());
+
+  const changedText = spawnSync('pdftotext', ['-', '-'], {
+    input: changedBytes,
+    encoding: 'utf8'
+  });
+  expect(changedText.status, changedText.stderr).toBe(0);
+  expect(changedText.stdout.trim()).toBe('');
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open PDF comparison tool' }).click();
+  await expect(page.getByRole('heading', { name: 'Compare PDFs' })).toBeVisible();
+
+  await page.locator('#compare-baseline-input').setInputFiles({
+    name: 'cc0-scan-original.pdf',
+    mimeType: 'application/pdf',
+    buffer: originalBytes
+  });
+  await page.locator('#compare-updated-input').setInputFiles({
+    name: 'cc0-scan-with-visual-change.pdf',
+    mimeType: 'application/pdf',
+    buffer: changedBytes
+  });
+  const compareButton = page.getByRole('button', { name: 'Compare PDFs' });
+  await expect(compareButton).toBeEnabled();
+  await compareButton.click();
+
+  await expect(page.getByRole('status')).toContainText(
+    '1 changed, 2 unchanged, 0 added, and 0 removed pages',
+    { timeout: 120_000 }
+  );
+  const results = page.locator('[aria-label="PDF comparison results"]');
+  await expect(results.locator('article')).toHaveCount(3);
+  await expect(results.getByText('Changed', { exact: true })).toHaveCount(1);
+  await expect(results.getByText('No detected change')).toHaveCount(2);
+  const changedPage = results.locator('article').first();
+  await expect(changedPage).toContainText('Text unchanged');
+  await expect(changedPage).toContainText(/\d+(?:\.\d+)?% pixels differ/);
+});
+
 test('detects a controlled visual change in the authentic licensed 28-page PDF', async ({
   page
 }) => {
