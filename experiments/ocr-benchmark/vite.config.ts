@@ -5,7 +5,22 @@ export default defineConfig({
   root: resolve(import.meta.dirname, '.'),
   publicDir: resolve(import.meta.dirname, '../../static'),
   base: './',
-  server: { port: 4179, strictPort: true },
+  server: {
+    port: 4179,
+    strictPort: true,
+    headers: {
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'Cross-Origin-Embedder-Policy': 'require-corp'
+    }
+  },
+  preview: {
+    port: 4179,
+    strictPort: true,
+    headers: {
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'Cross-Origin-Embedder-Policy': 'require-corp'
+    }
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
