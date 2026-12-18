@@ -22,7 +22,7 @@ The existing six-page FineBooks/BHL experiment shows that parameter tuning on on
 
 The official browser deployment guide documents \`@paddleocr/paddleocr-js\`, the \`PaddleOCR.create()\` API, model selection by language and OCR version, custom model assets, worker mode, and ONNX Runtime Web configuration. The SDK exposes recognized line polygons/text/scores and per-call detection/recognition timing. This is enough to justify a small isolated prototype; it does **not** prove the package/model combination is fast, small, accurate, or compatible with this app's supported browsers.
 
-Before adding the dependency to production:
+The current browser SDK guide demonstrates PP-OCRv5 and documents a WASM backend; the broader PaddleOCR documentation also describes newer model generations. Treat the SDK-supported model list and the pinned English model artifacts as the source of truth for the prototype. Do not assume that a model available in the Python package is automatically supported by the browser SDK. Model and dictionary licenses must be checked at the exact artifact revision.\n\nBefore adding the dependency to production:
 
 - Pin the exact SDK, ONNX Runtime Web and model artifact versions.
 - Verify the SDK package and each downloaded model/dictionary license independently.
