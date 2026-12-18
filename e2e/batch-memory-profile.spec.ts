@@ -7,15 +7,18 @@ const MAX_RETAINED_HEAP_GROWTH_BYTES = 24 * 1024 * 1024;
 
 async function makePdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
-  const page = document.addPage([612, 792]);
-  page.drawText('BATCH MEMORY PROFILE FIXTURE');
+  document.addPage([612, 792]);
   return Buffer.from(await document.save());
 }
 
-async function readUsedHeapBytes(client: Awaited<ReturnType<import('@playwright/test').Page['context']> extends never ? never : any>): Promise<number> {
+async function readUsedHeapBytes(client: {
+  send: (method: string) => Promise<unknown>;
+}): Promise<number> {
   await client.send('HeapProfiler.collectGarbage');
-  const { metrics } = await client.send('Performance.getMetrics');
-  const metric = metrics.find((entry: { name: string }) => entry.name === 'JSHeapUsedSize');
+  const response = (await client.send('Performance.getMetrics')) as {
+    metrics: Array<{ name: string; value: number }>;
+  };
+  const metric = response.metrics.find((entry) => entry.name === 'JSHeapUsedSize');
   if (!metric || typeof metric.value !== 'number') {
     throw new Error('Chromium did not report JSHeapUsedSize.');
   }
