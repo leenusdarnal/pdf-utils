@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { createBrokenXrefPointerPdf } from './fixtures/pdf-regression-fixtures';
 
 async function createRepairFixture(): Promise<Buffer> {
   const document = await PDFDocument.create();
@@ -255,4 +256,56 @@ test('repairs the external CC0 image-only scan and preserves its page images', a
   } finally {
     await rm(sourceDirectory, { recursive: true, force: true });
   }
+});
+
+
+test('repairs a recoverable damaged cross-reference pointer and preserves page content', async ({
+  page
+}) => {
+  test.setTimeout(90_000);
+
+  const source = await createBrokenXrefPointerPdf();
+  const originalSource = Buffer.from(source);
+  const sourceText = spawnSync('pdftotext', ['-', '-'], {
+    input: source,
+    encoding: 'utf8'
+  });
+  // Poppler may recover this malformed startxref itself; the repair workflow
+  // must still produce a fresh, independently readable output.
+  expect(sourceText.status, sourceText.stderr).toBe(0);
+  expect(sourceText.stdout).toContain('BROKEN XREF RECOVERY FIXTURE');
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
+  await page.locator('#repair-pdf-input').setInputFiles({
+    name: 'broken-xref-repair.pdf',
+    mimeType: 'application/pdf',
+    buffer: source
+  });
+  await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Repair & verify' }).click();
+  await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toBeVisible({
+    timeout: 60_000
+  });
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download repaired PDF' }).click()
+  ]);
+  expect(download.suggestedFilename()).toBe('broken-xref-repair-repaired.pdf');
+  const outputPath = await download.path();
+  expect(outputPath).toBeTruthy();
+
+  const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
+  expect(info.status, info.stderr).toBe(0);
+  expect(info.stdout).toMatch(/Pages:\\s+1/);
+  const text = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
+  expect(text.status, text.stderr).toBe(0);
+  expect(text.stdout).toContain('BROKEN XREF RECOVERY FIXTURE');
+
+  const outputBytes = new Uint8Array(await readFile(outputPath!));
+  const reopened = await PDFDocument.load(outputBytes);
+  expect(reopened.getPageCount()).toBe(1);
+  expect(source).toEqual(originalSource);
 });
