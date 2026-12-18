@@ -118,4 +118,5 @@ jobs:
         run: |
           node --check experiments/ocr-benchmark/scripts/compare-results.mjs
           python -m py_compile experiments/ocr-benchmark/scripts/download-fixtures.py
+          python -m py_compile experiments/ocr-benchmark/scripts/download-kraken-model.py
           python -m py_compile experiments/ocr-benchmark/scripts/run-kraken.py
