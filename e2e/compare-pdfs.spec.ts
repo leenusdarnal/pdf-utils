@@ -143,7 +143,7 @@ test('detects a localized visual-only change on a later textless page', async ({
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open PDF comparison tool' }).click();
 
-  const documents = await createImageOnlyComparisonPdfs();
+  const documents = await createTextlessComparisonPdfs();
   const originalBaseline = Buffer.from(documents.baseline);
   const originalUpdated = Buffer.from(documents.updated);
   for (const bytes of [documents.baseline, documents.updated]) {
