@@ -29,7 +29,15 @@ Print the same controlled outputs from Acrobat and a Chromium-based browser usin
 
 Existing automated coverage includes changed/unchanged/added pages, visual-only differences, cancellation, bounded repair, signed-file refusal, authentic scanned input, and repeated batch cleanup. The batch profile measures retained JavaScript heap after three rounds of ten-file processing. A new Linux-only E2E profile also samples aggregate Chromium/headless-shell process RSS and JS heap across repeated 40-page Compare and Repair runs. This is an instrumented measurement, not yet a pass/fail memory budget.
 
+A first Linux CI measurement (two rounds of 40-page Compare and Repair) recorded approximately 620 MB baseline aggregate process RSS, 912 MB peak aggregate RSS, 764–776 MB post-cleanup aggregate RSS, and approximately 3.4 MB post-cleanup JavaScript heap. Aggregate RSS can double-count shared pages across Chromium processes; treat these as a CI baseline, not a device memory budget or proof of a leak.
+
 Release acceptance still requires validating the process-level profile on CI and representative desktop hardware, adding image-heavy/scanned PDFs and cancellation scenarios, and recording browser process and renderer RSS, JS heap, peak memory during work and post-cleanup memory. Confirm worker termination and that memory returns toward the idle baseline. Do not invent a pass threshold: first capture a stable baseline on the target desktop and representative mobile devices, then set and document budgets before release.
+
+## OCR benchmark pilot
+
+The nine-page expert-transcribed pilot has produced a Tesseract.js baseline. Mean page-level normalized WER is 7.05% and mean page-level normalized CER is 2.67%. Worst normalized WER is 17.57% on Conchologia Iconica (1849), page 60; worst normalized CER is 9.22% on Birds of Great Britain (1907), page 51. Conchologia page 260 also has 14.05% normalized WER.
+
+These are unweighted page means from a small pilot, not a statistically representative estimate. The PaddleOCR.js run must complete successfully on the same pinned image and ground-truth hashes before comparative conclusions are drawn. Kraken remains a separate offline run using the pinned PP-OCRv6 medium model. No engine has been promoted based on these pilot results.
 
 ## Sign-off
 
