@@ -47,9 +47,13 @@ async function readJsHeapBytes(client: CdpSession): Promise<number> {
 }
 
 test('profiles Chromium process RSS and JS heap across repeated Compare and Repair runs', async ({
-  page
+  page,
+  browserName
 }) => {
-  test.skip(process.platform !== 'linux', 'Process RSS sampling uses Linux ps output.');
+  test.skip(
+    process.platform !== 'linux' || browserName !== 'chromium',
+    'Process RSS sampling targets Linux Chromium only.'
+  );
   test.setTimeout(360_000);
 
   const client = await page.context().newCDPSession(page);
