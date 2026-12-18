@@ -12,6 +12,14 @@ import conchologia60 from '../../../e2e/fixtures/conchologia-1849-page-60.txt?ra
 import page301 from '../../../e2e/fixtures/bhl-1907-page-301.txt?raw';
 import conchologia260 from '../../../e2e/fixtures/conchologia-1849-page-260.txt?raw';
 
+import page36 from '../../../e2e/fixtures/finebooks-gt/bhl-1907-page-36.txt?raw';
+import page76 from '../../../e2e/fixtures/finebooks-gt/bhl-1907-page-76.txt?raw';
+import page261 from '../../../e2e/fixtures/finebooks-gt/bhl-1907-page-261.txt?raw';
+import conchologia20 from '../../../e2e/fixtures/finebooks-gt/conchologia-1849-page-20.txt?raw';
+import conchologia80 from '../../../e2e/fixtures/finebooks-gt/conchologia-1849-page-80.txt?raw';
+import conchologia160 from '../../../e2e/fixtures/finebooks-gt/conchologia-1849-page-160.txt?raw';
+import conchologia460 from '../../../e2e/fixtures/finebooks-gt/conchologia-1849-page-460.txt?raw';
+
 type Fixture = (typeof manifest.fixtures)[number];
 const groundTruthById: Record<string, string> = {
   'bhl-1907-page-19': page19,
@@ -22,7 +30,14 @@ const groundTruthById: Record<string, string> = {
   'bhl-1907-page-51': page51,
   'conchologia-1849-page-60': conchologia60,
   'bhl-1907-page-301': page301,
-  'conchologia-1849-page-260': conchologia260
+  'conchologia-1849-page-260': conchologia260,
+  'bhl-1907-page-36': page36,
+  'bhl-1907-page-76': page76,
+  'bhl-1907-page-261': page261,
+  'conchologia-1849-page-20': conchologia20,
+  'conchologia-1849-page-80': conchologia80,
+  'conchologia-1849-page-160': conchologia160,
+  'conchologia-1849-page-460': conchologia460,
 };
 
 type ResultRecord = {

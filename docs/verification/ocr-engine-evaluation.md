@@ -1,6 +1,6 @@
 # Phase 10 OCR engine evaluation plan
 
-**Status:** reproducible three-engine pilot completed on nine expert-transcribed pages; corpus expansion, reading-order scoring and worst-page review remain pending.  
+**Status:** expanded 16-page expert-transcribed English corpus prepared from the pinned FineBooks/BHL dataset; three-engine rerun and expanded worst-page review pending. Reading-order scoring remains a separate outstanding evaluation.  
 **Decision:** Kraken is the strongest accuracy candidate in this small pilot, but remains an offline research comparator. Keep Tesseract.js as the current production baseline; do not promote PaddleOCR.js.
 
 ## Why this evaluation is needed

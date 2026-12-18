@@ -12,7 +12,7 @@ The harness uses the same pinned scan URLs and canonical expert transcriptions f
 
 ## Corpus and attribution
 
-The initial fixed corpus now contains **nine expert-transcribed pages** from two FineBooks/BHL volumes: seven previously used pages plus Birds of Great Britain (1907), page 301, and Conchologia Iconica (1849), page 260. The new transcriptions are taken verbatim from dataset revision `b7bda5fac0471d6d2237360abc799c6d13559465`; original ligatures, unusual spellings, punctuation and line breaks are preserved.
+The expanded fixed corpus now contains **16 expert-transcribed English pages** from two FineBooks/BHL volumes: ten Birds of Great Britain (1907) pages and six Conchologia Iconica (1849) pages. Seven added pages (Birds pages 36, 76 and 261; Conchologia pages 20, 80, 160 and 460) were selected from the same pinned expert ground-truth dataset. The added transcriptions are stored verbatim in `e2e/fixtures/finebooks-gt/`, with source PageIDs and barcodes recorded in the manifest. Original ligatures, unusual spellings, punctuation and line breaks are preserved. This is a broader pilot, not a representative sample of all 2,165 pages.
 
 Ground-truth transcription source: IMPACT Centre of Competence & Biodiversity Heritage Library (2012), IMPACT-BHL PAGE XML, CC-BY 3.0. Attribute **IMPACT / Biodiversity Heritage Library**. The scan images are served from the pinned FineBooks dataset revision. BHL item-level rights and holding-institution attribution must be retained when adding further scans or redistributing source images; do not assume every BHL item has identical reuse terms.
 
