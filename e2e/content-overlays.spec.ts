@@ -111,16 +111,20 @@ test('creates, previews and exports multiple text overlays on separate pages', a
     await writeFile(independentPath, exportedBytes);
     const info = spawnSync('pdfinfo', [independentPath], { encoding: 'utf8' });
     expect(info.status, info.stderr).toBe(0);
-    expect(info.stdout).toMatch(/Pages:\\s+2/);
+    expect(info.stdout).toMatch(/Pages:\s+2/);
 
     const text = spawnSync('pdftotext', [independentPath, '-'], { encoding: 'utf8' });
     expect(text.status, text.stderr).toBe(0);
     expect(text.stdout).toContain('FIRST PAGE OVERLAY');
     expect(text.stdout).toContain('SECOND PAGE OVERLAY');
 
-    const render = spawnSync('pdftoppm', ['-f', '1', '-l', '2', '-png', independentPath, renderPrefix], {
-      encoding: 'utf8'
-    });
+    const render = spawnSync(
+      'pdftoppm',
+      ['-f', '1', '-l', '2', '-png', independentPath, renderPrefix],
+      {
+        encoding: 'utf8'
+      }
+    );
     expect(render.status, render.stderr).toBe(0);
     for (const pageNumber of [1, 2]) {
       const renderedPng = await readFile(renderPrefix + '-' + pageNumber + '.png');
@@ -177,7 +181,7 @@ test('previews and exports a PNG image on a new PDF copy', async ({ page }) => {
     await writeFile(independentPath, exportedBytes);
     const info = spawnSync('pdfinfo', [independentPath], { encoding: 'utf8' });
     expect(info.status, info.stderr).toBe(0);
-    expect(info.stdout).toMatch(/Pages:\\s+1/);
+    expect(info.stdout).toMatch(/Pages:\s+1/);
 
     const render = spawnSync(
       'pdftoppm',
