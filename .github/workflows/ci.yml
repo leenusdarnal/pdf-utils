@@ -96,6 +96,7 @@ jobs:
         run: |
           npm run predev
           node experiments/ocr-benchmark/scripts/copy-onnx-wasm.mjs
+          npm exec -- svelte-kit sync
       - name: Build isolated browser prototype
         run: npm exec -- vite build --config experiments/ocr-benchmark/vite.config.ts
       - name: Validate benchmark adapters
