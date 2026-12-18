@@ -242,8 +242,9 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
     'utf8'
   );
 
-  // Compare Poppler and PDF.js extraction modes independently. The OCR words are rendered invisibly;
-  // Poppler's default text extractor may omit text that is marked as hidden.
+  // Compare Poppler and PDF.js extraction modes independently. The OCR words are rendered invisibly.
+  // Raw Poppler and PDF.js preserve their content-stream order; default/layout extraction can
+  // reorder the separately positioned word objects by geometry and severely damage reading order.
   const extractionModes = [
     { name: 'poppler-default', args: [outputPath!, '-'] },
     { name: 'poppler-raw', args: ['-raw', outputPath!, '-'] },
