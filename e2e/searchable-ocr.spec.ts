@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { measureOcrAccuracy } from '../src/lib/pdf/ocr-accuracy';
 
 async function createScannedPdf(page: Page): Promise<Buffer> {
@@ -236,18 +237,63 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
   expect(outputPage.getWidth()).toBeCloseTo(dimensions.width / 2, 5);
   expect(outputPage.getHeight()).toBeCloseTo(dimensions.height / 2, 5);
 
-  const extractedText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
-  expect(extractedText.status, extractedText.stderr).toBe(0);
   const expectedText = await readFile(
     new URL('./fixtures/bhl-1907-page-19.txt', import.meta.url),
     'utf8'
   );
-  const accuracy = measureOcrAccuracy(expectedText, extractedText.stdout);
+
+  // Compare Poppler and PDF.js extraction modes independently. The OCR words are rendered invisibly.
+  // Raw Poppler and PDF.js preserve their content-stream order; default/layout extraction can
+  // reorder the separately positioned word objects by geometry and severely damage reading order.
+  const extractionModes = [
+    { name: 'poppler-default', args: [outputPath!, '-'] },
+    { name: 'poppler-raw', args: ['-raw', outputPath!, '-'] },
+    { name: 'poppler-layout', args: ['-layout', outputPath!, '-'] }
+  ] as const;
+  const extractionResults = extractionModes.map((mode) => {
+    const result = spawnSync('pdftotext', mode.args, { encoding: 'utf8' });
+    expect(result.status, mode.name + ': ' + result.stderr).toBe(0);
+    const metrics = measureOcrAccuracy(expectedText, result.stdout);
+    console.log(
+      '[bhl-pdf-extraction-diagnostic] ' +
+        JSON.stringify({ mode: mode.name, accuracy: metrics, characters: result.stdout.length })
+    );
+    return { name: mode.name, text: result.stdout, accuracy: metrics };
+  });
+
+  const pdfBytes = new Uint8Array(await readFile(outputPath!));
+  const loadingTask = pdfjs.getDocument({ data: pdfBytes });
+  const parsedPdf = await loadingTask.promise;
+  let pdfJsText = '';
+  try {
+    for (let pageNumber = 1; pageNumber <= parsedPdf.numPages; pageNumber += 1) {
+      const pdfPage = await parsedPdf.getPage(pageNumber);
+      const pageText = await pdfPage.getTextContent();
+      pdfJsText +=
+        pageText.items.flatMap((item) => ('str' in item && item.str ? [item.str] : [])).join(' ') +
+        '\n';
+      pdfPage.cleanup();
+    }
+  } finally {
+    await loadingTask.destroy();
+  }
+  const pdfJsAccuracy = measureOcrAccuracy(expectedText, pdfJsText);
+  console.log(
+    '[bhl-pdf-extraction-diagnostic] ' +
+      JSON.stringify({
+        mode: 'pdfjs-text-content',
+        accuracy: pdfJsAccuracy,
+        characters: pdfJsText.length
+      })
+  );
+
+  const extractedText = extractionResults.find((result) => result.name === 'poppler-default')!.text;
+  const accuracy = measureOcrAccuracy(expectedText, extractedText);
   const packageMetadata = JSON.parse(
     await readFile(new URL('../node_modules/tesseract.js/package.json', import.meta.url), 'utf8')
   ) as { version: string };
   const expectedTextSha256 = createHash('sha256').update(expectedText).digest('hex');
-  const actualTextSha256 = createHash('sha256').update(extractedText.stdout).digest('hex');
+  const actualTextSha256 = createHash('sha256').update(extractedText).digest('hex');
   const benchmark = {
     imageSha256,
     expectedTextSha256,
@@ -274,5 +320,5 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
   expect(accuracy.diplomatic.characterErrorRate).toBeLessThanOrEqual(0.8);
   expect(Number.isFinite(accuracy.normalized.wordErrorRate)).toBe(true);
   expect(Number.isFinite(accuracy.normalized.characterErrorRate)).toBe(true);
-  expect(extractedText.stdout.trim().length).toBeGreaterThan(300);
+  expect(extractedText.trim().length).toBeGreaterThan(300);
 });
