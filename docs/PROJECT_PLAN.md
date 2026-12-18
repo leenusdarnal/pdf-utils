@@ -1,5 +1,5 @@
 # Project Plan and Implementation Tracker
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 
 ## Product goal
 
@@ -374,3 +374,10 @@ Phase 11 remains **open** for publisher attestations, source/build provenance co
 The next Phase 10 increment adds a controlled six-page N-up regression with mixed portrait/landscape dimensions, 0/90/180/270-degree rotations and a non-default CropBox. It exports a custom 2×3 A3 landscape sheet, checks each source-page text bounding-box centre against its expected grid cell using PDF.js, and independently extracts/rasterizes the output with Poppler.
 
 The synthetic OCR browser regression now calculates word error rate and character error rate against its exact generated text and enforces minimum accuracy thresholds. This is a reproducible calibration test only; it does not establish accuracy on real scans. Ground-truth evaluation on representative independently sourced scans and multilingual OCR remain open.
+
+
+## Phase 10 follow-up — authentic PDF comparison change detection (18 December 2026)
+
+PR [#161](https://github.com/leenusdarnal/pdf-utils/pull/161) merged as `42c6b35e82d1b577d2882594da9117d7fe3736f6`. The browser suite now compares the authentic pinned 28-page CC-BY-4.0 text PDF against a copy with one controlled visible text change on page 1, asserts exactly one changed page and 27 unchanged pages, and verifies the source fixture remains byte-for-byte unchanged. The comparison service now selects text excerpts around the first differing region, so a change later in a long page is visible rather than truncated by a start-of-page preview. Exact-head formatting, quality and browser CI passed before merge.
+
+This is one controlled text modification on one authentic source, not broad change-detection accuracy evidence. Meaningful changes across diverse/scanned documents, real-scan OCR ground truth, representative damaged/scanned repair, sustained batch memory/cleanup, print-device validation and manual reader acceptance remain open in [issue #149](https://github.com/leenusdarnal/pdf-utils/issues/149). Post-merge main CI and Pages deployment must be checked independently.

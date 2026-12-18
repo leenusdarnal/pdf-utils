@@ -118,5 +118,12 @@ Release sign-off is permitted only when:
 
 - [x] Add a mixed-size, rotated, cropped six-page custom 2×3 N-up export regression with cell-placement assertions and Poppler rasterization.
 - [x] Add word/character error-rate thresholds for the generated synthetic OCR fixture.
+- [x] Add an authentic 28-page CC-BY-4.0 Compare PDFs browser regression with one controlled visible text change; assert 1 changed/27 unchanged pages, visible changed-text excerpt and source-byte immutability (PR [#161](https://github.com/leenusdarnal/pdf-utils/pull/161), merged as `42c6b35e82d1b577d2882594da9117d7fe3736f6`; exact-head formatting, quality and browser CI passed).
 - [ ] Measure OCR accuracy against ground-truth text on independently sourced real scanned documents.
 - [ ] Validate additional custom-grid layouts and print-device rendering.
+
+## Phase 10 follow-up — authentic comparison change detection (18 December 2026)
+
+- [x] Verify a controlled visible text modification in the authentic 28-page CC-BY-4.0 fixture through the actual Compare PDFs browser workflow; confirm one changed page, 27 unchanged pages, changed excerpt visibility and source fixture immutability (PR #161).
+- [ ] Expand meaningful-change detection to diverse authentic and scanned documents; the single controlled text-change case is not broad corpus acceptance.
+- [ ] Independently verify post-merge main CI and GitHub Pages deployment for merge commit `42c6b35e82d1b577d2882594da9117d7fe3736f6`.
