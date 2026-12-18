@@ -33,26 +33,24 @@ A first Linux CI measurement (two rounds of 40-page Compare and Repair) recorded
 
 Release acceptance still requires validating the process-level profile on CI and representative desktop hardware, adding image-heavy/scanned PDFs and cancellation scenarios, and recording browser process and renderer RSS, JS heap, peak memory during work and post-cleanup memory. Confirm worker termination and that memory returns toward the idle baseline. Do not invent a pass threshold: first capture a stable baseline on the target desktop and representative mobile devices, then set and document budgets before release.
 
-## OCR benchmark pilot — measured browser comparison
+## OCR benchmark pilot — three-engine comparison
 
-The first successful browser comparison completed on 18 December 2026 using nine expert-transcribed pages. The comparison validator confirmed identical fixture IDs, source-image SHA-256 hashes and ground-truth SHA-256 hashes for PaddleOCR.js and Tesseract.js. Raw per-page JSONL outputs are retained as the GitHub Actions artifact **phase-10-ocr-benchmark-results** (run 50355859631; artifact 17251799966).
+The reproducible three-engine benchmark completed on 18 December 2026 using nine expert-transcribed pages. The comparison validator confirmed that all three JSONL outputs contain identical fixture IDs, source-image SHA-256 hashes and ground-truth SHA-256 hashes. Results are retained in the GitHub Actions artifact **phase-10-ocr-three-engine-results** (run 50358287104; artifact 17255704215).
 
-| Metric (unweighted mean of nine page scores) | PaddleOCR.js 0.4.2 (PP-OCRv5/en) | Tesseract.js 7.0.0 (eng/4.0.0_best_int) |
-| -------------------------------------------- | -------------------------------: | --------------------------------------: |
-| Normalized WER                               |                           21.81% |                                   7.05% |
-| Normalized CER                               |                           17.03% |                                   2.67% |
-| Diplomatic WER                               |                           24.70% |                                  10.41% |
-| Diplomatic CER                               |                           18.05% |                                   3.88% |
-| Mean inference time per page                 |                          14.38 s |                                  2.73 s |
-| Initialization time                          |                          21.22 s |                                  0.24 s |
+| Metric (unweighted mean of nine page scores) | Kraken 7.2 / PP-OCRv6 medium multilingual | Tesseract.js 7.0.0 / eng best_int | PaddleOCR.js 0.4.2 / PP-OCRv5 en |
+| -------------------------------------------- | ---------------------------------------: | ---------------------------------: | ------------------------------: |
+| Normalized WER                               | **2.75%** | 7.05% | 21.81% |
+| Normalized CER                               | **1.61%** | 2.67% | 17.03% |
+| Diplomatic WER                               | 6.40% | 10.41% | 24.70% |
+| Diplomatic CER                               | 2.54% | 3.88% | 18.05% |
 
-PaddleOCR's median normalized WER/CER is 3.13% / 1.34%, which hides a severe long-tail failure: Conchologia Iconica (1849), page 60, has 86.04% normalized WER and 69.60% normalized CER; page 260 has 79.73% WER and 68.56% CER. Paddle's worst WER page is therefore dramatically worse than Tesseract's 17.57% worst-page WER (also Conchologia page 60). Tesseract's worst normalized CER is 9.22% on Birds of Great Britain page 51.
+Kraken's worst normalized WER/CER is 11.51% / 8.74% on Birds of Great Britain page 51. Tesseract's worst normalized WER is 17.57% on Conchologia page 60 and worst CER is 9.22% on Birds of Great Britain page 51. PaddleOCR's worst normalized WER/CER is 86.04% / 69.60% on Conchologia page 60; page 260 is also a severe outlier at 79.73% WER / 68.56% CER. Paddle's median normalized WER/CER (3.12% / 1.34%) masks these failures.
 
-PaddleOCR is competitive on several Birds of Great Britain pages, but its poor Conchologia performance dominates the mean and worst-page results. The raw Paddle output contains text from the Conchologia pages, so this is not simply a total engine crash; likely causes to investigate include layout/reading-order and segmentation behavior on dense multi-column historical scans. Do not treat the low median as evidence of acceptable corpus-wide quality.
+The Kraken JSONL timing fields are null, so no measured Kraken latency or initialization comparison is available from this run. Do not infer performance from its CLI execution duration. The pilot is small and its pages are not a statistically representative sample.
 
-**Decision:** PaddleOCR.js is not suitable as a replacement or promoted production engine on this evidence. Keep Tesseract.js as the current baseline; this does not certify Tesseract as release-ready. Both engines still have meaningful worst-page errors. Do not use the nine-page pilot as a representative quality claim.
+**Decision:** Kraken is the strongest accuracy candidate in this nine-page pilot and should proceed to expanded, expert-reviewed evaluation. It is an offline Python/PyTorch engine, not a browser replacement. Do not promote it to production or claim it is release-ready. Keep Tesseract.js as the current production baseline pending broader evaluation; this does not certify Tesseract as release-ready. Do not promote PaddleOCR.js: its mean and worst-page results are materially worse on this corpus.
 
-Kraken remains unexecuted: its pinned offline adapter and model downloader exist, but no Kraken inference results have been recorded. The planned ground-truth expansion and worst-page expert review remain outstanding. No OCR engine has been promoted based on this pilot.
+The next OCR work is corpus expansion, expert review of the worst pages, line/reading-order scoring, and reproducible latency/memory measurements. No engine has been promoted based on this pilot.
 
 ## Sign-off
 
