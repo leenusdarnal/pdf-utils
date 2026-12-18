@@ -272,8 +272,10 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
       const pdfPage = await parsedPdf.getPage(pageNumber);
       const pageText = await pdfPage.getTextContent();
       pdfJsText +=
-        pageText.items.flatMap((item) => ('str' in item && item.str ? [item.str] : [])).join(' ') +
-        '\\n';
+        pageText.items
+          .flatMap((item) => ('str' in item && item.str ? [item.str] : []))
+          .join(' ') +
+        '\n';
       pdfPage.cleanup();
     }
   } finally {
@@ -289,13 +291,15 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
       })
   );
 
-  const extractedText = extractionResults.find((result) => result.name === 'poppler-default')!.text;
+  const extractedText = extractionResults.find(
+    (result) => result.name === 'poppler-default'
+  )!.text;
   const accuracy = measureOcrAccuracy(expectedText, extractedText);
   const packageMetadata = JSON.parse(
     await readFile(new URL('../node_modules/tesseract.js/package.json', import.meta.url), 'utf8')
   ) as { version: string };
   const expectedTextSha256 = createHash('sha256').update(expectedText).digest('hex');
-  const actualTextSha256 = createHash('sha256').update(extractedText.stdout).digest('hex');
+  const actualTextSha256 = createHash('sha256').update(extractedText).digest('hex');
   const benchmark = {
     imageSha256,
     expectedTextSha256,
@@ -322,5 +326,5 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
   expect(accuracy.diplomatic.characterErrorRate).toBeLessThanOrEqual(0.8);
   expect(Number.isFinite(accuracy.normalized.wordErrorRate)).toBe(true);
   expect(Number.isFinite(accuracy.normalized.characterErrorRate)).toBe(true);
-  expect(extractedText.stdout.trim().length).toBeGreaterThan(300);
+  expect(extractedText.trim().length).toBeGreaterThan(300);
 });
