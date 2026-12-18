@@ -170,7 +170,6 @@ test('profiles Chromium process RSS and JS heap across repeated Compare and Repa
   await client.detach();
 });
 
-
 async function makeScannedPdf(pageCount: number): Promise<Buffer> {
   const encoded = await readFile(
     new URL('./fixtures/external-cc0/sample-scanned.pdf.b64', import.meta.url),
@@ -182,7 +181,10 @@ async function makeScannedPdf(pageCount: number): Promise<Buffer> {
 
   const output = await PDFDocument.create();
   for (let offset = 0; offset < pageCount; offset += sourcePageIndices.length) {
-    const indices = sourcePageIndices.slice(0, Math.min(sourcePageIndices.length, pageCount - offset));
+    const indices = sourcePageIndices.slice(
+      0,
+      Math.min(sourcePageIndices.length, pageCount - offset)
+    );
     const pages = await output.copyPages(source, indices);
     pages.forEach((page) => output.addPage(page));
   }
@@ -229,8 +231,7 @@ test('profiles scan-heavy Compare and Repair cancellation, worker cleanup, and r
 
   const readWorkerCount = () =>
     page.evaluate(
-      () =>
-        (window as Window & { __phase10WorkerCount?: number }).__phase10WorkerCount ?? 0
+      () => (window as Window & { __phase10WorkerCount?: number }).__phase10WorkerCount ?? 0
     );
   const waitForWorkerCleanup = async () => {
     await expect.poll(readWorkerCount, { timeout: 15_000 }).toBe(0);
