@@ -101,11 +101,11 @@ jobs:
         run: npm exec -- vite build --config experiments/ocr-benchmark/vite.config.ts
       - name: Install Chromium for actual OCR execution
         run: npx playwright install --with-deps chromium
-      - name: Execute PaddleOCR.js on the nine-page corpus
+      - name: Execute PaddleOCR.js on the 16-page corpus
         id: paddle
         continue-on-error: true
         run: node experiments/ocr-benchmark/scripts/run-browser-benchmark.mjs paddleocr-js
-      - name: Execute Tesseract.js on the identical nine-page corpus
+      - name: Execute Tesseract.js on the identical 16-page corpus
         id: tesseract
         if: always()
         continue-on-error: true
