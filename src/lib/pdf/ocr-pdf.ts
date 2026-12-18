@@ -275,29 +275,38 @@ export async function createSearchableOcrPdf(
         const recognition = await worker.recognize(canvas, {}, { blocks: true });
         throwIfAborted(options.signal);
 
-        const words = (recognition.data.blocks ?? [])
+        const lines = (recognition.data.blocks ?? [])
           .flatMap((block) => block.paragraphs ?? [])
-          .flatMap((paragraph) => paragraph.lines ?? [])
-          .flatMap((line) => line.words ?? []);
+          .flatMap((paragraph) => paragraph.lines ?? []);
         let pageWordCount = 0;
         if (!font) font = await outputDocument.embedFont(StandardFonts.Helvetica);
         const outputPage = outputDocument.getPage(pageNumber - 1);
 
-        for (const word of words) {
-          const text = sanitizeOcrWord(word.text);
-          if (!text) continue;
+        for (const line of lines) {
+          const linePlacement = mapOcrWordBounds(viewport, line.bbox);
+          // Each word keeps its own horizontal position and font size, but words
+          // on the same OCR line share one baseline. Per-word vertical positions
+          // make geometric PDF extractors treat individual words as separate rows.
+          const lineBaseline = linePlacement
+            ? linePlacement.y + linePlacement.height * 0.15
+            : undefined;
 
-          const placement = mapOcrWordBounds(viewport, word.bbox);
-          if (!placement) continue;
+          for (const word of line.words ?? []) {
+            const text = sanitizeOcrWord(word.text);
+            if (!text) continue;
 
-          outputPage.drawText(text, {
-            x: placement.x,
-            y: placement.y,
-            size: getOcrFontSize(placement.height),
-            font,
-            opacity: 0
-          });
-          pageWordCount += 1;
+            const placement = mapOcrWordBounds(viewport, word.bbox);
+            if (!placement) continue;
+
+            outputPage.drawText(text, {
+              x: placement.x,
+              y: lineBaseline ?? placement.y,
+              size: getOcrFontSize(placement.height),
+              font,
+              opacity: 0
+            });
+            pageWordCount += 1;
+          }
         }
 
         if (pageWordCount > 0) {
