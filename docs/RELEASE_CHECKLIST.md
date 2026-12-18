@@ -158,3 +158,22 @@ Release sign-off is permitted only when:
 - [x] Record measured V8 heap: 4,414,480-byte baseline; post-cleanup values 6,267,720 / 6,534,192 / 6,817,400 bytes; final retained growth 2,402,920 bytes (about 2.29 MiB), below the 24 MiB threshold.
 - [ ] Verify formatting and all CI jobs on the rebased follow-up PR before merge.
 - [ ] Keep browser-process RSS, GPU memory, peak transient memory, large real-world PDFs and physical-device profiling as separate acceptance items.
+
+## Phase 10 OCR text-layer interoperability update — 18 December 2026
+
+- [x] Fix the pinned BHL page-19 searchable-PDF extraction-order regression by emitting one
+      invisible text object per recognized OCR line (PR
+      [#182](https://github.com/leenusdarnal/pdf-utils/pull/182), merged as
+      `88c7d582e4ff54d2c65e3be478f5844de706fb0e`).
+- [x] Verify independent Poppler default extraction against expert ground truth: normalized
+      WER 4.57% (gate ≤10%), normalized CER 2.40% (gate ≤5%), diplomatic WER 6.42%, and
+      diplomatic CER 3.10%.
+- [x] Verify exact-head formatting and CI; all 168 browser tests passed across Chromium,
+      Firefox and WebKit.
+- [ ] Expand expert-transcribed real-scan coverage. The six-page baseline benchmark still
+      has worst-page normalized WER 17.57% and CER 9.22%; no broad OCR quality certification
+      is claimed.
+- [ ] Validate multilingual OCR and script/font/text-layer support independently; current
+      OCR remains English-only.
+- [ ] Complete manual independent-reader, physical-device, accessibility and release
+      sign-off gates; automated browser checks do not replace them.
