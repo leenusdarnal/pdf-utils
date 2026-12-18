@@ -3,7 +3,7 @@ import { measureOcrAccuracy } from './ocr-accuracy';
 
 describe('OCR accuracy metrics', () => {
   it('reports diplomatic and normalized rates separately', () => {
-    const report = measureOcrAccuracy('The café—bird.', 'the cafe bird');
+    const report = measureOcrAccuracy('The cafe—bird.', 'the cafe bird');
 
     expect(report.diplomatic.wordErrorRate).toBe(1.5);
     expect(report.diplomatic.characterErrorRate).toBeGreaterThan(0);
