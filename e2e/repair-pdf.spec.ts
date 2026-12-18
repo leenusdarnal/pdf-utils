@@ -173,3 +173,80 @@ test('cancels a structural repair worker without creating an output', async ({ p
   await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
 });
+
+
+test('repairs the external CC0 image-only scan and preserves its page images', async ({ page }) => {
+  test.setTimeout(180_000);
+
+  const encoded = await readFile(
+    new URL('./fixtures/external-cc0/sample-scanned.pdf.b64', import.meta.url),
+    'utf8'
+  );
+  const source = Buffer.from(encoded.trim(), 'base64');
+  const originalSource = Buffer.from(source);
+  const sourcePath = join(tmpdir(), 'pdf-utils-phase-10-scan-source.pdf');
+  const sourceWrite = await import('node:fs/promises');
+  await sourceWrite.writeFile(sourcePath, source);
+
+  try {
+    const sourceInfo = spawnSync('pdfinfo', [sourcePath], { encoding: 'utf8' });
+    expect(sourceInfo.status, sourceInfo.stderr).toBe(0);
+    expect(sourceInfo.stdout).toMatch(/Pages:\\s+3/);
+    const sourceText = spawnSync('pdftotext', [sourcePath, '-'], { encoding: 'utf8' });
+    expect(sourceText.status, sourceText.stderr).toBe(0);
+    expect(sourceText.stdout.trim()).toBe('');
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+    await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
+    await page.locator('#repair-pdf-input').setInputFiles({
+      name: 'external-cc0-scanned.pdf',
+      mimeType: 'application/pdf',
+      buffer: source
+    });
+    await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Repair & verify' }).click();
+    await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toBeVisible({
+      timeout: 150_000
+    });
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download repaired PDF' }).click()
+    ]);
+    expect(download.suggestedFilename()).toBe('external-cc0-scanned-repaired.pdf');
+    const outputPath = await download.path();
+    expect(outputPath).toBeTruthy();
+
+    const outputInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
+    expect(outputInfo.status, outputInfo.stderr).toBe(0);
+    expect(outputInfo.stdout).toMatch(/Pages:\\s+3/);
+    const outputText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
+    expect(outputText.status, outputText.stderr).toBe(0);
+    expect(outputText.stdout.trim()).toBe('');
+
+    const renderDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-phase-10-scan-repair-'));
+    try {
+      for (const pageNumber of [1, 2, 3]) {
+        const prefix = join(renderDirectory, `repaired-page-${pageNumber}`);
+        const render = spawnSync(
+          'pdftoppm',
+          ['-f', String(pageNumber), '-l', String(pageNumber), '-singlefile', '-png', outputPath!, prefix],
+          { encoding: 'utf8' }
+        );
+        expect(render.status, render.stderr).toBe(0);
+        const png = await readFile(`${prefix}.png`);
+        expect(png.subarray(0, 8)).toEqual(
+          Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+        );
+        expect(png.length).toBeGreaterThan(5_000);
+      }
+    } finally {
+      await rm(renderDirectory, { recursive: true, force: true });
+    }
+
+    expect(source).toEqual(originalSource);
+  } finally {
+    await rm(sourcePath, { force: true });
+  }
+});
