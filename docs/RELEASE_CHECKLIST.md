@@ -151,3 +151,9 @@ Release sign-off is permitted only when:
 - [ ] Verify PR #167 exact-head formatting and CI for the 40-file batch cleanup regression.
 - [ ] Confirm generated output object URLs are revoked when the user clears the batch.
 - [ ] Complete a separate quantitative heap/RSS and sustained repeated-batch memory profile; explicit cleanup tests alone do not satisfy this gate.
+
+## Phase 10 repeated batch heap profile — PR #168
+
+- [ ] Verify exact-head format, quality and browser workflows for the repeated 10-file × 3-round Chromium heap profile.
+- [ ] Review the recorded baseline and post-cleanup V8 heap measurements; confirm the final heap remains within the 24 MiB regression threshold.
+- [ ] Keep browser-process RSS, GPU memory, peak transient memory, large real-world PDFs and physical-device profiling as separate acceptance items.
