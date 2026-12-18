@@ -10,17 +10,24 @@
     <main>
       <h1>Isolated OCR engine benchmark</h1>
       <p>
-        Research-only prototype. PaddleOCR.js runs in a worker; production OCR
-        remains unchanged. The benchmark downloads the pinned scans and expert
-        transcriptions, then records hashes and per-page accuracy.
+        Research-only prototype. PaddleOCR.js and Tesseract.js run in dedicated
+        workers; production OCR remains unchanged. Both receive the same pinned
+        scans and canonical expert transcriptions.
       </p>
+      <label>
+        Engine
+        <select id="engine">
+          <option value="paddleocr-js">PaddleOCR.js</option>
+          <option value="tesseract-js">Tesseract.js</option>
+        </select>
+      </label>
       <label>
         Paddle model
         <select id="model">
           <option value="PP-OCRv5">PP-OCRv5</option>
         </select>
       </label>
-      <button id="run" type="button">Run PaddleOCR.js benchmark</button>
+      <button id="run" type="button">Run benchmark</button>
       <button id="download" type="button" disabled>Download JSONL results</button>
       <p id="status" role="status" aria-live="polite">Ready.</p>
       <pre id="results" aria-label="Benchmark results"></pre>
