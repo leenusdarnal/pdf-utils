@@ -185,7 +185,7 @@ export function createMissingReferencedObjectPdf(): Buffer {
   return assemblePdf([Buffer.from('<< /Type /Catalog /Pages 3 0 R >>', 'ascii')], fileId);
 }
 
-/** A valid one-page PDF with an incorrect startxref offset; parsers should recover by scanning objects. */
+/** A valid one-page PDF with an incorrect startxref pointer; viewer parsers should recover. */
 export async function createBrokenXrefPointerPdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
   const page = document.addPage([612, 792]);
@@ -200,6 +200,26 @@ export async function createBrokenXrefPointerPdf(): Promise<Buffer> {
   return Buffer.from(source.replace(/startxref\s+\d+/, 'startxref\n0'), 'latin1');
 }
 
+/** A classic-xref PDF with one object offset shifted by one byte for repair recovery tests. */
+export async function createBrokenXrefEntryPdf(): Promise<Buffer> {
+  const document = await PDFDocument.create();
+  const page = document.addPage([612, 792]);
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  page.drawText('BROKEN XREF ENTRY RECOVERY FIXTURE', { x: 72, y: 720, size: 18, font });
+
+  const source = Buffer.from(await document.save({ useObjectStreams: false })).toString('latin1');
+  if (!/xref\s+0\s+\d+/.test(source)) {
+    throw new Error('Generated PDF does not contain a classic xref table.');
+  }
+
+  const damaged = source.replace(
+    /(\r?\n)(\d{10})(\s+\d{5}\s+n\s)/,
+    (_match, lineBreak: string, offset: string, entryTail: string) =>
+      lineBreak + String(Number(offset) + 1).padStart(10, '0') + entryTail
+  );
+  if (damaged === source) throw new Error('Generated PDF does not contain a classic xref entry.');
+  return Buffer.from(damaged, 'latin1');
+}
 /** A page content stream whose declared /Length is shorter than its actual bytes. */
 export function createInvalidStreamLengthPdf(): Buffer {
   const fileId = Buffer.from('0123456789abcdee', 'ascii');
