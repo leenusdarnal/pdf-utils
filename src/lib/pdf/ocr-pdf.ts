@@ -284,29 +284,34 @@ export async function createSearchableOcrPdf(
 
         for (const line of lines) {
           const linePlacement = mapOcrWordBounds(viewport, line.bbox);
-          // Each word keeps its own horizontal position and font size, but words
-          // on the same OCR line share one baseline. Per-word vertical positions
-          // make geometric PDF extractors treat individual words as separate rows.
-          const lineBaseline = linePlacement
-            ? linePlacement.y + linePlacement.height * 0.15
-            : undefined;
+          if (!linePlacement) continue;
 
-          for (const word of line.words ?? []) {
+          const lineWords = (line.words ?? []).flatMap((word) => {
             const text = sanitizeOcrWord(word.text);
-            if (!text) continue;
-
             const placement = mapOcrWordBounds(viewport, word.bbox);
-            if (!placement) continue;
+            return text && placement ? [{ text, placement }] : [];
+          });
+          if (lineWords.length === 0) continue;
 
-            outputPage.drawText(text, {
-              x: placement.x,
-              y: lineBaseline ?? placement.y,
-              size: getOcrFontSize(placement.height),
-              font,
-              opacity: 0
-            });
-            pageWordCount += 1;
-          }
+          // Store each OCR line as one invisible PDF text object. Separate
+          // word objects can be geometrically reordered by PDF readers even
+          // when their baselines match; a line object preserves word sequence.
+          const lineText = lineWords.map(({ text }) => text).join(' ');
+          const nominalFontSize = getOcrFontSize(linePlacement.height);
+          const measuredWidth = font.widthOfTextAtSize(lineText, nominalFontSize);
+          const fontSize =
+            measuredWidth > linePlacement.width
+              ? nominalFontSize * (linePlacement.width / measuredWidth)
+              : nominalFontSize;
+
+          outputPage.drawText(lineText, {
+            x: linePlacement.x,
+            y: linePlacement.y + linePlacement.height * 0.15,
+            size: fontSize,
+            font,
+            opacity: 0
+          });
+          pageWordCount += lineWords.length;
         }
 
         if (pageWordCount > 0) {
