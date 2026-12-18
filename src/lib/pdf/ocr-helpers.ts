@@ -30,7 +30,7 @@ export function sanitizeOcrWord(value: string): string {
     .replace(/[“”]/g, '"')
     .replace(/[–—]/g, '-')
     .replace(/…/g, '...')
-    .replace(/[^\x20-\x7e\u00a0-\u00ff]/g, '')
+    .replace(/[^\x20-\x7e\u00a0-\u00ff\u0152\u0153]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
