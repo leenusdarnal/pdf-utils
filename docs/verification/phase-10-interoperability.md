@@ -80,3 +80,15 @@ This is a narrowly scoped damaged-xref recovery regression. It does not establis
 The batch workflow now exposes an explicit clear action intended to release the selected input `File` references, generated output blobs and object URLs before leaving the page. The browser regression exercises a 40-file metadata batch, confirms all outputs are produced, clears the batch, checks the selected-file/output UI is empty and verifies a generated blob URL can no longer be fetched after revocation.
 
 This is lifecycle-cleanup evidence only. It does not measure JavaScript heap, browser process RSS, GPU memory, or sustained multi-batch behavior. Quantitative memory profiling remains open until measured under a controlled browser/runtime with recorded versions and repeatable thresholds.
+
+## OCR ground-truth scoring contract
+
+The shared scorer in `src/lib/pdf/ocr-accuracy.ts` reports two separate profiles:
+
+- **Diplomatic:** NFC text, case and punctuation retained, with whitespace runs collapsed. This profile exposes transcription fidelity, including historical spelling, punctuation, ligatures and case.
+- **Normalized:** NFKC, English-locale uppercase, punctuation-insensitive tokens. This profile is useful for semantic text recovery comparisons but must not replace diplomatic reporting.
+- **CER:** Unicode code points are compared rather than UTF-16 code units. A U+FFFD replacement character in the reference is an explicitly unknown glyph and is treated as a zero-cost wildcard for character scoring; it remains in the reference character denominator.
+- **WER:** whitespace-delimited word edit distance is reported independently for each profile. The scorer returns zero for an empty reference rather than NaN; callers must still reject empty/invalid ground truth before treating a result as acceptance evidence.
+
+The current browser regression uses generated high-contrast text with known content. Its thresholds remain synthetic calibration only. No real-scanned-page accuracy claim is made until a licensed image is paired with its exact expert transcription, provenance, image checksum and independently reproducible OCR run. Historical diplomatic and normalized scores must both be retained; normalization must not conceal ligature, punctuation or reading-order errors.
+
