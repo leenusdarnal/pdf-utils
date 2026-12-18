@@ -9,20 +9,21 @@ The existing six-page FineBooks/BHL experiment shows that parameter tuning on on
 
 ## Candidate assessment
 
-| Candidate | Browser feasibility | Historical-print relevance | Current disposition |
-|---|---|---|---|
-| Tesseract.js 7 + existing English model | Proven in this application using WebAssembly and a dedicated worker | Strong reproducible baseline; current corpus has material page-level outliers | Keep as baseline; do not change production parameters from a single-page win |
-| PaddleOCR.js (\`@paddleocr/paddleocr-js\`) | Official PaddleOCR browser SDK. Supports browser inference, worker mode, ONNX Runtime Web WASM backend, and PP-OCRv5 model selection. | Modern detector/recognizer and layout pipeline; historical English performance on our scans is unknown | **First browser candidate to prototype and benchmark** |
-| Kraken | Python/PyTorch toolkit, not a drop-in browser library | Specifically designed for historical/non-Latin material; trainable layout, reading order and recognition; public model repository | **Offline reference/accuracy ceiling**, not a browser production candidate |
-| OCR4all / Calamari | Desktop/server-oriented workflow | Published historical-print workflows and high-quality results with training/manual correction | Optional offline comparator if Kraken does not cover the source typography |
-| OCRmyPDF / Tesseract CLI | Server/desktop workflow | Useful independent searchable-PDF reference; not a browser engine | Use for cross-checks, not a client-side replacement |
-| Vision-language OCR | Usually remote or multi-billion-parameter local models | Promising in selected historical-document studies | Out of scope for the privacy-first local default; optional separately consented service only |
+| Candidate                                  | Browser feasibility                                                                                                                   | Historical-print relevance                                                                                                        | Current disposition                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Tesseract.js 7 + existing English model    | Proven in this application using WebAssembly and a dedicated worker                                                                   | Strong reproducible baseline; current corpus has material page-level outliers                                                     | Keep as baseline; do not change production parameters from a single-page win                 |
+| PaddleOCR.js (\`@paddleocr/paddleocr-js\`) | Official PaddleOCR browser SDK. Supports browser inference, worker mode, ONNX Runtime Web WASM backend, and PP-OCRv5 model selection. | Modern detector/recognizer and layout pipeline; historical English performance on our scans is unknown                            | **First browser candidate to prototype and benchmark**                                       |
+| Kraken                                     | Python/PyTorch toolkit, not a drop-in browser library                                                                                 | Specifically designed for historical/non-Latin material; trainable layout, reading order and recognition; public model repository | **Offline reference/accuracy ceiling**, not a browser production candidate                   |
+| OCR4all / Calamari                         | Desktop/server-oriented workflow                                                                                                      | Published historical-print workflows and high-quality results with training/manual correction                                     | Optional offline comparator if Kraken does not cover the source typography                   |
+| OCRmyPDF / Tesseract CLI                   | Server/desktop workflow                                                                                                               | Useful independent searchable-PDF reference; not a browser engine                                                                 | Use for cross-checks, not a client-side replacement                                          |
+| Vision-language OCR                        | Usually remote or multi-billion-parameter local models                                                                                | Promising in selected historical-document studies                                                                                 | Out of scope for the privacy-first local default; optional separately consented service only |
 
 ### PaddleOCR.js implementation facts
 
 The official browser deployment guide documents \`@paddleocr/paddleocr-js\`, the \`PaddleOCR.create()\` API, model selection by language and OCR version, custom model assets, worker mode, and ONNX Runtime Web configuration. The SDK exposes recognized line polygons/text/scores and per-call detection/recognition timing. This is enough to justify a small isolated prototype; it does **not** prove the package/model combination is fast, small, accurate, or compatible with this app's supported browsers.
 
 Before adding the dependency to production:
+
 - Pin the exact SDK, ONNX Runtime Web and model artifact versions.
 - Verify the SDK package and each downloaded model/dictionary license independently.
 - Record model file sizes and SHA-256 checksums; do not rely on unpinned remote model URLs.
@@ -34,6 +35,7 @@ Before adding the dependency to production:
 ## Existing evidence and literature caveats
 
 The literature review found:
+
 - Historical-print studies describe Kraken as suitable for specialized typefaces and ligatures, and show that engines can be complementary rather than universally ranked. One 19th-century commentary comparison reported a small Tesseract advantage on Latin-dominant text and a larger Kraken advantage on polytonic Greek.
 - A 2025 early-print study reported a Kraken + ByT5 pipeline reducing CER on 15th-century incunabula, while more labor-intensive fine-tuned approaches performed better. This does not predict performance on the FineBooks/BHL English scans.
 - PaddleOCR's technical reports use their own evaluation sets and document benchmarks; those scores are not directly comparable to this repository's expert transcriptions.
@@ -45,8 +47,9 @@ The literature review found:
 ### Corpus
 
 Use the existing expert-transcribed FineBooks/BHL fixtures as the initial fixed test set:
-- 1907 *Birds of Great Britain* pages 19, 23, 25, 26, 41 and 51.
-- 1849 *Conchologia Iconica* page 60.
+
+- 1907 _Birds of Great Britain_ pages 19, 23, 25, 26, 41 and 51.
+- 1849 _Conchologia Iconica_ page 60.
 
 Expand only with source images and ground truth whose licenses and transcription provenance are recorded. Stratify additions by print era/typeface, one vs. multiple columns, image quality/degradation, page orientation, illustrations, and unusual glyphs/ligatures. Keep a held-out set untouched during tuning. Record the image and ground-truth SHA-256 hashes.
 
@@ -65,6 +68,7 @@ Expand only with source images and ground truth whose licenses and transcription
 ### Promotion gates
 
 A candidate must:
+
 - Improve aggregate normalized and diplomatic CER/WER over the existing baseline without a material regression on any corpus stratum or worst-page threshold.
 - Preserve reading order at least as well as the current output.
 - Produce a valid searchable PDF that passes independent-reader checks.
@@ -95,4 +99,5 @@ No production engine or default change is authorized by this research alone.
 - Reading-order inference for complex layouts: https://doi.org/10.1007/978-3-032-36207-0_18
 
 ---
+
 Research is decision support, not an accuracy claim. The results must be reproduced against this repository's own fixtures before any implementation decision is promoted.
