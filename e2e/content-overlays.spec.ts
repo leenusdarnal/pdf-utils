@@ -115,6 +115,8 @@ test('creates, previews and exports multiple text overlays on separate pages', a
 
     const text = spawnSync('pdftotext', [independentPath, '-'], { encoding: 'utf8' });
     expect(text.status, text.stderr).toBe(0);
+    expect(text.stdout).toContain('Original PDF text remains present on page 1');
+    expect(text.stdout).toContain('Original PDF text remains present on page 2');
     expect(text.stdout).toContain('FIRST PAGE OVERLAY');
     expect(text.stdout).toContain('SECOND PAGE OVERLAY');
 
