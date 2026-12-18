@@ -616,8 +616,8 @@ test('clears a 40-file batch and revokes generated output URLs', async ({ page }
       buffer: bytes
     }))
   );
-  await expect(\
-    page.getByText('40 file(s) selected. Each output is processed independently.')\
+  await expect(
+    page.getByText('40 file(s) selected. Each output is processed independently.')
   ).toBeVisible();
   await page.getByLabel('Update metadata').check();
   await page.locator('#batch-meta-title').fill('Batch cleanup regression');
@@ -632,8 +632,8 @@ test('clears a 40-file batch and revokes generated output URLs', async ({ page }
   expect(outputUrl).toMatch(/^blob:/);
 
   await page.getByTestId('clear-batch-files').click();
-  await expect(\
-    page.getByText('0 file(s) selected. Each output is processed independently.')\
+  await expect(
+    page.getByText('0 file(s) selected. Each output is processed independently.')
   ).toBeVisible();
   await expect(page.getByTestId('batch-selected-file-name')).toHaveCount(0);
   await expect(page.locator('#batch-files')).toHaveValue('');
