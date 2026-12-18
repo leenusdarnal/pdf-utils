@@ -616,7 +616,9 @@ test('clears a 40-file batch and revokes generated output URLs', async ({ page }
       buffer: bytes
     }))
   );
-  await expect(page.getByText(/40 file\\(s\\) selected/)).toBeVisible();
+  await expect(\
+    page.getByText('40 file(s) selected. Each output is processed independently.')\
+  ).toBeVisible();
   await page.getByLabel('Update metadata').check();
   await page.locator('#batch-meta-title').fill('Batch cleanup regression');
   await page.getByRole('button', { name: 'Run batch workflow' }).click();
@@ -630,7 +632,9 @@ test('clears a 40-file batch and revokes generated output URLs', async ({ page }
   expect(outputUrl).toMatch(/^blob:/);
 
   await page.getByTestId('clear-batch-files').click();
-  await expect(page.getByText(/0 file\\(s\\) selected/)).toBeVisible();
+  await expect(\
+    page.getByText('0 file(s) selected. Each output is processed independently.')\
+  ).toBeVisible();
   await expect(page.getByTestId('batch-selected-file-name')).toHaveCount(0);
   await expect(page.locator('#batch-files')).toHaveValue('');
   await expect(results).toHaveCount(0);
@@ -651,6 +655,7 @@ test('clears a 40-file batch and revokes generated output URLs', async ({ page }
     )
     .toBe(false);
 });
+
 test('batch workflow preset can be explicitly cleared from this browser', async ({ page }) => {
   await page.goto('/advanced');
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
