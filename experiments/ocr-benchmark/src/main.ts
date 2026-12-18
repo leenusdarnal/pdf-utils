@@ -35,7 +35,7 @@ type ResultRecord = {
   groundTruthSha256: string;
   text: string;
   timing: { initializationMs: number; inferenceMs: number };
-  runtime: { backend: string; worker: boolean };
+  runtime: { backend: string; worker: boolean; ortVersion?: string };
   metrics: ReturnType<typeof measureOcrAccuracy>;
 };
 
@@ -78,12 +78,24 @@ runButton.addEventListener('click', async () => {
   try {
     status.textContent = `Initializing ${engine}…`;
     const initializationStart = performance.now();
+    let ortVersion: string | undefined;
     if (engine === 'paddleocr-js') {
+      const runtimeResponse = await fetch('/ocr-benchmark/onnxruntime/version.json');
+      if (!runtimeResponse.ok) {
+        throw new Error('ONNX Runtime WASM assets are missing. Run the copy-onnx-wasm script first.');
+      }
+      const runtimeInfo = (await runtimeResponse.json()) as { version: string };
+      ortVersion = runtimeInfo.version;
       paddle = await PaddleOCR.create({
         lang: 'en',
         ocrVersion: modelSelect.value,
         worker: true,
-        ortOptions: { backend: 'wasm', numThreads: 2, simd: true }
+        ortOptions: {
+          backend: 'wasm',
+          wasmPaths: '/ocr-benchmark/onnxruntime/',
+          numThreads: 1,
+          simd: true
+        }
       });
     } else {
       tesseract = await createWorker('eng', 1, {
@@ -129,7 +141,7 @@ runButton.addEventListener('click', async () => {
         groundTruthSha256,
         text,
         timing: { initializationMs, inferenceMs },
-        runtime: { backend, worker: true },
+        runtime: { backend, worker: true, ...(ortVersion ? { ortVersion } : {}) },
         metrics: measureOcrAccuracy(groundTruth, text)
       };
       records.push(record);
