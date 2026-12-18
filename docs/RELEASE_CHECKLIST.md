@@ -145,3 +145,9 @@ Release sign-off is permitted only when:
 - [ ] Validate repair on representative deliberately damaged PDFs and broaden comparison/subtle-change fixtures.
 - [ ] Measure sustained mixed-document batch memory and cleanup behavior.
 - [ ] Record dated manual independent-reader, print-device and physical-device acceptance.
+
+## Phase 10 batch lifecycle follow-up — 18 December 2026
+
+- [ ] Verify PR #167 exact-head formatting and CI for the 40-file batch cleanup regression.
+- [ ] Confirm generated output object URLs are revoked when the user clears the batch.
+- [ ] Complete a separate quantitative heap/RSS and sustained repeated-batch memory profile; explicit cleanup tests alone do not satisfy this gate.

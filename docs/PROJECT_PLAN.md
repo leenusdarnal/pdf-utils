@@ -398,3 +398,6 @@ The Phase 10 close-out branch adds an end-to-end regression for the external CC0
 PR #163 post-merge main CI #50241304230 and Pages deployment #50241304283 both passed. PR #164 documentation reconciliation merged as ba21abd0439128fa49d470e6c80995656206ff07; its exact-head formatting #50241698138 and CI #50241698111 passed. Post-merge main CI #50245670996 and Pages deployment #50245671200 were queued at branch creation; verify their final outcomes separately.
 
 Phase 10 is not closed by the additional regression. Real-scan OCR ground truth and multilingual coverage, deliberately damaged representative PDFs, broader comparison/subtle-change corpus, sustained batch memory/cleanup profiling, independent desktop-reader manual acceptance and physical print/device validation still require evidence. Do not mark manual or external acceptance complete based on CI alone.
+## Phase 10 batch lifecycle follow-up — 18 December 2026
+
+A further batch lifecycle increment is under review in PR #167. It adds an explicit clear action for selected batch files and generated outputs, with a browser regression for a 40-file batch and object-URL revocation. Do not mark quantitative memory profiling complete: heap/RSS measurements and sustained repeated-batch profiling remain separate evidence requirements.

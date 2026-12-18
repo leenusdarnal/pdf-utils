@@ -603,6 +603,59 @@ test('batch workflow isolates a bad PDF and verifies the successful export', asy
   expect(output.getTitle()).toBe('Verified batch output');
 });
 
+test('clears a 40-file batch and revokes generated output URLs', async ({ page }) => {
+  test.setTimeout(180_000);
+  const bytes = Buffer.from(await makePdf());
+  await page.goto('/advanced');
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByLabel('Choose a tool').selectOption('batch');
+  await page.locator('#batch-files').setInputFiles(
+    Array.from({ length: 40 }, (_, index) => ({
+      name: `cleanup-${String(index + 1).padStart(2, '0')}.pdf`,
+      mimeType: 'application/pdf',
+      buffer: bytes
+    }))
+  );
+  await expect(
+    page.getByText('40 file(s) selected. Each output is processed independently.')
+  ).toBeVisible();
+  await page.getByLabel('Update metadata').check();
+  await page.locator('#batch-meta-title').fill('Batch cleanup regression');
+  await page.getByRole('button', { name: 'Run batch workflow' }).click();
+
+  await expect(page.getByRole('status').last()).toContainText('40 succeeded, 0 failed', {
+    timeout: 120_000
+  });
+  const results = page.locator('section[aria-labelledby="advanced-results-title"]');
+  await expect(results.locator('a[download]')).toHaveCount(40);
+  const outputUrl = await results.locator('a[download]').first().getAttribute('href');
+  expect(outputUrl).toMatch(/^blob:/);
+
+  await page.getByTestId('clear-batch-files').click();
+  await expect(
+    page.getByText('0 file(s) selected. Each output is processed independently.')
+  ).toBeVisible();
+  await expect(page.getByTestId('batch-selected-file-name')).toHaveCount(0);
+  await expect(page.locator('#batch-files')).toHaveValue('');
+  await expect(results).toHaveCount(0);
+  await expect(page.getByTestId('clear-batch-files')).toHaveCount(0);
+  await expect(page.getByRole('status').last()).toContainText(
+    'Batch files and generated outputs cleared from this page.'
+  );
+  await expect
+    .poll(async () =>
+      page.evaluate(async (url) => {
+        try {
+          await fetch(url);
+          return true;
+        } catch {
+          return false;
+        }
+      }, outputUrl!)
+    )
+    .toBe(false);
+});
+
 test('batch workflow preset can be explicitly cleared from this browser', async ({ page }) => {
   await page.goto('/advanced');
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
