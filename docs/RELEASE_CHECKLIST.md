@@ -154,6 +154,6 @@ Release sign-off is permitted only when:
 
 ## Phase 10 repeated batch heap profile — PR #168
 
-- [ ] Verify exact-head format, quality and browser workflows for the repeated 10-file × 3-round Chromium heap profile.
-- [ ] Review the recorded baseline and post-cleanup V8 heap measurements; confirm the final heap remains within the 24 MiB regression threshold.
+- [x] Verify exact-head formatting #50257956955 and CI #50257956944 for the repeated 10-file × 3-round Chromium heap profile; all 164 browser tests and the quality job passed.
+- [x] Review measured V8 heap: 4,414,480-byte baseline; post-cleanup values 6,267,720 / 6,534,192 / 6,817,400 bytes; final retained growth 2,402,920 bytes, within the 24 MiB regression threshold.
 - [ ] Keep browser-process RSS, GPU memory, peak transient memory, large real-world PDFs and physical-device profiling as separate acceptance items.
