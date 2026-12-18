@@ -28,7 +28,7 @@ Suggested attribution: “Ground-truth transcription: IMPACT Centre of Competenc
 
 ## Integrity
 
-- Image SHA-256: to be pinned from the first CI retrieval, then enforced by the regression.
+- Image SHA-256: pending first browser run `50289233865`; pin the observed digest and enforce it in the regression before finalizing the fixture.
 - The browser test logs image SHA-256 and byte length. Do not accept fixture changes without reviewing source revision, item rights, image dimensions and corresponding PAGE XML.
 
 ## Evidence boundary
