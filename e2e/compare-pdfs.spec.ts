@@ -115,3 +115,59 @@ test('cancels an in-progress PDF comparison and releases its worker', async ({ p
   await expect(page.getByRole('button', { name: 'Compare PDFs' })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(0);
 });
+
+async function createImageOnlyComparisonPdfs(): Promise<{ baseline: Buffer; updated: Buffer }> {
+  const createDocument = async (addVisualChange: boolean) => {
+    const document = await PDFDocument.create();
+    document.addPage([612, 792]);
+    const secondPage = document.addPage([612, 792]);
+    if (addVisualChange) {
+      // A small vector mark changes appearance without adding selectable text.
+      secondPage.drawRectangle({
+        x: 300,
+        y: 400,
+        width: 30,
+        height: 30,
+        color: { type: 'RGB', red: 0.08, green: 0.08, blue: 0.08 }
+      });
+    }
+    return Buffer.from(await document.save());
+  };
+
+  const [baseline, updated] = await Promise.all([
+    createDocument(false),
+    createDocument(true)
+  ]);
+  return { baseline, updated };
+}
+
+test('detects a localized visual-only change on a later image-only page', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open PDF comparison tool' }).click();
+
+  const documents = await createImageOnlyComparisonPdfs();
+  const originalBaseline = Buffer.from(documents.baseline);
+  const originalUpdated = Buffer.from(documents.updated);
+  await page.locator('#compare-baseline-input').setInputFiles({
+    name: 'image-only-baseline.pdf',
+    mimeType: 'application/pdf',
+    buffer: documents.baseline
+  });
+  await page.locator('#compare-updated-input').setInputFiles({
+    name: 'image-only-updated.pdf',
+    mimeType: 'application/pdf',
+    buffer: documents.updated
+  });
+  await page.getByRole('button', { name: 'Compare PDFs' }).click();
+
+  await expect(page.getByRole('status')).toContainText('Comparison complete.', { timeout: 20_000 });
+  const results = page.locator('[aria-label="PDF comparison results"]');
+  await expect(results.getByText('Changed pages', { exact: true })).toBeVisible();
+  await expect(results.getByText('Changed', { exact: true })).toHaveCount(1);
+  await expect(results.getByText('No detected change', { exact: true })).toHaveCount(1);
+  await expect(results.getByText('0 text changes', { exact: false })).toHaveCount(0);
+  expect(documents.baseline).toEqual(originalBaseline);
+  expect(documents.updated).toEqual(originalUpdated);
+});
+
