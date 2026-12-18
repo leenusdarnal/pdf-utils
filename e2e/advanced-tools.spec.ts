@@ -638,16 +638,18 @@ test('clears a 40-file batch and revokes generated output URLs', async ({ page }
   await expect(page.getByRole('status').last()).toContainText(
     'Batch files and generated outputs cleared from this page.'
   );
-  await expect.poll(async () =>
-    page.evaluate(async (url) => {
-      try {
-        await fetch(url);
-        return true;
-      } catch {
-        return false;
-      }
-    }, outputUrl!)
-  ).toBe(false);
+  await expect
+    .poll(async () =>
+      page.evaluate(async (url) => {
+        try {
+          await fetch(url);
+          return true;
+        } catch {
+          return false;
+        }
+      }, outputUrl!)
+    )
+    .toBe(false);
 });
 test('batch workflow preset can be explicitly cleared from this browser', async ({ page }) => {
   await page.goto('/advanced');
