@@ -82,7 +82,9 @@ runButton.addEventListener('click', async () => {
     if (engine === 'paddleocr-js') {
       const runtimeResponse = await fetch('/ocr-benchmark/onnxruntime/version.json');
       if (!runtimeResponse.ok) {
-        throw new Error('ONNX Runtime WASM assets are missing. Run the copy-onnx-wasm script first.');
+        throw new Error(
+          'ONNX Runtime WASM assets are missing. Run the copy-onnx-wasm script first.'
+        );
       }
       const runtimeInfo = (await runtimeResponse.json()) as { version: string };
       ortVersion = runtimeInfo.version;

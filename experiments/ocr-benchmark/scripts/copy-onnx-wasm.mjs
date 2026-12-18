@@ -19,11 +19,15 @@ for (const file of files) {
 
 await writeFile(
   resolve(destination, 'version.json'),
-  JSON.stringify({
-    package: 'onnxruntime-web',
-    version: runtimePackage.version,
-    wasmFiles: files
-  }, null, 2) + '\n'
+  JSON.stringify(
+    {
+      package: 'onnxruntime-web',
+      version: runtimePackage.version,
+      wasmFiles: files
+    },
+    null,
+    2
+  ) + '\n'
 );
 
 process.stdout.write(
