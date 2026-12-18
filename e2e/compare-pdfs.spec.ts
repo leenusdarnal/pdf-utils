@@ -152,7 +152,9 @@ test('detects a localized visual-only change on a later textless page', async ({
     try {
       for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
         const text = await document.getPage(pageNumber).then((pdfPage) => pdfPage.getTextContent());
-        expect(text.items.filter((item) => 'str' in item && item.str.trim().length > 0)).toHaveLength(0);
+        expect(
+          text.items.filter((item) => 'str' in item && item.str.trim().length > 0)
+        ).toHaveLength(0);
       }
     } finally {
       await task.destroy();
