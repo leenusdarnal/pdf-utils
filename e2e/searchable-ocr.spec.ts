@@ -195,8 +195,13 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
 
   const document = await PDFDocument.create();
   const scan = await document.embedPng(pngBytes);
-  const pdfPage = document.addPage([612, 792]);
-  pdfPage.drawImage(scan, { x: 0, y: 0, width: 612, height: 792 });
+  // At the existing 2x PDF.js render scale, half-pixel PDF point dimensions
+  // reproduce the scan's native 2293×3062 pixels without downsampling or
+  // stretching it into a standard letter-sized page.
+  const pageWidth = dimensions.width / 2;
+  const pageHeight = dimensions.height / 2;
+  const pdfPage = document.addPage([pageWidth, pageHeight]);
+  pdfPage.drawImage(scan, { x: 0, y: 0, width: pageWidth, height: pageHeight });
   const sourceBytes = Buffer.from(await document.save());
 
   await page.goto('/', { waitUntil: 'networkidle' });
