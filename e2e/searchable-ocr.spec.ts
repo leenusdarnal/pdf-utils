@@ -98,11 +98,6 @@ test('runs the self-hosted English OCR engine and downloads a searchable PDF cop
   expect(pdfInfo.status, pdfInfo.stderr).toBe(0);
   expect(pdfInfo.stdout).toMatch(/Pages:\s+1/);
 
-  const outputDocument = await PDFDocument.load(await readFile(outputPath!));
-  const outputPage = outputDocument.getPage(0);
-  expect(outputPage.getWidth()).toBeCloseTo(dimensions.width / 2, 5);
-  expect(outputPage.getHeight()).toBeCloseTo(dimensions.height / 2, 5);
-
   const extractedText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
   expect(extractedText.status, extractedText.stderr).toBe(0);
   const expectedText = 'PDF 42';
@@ -235,6 +230,11 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
   const pdfInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
   expect(pdfInfo.status, pdfInfo.stderr).toBe(0);
   expect(pdfInfo.stdout).toMatch(/Pages:\s+1/);
+
+  const outputDocument = await PDFDocument.load(await readFile(outputPath!));
+  const outputPage = outputDocument.getPage(0);
+  expect(outputPage.getWidth()).toBeCloseTo(dimensions.width / 2, 5);
+  expect(outputPage.getHeight()).toBeCloseTo(dimensions.height / 2, 5);
 
   const extractedText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
   expect(extractedText.status, extractedText.stderr).toBe(0);
