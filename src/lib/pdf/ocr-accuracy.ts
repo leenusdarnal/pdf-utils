@@ -41,14 +41,11 @@ function measureProfile(
   expectedWords: string[],
   actualWords: string[],
   expectedCharacters: string[],
-  actualCharacters: string[],
+  actualCharacters: string[]
 ): OcrAccuracyProfile {
   const wordErrors = editDistance(expectedWords, actualWords);
-  const characterErrors = editDistance(
-    expectedCharacters,
-    actualCharacters,
-    (expected, actual) =>
-      expected === '\uFFFD' || expected === actual ? 0 : 1
+  const characterErrors = editDistance(expectedCharacters, actualCharacters, (expected, actual) =>
+    expected === '\uFFFD' || expected === actual ? 0 : 1
   );
   const wordErrorRate = expectedWords.length ? wordErrors / expectedWords.length : 0;
   const characterErrorRate = expectedCharacters.length
@@ -97,13 +94,13 @@ export function measureOcrAccuracy(expectedText: string, actualText: string): Oc
       expectedDiplomatic ? expectedDiplomatic.split(' ') : [],
       actualDiplomatic ? actualDiplomatic.split(' ') : [],
       Array.from(expectedDiplomatic),
-      Array.from(actualDiplomatic),
+      Array.from(actualDiplomatic)
     ),
     normalized: measureProfile(
       expectedNormalized ? expectedNormalized.split(' ') : [],
       actualNormalized ? actualNormalized.split(' ') : [],
       Array.from(expectedNormalized.replace(/ /g, '')),
-      Array.from(actualNormalized.replace(/ /g, '')),
+      Array.from(actualNormalized.replace(/ /g, ''))
     )
   };
 }
