@@ -401,3 +401,7 @@ Phase 10 is not closed by the additional regression. Real-scan OCR ground truth 
 ## Phase 10 batch lifecycle follow-up — 18 December 2026
 
 A further batch lifecycle increment is under review in PR #167. It adds an explicit clear action for selected batch files and generated outputs, with a browser regression for a 40-file batch and object-URL revocation. Do not mark quantitative memory profiling complete: heap/RSS measurements and sustained repeated-batch profiling remain separate evidence requirements.
+
+## Phase 10 repeated batch heap profile — PR #168
+
+PR #168 adds a Chromium DevTools Protocol regression that runs three sequential 10-file metadata batches, clears each batch, collects V8 garbage and records `JSHeapUsedSize`. It compares the final post-cleanup heap with the pre-batch baseline using a 24 MiB growth threshold. This measures retained JavaScript heap for the tested browser/runtime and generated fixture only; it is not process RSS, GPU, peak-memory or large-document stress evidence. Do not close the broader memory acceptance item until exact-head CI results and the logged measurements are reviewed, with any remaining manual profiling limits documented.
