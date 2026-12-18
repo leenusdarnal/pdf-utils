@@ -390,3 +390,11 @@ PR [#163](https://github.com/leenusdarnal/pdf-utils/pull/163) merged as `1cc8511
 PR #162 post-merge main CI [#50240245257](https://github.com/leenusdarnal/pdf-utils/actions/runs/50240245257) passed both quality and browser jobs; its Pages deployment [#50240245194](https://github.com/leenusdarnal/pdf-utils/actions/runs/50240245194) also passed. PR #163 post-merge main CI [#50241304230](https://github.com/leenusdarnal/pdf-utils/actions/runs/50241304230) and Pages deployment [#50241304283](https://github.com/leenusdarnal/pdf-utils/actions/runs/50241304283) were queued at the time of this documentation update and must be checked separately.
 
 Phase 10 remains open for real-scan OCR ground truth and multilingual coverage, representative damaged-file repair, broader comparison corpus/subtle visual changes, custom print-device validation, and sustained batch memory/cleanup measurements. Phases 11–13 remain open.
+
+## Phase 10 scanned-repair verification follow-up — 18 December 2026
+
+The Phase 10 close-out branch adds an end-to-end regression for the external CC0 three-page image-only scan through the actual Repair PDF workflow. It verifies the input has no text layer, checks the repaired output page count and continued absence of selectable text with Poppler, rasterizes all output pages independently, and asserts source-byte immutability. This is automated valid-scan repair coverage only; it does not validate deliberate corruption recovery or broad vendor interoperability. Record the final-head CI result before treating this regression as delivered.
+
+PR #163 post-merge main CI #50241304230 and Pages deployment #50241304283 both passed. PR #164 documentation reconciliation merged as ba21abd0439128fa49d470e6c80995656206ff07; its exact-head formatting #50241698138 and CI #50241698111 passed. Post-merge main CI #50245670996 and Pages deployment #50245671200 were queued at branch creation; verify their final outcomes separately.
+
+Phase 10 is not closed by the additional regression. Real-scan OCR ground truth and multilingual coverage, deliberately damaged representative PDFs, broader comparison/subtle-change corpus, sustained batch memory/cleanup profiling, independent desktop-reader manual acceptance and physical print/device validation still require evidence. Do not mark manual or external acceptance complete based on CI alone.
