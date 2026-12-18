@@ -272,9 +272,8 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
       const pdfPage = await parsedPdf.getPage(pageNumber);
       const pageText = await pdfPage.getTextContent();
       pdfJsText +=
-        pageText.items
-          .flatMap((item) => ('str' in item && item.str ? [item.str] : []))
-          .join(' ') + '\\n';
+        pageText.items.flatMap((item) => ('str' in item && item.str ? [item.str] : [])).join(' ') +
+        '\\n';
       pdfPage.cleanup();
     }
   } finally {
@@ -283,7 +282,11 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
   const pdfJsAccuracy = measureOcrAccuracy(expectedText, pdfJsText);
   console.log(
     '[bhl-pdf-extraction-diagnostic] ' +
-      JSON.stringify({ mode: 'pdfjs-text-content', accuracy: pdfJsAccuracy, characters: pdfJsText.length })
+      JSON.stringify({
+        mode: 'pdfjs-text-content',
+        accuracy: pdfJsAccuracy,
+        characters: pdfJsText.length
+      })
   );
 
   const extractedText = extractionResults.find((result) => result.name === 'poppler-default')!.text;
