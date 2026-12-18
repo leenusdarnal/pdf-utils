@@ -1,13 +1,13 @@
 # Phase 10 OCR engine evaluation plan
 
-**Status:** research completed; candidate engines are not yet benchmarked in this repository.  
-**Decision:** retain the production Tesseract.js pipeline and its current defaults until a reproducible same-image comparison demonstrates a material improvement.
+**Status:** first reproducible browser comparison completed; offline Kraken run and corpus expansion pending.  
+**Decision:** retain production Tesseract.js defaults. Do not promote PaddleOCR.js: the nine-page pilot shows materially worse mean accuracy, latency and severe worst-page failures.
 
 ## Why this evaluation is needed
 
 **Repository baseline pinned for this evaluation:** `tesseract.js` 7.0.0 with the `eng` `4.0.0_best_int` model package. Benchmark reports must distinguish the JS wrapper version from the underlying language-data model version.
 
-The existing six-page FineBooks/BHL experiment shows that parameter tuning on one scan is not sufficient to establish OCR quality. On the six-page corpus, Tesseract PSM.AUTO + Otsu had mean normalized WER 6.90% and CER 2.99%, but the worst page reached WER 17.57% and CER 9.22%. Other configurations improved some pages but regressed others. The page-19 export defect was separately fixed by writing one invisible PDF text object per recognized line (PR #182); its pinned-page Poppler-default result is normalized WER 4.57% / CER 2.40%. These results are limited to the named fixtures and are not a general OCR certification.
+The earlier six-page FineBooks/BHL experiment showed that tuning on one scan is not sufficient. The current nine-page browser pilot ran PaddleOCR.js 0.4.2 (PP-OCRv5/en) and Tesseract.js 7.0.0 (eng/4.0.0_best_int) against byte-identical scans and transcription hashes. Mean normalized WER/CER: Paddle 21.81% / 17.03%; Tesseract 7.05% / 2.67%. Mean inference time per page: Paddle 14.38 s; Tesseract 2.73 s. Paddle's median normalized WER/CER (3.13% / 1.34%) masks severe tail errors: Conchologia Iconica page 60 is 86.04% WER / 69.60% CER and page 260 is 79.73% WER / 68.56% CER. Tesseract's worst normalized WER is 17.57% on Conchologia page 60 and worst CER 9.22% on Birds of Great Britain page 51. These are unweighted page means on a small pilot, not a general OCR certification. Raw outputs are retained in GitHub Actions artifact `phase-10-ocr-benchmark-results` (run 50355859631).
 
 ## Candidate assessment
 
@@ -51,7 +51,7 @@ The literature review found:
 Use the existing expert-transcribed FineBooks/BHL fixtures as the initial fixed test set:
 
 - 1907 _Birds of Great Britain_ pages 19, 23, 25, 26, 41 and 51.
-- 1849 _Conchologia Iconica_ page 60.
+- 1849 _Conchologia Iconica_ pages 60 and 260.
 
 Expand only with source images and ground truth whose licenses and transcription provenance are recorded. Stratify additions by print era/typeface, one vs. multiple columns, image quality/degradation, page orientation, illustrations, and unusual glyphs/ligatures. Keep a held-out set untouched during tuning. Record the image and ground-truth SHA-256 hashes.
 
@@ -85,7 +85,8 @@ No production engine or default change is authorized by this research alone.
 2. Pin a self-hosted English mobile detection/recognition model pair and record licenses, sizes and hashes.
 3. Add a benchmark adapter that emits the same structured metrics as the existing Tesseract experiments.
 4. Run the fixed corpus and report per-page accuracy, line order, latency and memory.
-5. Compare PaddleOCR.js against Tesseract.js and an offline Kraken run. Decide based on measured evidence; retain Tesseract if the candidate fails any gate.
+5. **Completed:** compare PaddleOCR.js against Tesseract.js on the same nine pages. Paddle failed the accuracy/latency gate; retain Tesseract as the baseline, not as release-certified.
+6. **In progress:** execute the pinned offline Kraken run on the same nine pages in CI; expand expert-reviewed ground truth from the larger FineBooks/BHL corpus; investigate the Conchologia worst-page failures and add line-order scoring.
 
 ## References
 
