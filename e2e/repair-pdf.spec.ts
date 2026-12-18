@@ -258,7 +258,6 @@ test('repairs the external CC0 image-only scan and preserves its page images', a
   }
 });
 
-
 test('repairs a recoverable damaged cross-reference pointer and preserves page content', async ({
   page
 }) => {

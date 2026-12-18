@@ -63,7 +63,6 @@ The Phase 10 close-out branch adds a Chromium browser regression that submits th
 
 The test is a CI gate and is not considered passed until the final-head browser workflow succeeds. OCR ground-truth scoring on authentic real scans, multilingual model coverage, broad subtle-change comparison, memory profiling, manual independent-reader review and physical print/device validation remain separate acceptance items.
 
-
 ## Phase 10 follow-up — recoverable damaged-file repair
 
 The repair browser suite now includes a deliberately malformed but recoverable PDF whose `startxref` pointer is incorrect. The test submits the file through the actual Repair PDF workflow, verifies the downloaded output with Poppler (`pdfinfo` and `pdftotext`), reopens it with pdf-lib, checks the recovered page text and confirms the original input bytes remain unchanged.
