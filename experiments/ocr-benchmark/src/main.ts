@@ -1,4 +1,5 @@
 import { PaddleOCR } from '@paddleocr/paddleocr-js';
+import { createWorker, PSM } from 'tesseract.js';
 import { measureOcrAccuracy } from '../../../src/lib/pdf/ocr-accuracy';
 import manifest from '../fixtures.json';
 import page19 from '../../../e2e/fixtures/bhl-1907-page-19.txt?raw';
@@ -22,8 +23,8 @@ const groundTruthById: Record<string, string> = {
 
 type ResultRecord = {
   schemaVersion: 1;
-  engine: 'paddleocr-js';
-  engineVersion: '0.4.2';
+  engine: 'paddleocr-js' | 'tesseract-js';
+  engineVersion: string;
   model: string;
   fixtureId: string;
   imageSha256: string;
@@ -38,6 +39,7 @@ const status = document.querySelector<HTMLParagraphElement>('#status')!;
 const output = document.querySelector<HTMLPreElement>('#results')!;
 const runButton = document.querySelector<HTMLButtonElement>('#run')!;
 const downloadButton = document.querySelector<HTMLButtonElement>('#download')!;
+const engineSelect = document.querySelector<HTMLSelectElement>('#engine')!;
 const modelSelect = document.querySelector<HTMLSelectElement>('#model')!;
 let records: ResultRecord[] = [];
 
@@ -62,43 +64,69 @@ runButton.addEventListener('click', async () => {
   downloadButton.disabled = true;
   records = [];
   output.textContent = '';
-  let ocr: Awaited<ReturnType<typeof PaddleOCR.create>> | undefined;
+  let paddle: Awaited<ReturnType<typeof PaddleOCR.create>> | undefined;
+  let tesseract: Awaited<ReturnType<typeof createWorker>> | undefined;
+  const engine = engineSelect.value;
   try {
-    status.textContent = 'Initializing PaddleOCR.js worker and English model…';
+    status.textContent = `Initializing ${engine}…`;
     const initializationStart = performance.now();
-    ocr = await PaddleOCR.create({
-      lang: 'en',
-      ocrVersion: modelSelect.value,
-      worker: true,
-      ortOptions: { backend: 'wasm', numThreads: 2, simd: true }
-    });
+    if (engine === 'paddleocr-js') {
+      paddle = await PaddleOCR.create({
+        lang: 'en',
+        ocrVersion: modelSelect.value,
+        worker: true,
+        ortOptions: { backend: 'wasm', numThreads: 2, simd: true }
+      });
+    } else {
+      tesseract = await createWorker('eng', 1, {
+        workerPath: '/tesseract/worker.min.js',
+        corePath: '/tesseract/core',
+        langPath: '/tesseract/lang',
+        gzip: true,
+        workerBlobURL: false,
+        cacheMethod: 'none'
+      });
+      await tesseract.setParameters({
+        tessedit_pageseg_mode: PSM.AUTO,
+        preserve_interword_spaces: '1'
+      });
+    }
     const initializationMs = performance.now() - initializationStart;
 
     for (const fixture of manifest.fixtures) {
-      status.textContent = `Running ${fixture.id}…`;
+      status.textContent = `Running ${engine} on ${fixture.id}…`;
       const { image, groundTruth } = await loadFixture(fixture);
       const imageBytes = await image.arrayBuffer();
       const imageSha256 = await sha256(imageBytes);
       const groundTruthSha256 = await sha256(groundTruth);
       const inferenceStart = performance.now();
-      const [result] = await ocr.predict(image);
+      let text = '';
+      let backend = 'wasm';
+      if (paddle) {
+        const [result] = await paddle.predict(image);
+        text = result.items.map((item) => item.text).join('\n');
+        backend = String(result.runtime?.provider ?? 'wasm');
+      } else if (tesseract) {
+        const recognition = await tesseract.recognize(image);
+        text = recognition.data.text;
+      }
       const inferenceMs = performance.now() - inferenceStart;
-      const text = result.items.map((item) => item.text).join('\n');
       const record: ResultRecord = {
         schemaVersion: 1,
-        engine: 'paddleocr-js',
-        engineVersion: '0.4.2',
-        model: `${modelSelect.value}/en`,
+        engine,
+        engineVersion: engine === 'paddleocr-js' ? '0.4.2' : '7.0.0',
+        model: engine === 'paddleocr-js' ? `${modelSelect.value}/en` : 'eng/4.0.0_best_int',
         fixtureId: fixture.id,
         imageSha256,
         groundTruthSha256,
         text,
         timing: { initializationMs, inferenceMs },
-        runtime: { backend: String(result.runtime?.provider ?? 'wasm'), worker: true },
+        runtime: { backend, worker: true },
         metrics: measureOcrAccuracy(groundTruth, text)
       };
       records.push(record);
       output.textContent += JSON.stringify({
+        engine: record.engine,
         fixtureId: record.fixtureId,
         normalizedWer: record.metrics.normalized.wordErrorRate,
         normalizedCer: record.metrics.normalized.characterErrorRate,
@@ -110,27 +138,31 @@ runButton.addEventListener('click', async () => {
       }, null, 2) + '\n';
     }
 
-    const worst = [...records].sort(
+    const worstWer = [...records].sort(
       (a, b) => b.metrics.normalized.wordErrorRate - a.metrics.normalized.wordErrorRate
+    )[0];
+    const worstCer = [...records].sort(
+      (a, b) => b.metrics.normalized.characterErrorRate - a.metrics.normalized.characterErrorRate
     )[0];
     const meanWer = records.reduce((sum, item) => sum + item.metrics.normalized.wordErrorRate, 0) / records.length;
     const meanCer = records.reduce((sum, item) => sum + item.metrics.normalized.characterErrorRate, 0) / records.length;
     output.textContent += '\nSUMMARY\n' + JSON.stringify({
-      engine: 'paddleocr-js',
-      model: `${modelSelect.value}/en`,
+      engine,
       pages: records.length,
       meanNormalizedWer: meanWer,
       meanNormalizedCer: meanCer,
-      worstPage: worst?.fixtureId,
-      worstNormalizedWer: worst?.metrics.normalized.wordErrorRate,
-      worstNormalizedCer: worst?.metrics.normalized.characterErrorRate
+      worstPageByWer: worstWer?.fixtureId,
+      worstNormalizedWer: worstWer?.metrics.normalized.wordErrorRate,
+      worstPageByCer: worstCer?.fixtureId,
+      worstNormalizedCer: worstCer?.metrics.normalized.characterErrorRate
     }, null, 2);
-    status.textContent = 'Completed. Export raw JSONL and compare against Tesseract.js and Kraken records.';
+    status.textContent = 'Completed. Export JSONL; compare only records with matching scan and transcription hashes.';
     downloadButton.disabled = false;
   } catch (error) {
     status.textContent = error instanceof Error ? error.message : String(error);
   } finally {
-    await ocr?.dispose();
+    await paddle?.dispose();
+    await tesseract?.terminate();
     runButton.disabled = false;
   }
 });
@@ -140,7 +172,7 @@ downloadButton.addEventListener('click', () => {
   const url = URL.createObjectURL(new Blob([jsonl], { type: 'application/x-ndjson' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'paddleocr-js-benchmark.jsonl';
+  link.download = `${engineSelect.value}-benchmark.jsonl`;
   link.click();
   URL.revokeObjectURL(url);
 });
