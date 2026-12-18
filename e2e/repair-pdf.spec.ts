@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { createBrokenXrefPointerPdf } from './fixtures/pdf-regression-fixtures';
+import { createBrokenXrefEntryPdf } from './fixtures/pdf-regression-fixtures';
 
 async function createRepairFixture(): Promise<Buffer> {
   const document = await PDFDocument.create();
@@ -263,7 +263,7 @@ test('repairs a recoverable damaged cross-reference entry and preserves page con
 }) => {
   test.setTimeout(90_000);
 
-  const source = await createBrokenXrefPointerPdf();
+  const source = await createBrokenXrefEntryPdf();
   const originalSource = Buffer.from(source);
   const sourceText = spawnSync('pdftotext', ['-', '-'], {
     input: source,
@@ -272,7 +272,7 @@ test('repairs a recoverable damaged cross-reference entry and preserves page con
   // Poppler must recover the damaged xref entry, and the repair workflow must
   // still produce a fresh, independently readable output.
   expect(sourceText.status, sourceText.stderr).toBe(0);
-  expect(sourceText.stdout).toContain('BROKEN XREF RECOVERY FIXTURE');
+  expect(sourceText.stdout).toContain('BROKEN XREF ENTRY RECOVERY FIXTURE');
 
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
@@ -301,7 +301,7 @@ test('repairs a recoverable damaged cross-reference entry and preserves page con
   expect(info.stdout).toMatch(/Pages:\s+1/);
   const text = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
   expect(text.status, text.stderr).toBe(0);
-  expect(text.stdout).toContain('BROKEN XREF RECOVERY FIXTURE');
+  expect(text.stdout).toContain('BROKEN XREF ENTRY RECOVERY FIXTURE');
 
   const outputBytes = new Uint8Array(await readFile(outputPath!));
   const reopened = await PDFDocument.load(outputBytes);
