@@ -49,7 +49,6 @@ Phase 10 is **not declared fully closed** by these automated tests. They convert
 - A separate guard test confirms a 101-file batch is rejected before any transform starts, matching the documented 100-file limit.
 - This deterministic regression checks bounded lifecycle behavior and sequential processing. It is **not** a heap profiler and does not establish memory ceilings, browser object cleanup under sustained load, or performance on large real-world PDFs. Those measurements remain outstanding.
 
-
 ## Phase 10 follow-up — controlled visual-only scan comparison (PR #163)
 
 PR [#163](https://github.com/leenusdarnal/pdf-utils/pull/163), merged as `1cc85111b40b06c267ddcaae2280d483261e34c9`, adds a browser regression for a controlled visual-only modification to the external CC0 three-page image-only scan fixture. The test verifies with Poppler that neither the source nor modified PDF has a selectable text layer, applies a vector rectangle to the first page, and exercises the actual Compare PDFs workflow. Expected result: one changed page, two unchanged pages, zero added/removed pages, one Changed card, two No detected change cards, and a non-zero pixel-difference percentage.

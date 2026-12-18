@@ -128,7 +128,6 @@ Release sign-off is permitted only when:
 - [ ] Expand meaningful-change detection to diverse authentic and scanned documents; the single controlled text-change case is not broad corpus acceptance.
 - [ ] Independently verify post-merge main CI and GitHub Pages deployment for merge commit `42c6b35e82d1b577d2882594da9117d7fe3736f6`.
 
-
 ## Phase 10 follow-up — scanned visual-change comparison (18 December 2026)
 
 - [x] Add a controlled visual-only change regression on the external CC0 three-page image-only scan; verify no text layer in either source or modified file, exactly one changed/two unchanged pages, and non-zero pixel difference (PR [#163](https://github.com/leenusdarnal/pdf-utils/pull/163), merged as `1cc85111b40b06c267ddcaae2280d483261e34c9`; exact-head formatting [#50240429327](https://github.com/leenusdarnal/pdf-utils/actions/runs/50240429327) and CI [#50240429290](https://github.com/leenusdarnal/pdf-utils/actions/runs/50240429290) passed).
