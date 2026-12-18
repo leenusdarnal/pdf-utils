@@ -275,29 +275,43 @@ export async function createSearchableOcrPdf(
         const recognition = await worker.recognize(canvas, {}, { blocks: true });
         throwIfAborted(options.signal);
 
-        const words = (recognition.data.blocks ?? [])
+        const lines = (recognition.data.blocks ?? [])
           .flatMap((block) => block.paragraphs ?? [])
-          .flatMap((paragraph) => paragraph.lines ?? [])
-          .flatMap((line) => line.words ?? []);
+          .flatMap((paragraph) => paragraph.lines ?? []);
         let pageWordCount = 0;
         if (!font) font = await outputDocument.embedFont(StandardFonts.Helvetica);
         const outputPage = outputDocument.getPage(pageNumber - 1);
 
-        for (const word of words) {
-          const text = sanitizeOcrWord(word.text);
-          if (!text) continue;
+        for (const line of lines) {
+          const linePlacement = mapOcrWordBounds(viewport, line.bbox);
+          if (!linePlacement) continue;
 
-          const placement = mapOcrWordBounds(viewport, word.bbox);
-          if (!placement) continue;
+          const lineWords = (line.words ?? []).flatMap((word) => {
+            const text = sanitizeOcrWord(word.text);
+            const placement = mapOcrWordBounds(viewport, word.bbox);
+            return text && placement ? [{ text, placement }] : [];
+          });
+          if (lineWords.length === 0) continue;
 
-          outputPage.drawText(text, {
-            x: placement.x,
-            y: placement.y,
-            size: getOcrFontSize(placement.height),
+          // Store each OCR line as one invisible PDF text object. Separate
+          // word objects can be geometrically reordered by PDF readers even
+          // when their baselines match; a line object preserves word sequence.
+          const lineText = lineWords.map(({ text }) => text).join(' ');
+          const nominalFontSize = getOcrFontSize(linePlacement.height);
+          const measuredWidth = font.widthOfTextAtSize(lineText, nominalFontSize);
+          const fontSize =
+            measuredWidth > linePlacement.width
+              ? nominalFontSize * (linePlacement.width / measuredWidth)
+              : nominalFontSize;
+
+          outputPage.drawText(lineText, {
+            x: linePlacement.x,
+            y: linePlacement.y + linePlacement.height * 0.15,
+            size: fontSize,
             font,
             opacity: 0
           });
-          pageWordCount += 1;
+          pageWordCount += lineWords.length;
         }
 
         if (pageWordCount > 0) {

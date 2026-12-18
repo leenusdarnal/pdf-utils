@@ -80,10 +80,11 @@ describe('createSearchableOcrPdf export fidelity', () => {
                 {
                   lines: [
                     {
+                      bbox: { x0: 100, y0: 90, x1: 450, y1: 150 },
                       words: [
                         { text: 'ROTATED', bbox: { x0: 100, y0: 100, x1: 250, y1: 140 } },
-                        { text: 'OCR', bbox: { x0: 270, y0: 100, x1: 340, y1: 140 } },
-                        { text: 'Æther', bbox: { x0: 360, y0: 100, x1: 450, y1: 140 } }
+                        { text: 'OCR', bbox: { x0: 270, y0: 106, x1: 340, y1: 146 } },
+                        { text: 'Æther', bbox: { x0: 360, y0: 96, x1: 450, y1: 136 } }
                       ]
                     }
                   ]
@@ -159,9 +160,11 @@ describe('createSearchableOcrPdf export fidelity', () => {
         (item) => 'str' in item && item.str.trim().length > 0
       );
       const extractedText = textItems.map((item) => ('str' in item ? item.str : '')).join(' ');
-      expect(extractedText).toContain('ROTATED');
-      expect(extractedText).toContain('OCR');
-      expect(extractedText).toContain('Æther');
+      const textBaselines = textItems
+        .filter((item): item is typeof item & { transform: number[] } => 'transform' in item)
+        .map((item) => item.transform[5]);
+      expect(textBaselines).toHaveLength(1);
+      expect(extractedText).toContain('ROTATED OCR Æther');
 
       for (const item of textItems) {
         if (!('transform' in item)) continue;

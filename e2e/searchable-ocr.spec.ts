@@ -309,15 +309,14 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
   };
   console.log('[bhl-real-scan-ocr-benchmark] ' + JSON.stringify(benchmark));
 
-  // This is a regression ceiling anchored to the measured baseline, not a
-  // product-quality target. The current OCR result is poor and must not be
-  // represented as generally accurate; improve the engine before tightening it.
+  // This pinned-page gate checks searchable-PDF reading order, not general OCR quality.
+  // The separate multi-page benchmark remains the engine-quality guardrail.
   expect(accuracy.normalized.expectedWords).toBeGreaterThan(150);
-  expect(accuracy.normalized.recognizedWords).toBeGreaterThan(50);
-  expect(accuracy.normalized.wordErrorRate).toBeLessThanOrEqual(0.96);
-  expect(accuracy.normalized.characterErrorRate).toBeLessThanOrEqual(0.8);
-  expect(accuracy.diplomatic.wordErrorRate).toBeLessThanOrEqual(0.97);
-  expect(accuracy.diplomatic.characterErrorRate).toBeLessThanOrEqual(0.8);
+  expect(accuracy.normalized.recognizedWords).toBeGreaterThan(150);
+  expect(accuracy.normalized.wordErrorRate).toBeLessThanOrEqual(0.1);
+  expect(accuracy.normalized.characterErrorRate).toBeLessThanOrEqual(0.05);
+  expect(accuracy.diplomatic.wordErrorRate).toBeLessThanOrEqual(0.12);
+  expect(accuracy.diplomatic.characterErrorRate).toBeLessThanOrEqual(0.06);
   expect(Number.isFinite(accuracy.normalized.wordErrorRate)).toBe(true);
   expect(Number.isFinite(accuracy.normalized.characterErrorRate)).toBe(true);
   expect(extractedText.trim().length).toBeGreaterThan(300);
