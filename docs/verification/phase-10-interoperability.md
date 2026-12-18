@@ -1,6 +1,6 @@
 # Phase 10 — PDF interoperability and feature verification
 
-**Updated:** 17 December 2026  
+**Updated:** 18 December 2026  
 **Status:** Automated verification expanded; manual and broader-corpus acceptance remains open.  
 **Independent readers in CI:** Poppler utilities (`pdfinfo`, `pdftotext`, `pdffonts`, `pdftoppm`) and MuPDF (`mutool`), installed by `.github/workflows/ci.yml`.
 
