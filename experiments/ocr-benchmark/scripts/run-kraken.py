@@ -26,9 +26,11 @@ def edit_distance(expected: list[str], actual: list[str], unknown_glyph: bool = 
         current = [row]
         for column, actual_value in enumerate(actual, start=1):
             substitution = 0 if expected_value == actual_value or (
-                unknown_glyph and expected_value == "\\uFFFD"
+                unknown_glyph and expected_value == chr(0xFFFD)
             ) else 1
-            current.append(min(current[-1] + 1, previous[column] + 1, previous[column - 1] + substitution))
+            current.append(
+                min(current[-1] + 1, previous[column] + 1, previous[column - 1] + substitution)
+            )
         previous = current
     return previous[-1]
 
@@ -37,10 +39,15 @@ def profile(expected: str, actual: str, normalized: bool) -> dict[str, float | i
     if normalized:
         def clean(value: str) -> str:
             folded = unicodedata.normalize("NFKC", value).upper()
-            return " ".join("".join(
-                char if char == "\\uFFFD" or unicodedata.category(char)[0] in {"L", "N"} else " "
-                for char in folded
-            ).split())
+            return " ".join(
+                "".join(
+                    char
+                    if char == chr(0xFFFD) or unicodedata.category(char)[0] in {"L", "N"}
+                    else " "
+                    for char in folded
+                ).split()
+            )
+
         expected_text, actual_text = clean(expected), clean(actual)
     else:
         expected_text = " ".join(unicodedata.normalize("NFC", expected).split())
@@ -100,7 +107,7 @@ def main() -> None:
             subprocess.run(
                 [
                     "kraken", "-i", str(image_path), str(output_path),
-                    "binarize", "segment", "ocr", "-m", str(args.model),
+                    "segment", "-bl", "ocr", "-m", str(args.model),
                 ],
                 check=True,
                 capture_output=True,
@@ -126,7 +133,7 @@ def main() -> None:
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        "".join(json.dumps(item, ensure_ascii=False) + "\\n" for item in records),
+        "".join(json.dumps(item, ensure_ascii=False) + chr(10) for item in records),
         encoding="utf-8",
     )
 
