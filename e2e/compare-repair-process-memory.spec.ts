@@ -175,7 +175,7 @@ async function makeScannedPdf(pageCount: number): Promise<Buffer> {
     new URL('./fixtures/external-cc0/sample-scanned.pdf.b64', import.meta.url),
     'utf8'
   );
-  const source = await PDFDocument.load(Buffer.from(encoded.replace(/\\s+/gu, ''), 'base64'));
+  const source = await PDFDocument.load(Buffer.from(encoded.replace(/\s+/gu, ''), 'base64'));
   const sourcePageIndices = source.getPageIndices();
   if (sourcePageIndices.length === 0) throw new Error('The scanned PDF fixture has no pages.');
 
