@@ -176,9 +176,17 @@ export async function createSearchableOcrPdf(
             detail: 'Loading the on-device English OCR engine and language model…'
           });
 
+          let tesseract: typeof import('tesseract.js');
           try {
-            const { createWorker, PSM } = await import('tesseract.js');
-            worker = await createWorker('eng', 1, {
+            tesseract = await import('tesseract.js');
+          } catch {
+            throw new Error(
+              'The local OCR engine could not be loaded. Refresh the app and check that its OCR assets are available.'
+            );
+          }
+
+          try {
+            worker = await tesseract.createWorker('eng', 1, {
               workerPath: assetRoot + '/worker.min.js',
               corePath: assetRoot + '/core',
               langPath: assetRoot + '/lang',
@@ -209,7 +217,7 @@ export async function createSearchableOcrPdf(
             // Use automatic layout analysis for multi-column and mixed-layout
             // document pages, and preserve inter-word spacing in extracted text.
             await worker.setParameters({
-              tessedit_pageseg_mode: PSM.AUTO,
+              tessedit_pageseg_mode: tesseract.PSM.AUTO,
               preserve_interword_spaces: '1'
             });
           } catch {
