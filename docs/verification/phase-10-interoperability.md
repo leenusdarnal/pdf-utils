@@ -80,3 +80,9 @@ This is a narrowly scoped damaged-xref recovery regression. It does not establis
 The batch workflow now exposes an explicit clear action intended to release the selected input `File` references, generated output blobs and object URLs before leaving the page. The browser regression exercises a 40-file metadata batch, confirms all outputs are produced, clears the batch, checks the selected-file/output UI is empty and verifies a generated blob URL can no longer be fetched after revocation.
 
 This is lifecycle-cleanup evidence only. It does not measure JavaScript heap, browser process RSS, GPU memory, or sustained multi-batch behavior. Quantitative memory profiling remains open until measured under a controlled browser/runtime with recorded versions and repeatable thresholds.
+
+## Phase 10 follow-up — repeated batch heap profile
+
+A follow-up browser regression in PR #168 runs three sequential 10-file metadata batches in Chromium. After each run it clears the selected inputs and generated outputs, asks Chromium's V8 heap profiler to collect garbage, and records the `JSHeapUsedSize` metric. The final post-cleanup heap is compared with the pre-batch baseline using a deliberately generous 24 MiB growth ceiling to catch gross retained-heap regressions without treating normal runtime noise as a leak.
+
+This is a repeatable JavaScript-heap measurement for one Chromium runtime and this small generated fixture. It does **not** measure browser-process RSS, GPU memory, peak transient memory, mobile devices, large real-world PDFs, or establish a universal memory ceiling. CI logs retain the baseline and per-round measurements; broader stress and manual profiling remain open.
