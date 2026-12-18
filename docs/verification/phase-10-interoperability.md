@@ -97,3 +97,20 @@ The current browser regression uses generated high-contrast text with known cont
 A Chromium browser regression runs three sequential 10-file metadata batches. After each run it clears the selected inputs and generated outputs, requests V8 garbage collection through the DevTools Protocol, and records `JSHeapUsedSize`. The final post-cleanup heap is compared with the pre-batch baseline using a 24 MiB growth ceiling.
 
 The original exact-head CI measurement recorded a 4,414,480-byte baseline and post-cleanup values of 6,267,720, 6,534,192 and 6,817,400 bytes. Final retained growth was 2,402,920 bytes (about 2.29 MiB), below the threshold; all 164 browser tests passed. This measures retained JavaScript heap in the tested Chromium runtime and generated fixture only. It does not measure browser-process RSS, GPU memory, peak transient memory, large real-world PDFs or physical devices. The current-main follow-up PR must pass its own exact-head formatting, quality and browser checks before this evidence is considered merged.
+
+## Expert-ground-truth OCR baseline — 18 December 2026
+
+The BHL historical scan is scored against its checked-in expert transcription.
+The benchmark records the source image, transcription and output hashes,
+image dimensions, Tesseract.js version, English model provenance, and both
+diplomatic and normalized WER/CER.
+
+The first measured baseline on main CI run #50293004558 is poor:
+
+- Diplomatic WER: 94.50%; CER: 75.41%.
+- Normalized WER: 94.06%; CER: 76.89%.
+
+The CI thresholds added in PR #174 are regression ceilings only. They are not
+product-quality thresholds and do not justify an OCR accuracy claim. OCR
+accuracy remains an open defect. Further investigation and a broader licensed
+scan corpus are required before tightening the thresholds.
