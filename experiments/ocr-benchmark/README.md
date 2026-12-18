@@ -59,17 +59,20 @@ node experiments/ocr-benchmark/scripts/compare-results.mjs artifacts/ocr-benchma
 
 ## Kraken offline adapter
 
-Download the exact pinned scans once, then run Kraken in a dedicated Python environment:
+Use the reviewed Kraken **7.2.0** runtime and the pinned PP-OCRv6 medium multilingual recognition model. This model is trained on historical and contemporary printed/handwritten material across 44 languages and 10 scripts. Its published English held-out result is 5.90% CER / 20.35% WER; that is the model authors' in-domain evaluation, not a prediction of performance on this pilot corpus. The published test split is not manuscript-disjoint, so independent testing on our held-out pages remains essential.
+
+Create a dedicated Python environment and install the exact engine version:
 
 ```sh
-python experiments/ocr-benchmark/scripts/download-fixtures.py --manifest experiments/ocr-benchmark/fixtures.json --output-dir artifacts/ocr-scans
 python -m venv .venv-kraken
 . .venv-kraken/bin/activate
-python -m pip install 'kraken==<reviewed-version>'
-python experiments/ocr-benchmark/scripts/run-kraken.py --manifest experiments/ocr-benchmark/fixtures.json --output artifacts/kraken.jsonl --image-dir artifacts/ocr-scans --model <local-recognition-model-path>
+python -m pip install 'kraken==7.2.0'
+python experiments/ocr-benchmark/scripts/download-kraken-model.py --output artifacts/kraken-model/medium.safetensors
+python experiments/ocr-benchmark/scripts/download-fixtures.py --manifest experiments/ocr-benchmark/fixtures.json --output-dir artifacts/ocr-scans
+python experiments/ocr-benchmark/scripts/run-kraken.py --manifest experiments/ocr-benchmark/fixtures.json --output artifacts/ocr-benchmark/kraken.jsonl --image-dir artifacts/ocr-scans --model artifacts/kraken-model/medium.safetensors
 ```
 
-The adapter deliberately requires an explicit local recognition model path; it does not download a model silently. The current invocation uses Kraken's baseline line segmenter and does not add a separate binarization stage. Verify model provenance/license and record the model SHA-256 before comparing results.
+The model download is a one-time, explicit action. The helper verifies the published Zenodo MD5 before saving the model. Inference then runs offline on CPU with full precision, using Kraken's baseline segmenter and no extra binarization stage. The adapter records the model SHA-256, engine version, input hashes and per-page diplomatic/normalized WER/CER. The model is Apache-2.0; preserve the model DOI and attribution in any redistributed benchmark archive.
 
 ## Fairness and acceptance
 
