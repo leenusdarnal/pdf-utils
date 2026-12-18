@@ -121,3 +121,7 @@ These additions supplement, rather than replace, authentic-fixture rotation, wat
 
 - `e2e/n-up-pdf.spec.ts` now exercises a custom 2×3 A3 landscape sheet with six mixed-size pages, all quarter-turn rotation classes and a CropBox. PDF.js checks text bounding-box centres against each expected grid cell; Poppler independently extracts and rasterizes the output.
 - `e2e/searchable-ocr.spec.ts` reports word error rate and character error rate against exact generated synthetic text, with minimum thresholds. These metrics are a deterministic calibration gate only; the external CC0 scanned fixture still has no ground-truth transcription and remains a smoke test.
+
+## Phase 10 follow-up — batch cleanup coverage (18 December 2026)
+
+The advanced-tools UI adds a clear-selection/output action for batch mode. Its new browser regression runs a 40-file batch, then confirms the input selection and output list are cleared and a generated output blob URL has been revoked. This verifies explicit cleanup behavior; it is not a heap or process-memory benchmark.
