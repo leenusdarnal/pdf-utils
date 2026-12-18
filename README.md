@@ -34,6 +34,9 @@ See [Features and limitations](docs/FEATURES.md) for details, constraints and cu
 
 - [Feature catalogue and limitations](docs/FEATURES.md)
 - [Architecture and engineering constraints](docs/ARCHITECTURE.md)
+- [ForgeKit-derived engineering adoption](docs/engineering/FORGKIT_ADOPTION.md)
+- [AI agent instructions](AGENTS.md)
+- [Engineering skills](skills/)
 - [Phase 8 security and maintainability hardening](docs/engineering/PHASE_8_HARDENING.md)
 - [Detailed runtime architecture](docs/architecture/README.md)
 - [Deferred engine and security gates](IMPLEMENTATION_GATES.md)
