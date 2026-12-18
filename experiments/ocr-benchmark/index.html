@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Isolated OCR engine benchmark</title>
+  </head>
+  <body>
+    <main>
+      <h1>Isolated OCR engine benchmark</h1>
+      <p>
+        Research-only prototype. PaddleOCR.js runs in a worker; production OCR
+        remains unchanged. The benchmark downloads the pinned scans and expert
+        transcriptions, then records hashes and per-page accuracy.
+      </p>
+      <label>
+        Paddle model
+        <select id="model">
+          <option value="PP-OCRv5">PP-OCRv5</option>
+        </select>
+      </label>
+      <button id="run" type="button">Run PaddleOCR.js benchmark</button>
+      <button id="download" type="button" disabled>Download JSONL results</button>
+      <p id="status" role="status" aria-live="polite">Ready.</p>
+      <pre id="results" aria-label="Benchmark results"></pre>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
