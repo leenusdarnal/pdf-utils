@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 import { tmpdir } from 'node:os';
@@ -104,6 +104,35 @@ test('creates, previews and exports multiple text overlays on separate pages', a
   const exportedDocument = await PDFDocument.load(exportedBytes);
   expect(exportedDocument.getPageCount()).toBe(2);
 
+  const independentDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-poppler-text-overlay-'));
+  const independentPath = join(independentDirectory, 'text-overlays.pdf');
+  const renderPrefix = join(independentDirectory, 'text-overlay-page');
+  try {
+    await writeFile(independentPath, exportedBytes);
+    const info = spawnSync('pdfinfo', [independentPath], { encoding: 'utf8' });
+    expect(info.status, info.stderr).toBe(0);
+    expect(info.stdout).toMatch(/Pages:\\s+2/);
+
+    const text = spawnSync('pdftotext', [independentPath, '-'], { encoding: 'utf8' });
+    expect(text.status, text.stderr).toBe(0);
+    expect(text.stdout).toContain('FIRST PAGE OVERLAY');
+    expect(text.stdout).toContain('SECOND PAGE OVERLAY');
+
+    const render = spawnSync('pdftoppm', ['-f', '1', '-l', '2', '-png', independentPath, renderPrefix], {
+      encoding: 'utf8'
+    });
+    expect(render.status, render.stderr).toBe(0);
+    for (const pageNumber of [1, 2]) {
+      const renderedPng = await readFile(renderPrefix + '-' + pageNumber + '.png');
+      expect(renderedPng.subarray(0, 8)).toEqual(
+        Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+      );
+      expect(renderedPng.length).toBeGreaterThan(1_000);
+    }
+  } finally {
+    await rm(independentDirectory, { recursive: true, force: true });
+  }
+
   await openExportInViewer(page, exportedBytes);
   const firstPage = page.locator('[data-pdf-continuous-page="1"] .textLayer');
   await expect(firstPage).toContainText('Original PDF text remains present on page 1', {
@@ -140,6 +169,30 @@ test('previews and exports a PNG image on a new PDF copy', async ({ page }) => {
   expect(sourceBytes).toEqual(originalSnapshot);
   const exportedDocument = await PDFDocument.load(exportedBytes);
   expect(exportedDocument.getPageCount()).toBe(1);
+
+  const independentDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-poppler-image-overlay-'));
+  const independentPath = join(independentDirectory, 'image-overlay.pdf');
+  const renderPrefix = join(independentDirectory, 'image-overlay-page');
+  try {
+    await writeFile(independentPath, exportedBytes);
+    const info = spawnSync('pdfinfo', [independentPath], { encoding: 'utf8' });
+    expect(info.status, info.stderr).toBe(0);
+    expect(info.stdout).toMatch(/Pages:\\s+1/);
+
+    const render = spawnSync(
+      'pdftoppm',
+      ['-f', '1', '-l', '1', '-singlefile', '-png', independentPath, renderPrefix],
+      { encoding: 'utf8' }
+    );
+    expect(render.status, render.stderr).toBe(0);
+    const renderedPng = await readFile(renderPrefix + '.png');
+    expect(renderedPng.subarray(0, 8)).toEqual(
+      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+    );
+    expect(renderedPng.length).toBeGreaterThan(1_000);
+  } finally {
+    await rm(independentDirectory, { recursive: true, force: true });
+  }
 
   await openExportInViewer(page, exportedBytes);
   const canvas = page.locator('[data-pdf-continuous-page="1"] canvas');
