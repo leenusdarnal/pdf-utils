@@ -38,11 +38,11 @@ Release acceptance still requires validating the process-level profile on CI and
 The reproducible three-engine benchmark completed on 18 December 2026 using nine expert-transcribed pages. The comparison validator confirmed that all three JSONL outputs contain identical fixture IDs, source-image SHA-256 hashes and ground-truth SHA-256 hashes. Results are retained in the GitHub Actions artifact **phase-10-ocr-three-engine-results** (run 50358287104; artifact 17255704215).
 
 | Metric (unweighted mean of nine page scores) | Kraken 7.2 / PP-OCRv6 medium multilingual | Tesseract.js 7.0.0 / eng best_int | PaddleOCR.js 0.4.2 / PP-OCRv5 en |
-| -------------------------------------------- | ---------------------------------------: | ---------------------------------: | ------------------------------: |
-| Normalized WER                               | **2.75%** | 7.05% | 21.81% |
-| Normalized CER                               | **1.61%** | 2.67% | 17.03% |
-| Diplomatic WER                               | 6.40% | 10.41% | 24.70% |
-| Diplomatic CER                               | 2.54% | 3.88% | 18.05% |
+| -------------------------------------------- | ----------------------------------------: | --------------------------------: | -------------------------------: |
+| Normalized WER                               |                                 **2.75%** |                             7.05% |                           21.81% |
+| Normalized CER                               |                                 **1.61%** |                             2.67% |                           17.03% |
+| Diplomatic WER                               |                                     6.40% |                            10.41% |                           24.70% |
+| Diplomatic CER                               |                                     2.54% |                             3.88% |                           18.05% |
 
 Kraken's worst normalized WER/CER is 11.51% / 8.74% on Birds of Great Britain page 51. Tesseract's worst normalized WER is 17.57% on Conchologia page 60 and worst CER is 9.22% on Birds of Great Britain page 51. PaddleOCR's worst normalized WER/CER is 86.04% / 69.60% on Conchologia page 60; page 260 is also a severe outlier at 79.73% WER / 68.56% CER. Paddle's median normalized WER/CER (3.12% / 1.34%) masks these failures.
 
