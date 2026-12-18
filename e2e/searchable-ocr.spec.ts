@@ -153,7 +153,6 @@ test('creates a searchable copy from the external CC0 multi-page scan', async ({
   expect(extractedText.stdout.trim().length).toBeGreaterThan(20);
 });
 
-
 test('benchmarks English OCR against a real public-domain BHL scan with expert ground truth', async ({
   page
 }) => {
@@ -166,11 +165,14 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
   expect(imageResponse.headers.get('content-type')).toContain('image/webp');
   const imageBytes = Buffer.from(await imageResponse.arrayBuffer());
   const imageSha256 = createHash('sha256').update(imageBytes).digest('hex');
-  console.log('[bhl-ocr-fixture] ' + JSON.stringify({
-    imageSha256,
-    imageBytes: imageBytes.length,
-    source: imageUrl
-  }));
+  console.log(
+    '[bhl-ocr-fixture] ' +
+      JSON.stringify({
+        imageSha256,
+        imageBytes: imageBytes.length,
+        source: imageUrl
+      })
+  );
 
   const imagePage = await page.context().newPage();
   await imagePage.setViewportSize({ width: 2293, height: 3062 });

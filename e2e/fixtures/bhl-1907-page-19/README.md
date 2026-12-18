@@ -4,7 +4,7 @@ This fixture is a single real scanned page paired with the IMPACT/BHL expert PAG
 
 ## Source identity
 
-- Work: *Birds of Great Britain and Ireland. Order Passeres*, volume II.
+- Work: _Birds of Great Britain and Ireland. Order Passeres_, volume II.
 - Authors: Arthur G. Butler, Frederick William Frohawk, Henrik Grönvold.
 - Publication: Brumby & Clarke, 1907.
 - BHL item: https://www.biodiversitylibrary.org/item/35947
@@ -24,7 +24,7 @@ This fixture is a single real scanned page paired with the IMPACT/BHL expert PAG
 
 The BHL item page identifies the volume as NOT_IN_COPYRIGHT. The IMPACT PAGE XML transcription is distributed under CC-BY 3.0. Attribute the transcription to IMPACT Centre of Competence / BHL-Europe. The BHL scan is a page from the same BHL volume whose item-level copyright status is public domain. BHL itself advises checking each item’s copyright status rather than assuming all BHL images have identical rights.
 
-Suggested attribution: “Ground-truth transcription: IMPACT Centre of Competence / BHL-Europe (2012), CC-BY 3.0. Page scan: Biodiversity Heritage Library, American Museum of Natural History Library, *Birds of Great Britain and Ireland*, vol. II (1907), public domain.”
+Suggested attribution: “Ground-truth transcription: IMPACT Centre of Competence / BHL-Europe (2012), CC-BY 3.0. Page scan: Biodiversity Heritage Library, American Museum of Natural History Library, _Birds of Great Britain and Ireland_, vol. II (1907), public domain.”
 
 ## Integrity
 
