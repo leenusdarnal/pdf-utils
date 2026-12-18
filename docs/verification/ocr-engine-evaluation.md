@@ -5,6 +5,9 @@
 
 ## Why this evaluation is needed
 
+**Repository baseline pinned for this evaluation:** `tesseract.js` 7.0.0 with the `eng` `4.0.0_best_int` model package. Benchmark reports must distinguish the JS wrapper version from the underlying language-data model version.
+
+
 The existing six-page FineBooks/BHL experiment shows that parameter tuning on one scan is not sufficient to establish OCR quality. On the six-page corpus, Tesseract PSM.AUTO + Otsu had mean normalized WER 6.90% and CER 2.99%, but the worst page reached WER 17.57% and CER 9.22%. Other configurations improved some pages but regressed others. The page-19 export defect was separately fixed by writing one invisible PDF text object per recognized line (PR #182); its pinned-page Poppler-default result is normalized WER 4.57% / CER 2.40%. These results are limited to the named fixtures and are not a general OCR certification.
 
 ## Candidate assessment
