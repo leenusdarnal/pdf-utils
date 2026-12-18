@@ -544,3 +544,54 @@ test('compares the authentic licensed 28-page PDF against an identical baseline'
   await expect(results.locator('article')).toHaveCount(28);
   await expect(results.getByText('No detected change')).toHaveCount(28);
 });
+
+
+test('detects a controlled visual change in the authentic licensed 28-page PDF', async ({
+  page
+}) => {
+  test.setTimeout(180_000);
+  const originalBytes = await readFile(fixturePath);
+  const changedDocument = await PDFDocument.load(originalBytes);
+  const font = await changedDocument.embedFont(StandardFonts.HelveticaBold);
+  changedDocument.getPage(0).drawText('CONTROLLED COMPARISON CHANGE', {
+    x: 48,
+    y: 48,
+    size: 24,
+    font,
+    color: { type: 'RGB', red: 0.8, green: 0.05, blue: 0.05 }
+  });
+  const changedBytes = Buffer.from(await changedDocument.save());
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open PDF comparison tool' }).click();
+  await expect(page.getByRole('heading', { name: 'Compare PDFs' })).toBeVisible();
+
+  await page.locator('#compare-baseline-input').setInputFiles({
+    name: 'licensed-original.pdf',
+    mimeType: 'application/pdf',
+    buffer: originalBytes
+  });
+  await page.locator('#compare-updated-input').setInputFiles({
+    name: 'licensed-with-controlled-change.pdf',
+    mimeType: 'application/pdf',
+    buffer: changedBytes
+  });
+  const compareButton = page.getByRole('button', { name: 'Compare PDFs' });
+  await expect(compareButton).toBeEnabled();
+  await compareButton.click();
+
+  await expect(page.getByRole('status')).toContainText(
+    '1 changed, 27 unchanged, 0 added, and 0 removed pages',
+    { timeout: 120_000 }
+  );
+  const results = page.locator('[aria-label="PDF comparison results"]');
+  await expect(results.getByText('28 baseline pages · 28 updated pages')).toBeVisible();
+  await expect(results.locator('article')).toHaveCount(28);
+  await expect(results.getByText('Changed', { exact: true })).toHaveCount(1);
+  await expect(results.getByText('No detected change')).toHaveCount(27);
+  await results.getByText('Show text excerpts').click();
+  await expect(results.getByText('CONTROLLED COMPARISON CHANGE')).toBeVisible();
+
+  expect(await readFile(fixturePath)).toEqual(originalBytes);
+});
