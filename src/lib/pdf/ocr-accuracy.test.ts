@@ -24,7 +24,7 @@ describe('OCR accuracy metrics', () => {
 
     expect(report.diplomatic.characterErrorRate).toBe(0);
     expect(report.normalized.characterErrorRate).toBe(0);
-    expect(report.diplomatic.expectedCharacters).toBe('Birds �f Britain'.length);
+    expect(report.diplomatic.expectedCharacters).toBe(Array.from('Birds �f Britain').length);
   });
 
   it('handles empty references without returning NaN', () => {
