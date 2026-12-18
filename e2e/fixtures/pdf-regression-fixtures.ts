@@ -197,7 +197,13 @@ export async function createBrokenXrefPointerPdf(): Promise<Buffer> {
     throw new Error('Generated PDF does not contain a startxref pointer.');
   }
 
-  return Buffer.from(source.replace(/startxref\s+\d+/, 'startxref\n0'), 'latin1');
+  return Buffer.from(
+    source.replace(
+      /startxref\s+(\d+)/,
+      (_match, offset: string) => `startxref\n${Number(offset) + 1}`
+    ),
+    'latin1'
+  );
 }
 
 /** A page content stream whose declared /Length is shorter than its actual bytes. */
