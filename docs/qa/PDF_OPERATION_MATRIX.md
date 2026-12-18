@@ -115,7 +115,7 @@ These boundaries must remain visible in the project documentation and user-facin
 - `e2e/protect-pdf.spec.ts` checks Poppler's reported AES encryption and print/copy/change flags in addition to the qpdf WASM toolkit's output verification.
 - `e2e/unlock-pdf.spec.ts` reopens decrypted output with Poppler and checks the unencrypted state and selectable text.
 
-These additions supplement, rather than replace, authentic-fixture rotation, watermark, annotation, OCR, N-up and generated compare/repair regressions. Remaining gaps are enumerated in [the Phase 10 interoperability report](../verification/phase-10-interoperability.md).
+These additions supplement, rather than replace, authentic-fixture rotation, watermark, annotation, OCR, N-up and generated compare/repair regressions. The OCR output helper preserves ASCII and WinAnsi Latin-1 text; OCR remains English-only, and non-Latin scripts are not supported by the current Helvetica text layer. Remaining gaps are enumerated in [the Phase 10 interoperability report](../verification/phase-10-interoperability.md).
 
 ## Phase 10 follow-up — custom N-up and OCR calibration
 
