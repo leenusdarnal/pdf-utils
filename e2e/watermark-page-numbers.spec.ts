@@ -75,16 +75,12 @@ test('adds watermark and page numbers to selected pages and downloads a new PDF'
   expect(info.stdout).toContain('612 x 792 pts');
   expect(info.stdout).toContain('420 x 300 pts');
 
-  const firstPagePopplerText = spawnSync(
-    'pdftotext',
-    ['-f', '1', '-l', '1', path!, '-'],
-    { encoding: 'utf8' }
-  );
-  const secondPagePopplerText = spawnSync(
-    'pdftotext',
-    ['-f', '2', '-l', '2', path!, '-'],
-    { encoding: 'utf8' }
-  );
+  const firstPagePopplerText = spawnSync('pdftotext', ['-f', '1', '-l', '1', path!, '-'], {
+    encoding: 'utf8'
+  });
+  const secondPagePopplerText = spawnSync('pdftotext', ['-f', '2', '-l', '2', path!, '-'], {
+    encoding: 'utf8'
+  });
   expect(firstPagePopplerText.status, firstPagePopplerText.stderr).toBe(0);
   expect(secondPagePopplerText.status, secondPagePopplerText.stderr).toBe(0);
   expect(firstPagePopplerText.stdout).not.toContain('CONFIDENTIAL');
@@ -95,17 +91,13 @@ test('adds watermark and page numbers to selected pages and downloads a new PDF'
   const renderDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-poppler-page-numbers-'));
   const renderPrefix = join(renderDirectory, 'watermark-numbered');
   try {
-    const render = spawnSync(
-      'pdftoppm',
-      ['-f', '1', '-l', '2', '-png', path!, renderPrefix],
-      { encoding: 'utf8' }
-    );
+    const render = spawnSync('pdftoppm', ['-f', '1', '-l', '2', '-png', path!, renderPrefix], {
+      encoding: 'utf8'
+    });
     expect(render.status, render.stderr).toBe(0);
     for (const pageNumber of [1, 2]) {
       const renderedPng = await readFile(renderPrefix + '-' + pageNumber + '.png');
-      expect(renderedPng.subarray(0, 8)).toEqual(
-        Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
-      );
+      expect(renderedPng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
       expect(renderedPng.length).toBeGreaterThan(1_000);
     }
   } finally {
