@@ -9,7 +9,9 @@ const packagePath = resolve(root, 'node_modules/onnxruntime-web/package.json');
 const runtimePackage = JSON.parse(await readFile(packagePath, 'utf8'));
 const files = (await readdir(runtimeDirectory)).filter((file) => /\.(?:mjs|js|wasm)$/u.test(file));
 if (!files.some((file) => file.endsWith('.wasm')) || !files.some((file) => file.endsWith('.mjs'))) {
-  throw new Error('ONNX Runtime Web WASM binaries and ES module glue files were not found in the installed package.');
+  throw new Error(
+    'ONNX Runtime Web WASM binaries and ES module glue files were not found in the installed package.'
+  );
 }
 
 await mkdir(destination, { recursive: true });
