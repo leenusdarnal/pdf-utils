@@ -12,7 +12,10 @@ const MAX_FILE_BYTES = 150 * 1024 * 1024;
 const MAX_PAGES = 100;
 const MAX_CANVAS_SIDE = 8192;
 const MAX_CANVAS_PIXELS = 35_000_000;
-const OCR_RENDER_SCALE = 2;
+// PDF.js uses 72 CSS pixels per PDF point. Scale 4 targets 288 dpi,
+// closer to the ~300 dpi input commonly recommended for OCR, while the
+// side/pixel guards below reduce the scale for unusually large pages.
+const OCR_RENDER_SCALE = 4;
 
 export type SearchableOcrStage =
   'checking' | 'loading-engine' | 'rendering' | 'recognizing' | 'saving';
@@ -51,7 +54,7 @@ function throwIfAborted(signal?: AbortSignal): void {
 }
 
 function getAssetRoot(basePath: string): string {
-  const normalizedBase = basePath.replace(/\/+$/, '');
+  const normalizedBase = basePath.replace(/\\/+$/, '');
   return normalizedBase + '/tesseract';
 }
 
