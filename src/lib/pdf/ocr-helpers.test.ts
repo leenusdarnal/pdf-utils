@@ -20,6 +20,11 @@ describe('OCR helpers', () => {
     expect(sanitizeOcrWord('नेपाली')).toBe('');
   });
 
+  it('preserves Latin-1 characters supported by WinAnsi while removing unsupported scripts', () => {
+    expect(sanitizeOcrWord('æ Æ œ café naïve')).toBe('æ Æ œ café naïve');
+    expect(sanitizeOcrWord('नेपाली')).toBe('');
+  });
+
   it('maps all four OCR box corners through the PDF viewport', () => {
     const viewport = {
       convertToPdfPoint: (x: number, y: number): [number, number] => [100 + y, 300 - x]
