@@ -184,7 +184,8 @@ test('repairs the external CC0 image-only scan and preserves its page images', a
   );
   const source = Buffer.from(encoded.trim(), 'base64');
   const originalSource = Buffer.from(source);
-  const sourcePath = join(tmpdir(), 'pdf-utils-phase-10-scan-source.pdf');
+  const sourceDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-phase-10-scan-source-'));
+  const sourcePath = join(sourceDirectory, 'source.pdf');
   const sourceWrite = await import('node:fs/promises');
   await sourceWrite.writeFile(sourcePath, source);
 
@@ -247,6 +248,6 @@ test('repairs the external CC0 image-only scan and preserves its page images', a
 
     expect(source).toEqual(originalSource);
   } finally {
-    await rm(sourcePath, { force: true });
+    await rm(sourceDirectory, { recursive: true, force: true });
   }
 });
