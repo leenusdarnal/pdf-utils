@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -8,8 +8,11 @@ import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 async function createTwoPagePdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
-  document.addPage([612, 792]);
-  document.addPage([420, 300]);
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  const firstPage = document.addPage([612, 792]);
+  firstPage.drawText('ORIGINAL PAGE ONE', { x: 48, y: 720, size: 16, font });
+  const secondPage = document.addPage([420, 300]);
+  secondPage.drawText('ORIGINAL PAGE TWO', { x: 24, y: 260, size: 12, font });
   return Buffer.from(await document.save());
 }
 
@@ -83,6 +86,8 @@ test('adds watermark and page numbers to selected pages and downloads a new PDF'
   });
   expect(firstPagePopplerText.status, firstPagePopplerText.stderr).toBe(0);
   expect(secondPagePopplerText.status, secondPagePopplerText.stderr).toBe(0);
+  expect(firstPagePopplerText.stdout).toContain('ORIGINAL PAGE ONE');
+  expect(secondPagePopplerText.stdout).toContain('ORIGINAL PAGE TWO');
   expect(firstPagePopplerText.stdout).not.toContain('CONFIDENTIAL');
   expect(firstPagePopplerText.stdout).not.toContain('Page 1 of 2');
   expect(secondPagePopplerText.stdout).toContain('CONFIDENTIAL');
