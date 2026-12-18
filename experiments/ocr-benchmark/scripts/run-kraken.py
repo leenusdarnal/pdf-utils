@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import subprocess
+import tempfile
 from pathlib import Path
 
 
@@ -30,6 +31,9 @@ def main() -> None:
         raise SystemExit("Model must be an existing, locally reviewed Kraken model file.")
 
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    version = subprocess.run(
+        ["kraken", "--version"], check=True, capture_output=True, text=True
+    ).stdout.strip()
     records = []
     for fixture in manifest["fixtures"]:
         image_path = args.image_dir / f'{fixture["id"]}.webp'
@@ -37,30 +41,38 @@ def main() -> None:
         if not image_path.is_file() or not truth_path.is_file():
             raise SystemExit(f'Missing image or transcription for {fixture["id"]}')
 
-        result = subprocess.run(
-            ["kraken", "-i", str(image_path), "-", "ocr", "-m", str(args.model)],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
+        with tempfile.TemporaryDirectory(prefix="kraken-ocr-") as temporary:
+            output_path = Path(temporary) / "recognized.txt"
+            subprocess.run(
+                [
+                    "kraken", "-i", str(image_path), str(output_path),
+                    "binarize", "segment", "ocr", "-m", str(args.model),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            recognized = output_path.read_text(encoding="utf-8")
+
         records.append({
             "schemaVersion": 1,
             "engine": "kraken",
-            "engineVersion": subprocess.run(
-                ["kraken", "--version"], check=True, capture_output=True, text=True
-            ).stdout.strip(),
+            "engineVersion": version,
             "model": str(args.model),
             "modelSha256": sha256(args.model),
             "fixtureId": fixture["id"],
             "imageSha256": sha256(image_path),
             "groundTruthSha256": sha256(truth_path),
-            "text": result.stdout,
+            "text": recognized,
             "timing": {"initializationMs": None, "inferenceMs": None},
             "runtime": {"backend": "offline-cli", "worker": False},
         })
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text("".join(json.dumps(item, ensure_ascii=False) + "\n" for item in records), encoding="utf-8")
+    args.output.write_text(
+        "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in records),
+        encoding="utf-8",
+    )
 
 
 if __name__ == "__main__":
