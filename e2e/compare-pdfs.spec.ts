@@ -127,16 +127,13 @@ async function createImageOnlyComparisonPdfs(): Promise<{ baseline: Buffer; upda
         x: 300,
         y: 400,
         width: 30,
-        height: 30,
+        height: 30
       });
     }
     return Buffer.from(await document.save());
   };
 
-  const [baseline, updated] = await Promise.all([
-    createDocument(false),
-    createDocument(true)
-  ]);
+  const [baseline, updated] = await Promise.all([createDocument(false), createDocument(true)]);
   return { baseline, updated };
 }
 
@@ -168,4 +165,3 @@ test('detects a localized visual-only change on a later image-only page', async 
   expect(documents.baseline).toEqual(originalBaseline);
   expect(documents.updated).toEqual(originalUpdated);
 });
-
