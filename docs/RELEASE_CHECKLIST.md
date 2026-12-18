@@ -148,8 +148,8 @@ Release sign-off is permitted only when:
 
 ## Phase 10 batch lifecycle follow-up — 18 December 2026
 
-- [ ] Verify PR #167 exact-head formatting and CI for the 40-file batch cleanup regression.
-- [ ] Confirm generated output object URLs are revoked when the user clears the batch.
+- [x] Verify PR #167 exact-head formatting #50254787744 and CI #50254787730; both passed before merge. PR #167 merged as `7b60be6b74318cca22f154334132df2d041397c4`; post-merge main CI #50257513709 quality passed, browser validation was still running at this update, and Pages deployment #50257513637 passed.
+- [x] Confirm the 40-file regression clears selected inputs and outputs and verifies generated output object-URL revocation.
 - [ ] Complete a separate quantitative heap/RSS and sustained repeated-batch memory profile; explicit cleanup tests alone do not satisfy this gate.
 
 ## Phase 10 repeated batch heap profile — PR #168
