@@ -185,7 +185,7 @@ export function createMissingReferencedObjectPdf(): Buffer {
   return assemblePdf([Buffer.from('<< /Type /Catalog /Pages 3 0 R >>', 'ascii')], fileId);
 }
 
-/** A valid one-page PDF with one damaged xref entry offset for reader recovery tests. */
+/** A valid one-page PDF with an incorrect startxref pointer; viewer parsers should recover. */
 export async function createBrokenXrefPointerPdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
   const page = document.addPage([612, 792]);
@@ -193,18 +193,32 @@ export async function createBrokenXrefPointerPdf(): Promise<Buffer> {
   page.drawText('BROKEN XREF RECOVERY FIXTURE', { x: 72, y: 720, size: 18, font });
 
   const source = Buffer.from(await document.save()).toString('latin1');
-  if (!/startxref\s+\d+/.test(source)) {
+  if (!/startxref\\s+\\d+/.test(source)) {
     throw new Error('Generated PDF does not contain a startxref pointer.');
   }
 
-  const damagedXref = source.replace(
-    /(xref\s+0\s+\d+\s+0000000000\s+65535\s+f\s+)(\d{10})/,
-    (_match, entry: string, offset: string) =>
-      `${entry}${String(Number(offset) + 1).padStart(10, '0')}`
+  return Buffer.from(source.replace(/startxref\\s+\\d+/, 'startxref\\n0'), 'latin1');
+}
+
+/** A classic-xref PDF with one object offset shifted by one byte for repair recovery tests. */
+export async function createBrokenXrefEntryPdf(): Promise<Buffer> {
+  const document = await PDFDocument.create();
+  const page = document.addPage([612, 792]);
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  page.drawText('BROKEN XREF ENTRY RECOVERY FIXTURE', { x: 72, y: 720, size: 18, font });
+
+  const source = Buffer.from(await document.save({ useObjectStreams: false })).toString('latin1');
+  if (!/xref\\s+0\\s+\\d+/.test(source)) {
+    throw new Error('Generated PDF does not contain a classic xref table.');
+  }
+
+  const damaged = source.replace(
+    /(\\r?\\n)(\\d{10})(\\s+\\d{5}\\s+n\\s)/,
+    (_match, lineBreak: string, offset: string, entryTail: string) =>
+      `${lineBreak}${String(Number(offset) + 1).padStart(10, '0')}${entryTail}`
   );
-  if (damagedXref === source)
-    throw new Error('Generated PDF does not contain a classic xref entry.');
-  return Buffer.from(damagedXref, 'latin1');
+  if (damaged === source) throw new Error('Generated PDF does not contain a classic xref entry.');
+  return Buffer.from(damaged, 'latin1');
 }
 
 /** A page content stream whose declared /Length is shorter than its actual bytes. */
