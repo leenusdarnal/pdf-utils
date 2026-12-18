@@ -23,10 +23,11 @@ From the repository root:
 ```sh
 npm install --no-save --package-lock=false @paddleocr/paddleocr-js@0.4.2
 npm run predev
+node experiments/ocr-benchmark/scripts/copy-onnx-wasm.mjs
 npm exec -- vite --config experiments/ocr-benchmark/vite.config.ts --host 127.0.0.1
 ```
 
-Open `http://127.0.0.1:4179`, select PaddleOCR.js or Tesseract.js, and run the pinned corpus. Both receive the same source image bytes at native dimensions and the same canonical transcriptions. The UI reports model initialization, per-page inference timings, raw line output, per-page scores and worst-page metrics. Paddle uses PP-OCRv5 English with worker mode and WASM; model availability must be confirmed by the SDK at runtime. No production model or OCR default is changed.
+Open `http://127.0.0.1:4179`, select PaddleOCR.js or Tesseract.js, and run the pinned corpus. Both receive the same source image bytes at native dimensions and the same canonical transcriptions. The UI reports model initialization, per-page inference timings, raw line output, per-page scores and worst-page metrics. Paddle uses PP-OCRv5 English with worker mode and WASM. The helper copies the exact installed `onnxruntime-web` WASM binaries to the static prototype path and records its version, avoiding the SDK worker's fallback CDN version. Use one WASM thread in this initial non-cross-origin-isolated prototype; increase threads only after configuring COOP/COEP headers. No production model or OCR default is changed.
 
 ## Shared adapter record
 
