@@ -199,9 +199,11 @@ export async function createBrokenXrefPointerPdf(): Promise<Buffer> {
 
   const damagedXref = source.replace(
     /(xref\s+0\s+\d+\s+0000000000\s+65535\s+f\s+)(\d{10})/,
-    (_match, entry: string, offset: string) => `${entry}${String(Number(offset) + 1).padStart(10, '0')}`
+    (_match, entry: string, offset: string) =>
+      `${entry}${String(Number(offset) + 1).padStart(10, '0')}`
   );
-  if (damagedXref === source) throw new Error('Generated PDF does not contain a classic xref entry.');
+  if (damagedXref === source)
+    throw new Error('Generated PDF does not contain a classic xref entry.');
   return Buffer.from(damagedXref, 'latin1');
 }
 
