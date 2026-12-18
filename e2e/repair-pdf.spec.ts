@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -185,8 +185,7 @@ test('repairs the external CC0 image-only scan and preserves its page images', a
   const originalSource = Buffer.from(source);
   const sourceDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-phase-10-scan-source-'));
   const sourcePath = join(sourceDirectory, 'source.pdf');
-  const sourceWrite = await import('node:fs/promises');
-  await sourceWrite.writeFile(sourcePath, source);
+  await writeFile(sourcePath, source);
 
   try {
     const sourceInfo = spawnSync('pdfinfo', [sourcePath], { encoding: 'utf8' });
