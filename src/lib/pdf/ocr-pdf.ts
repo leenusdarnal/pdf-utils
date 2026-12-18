@@ -54,7 +54,7 @@ function throwIfAborted(signal?: AbortSignal): void {
 }
 
 function getAssetRoot(basePath: string): string {
-  const normalizedBase = basePath.replace(/\\/+$/, '');
+  const normalizedBase = basePath.replace(/\/+$/, '');
   return normalizedBase + '/tesseract';
 }
 
