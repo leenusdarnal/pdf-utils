@@ -202,6 +202,22 @@ export async function createSearchableOcrPdf(
               'The local OCR engine could not be loaded. Refresh the app and check that its OCR assets are available.'
             );
           }
+
+          try {
+            // Tesseract.js API defaults to SINGLE_BLOCK (6), unlike the
+            // Tesseract CLI's automatic page segmentation default (3).
+            // Use automatic layout analysis for multi-column and mixed-layout
+            // document pages, and preserve inter-word spacing in extracted text.
+            await worker.setParameters({
+              tessedit_pageseg_mode: '3',
+              preserve_interword_spaces: '1'
+            });
+          } catch {
+            throw new Error(
+              'The local OCR engine could not be configured. Refresh the app and try again.'
+            );
+          }
+
           throwIfAborted(options.signal);
           if (workerTerminated) throw abortError();
         }
