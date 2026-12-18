@@ -8,7 +8,7 @@ This folder is an opt-in research harness. It is not imported by the application
 - **Tesseract.js** remains the established browser baseline; use the repository's pinned 7.0.0 engine/model and the existing `e2e/ocr-tuning-experiments.spec.ts` experiment.
 - **Kraken** is an offline Python reference. It is not presented as a browser candidate. Its output is normalized into the same JSONL record format.
 
-The harness uses identical downloaded image bytes for each browser engine, records the SHA-256 of every scan and transcription, and reports diplomatic and normalized WER/CER per page. Aggregate averages are not a substitute for the worst-page result.
+The harness uses the same pinned scan URLs and canonical expert transcriptions for every engine. It records the SHA-256 of every scan and transcription; comparison must reject records with mismatched hashes. It reports diplomatic and normalized WER/CER per page. Aggregate averages are not a substitute for the worst-page result.
 
 ## Run the PaddleOCR.js prototype
 
@@ -16,10 +16,10 @@ From the repository root:
 
 ```sh
 npm install --no-save --package-lock=false @paddleocr/paddleocr-js@0.4.2
-npm exec vite -- --config experiments/ocr-benchmark/vite.config.ts --host 127.0.0.1
+npm exec -- vite --config experiments/ocr-benchmark/vite.config.ts --host 127.0.0.1
 ```
 
-Open the printed local URL. Select the same corpus manifest and run the Paddle worker. The UI reports model initialization, cold/warm timings, raw line output, per-page scores and worst-page metrics. The prototype uses PP-OCRv5 English with worker mode and WASM; model availability must be confirmed by the SDK at runtime. No production model or OCR default is changed.
+Open the printed local URL. Run the pinned corpus. The UI reports model initialization, per-page inference timings, raw line output, per-page scores and worst-page metrics. The prototype uses PP-OCRv5 English with worker mode and WASM; model availability must be confirmed by the SDK at runtime. No production model or OCR default is changed.
 
 ## Shared adapter record
 
@@ -36,24 +36,26 @@ Each engine writes one JSON object per scan:
   "groundTruthSha256": "<sha256>",
   "text": "<raw OCR text>",
   "timing": { "initializationMs": 0, "inferenceMs": 0 },
-  "runtime": { "backend": "wasm", "worker": true }
+  "runtime": { "backend": "wasm", "worker": true },
+  "metrics": { "diplomatic": {}, "normalized": {} }
 }
 ```
 
-The same schema is used for Tesseract.js and Kraken. Keep raw output immutable; any corrected or normalized output must be a separate artifact.
+The same schema is used for Tesseract.js and Kraken. Keep raw output immutable; any corrected or normalized output must be a separate artifact. A valid three-engine comparison must match both hashes for every fixture before scores are compared.
 
 ## Kraken offline adapter
 
-Install Kraken in an isolated Python environment and pin the environment before running:
+Download the exact pinned scans once, then run Kraken in a dedicated Python environment:
 
 ```sh
+python experiments/ocr-benchmark/scripts/download-fixtures.py --manifest experiments/ocr-benchmark/fixtures.json --output-dir artifacts/ocr-scans
 python -m venv .venv-kraken
 . .venv-kraken/bin/activate
 python -m pip install 'kraken==<reviewed-version>'
-python experiments/ocr-benchmark/scripts/run-kraken.py --manifest experiments/ocr-benchmark/fixtures.json --output artifacts/kraken.jsonl --model <local-model-path>
+python experiments/ocr-benchmark/scripts/run-kraken.py --manifest experiments/ocr-benchmark/fixtures.json --output artifacts/kraken.jsonl --image-dir artifacts/ocr-scans --model <local-recognition-model-path>
 ```
 
-The adapter deliberately requires an explicit local model path; it does not download a model silently. Verify model provenance/license and record the model SHA-256 before comparing results.
+The adapter deliberately requires an explicit local recognition model path; it does not download a model silently. The current invocation uses Kraken's baseline line segmenter and does not add a separate binarization stage. Verify model provenance/license and record the model SHA-256 before comparing results.
 
 ## Fairness and acceptance
 
