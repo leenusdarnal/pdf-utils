@@ -242,7 +242,7 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
     'utf8'
   );
 
-  // Compare independent extraction modes. The OCR words are rendered invisibly;
+  // Compare Poppler and PDF.js extraction modes independently. The OCR words are rendered invisibly;
   // Poppler's default text extractor may omit text that is marked as hidden.
   const extractionModes = [
     { name: 'poppler-default', args: [outputPath!, '-'] },
