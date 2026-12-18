@@ -16,6 +16,13 @@ afterEach(() => {
 });
 
 describe('createSearchableOcrPdf export fidelity', () => {
+  it('keeps Latin-1 OCR characters encodable by the embedded WinAnsi font', async () => {
+    const document = await PDFDocument.create();
+    const font = await document.embedFont(StandardFonts.Helvetica);
+
+    expect(() => font.encodeText('æ Æ œ café naïve')).not.toThrow();
+  });
+
   it('reopens the searchable copy and preserves existing text and rotated scanned-page geometry', async () => {
     const sourceDocument = await PDFDocument.create();
     const font = await sourceDocument.embedFont(StandardFonts.Helvetica);
@@ -75,7 +82,8 @@ describe('createSearchableOcrPdf export fidelity', () => {
                     {
                       words: [
                         { text: 'ROTATED', bbox: { x0: 100, y0: 100, x1: 250, y1: 140 } },
-                        { text: 'OCR', bbox: { x0: 270, y0: 100, x1: 340, y1: 140 } }
+                        { text: 'OCR', bbox: { x0: 270, y0: 100, x1: 340, y1: 140 } },
+                        { text: 'Æther', bbox: { x0: 360, y0: 100, x1: 450, y1: 140 } }
                       ]
                     }
                   ]
@@ -111,7 +119,7 @@ describe('createSearchableOcrPdf export fidelity', () => {
     expect(result.totalPages).toBe(2);
     expect(result.searchablePages).toBe(1);
     expect(result.processedPages).toBe(1);
-    expect(result.recognizedWords).toBe(2);
+    expect(result.recognizedWords).toBe(3);
     expect(worker.recognize).toHaveBeenCalledTimes(1);
     expect(new Uint8Array(await source.arrayBuffer())).toEqual(originalBytes);
 
@@ -147,6 +155,7 @@ describe('createSearchableOcrPdf export fidelity', () => {
       const extractedText = textItems.map((item) => ('str' in item ? item.str : '')).join(' ');
       expect(extractedText).toContain('ROTATED');
       expect(extractedText).toContain('OCR');
+      expect(extractedText).toContain('Æther');
 
       for (const item of textItems) {
         if (!('transform' in item)) continue;
