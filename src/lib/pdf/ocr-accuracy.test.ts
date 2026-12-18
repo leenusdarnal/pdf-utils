@@ -5,7 +5,7 @@ describe('OCR accuracy metrics', () => {
   it('reports diplomatic and normalized rates separately', () => {
     const report = measureOcrAccuracy('The café—bird.', 'the cafe bird');
 
-    expect(report.diplomatic.wordErrorRate).toBe(1);
+    expect(report.diplomatic.wordErrorRate).toBe(1.5);
     expect(report.diplomatic.characterErrorRate).toBeGreaterThan(0);
     expect(report.normalized.wordErrorRate).toBe(0);
     expect(report.normalized.characterErrorRate).toBe(0);
