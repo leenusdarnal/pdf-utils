@@ -5,21 +5,22 @@ This folder is an opt-in research harness. It is not imported by the application
 ## Engines and execution boundaries
 
 - **PaddleOCR.js** runs in a browser worker through the official `@paddleocr/paddleocr-js` SDK. The SDK is pinned to 0.4.2 in the prototype install command.
-- **Tesseract.js** remains the established browser baseline; use the repository's pinned 7.0.0 engine/model and the existing `e2e/ocr-tuning-experiments.spec.ts` experiment.
+- **Tesseract.js** runs through the repository's existing self-hosted worker assets and pinned 7.0.0 English model.
 - **Kraken** is an offline Python reference. It is not presented as a browser candidate. Its output is normalized into the same JSONL record format.
 
-The harness uses the same pinned scan URLs and canonical expert transcriptions for every engine. It records the SHA-256 of every scan and transcription; comparison must reject records with mismatched hashes. It reports diplomatic and normalized WER/CER per page. Aggregate averages are not a substitute for the worst-page result.
+The harness uses the same pinned scan URLs and canonical expert transcriptions for every engine. It records the SHA-256 of every scan and transcription; `compare-results.mjs` rejects records with mismatched hashes or fixture IDs. It reports diplomatic and normalized WER/CER per page. Aggregate averages are not a substitute for the worst-page result.
 
-## Run the PaddleOCR.js prototype
+## Run the browser prototypes
 
 From the repository root:
 
 ```sh
 npm install --no-save --package-lock=false @paddleocr/paddleocr-js@0.4.2
+npm run predev
 npm exec -- vite --config experiments/ocr-benchmark/vite.config.ts --host 127.0.0.1
 ```
 
-Open the printed local URL. Run the pinned corpus. The UI reports model initialization, per-page inference timings, raw line output, per-page scores and worst-page metrics. The prototype uses PP-OCRv5 English with worker mode and WASM; model availability must be confirmed by the SDK at runtime. No production model or OCR default is changed.
+Open `http://127.0.0.1:4179`, select PaddleOCR.js or Tesseract.js, and run the pinned corpus. Both receive the same source image bytes at native dimensions and the same canonical transcriptions. The UI reports model initialization, per-page inference timings, raw line output, per-page scores and worst-page metrics. Paddle uses PP-OCRv5 English with worker mode and WASM; model availability must be confirmed by the SDK at runtime. No production model or OCR default is changed.
 
 ## Shared adapter record
 
@@ -42,6 +43,12 @@ Each engine writes one JSON object per scan:
 ```
 
 The same schema is used for Tesseract.js and Kraken. Keep raw output immutable; any corrected or normalized output must be a separate artifact. A valid three-engine comparison must match both hashes for every fixture before scores are compared.
+
+Compare the exported files:
+
+```sh
+node experiments/ocr-benchmark/scripts/compare-results.mjs artifacts/paddleocr-js-benchmark.jsonl artifacts/tesseract-js-benchmark.jsonl artifacts/kraken.jsonl
+```
 
 ## Kraken offline adapter
 
