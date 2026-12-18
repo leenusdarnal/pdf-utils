@@ -65,15 +65,15 @@ function measureProfile(
 }
 
 function diplomaticText(value: string): string {
-  return value.normalize('NFC').replace(/\\s+/gu, ' ').trim();
+  return value.normalize('NFC').replace(/\s+/gu, ' ').trim();
 }
 
 function normalizedText(value: string): string {
   return value
     .normalize('NFKC')
     .toLocaleUpperCase('en')
-    .replace(/[^\\p{L}\\p{N}\\uFFFD]+/gu, ' ')
-    .replace(/\\s+/gu, ' ')
+    .replace(/[^\p{L}\p{N}\uFFFD]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
     .trim();
 }
 
