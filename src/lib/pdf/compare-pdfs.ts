@@ -79,6 +79,40 @@ function getTextPreview(text: string): string {
   return text.length > 220 ? text.slice(0, 217).trimEnd() + '…' : text;
 }
 
+/** Keep the changed region visible instead of truncating every excerpt at the page start. */
+function getTextChangePreviews(
+  baselineText: string,
+  updatedText: string
+): { baseline: string; updated: string } {
+  let prefixLength = 0;
+  while (
+    prefixLength < baselineText.length &&
+    prefixLength < updatedText.length &&
+    baselineText[prefixLength] === updatedText[prefixLength]
+  ) {
+    prefixLength += 1;
+  }
+
+  let suffixLength = 0;
+  while (
+    suffixLength < baselineText.length - prefixLength &&
+    suffixLength < updatedText.length - prefixLength &&
+    baselineText[baselineText.length - suffixLength - 1] ===
+      updatedText[updatedText.length - suffixLength - 1]
+  ) {
+    suffixLength += 1;
+  }
+
+  const excerpt = (text: string): string => {
+    const changedEnd = text.length - suffixLength;
+    const start = Math.max(0, prefixLength - 100);
+    const end = Math.min(text.length, changedEnd + 100);
+    return (start > 0 ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
+  };
+
+  return { baseline: excerpt(baselineText), updated: excerpt(updatedText) };
+}
+
 async function extractPageText(page: PdfPage): Promise<string> {
   const content = await page.getTextContent();
   const parts: string[] = [];
@@ -242,14 +276,18 @@ export async function comparePdfFiles(
         if (changed) changedPages += 1;
         else unchangedPages += 1;
 
+        const textPreviews = textChanged
+          ? getTextChangePreviews(baselineText, updatedText)
+          : { baseline: getTextPreview(baselineText), updated: getTextPreview(updatedText) };
+
         pages.push({
           pageNumber,
           status: changed ? 'changed' : 'unchanged',
           textChanged,
           pageSizeChanged: visual.pageSizeChanged,
           visualDifferencePercent: visual.differencePercent,
-          baselineTextPreview: getTextPreview(baselineText),
-          updatedTextPreview: getTextPreview(updatedText)
+          baselineTextPreview: textPreviews.baseline,
+          updatedTextPreview: textPreviews.updated
         });
       } catch (error) {
         if (signal?.aborted) throw new Error('PDF comparison cancelled.');
