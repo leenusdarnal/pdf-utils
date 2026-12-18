@@ -129,4 +129,4 @@ The advanced-tools UI adds a clear-selection/output action for batch mode. Its n
 ## Phase 10 follow-up — repeated batch heap profile
 
 - `e2e/batch-memory-profile.spec.ts` runs three consecutive 10-file metadata batches in Chromium, clears each batch, collects V8 garbage through the DevTools Protocol, and records post-cleanup `JSHeapUsedSize` measurements. The final heap must remain within 24 MiB of the pre-batch baseline.
-- This is a controlled JavaScript-heap regression, not process RSS/GPU measurement or a benchmark for large real-world PDFs. The browser/runtime and fixture scope must accompany any interpretation of the logged values.
+- Exact-head CI on 18 December 2026 measured 4,414,480 bytes baseline and 6,817,400 bytes after the third cleanup (2,402,920 bytes retained growth; 24 MiB ceiling passed). The same browser run passed all 164 tests. This is a controlled JavaScript-heap regression, not process RSS/GPU measurement or a benchmark for large real-world PDFs. The browser/runtime and fixture scope must accompany any interpretation of the logged values.
