@@ -76,7 +76,12 @@ test('adds watermark and page numbers to selected pages and downloads a new PDF'
   expect(info.status, info.stderr).toBe(0);
   expect(info.stdout).toMatch(/Pages:\s+2/);
   expect(info.stdout).toContain('612 x 792 pts');
-  expect(info.stdout).toContain('420 x 300 pts');
+
+  const secondPageInfo = spawnSync('pdfinfo', ['-f', '2', '-l', '2', '-box', path!], {
+    encoding: 'utf8'
+  });
+  expect(secondPageInfo.status, secondPageInfo.stderr).toBe(0);
+  expect(secondPageInfo.stdout).toContain('420 x 300 pts');
 
   const firstPagePopplerText = spawnSync('pdftotext', ['-f', '1', '-l', '1', path!, '-'], {
     encoding: 'utf8'
