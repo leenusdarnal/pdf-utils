@@ -72,7 +72,8 @@ test('keeps post-cleanup JavaScript heap bounded across repeated batch runs', as
   }
 
   const finalHeapBytes = measurements.at(-1);
-  if (finalHeapBytes === undefined) throw new Error('No post-cleanup heap measurements were captured.');
+  if (finalHeapBytes === undefined)
+    throw new Error('No post-cleanup heap measurements were captured.');
   const retainedGrowthBytes = finalHeapBytes - baselineHeapBytes;
   console.log(
     '[batch-memory-profile] ' +
