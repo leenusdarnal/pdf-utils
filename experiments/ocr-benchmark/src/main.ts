@@ -37,7 +37,7 @@ const groundTruthById: Record<string, string> = {
   'conchologia-1849-page-20': conchologia20,
   'conchologia-1849-page-80': conchologia80,
   'conchologia-1849-page-160': conchologia160,
-  'conchologia-1849-page-460': conchologia460,
+  'conchologia-1849-page-460': conchologia460
 };
 
 type ResultRecord = {
