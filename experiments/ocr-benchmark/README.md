@@ -10,6 +10,12 @@ This folder is an opt-in research harness. It is not imported by the application
 
 The harness uses the same pinned scan URLs and canonical expert transcriptions for every engine. It records the SHA-256 of every scan and transcription; `compare-results.mjs` rejects records with mismatched hashes or fixture IDs. It reports diplomatic and normalized WER/CER per page. Aggregate averages are not a substitute for the worst-page result.
 
+## Corpus and attribution
+
+The initial fixed corpus now contains **nine expert-transcribed pages** from two FineBooks/BHL volumes: seven previously used pages plus Birds of Great Britain (1907), page 301, and Conchologia Iconica (1849), page 260. The new transcriptions are taken verbatim from dataset revision `b7bda5fac0471d6d2237360abc799c6d13559465`; original ligatures, unusual spellings, punctuation and line breaks are preserved.
+
+Ground-truth transcription source: IMPACT Centre of Competence & Biodiversity Heritage Library (2012), IMPACT-BHL PAGE XML, CC-BY 3.0. Attribute **IMPACT / Biodiversity Heritage Library**. The scan images are served from the pinned FineBooks dataset revision. BHL item-level rights and holding-institution attribution must be retained when adding further scans or redistributing source images; do not assume every BHL item has identical reuse terms.
+
 ## Run the browser prototypes
 
 From the repository root:
@@ -75,4 +81,4 @@ The adapter deliberately requires an explicit local recognition model path; it d
 
 ## Known limitations
 
-The initial corpus is the repository's seven expert-transcribed FineBooks/BHL pages. The benchmark is not statistically representative of all historical print. Expand only with licensed source scans and independently reviewed expert transcriptions. Kraken accuracy and PaddleOCR.js English model behavior remain unmeasured until actual runs are completed.
+Nine pages are a small, English-dominant pilot, not a statistically representative benchmark. The wider FineBooks/BHL ground-truth corpus contains 2,165 expert-transcribed pages across six volumes and four languages; it is the preferred source for a stratified expansion. Expand with a held-out split and preserve language/model parity. Kraken accuracy and PaddleOCR.js English model behavior remain unmeasured until actual runs are completed.
