@@ -76,3 +76,30 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
+  ocr-prototype:
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'PaddleOCR')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install repository dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install isolated PaddleOCR.js SDK
+        run: npm install --no-save --package-lock=false @paddleocr/paddleocr-js@0.4.2
+      - name: Prepare self-hosted OCR assets
+        run: |
+          npm run predev
+          node experiments/ocr-benchmark/scripts/copy-onnx-wasm.mjs
+      - name: Build isolated browser prototype
+        run: npm exec -- vite build --config experiments/ocr-benchmark/vite.config.ts
+      - name: Validate benchmark adapters
+        run: |
+          node --check experiments/ocr-benchmark/scripts/compare-results.mjs
+          python -m py_compile experiments/ocr-benchmark/scripts/download-fixtures.py
+          python -m py_compile experiments/ocr-benchmark/scripts/run-kraken.py
