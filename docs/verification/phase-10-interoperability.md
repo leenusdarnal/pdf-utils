@@ -92,7 +92,6 @@ The shared scorer in `src/lib/pdf/ocr-accuracy.ts` reports two separate profiles
 
 The current browser regression uses generated high-contrast text with known content. Its thresholds remain synthetic calibration only. No real-scanned-page accuracy claim is made until a licensed image is paired with its exact expert transcription, provenance, image checksum and independently reproducible OCR run. Historical diplomatic and normalized scores must both be retained; normalization must not conceal ligature, punctuation or reading-order errors.
 
-
 ## Phase 10 follow-up — repeated batch heap profile (18 December 2026)
 
 A Chromium browser regression runs three sequential 10-file metadata batches. After each run it clears the selected inputs and generated outputs, requests V8 garbage collection through the DevTools Protocol, and records `JSHeapUsedSize`. The final post-cleanup heap is compared with the pre-batch baseline using a 24 MiB growth ceiling.

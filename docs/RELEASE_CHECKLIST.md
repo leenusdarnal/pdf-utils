@@ -152,7 +152,6 @@ Release sign-off is permitted only when:
 - [ ] Confirm generated output object URLs are revoked when the user clears the batch.
 - [ ] Complete a separate quantitative heap/RSS and sustained repeated-batch memory profile; explicit cleanup tests alone do not satisfy this gate.
 
-
 ## Phase 10 repeated batch heap profile — 18 December 2026
 
 - [x] Preserve the repeated 10-file × 3-round Chromium heap regression on a branch based on current `main`; original exact-head formatting and CI passed, including all 164 browser tests.

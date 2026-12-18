@@ -126,7 +126,6 @@ These additions supplement, rather than replace, authentic-fixture rotation, wat
 
 The advanced-tools UI adds a clear-selection/output action for batch mode. Its new browser regression runs a 40-file batch, then confirms the input selection and output list are cleared and a generated output blob URL has been revoked. This verifies explicit cleanup behavior; it is not a heap or process-memory benchmark.
 
-
 ## Phase 10 follow-up — repeated batch heap profile
 
 - `e2e/batch-memory-profile.spec.ts` runs three consecutive 10-file metadata batches in Chromium, clears each batch, collects V8 garbage through the DevTools Protocol, and records post-cleanup `JSHeapUsedSize` measurements. The final heap must remain within 24 MiB of the pre-batch baseline.
