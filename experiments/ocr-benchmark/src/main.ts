@@ -20,7 +20,7 @@ const groundTruthById: Record<string, string> = {
   'bhl-1907-page-26': page26,
   'bhl-1907-page-41': page41,
   'bhl-1907-page-51': page51,
-  'conchologia-1849-page-60': conchologia60
+  'conchologia-1849-page-60': conchologia60,
   'bhl-1907-page-301': page301,
   'conchologia-1849-page-260': conchologia260
 };
