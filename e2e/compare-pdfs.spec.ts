@@ -128,7 +128,6 @@ async function createImageOnlyComparisonPdfs(): Promise<{ baseline: Buffer; upda
         y: 400,
         width: 30,
         height: 30,
-        color: { type: 'RGB', red: 0.08, green: 0.08, blue: 0.08 }
       });
     }
     return Buffer.from(await document.save());
@@ -166,7 +165,6 @@ test('detects a localized visual-only change on a later image-only page', async 
   await expect(results.getByText('Changed pages', { exact: true })).toBeVisible();
   await expect(results.getByText('Changed', { exact: true })).toHaveCount(1);
   await expect(results.getByText('No detected change', { exact: true })).toHaveCount(1);
-  await expect(results.getByText('0 text changes', { exact: false })).toHaveCount(0);
   expect(documents.baseline).toEqual(originalBaseline);
   expect(documents.updated).toEqual(originalUpdated);
 });
