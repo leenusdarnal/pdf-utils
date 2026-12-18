@@ -190,7 +190,7 @@ test('repairs the external CC0 image-only scan and preserves its page images', a
   try {
     const sourceInfo = spawnSync('pdfinfo', [sourcePath], { encoding: 'utf8' });
     expect(sourceInfo.status, sourceInfo.stderr).toBe(0);
-    expect(sourceInfo.stdout).toMatch(/Pages:\\s+3/);
+    expect(sourceInfo.stdout).toMatch(/Pages:\s+3/);
     const sourceText = spawnSync('pdftotext', [sourcePath, '-'], { encoding: 'utf8' });
     expect(sourceText.status, sourceText.stderr).toBe(0);
     expect(sourceText.stdout.trim()).toBe('');
@@ -219,7 +219,7 @@ test('repairs the external CC0 image-only scan and preserves its page images', a
 
     const outputInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
     expect(outputInfo.status, outputInfo.stderr).toBe(0);
-    expect(outputInfo.stdout).toMatch(/Pages:\\s+3/);
+    expect(outputInfo.stdout).toMatch(/Pages:\s+3/);
     const outputText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
     expect(outputText.status, outputText.stderr).toBe(0);
     expect(outputText.stdout.trim()).toBe('');
