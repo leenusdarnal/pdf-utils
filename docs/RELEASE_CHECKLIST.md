@@ -159,7 +159,6 @@ Release sign-off is permitted only when:
 - [ ] Verify formatting and all CI jobs on the rebased follow-up PR before merge.
 - [ ] Keep browser-process RSS, GPU memory, peak transient memory, large real-world PDFs and physical-device profiling as separate acceptance items.
 
-
 ## Phase 10 OCR text-layer interoperability update — 18 December 2026
 
 - [x] Fix the pinned BHL page-19 searchable-PDF extraction-order regression by emitting one invisible text object per recognized OCR line (PR [#182](https://github.com/leenusdarnal/pdf-utils/pull/182), merged as `88c7d582e4ff54d2c65e3be478f5844de706fb0e`).
