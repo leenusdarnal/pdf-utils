@@ -128,9 +128,7 @@ test('creates, previews and exports multiple text overlays on separate pages', a
     expect(render.status, render.stderr).toBe(0);
     for (const pageNumber of [1, 2]) {
       const renderedPng = await readFile(renderPrefix + '-' + pageNumber + '.png');
-      expect(renderedPng.subarray(0, 8)).toEqual(
-        Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
-      );
+      expect(renderedPng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
       expect(renderedPng.length).toBeGreaterThan(1_000);
     }
   } finally {
@@ -190,9 +188,7 @@ test('previews and exports a PNG image on a new PDF copy', async ({ page }) => {
     );
     expect(render.status, render.stderr).toBe(0);
     const renderedPng = await readFile(renderPrefix + '.png');
-    expect(renderedPng.subarray(0, 8)).toEqual(
-      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
-    );
+    expect(renderedPng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
     expect(renderedPng.length).toBeGreaterThan(1_000);
   } finally {
     await rm(independentDirectory, { recursive: true, force: true });
