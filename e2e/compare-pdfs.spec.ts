@@ -117,7 +117,7 @@ test('cancels an in-progress PDF comparison and releases its worker', async ({ p
   await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(0);
 });
 
-async function createImageOnlyComparisonPdfs(): Promise<{ baseline: Buffer; updated: Buffer }> {
+async function createTextlessComparisonPdfs(): Promise<{ baseline: Buffer; updated: Buffer }> {
   const createDocument = async (addVisualChange: boolean) => {
     const document = await PDFDocument.create();
     document.addPage([612, 792]);
@@ -183,7 +183,7 @@ test('detects a localized visual-only change on a later textless page', async ({
   const changedPage = results.locator('article').nth(1);
   await expect(changedPage.getByRole('heading', { name: 'Page 2' })).toBeVisible();
   await expect(changedPage.getByText('Text unchanged')).toBeVisible();
-  await expect(changedPage.getByText(/\\d+\\.\\d{2}% pixels differ/)).toBeVisible();
+  await expect(changedPage.getByText(/\d+\.\d{2}% pixels differ/)).toBeVisible();
   expect(documents.baseline).toEqual(originalBaseline);
   expect(documents.updated).toEqual(originalUpdated);
 });
