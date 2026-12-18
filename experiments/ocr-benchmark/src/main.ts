@@ -80,6 +80,9 @@ runButton.addEventListener('click', async () => {
     const initializationStart = performance.now();
     let ortVersion: string | undefined;
     if (engine === 'paddleocr-js') {
+      if (!crossOriginIsolated) {
+        throw new Error('PaddleOCR.js requires COOP/COEP headers for its threaded WASM runtime. Use the supplied Vite server or preview configuration.');
+      }
       const runtimeResponse = await fetch('/ocr-benchmark/onnxruntime/version.json');
       if (!runtimeResponse.ok) {
         throw new Error(
