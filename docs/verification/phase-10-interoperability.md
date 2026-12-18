@@ -98,13 +98,19 @@ A Chromium browser regression runs three sequential 10-file metadata batches. Af
 
 The original exact-head CI measurement recorded a 4,414,480-byte baseline and post-cleanup values of 6,267,720, 6,534,192 and 6,817,400 bytes. Final retained growth was 2,402,920 bytes (about 2.29 MiB), below the threshold; all 164 browser tests passed. This measures retained JavaScript heap in the tested Chromium runtime and generated fixture only. It does not measure browser-process RSS, GPU memory, peak transient memory, large real-world PDFs or physical devices. The current-main follow-up PR must pass its own exact-head formatting, quality and browser checks before this evidence is considered merged.
 
-## Phase 10 follow-up — expert-ground-truth OCR baseline (18 December 2026)
+## Expert-ground-truth OCR baseline — 18 December 2026
 
-The BHL historical scan benchmark scores the downloaded searchable PDF against the checked-in expert transcription using both scorer profiles. Each run records the pinned source image URL, dimensions, byte length and SHA-256; expert transcription and extracted output SHA-256; Tesseract.js package version, English model package/version and language code; and diplomatic and normalized WER/CER with word/character counts.
+The BHL historical scan is scored against its checked-in expert transcription.
+The benchmark records the source image, transcription and output hashes,
+image dimensions, Tesseract.js version, English model provenance, and both
+diplomatic and normalized WER/CER.
 
-The first verified baseline on main (run #50293004558) is poor:
+The first measured baseline on main CI run #50293004558 is poor:
 
-- Diplomatic WER: 94.50%; CER: 75.41%; word accuracy: 5.50%; character accuracy: 24.59%.
-- Normalized WER: 94.06%; CER: 76.89%; word accuracy: 5.94%; character accuracy: 23.11%.
+- Diplomatic WER: 94.50%; CER: 75.41%.
+- Normalized WER: 94.06%; CER: 76.89%.
 
-This result is recorded transparently rather than hidden behind a text-length assertion. The new CI limits are loose regression ceilings anchored above the observed baseline; they only prevent substantial deterioration and do not represent acceptable OCR quality or a release-quality claim. The next OCR engineering task is to investigate why recognition is so inaccurate, including scan rendering, reading order, OCR configuration and text-layer extraction, improve it, and then tighten acceptance thresholds based on repeatable measurements. One historical scan is not a representative accuracy corpus.
+The CI thresholds added in PR #174 are regression ceilings only. They are not
+product-quality thresholds and do not justify an OCR accuracy claim. OCR
+accuracy remains an open defect. Further investigation and a broader licensed
+scan corpus are required before tightening the thresholds.
