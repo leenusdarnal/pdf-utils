@@ -27,9 +27,9 @@ Print the same controlled outputs from Acrobat and a Chromium-based browser usin
 
 ## Compare / Repair and browser-process memory
 
-Existing automated coverage includes changed/unchanged/added pages, visual-only differences, cancellation, bounded repair, signed-file refusal, authentic scanned input, and repeated batch cleanup. The existing batch profile measures retained JavaScript heap after three rounds of ten-file processing; it does not measure total Chromium process RSS.
+Existing automated coverage includes changed/unchanged/added pages, visual-only differences, cancellation, bounded repair, signed-file refusal, authentic scanned input, and repeated batch cleanup. The batch profile measures retained JavaScript heap after three rounds of ten-file processing. A new Linux-only E2E profile also samples aggregate Chromium/headless-shell process RSS and JS heap across repeated 40-page Compare and Repair runs. This is an instrumented measurement, not yet a pass/fail memory budget.
 
-Release acceptance still requires a process-level memory profile for Compare and Repair on Chromium: record browser process and renderer RSS, JS heap, ArrayBuffer/DOM counters, peak memory during work, post-cancellation memory and post-cleanup memory. Repeat at increasing page counts and with image-heavy/scanned PDFs. Confirm worker termination and that memory returns toward the idle baseline. Do not invent a pass threshold: first capture a stable baseline on the target desktop and representative mobile devices, then set and document budgets before release.
+Release acceptance still requires validating the process-level profile on CI and representative desktop hardware, adding image-heavy/scanned PDFs and cancellation scenarios, and recording browser process and renderer RSS, JS heap, peak memory during work and post-cleanup memory. Confirm worker termination and that memory returns toward the idle baseline. Do not invent a pass threshold: first capture a stable baseline on the target desktop and representative mobile devices, then set and document budgets before release.
 
 ## Sign-off
 
