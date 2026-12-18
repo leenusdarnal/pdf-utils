@@ -185,7 +185,7 @@ export function createMissingReferencedObjectPdf(): Buffer {
   return assemblePdf([Buffer.from('<< /Type /Catalog /Pages 3 0 R >>', 'ascii')], fileId);
 }
 
-/** A valid one-page PDF with a one-byte startxref offset error for reader recovery tests. */
+/** A valid one-page PDF with one damaged xref entry offset for reader recovery tests. */
 export async function createBrokenXrefPointerPdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
   const page = document.addPage([612, 792]);
@@ -197,13 +197,12 @@ export async function createBrokenXrefPointerPdf(): Promise<Buffer> {
     throw new Error('Generated PDF does not contain a startxref pointer.');
   }
 
-  return Buffer.from(
-    source.replace(
-      /startxref\s+(\d+)/,
-      (_match, offset: string) => `startxref\n${Number(offset) + 1}`
-    ),
-    'latin1'
+  const damagedXref = source.replace(
+    /(xref\s+0\s+\d+\s+0000000000\s+65535\s+f\s+)(\d{10})/,
+    (_match, entry: string, offset: string) => `${entry}${String(Number(offset) + 1).padStart(10, '0')}`
   );
+  if (damagedXref === source) throw new Error('Generated PDF does not contain a classic xref entry.');
+  return Buffer.from(damagedXref, 'latin1');
 }
 
 /** A page content stream whose declared /Length is shorter than its actual bytes. */
