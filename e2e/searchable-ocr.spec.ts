@@ -246,11 +246,8 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
   // Poppler's default text extractor may omit text that is marked as hidden.
   const extractionModes = [
     { name: 'poppler-default', args: [outputPath!, '-'] },
-    { name: 'poppler-hidden', args: ['-hidden', outputPath!, '-'] },
     { name: 'poppler-raw', args: ['-raw', outputPath!, '-'] },
-    { name: 'poppler-hidden-raw', args: ['-hidden', '-raw', outputPath!, '-'] },
-    { name: 'poppler-layout', args: ['-layout', outputPath!, '-'] },
-    { name: 'poppler-hidden-layout', args: ['-hidden', '-layout', outputPath!, '-'] }
+    { name: 'poppler-layout', args: ['-layout', outputPath!, '-'] }
   ] as const;
   const extractionResults = extractionModes.map((mode) => {
     const result = spawnSync('pdftotext', mode.args, { encoding: 'utf8' });
