@@ -7,7 +7,9 @@ import { resolve } from 'node:path';
 
 const engine = process.argv[2];
 if (!['paddleocr-js', 'tesseract-js'].includes(engine)) {
-  throw new Error('Usage: node experiments/ocr-benchmark/scripts/run-browser-benchmark.mjs paddleocr-js|tesseract-js');
+  throw new Error(
+    'Usage: node experiments/ocr-benchmark/scripts/run-browser-benchmark.mjs paddleocr-js|tesseract-js'
+  );
 }
 
 const root = process.cwd();
@@ -60,7 +62,10 @@ try {
     () => {
       const status = document.querySelector('#status')?.textContent ?? '';
       const runButton = document.querySelector('#run');
-      return status.startsWith('Completed.') || (!!status && runButton instanceof HTMLButtonElement && !runButton.disabled);
+      return (
+        status.startsWith('Completed.') ||
+        (!!status && runButton instanceof HTMLButtonElement && !runButton.disabled)
+      );
     },
     null,
     { timeout: 45 * 60 * 1000, polling: 1000 }

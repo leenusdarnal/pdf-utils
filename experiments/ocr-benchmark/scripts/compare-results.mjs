@@ -62,7 +62,9 @@ for (const { path, records } of datasets) {
       throw new Error(`${path} has mismatched scan or ground-truth bytes for ${record.fixtureId}`);
     }
     if (record.schemaVersion !== 1 || typeof record.text !== 'string') {
-      throw new Error(`${path} has an invalid schema or missing raw OCR text for ${record.fixtureId}`);
+      throw new Error(
+        `${path} has an invalid schema or missing raw OCR text for ${record.fixtureId}`
+      );
     }
     if (!record.metrics?.normalized || !record.metrics?.diplomatic) {
       throw new Error(`${path} is missing diplomatic/normalized metrics for ${record.fixtureId}`);
