@@ -36,7 +36,7 @@ PDF Utils is a browser-first PDF workspace. Core document workflows run locally,
 
 ## Conversion and transformation
 
-- Create searchable PDF copies with local English OCR for scanned pages. The current workflow supports PDFs up to 150 MB and 100 pages. Existing text layers are left unchanged; OCR adds invisible word-positioned text. Handwriting, low-resolution scans and non-English content may be inaccurate or unsupported.
+- Create searchable PDF copies with local English OCR for scanned pages. The current workflow supports PDFs up to 150 MB and 100 pages. Existing text layers are left unchanged; OCR adds invisible searchable text grouped into one PDF text object per recognized OCR line. Handwriting, low-resolution scans and non-English content may be inaccurate or unsupported.
 - Add visible text watermarks and page numbers to a new PDF copy. Configure page ranges, text, color, opacity, font size, orientation, numbering format, position and margins. Placement accounts for crop boxes and page rotation. Devanagari watermarks use local HarfBuzz shaping and vector outlines; they are not selectable or searchable. Page numbers remain standard Latin text.
 - Create print-ready N-up sheets with 2, 4, 6, 9, 16 or custom 2–16 page grids. Configure paper size, orientation, margins, gutters, page ranges and order. Page content is embedded as vector PDF content rather than rasterized.
 - Create smaller image-based PDF copies using Screen, Balanced or Print presets. Preview the first page and optionally set a best-effort target size. This is lossy: selectable text, links, forms, signatures and vector content are removed.
