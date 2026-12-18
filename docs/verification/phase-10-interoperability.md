@@ -62,3 +62,16 @@ PR #162 post-merge main CI [#50240245257](https://github.com/leenusdarnal/pdf-ut
 The Phase 10 close-out branch adds a Chromium browser regression that submits the pinned CC0 three-page image-only scan to the actual Repair PDF workflow. The test first confirms with Poppler that the source has three pages and no selectable text. It then repairs and downloads the output, verifies that the output remains three pages and image-only, independently rasterizes every page with Poppler, checks PNG signatures and non-trivial raster output, and confirms the source fixture bytes remain unchanged. This closes an automated coverage gap for repair of a valid scanned/image-only document; it does not represent a deliberately damaged scan, prove recovery from arbitrary corruption, or establish a multi-vendor corpus.
 
 The test is a CI gate and is not considered passed until the final-head browser workflow succeeds. OCR ground-truth scoring on authentic real scans, multilingual model coverage, broad subtle-change comparison, memory profiling, manual independent-reader review and physical print/device validation remain separate acceptance items.
+
+
+## Phase 10 follow-up — recoverable damaged-file repair
+
+The repair browser suite now includes a deliberately malformed but recoverable PDF whose `startxref` pointer is incorrect. The test submits the file through the actual Repair PDF workflow, verifies the downloaded output with Poppler (`pdfinfo` and `pdftotext`), reopens it with pdf-lib, checks the recovered page text and confirms the original input bytes remain unchanged.
+
+This is a narrowly scoped damaged-xref recovery regression. It does not establish repair of missing objects, truncated content streams, unsupported filters, encrypted files, or arbitrary corruption. Count it as passing only after the final-head formatting, quality and browser workflows pass.
+
+## Phase 10 post-merge reconciliation — 18 December 2026
+
+- PR #165 adds independent Poppler checks for repair of the pinned CC0 three-page image-only scan: page count, absence of selectable text, per-page raster output and source-byte immutability. The scan is valid and image-only; it is not a deliberately corrupted PDF.
+- The new recoverable damaged-xref regression supplements the existing malformed-input viewer tests. It remains a single controlled corruption pattern and does not justify a general damaged-PDF recovery claim.
+- Real-scan OCR ground truth and multilingual coverage, broader authentic damaged-file repair, quantitative memory/cleanup profiling, and dated manual desktop-reader/print/device acceptance remain open.
