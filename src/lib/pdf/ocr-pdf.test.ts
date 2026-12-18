@@ -16,6 +16,13 @@ afterEach(() => {
 });
 
 describe('createSearchableOcrPdf export fidelity', () => {
+  it('keeps Latin-1 OCR characters encodable by the embedded WinAnsi font', async () => {
+    const document = await PDFDocument.create();
+    const font = await document.embedFont(StandardFonts.Helvetica);
+
+    expect(() => font.encodeText('æ Æ œ café naïve')).not.toThrow();
+  });
+
   it('reopens the searchable copy and preserves existing text and rotated scanned-page geometry', async () => {
     const sourceDocument = await PDFDocument.create();
     const font = await sourceDocument.embedFont(StandardFonts.Helvetica);
