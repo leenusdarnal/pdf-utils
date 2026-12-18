@@ -22,7 +22,7 @@ function readChromiumRssBytes(): number {
   const result = spawnSync('ps', ['-eo', 'pid,ppid,rss,args'], { encoding: 'utf8' });
   if (result.status !== 0) throw new Error('Unable to read Chromium process RSS: ' + result.stderr);
   const rows = result.stdout.split('\n').slice(1);
-  const chromiumRows = rows.filter((row) => /(?:chrome|chromium|headless_shell)(?:[-\\s]|$)/u.test(row));
+  const chromiumRows = rows.filter((row) => /chrome|chromium|headless_shell/u.test(row));
   const rssKb = chromiumRows.reduce((total, row) => {
     const columns = row.trim().split(/\s+/u);
     const value = Number(columns[2]);
