@@ -2,44 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
-
-function normalizedOcrTokens(value: string): string[] {
-  return value.toUpperCase().match(/[A-Z0-9]+/g) ?? [];
-}
-
-function editDistance(left: readonly string[], right: readonly string[]): number {
-  let previous = Array.from({ length: right.length + 1 }, (_, index) => index);
-  for (let row = 1; row <= left.length; row += 1) {
-    const current = [row];
-    for (let column = 1; column <= right.length; column += 1) {
-      current[column] = Math.min(
-        current[column - 1] + 1,
-        previous[column] + 1,
-        previous[column - 1] + (left[row - 1] === right[column - 1] ? 0 : 1)
-      );
-    }
-    previous = current;
-  }
-  return previous[right.length];
-}
-
-function measureOcrAccuracy(expectedText: string, actualText: string) {
-  const expectedWords = normalizedOcrTokens(expectedText);
-  const actualWords = normalizedOcrTokens(actualText);
-  const expectedCharacters = expectedWords.join('');
-  const actualCharacters = actualWords.join('');
-  const wordErrorRate = editDistance(expectedWords, actualWords) / expectedWords.length;
-  const characterErrorRate =
-    editDistance([...expectedCharacters], [...actualCharacters]) / expectedCharacters.length;
-  return {
-    wordErrorRate,
-    characterErrorRate,
-    wordAccuracy: Math.max(0, 1 - wordErrorRate),
-    characterAccuracy: Math.max(0, 1 - characterErrorRate),
-    expectedWords: expectedWords.length,
-    recognizedWords: actualWords.length
-  };
-}
+import { measureOcrAccuracy } from '../src/lib/pdf/ocr-accuracy';
 
 async function createScannedPdf(page: Page): Promise<Buffer> {
   const pngBase64 = await page.evaluate(() => {
@@ -139,9 +102,9 @@ test('runs the self-hosted English OCR engine and downloads a searchable PDF cop
   const expectedText = 'PDF 42';
   const accuracy = measureOcrAccuracy(expectedText, extractedText.stdout);
   console.log('[synthetic-ocr-accuracy] ' + JSON.stringify(accuracy));
-  expect(accuracy.wordAccuracy).toBeGreaterThanOrEqual(0.8);
-  expect(accuracy.characterAccuracy).toBeGreaterThanOrEqual(0.9);
-  const extractedWords = normalizedOcrTokens(extractedText.stdout);
+  expect(accuracy.normalized.wordAccuracy).toBeGreaterThanOrEqual(0.8);
+  expect(accuracy.normalized.characterAccuracy).toBeGreaterThanOrEqual(0.9);
+  const extractedWords = extractedText.stdout.toUpperCase().match(/[A-Z0-9]+/g) ?? [];
   expect(extractedWords).toContain('PDF');
   expect(extractedWords).toContain('42');
 });
