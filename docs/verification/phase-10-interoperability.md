@@ -91,3 +91,9 @@ The shared scorer in `src/lib/pdf/ocr-accuracy.ts` reports two separate profiles
 - **WER:** whitespace-delimited word edit distance is reported independently for each profile. The scorer returns zero for an empty reference rather than NaN; callers must still reject empty/invalid ground truth before treating a result as acceptance evidence.
 
 The current browser regression uses generated high-contrast text with known content. Its thresholds remain synthetic calibration only. No real-scanned-page accuracy claim is made until a licensed image is paired with its exact expert transcription, provenance, image checksum and independently reproducible OCR run. Historical diplomatic and normalized scores must both be retained; normalization must not conceal ligature, punctuation or reading-order errors.
+
+## Phase 10 follow-up — repeated batch heap profile (18 December 2026)
+
+A Chromium browser regression runs three sequential 10-file metadata batches. After each run it clears the selected inputs and generated outputs, requests V8 garbage collection through the DevTools Protocol, and records `JSHeapUsedSize`. The final post-cleanup heap is compared with the pre-batch baseline using a 24 MiB growth ceiling.
+
+The original exact-head CI measurement recorded a 4,414,480-byte baseline and post-cleanup values of 6,267,720, 6,534,192 and 6,817,400 bytes. Final retained growth was 2,402,920 bytes (about 2.29 MiB), below the threshold; all 164 browser tests passed. This measures retained JavaScript heap in the tested Chromium runtime and generated fixture only. It does not measure browser-process RSS, GPU memory, peak transient memory, large real-world PDFs or physical devices. The current-main follow-up PR must pass its own exact-head formatting, quality and browser checks before this evidence is considered merged.
