@@ -36,10 +36,21 @@ const datasets = await Promise.all(
 );
 const reference = new Map(datasets[0].records.map((record) => [record.fixtureId, record]));
 if (!reference.size) throw new Error('Reference result file is empty.');
+if (reference.size !== datasets[0].records.length) {
+  throw new Error(`${datasets[0].path} contains duplicate fixture IDs`);
+}
+const engineNames = datasets.map(({ records }) => records[0]?.engine);
+if (engineNames.some((name) => !name) || new Set(engineNames).size !== engineNames.length) {
+  throw new Error('Each result file must identify a distinct, non-empty engine.');
+}
 
 for (const { path, records } of datasets) {
   const ids = new Set(records.map((record) => record.fixtureId));
-  if (ids.size !== reference.size || [...reference.keys()].some((id) => !ids.has(id))) {
+  if (
+    ids.size !== records.length ||
+    ids.size !== reference.size ||
+    [...reference.keys()].some((id) => !ids.has(id))
+  ) {
     throw new Error(`${path} does not contain the same fixture IDs as ${datasets[0].path}`);
   }
   for (const record of records) {
@@ -50,8 +61,18 @@ for (const { path, records } of datasets) {
     ) {
       throw new Error(`${path} has mismatched scan or ground-truth bytes for ${record.fixtureId}`);
     }
+    if (record.schemaVersion !== 1 || typeof record.text !== 'string') {
+      throw new Error(`${path} has an invalid schema or missing raw OCR text for ${record.fixtureId}`);
+    }
     if (!record.metrics?.normalized || !record.metrics?.diplomatic) {
       throw new Error(`${path} is missing diplomatic/normalized metrics for ${record.fixtureId}`);
+    }
+    for (const profile of [record.metrics.normalized, record.metrics.diplomatic]) {
+      for (const metric of ['wordErrorRate', 'characterErrorRate']) {
+        if (!Number.isFinite(profile[metric]) || profile[metric] < 0) {
+          throw new Error(`${path} has an invalid ${metric} for ${record.fixtureId}`);
+        }
+      }
     }
   }
 }
