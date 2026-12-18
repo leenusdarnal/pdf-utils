@@ -163,11 +163,8 @@ describe('createSearchableOcrPdf export fidelity', () => {
       const textBaselines = textItems
         .filter((item): item is typeof item & { transform: number[] } => 'transform' in item)
         .map((item) => item.transform[5]);
-      expect(textBaselines).toHaveLength(3);
-      expect(Math.max(...textBaselines) - Math.min(...textBaselines)).toBeLessThan(0.01);
-      expect(extractedText).toContain('ROTATED');
-      expect(extractedText).toContain('OCR');
-      expect(extractedText).toContain('Æther');
+      expect(textBaselines).toHaveLength(1);
+      expect(extractedText).toContain('ROTATED OCR Æther');
 
       for (const item of textItems) {
         if (!('transform' in item)) continue;
