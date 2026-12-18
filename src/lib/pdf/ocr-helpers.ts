@@ -22,7 +22,7 @@ export function hasSelectableText(text: string, minimumCharacters = 12): boolean
   return meaningfulCharacters.length >= minimumCharacters;
 }
 
-/** Keep OCR text compatible with the built-in WinAnsi Helvetica font. */
+/** Keep ASCII and Latin-1 OCR text compatible with the built-in WinAnsi Helvetica font. */
 export function sanitizeOcrWord(value: string): string {
   return value
     .normalize('NFKC')
@@ -30,7 +30,7 @@ export function sanitizeOcrWord(value: string): string {
     .replace(/[“”]/g, '"')
     .replace(/[–—]/g, '-')
     .replace(/…/g, '...')
-    .replace(/[^\x20-\x7e]/g, '')
+    .replace(/[^\x20-\x7e\u00a0-\u00ff]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
