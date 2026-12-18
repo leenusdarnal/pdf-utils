@@ -107,6 +107,7 @@ def main() -> None:
             subprocess.run(
                 [
                     "kraken", "-i", str(image_path), str(output_path),
+                    "--device", "cpu", "--precision", "32-true",
                     "segment", "-bl", "ocr", "-m", str(args.model),
                 ],
                 check=True,
@@ -120,7 +121,9 @@ def main() -> None:
             "schemaVersion": 1,
             "engine": "kraken",
             "engineVersion": version,
-            "model": str(args.model),
+            "model": "PP-OCRv6-medium/multilingual",
+            "modelSource": "https://doi.org/10.5281/zenodo.21788410",
+            "modelLicense": "Apache-2.0",
             "modelSha256": sha256(args.model),
             "fixtureId": fixture["id"],
             "imageSha256": sha256(image_path),
