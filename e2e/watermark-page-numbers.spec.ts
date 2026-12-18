@@ -93,10 +93,14 @@ test('adds watermark and page numbers to selected pages and downloads a new PDF'
   expect(secondPagePopplerText.status, secondPagePopplerText.stderr).toBe(0);
   expect(firstPagePopplerText.stdout).toContain('ORIGINAL PAGE ONE');
   expect(secondPagePopplerText.stdout).toContain('ORIGINAL PAGE TWO');
-  expect(firstPagePopplerText.stdout).toContain('CONFIDENTIAL');
-  expect(firstPagePopplerText.stdout).toContain('Page 1 of 2');
-  expect(secondPagePopplerText.stdout).toContain('CONFIDENTIAL');
-  expect(secondPagePopplerText.stdout).toContain('Page 2 of 2');
+  // The watermark is rotated and rendered as transformed glyph runs. Poppler may
+  // insert line/spacing separators between those runs, so compare normalized text.
+  const firstPageNormalizedText = firstPagePopplerText.stdout.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const secondPageNormalizedText = secondPagePopplerText.stdout.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  expect(firstPageNormalizedText).toContain('CONFIDENTIAL');
+  expect(firstPageNormalizedText).toContain('PAGE1OF2');
+  expect(secondPageNormalizedText).toContain('CONFIDENTIAL');
+  expect(secondPageNormalizedText).toContain('PAGE2OF2');
 
   const renderDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-poppler-page-numbers-'));
   const renderPrefix = join(renderDirectory, 'watermark-numbered');
