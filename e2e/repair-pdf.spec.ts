@@ -299,7 +299,7 @@ test('repairs a recoverable damaged cross-reference pointer and preserves page c
 
   const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
   expect(info.status, info.stderr).toBe(0);
-  expect(info.stdout).toMatch(/Pages:\\s+1/);
+  expect(info.stdout).toMatch(/Pages:\s+1/);
   const text = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
   expect(text.status, text.stderr).toBe(0);
   expect(text.stdout).toContain('BROKEN XREF RECOVERY FIXTURE');
