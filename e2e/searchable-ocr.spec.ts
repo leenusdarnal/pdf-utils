@@ -272,9 +272,7 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
       const pdfPage = await parsedPdf.getPage(pageNumber);
       const pageText = await pdfPage.getTextContent();
       pdfJsText +=
-        pageText.items
-          .flatMap((item) => ('str' in item && item.str ? [item.str] : []))
-          .join(' ') +
+        pageText.items.flatMap((item) => ('str' in item && item.str ? [item.str] : [])).join(' ') +
         '\n';
       pdfPage.cleanup();
     }
@@ -291,9 +289,7 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
       })
   );
 
-  const extractedText = extractionResults.find(
-    (result) => result.name === 'poppler-default'
-  )!.text;
+  const extractedText = extractionResults.find((result) => result.name === 'poppler-default')!.text;
   const accuracy = measureOcrAccuracy(expectedText, extractedText);
   const packageMetadata = JSON.parse(
     await readFile(new URL('../node_modules/tesseract.js/package.json', import.meta.url), 'utf8')
