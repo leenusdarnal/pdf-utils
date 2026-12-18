@@ -9,6 +9,8 @@ import page26 from '../../../e2e/fixtures/bhl-1907-page-26.txt?raw';
 import page41 from '../../../e2e/fixtures/bhl-1907-page-41.txt?raw';
 import page51 from '../../../e2e/fixtures/bhl-1907-page-51.txt?raw';
 import conchologia60 from '../../../e2e/fixtures/conchologia-1849-page-60.txt?raw';
+import page301 from '../../../e2e/fixtures/bhl-1907-page-301.txt?raw';
+import conchologia260 from '../../../e2e/fixtures/conchologia-1849-page-260.txt?raw';
 
 type Fixture = (typeof manifest.fixtures)[number];
 const groundTruthById: Record<string, string> = {
@@ -19,6 +21,8 @@ const groundTruthById: Record<string, string> = {
   'bhl-1907-page-41': page41,
   'bhl-1907-page-51': page51,
   'conchologia-1849-page-60': conchologia60
+  'bhl-1907-page-301': page301,
+  'conchologia-1849-page-260': conchologia260
 };
 
 type ResultRecord = {
