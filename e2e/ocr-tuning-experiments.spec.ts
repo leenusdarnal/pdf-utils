@@ -137,7 +137,6 @@ test('benchmarks Tesseract segmentation and thresholding against pinned BHL grou
   );
 });
 
-
 interface GroundTruthScan {
   name: string;
   imageUrl: string;
