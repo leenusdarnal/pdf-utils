@@ -406,3 +406,10 @@ A further batch lifecycle increment is under review in PR #167. It adds an expli
 ## Phase 10 repeated batch heap profile — 18 December 2026
 
 The repeated-batch Chromium heap regression is carried on the current-main follow-up branch. It runs three sequential 10-file metadata batches, clears each batch, collects V8 garbage through the DevTools Protocol, and records post-cleanup `JSHeapUsedSize`. The original exact-head run passed formatting and CI, including all 164 browser tests. Recorded baseline: 4,414,480 bytes; post-cleanup readings: 6,267,720 / 6,534,192 / 6,817,400 bytes; retained growth: 2,402,920 bytes (about 2.29 MiB), below the 24 MiB regression ceiling. This is a controlled Chromium JavaScript-heap regression, not process RSS, GPU, peak-memory, large-document or physical-device evidence.
+
+
+## Phase 10 OCR text-layer interoperability update — 18 December 2026
+
+PR [#182](https://github.com/leenusdarnal/pdf-utils/pull/182) merged as `88c7d582e4ff54d2c65e3be478f5844de706fb0e`. The searchable-PDF exporter now writes one invisible text object per recognized OCR line, preserving the word sequence within each line rather than emitting independently positioned word objects. On the pinned FineBooks BHL page-19 scan (2293 × 3062 pixels), Poppler default extraction reports normalized WER 4.57% and CER 2.40%; diplomatic WER is 6.42% and CER 3.10%. The exact-head formatting and CI workflows passed, including all 168 browser tests across Chromium, Firefox and WebKit.
+
+This closes the measured reading-order regression for the pinned scan only. The six-page OCR parameter corpus still has substantial page-level outliers (baseline worst-page normalized WER 17.57%, CER 9.22%); multilingual OCR, broader expert-ground-truth coverage, and representative difficult scans remain open. Do not promote a parameter preset or claim OCR release certification from this single-page export result.
