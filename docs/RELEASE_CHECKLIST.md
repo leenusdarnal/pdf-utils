@@ -127,3 +127,11 @@ Release sign-off is permitted only when:
 - [x] Verify a controlled visible text modification in the authentic 28-page CC-BY-4.0 fixture through the actual Compare PDFs browser workflow; confirm one changed page, 27 unchanged pages, changed excerpt visibility and source fixture immutability (PR #161).
 - [ ] Expand meaningful-change detection to diverse authentic and scanned documents; the single controlled text-change case is not broad corpus acceptance.
 - [ ] Independently verify post-merge main CI and GitHub Pages deployment for merge commit `42c6b35e82d1b577d2882594da9117d7fe3736f6`.
+
+## Phase 10 follow-up — scanned visual-change comparison (18 December 2026)
+
+- [x] Add a controlled visual-only change regression on the external CC0 three-page image-only scan; verify no text layer in either source or modified file, exactly one changed/two unchanged pages, and non-zero pixel difference (PR [#163](https://github.com/leenusdarnal/pdf-utils/pull/163), merged as `1cc85111b40b06c267ddcaae2280d483261e34c9`; exact-head formatting [#50240429327](https://github.com/leenusdarnal/pdf-utils/actions/runs/50240429327) and CI [#50240429290](https://github.com/leenusdarnal/pdf-utils/actions/runs/50240429290) passed).
+- [x] Verify PR #162 post-merge main CI [#50240245257](https://github.com/leenusdarnal/pdf-utils/actions/runs/50240245257) and Pages deployment [#50240245194](https://github.com/leenusdarnal/pdf-utils/actions/runs/50240245194); both passed.
+- [ ] Verify PR #163 post-merge main CI [#50241304230](https://github.com/leenusdarnal/pdf-utils/actions/runs/50241304230) and Pages deployment [#50241304283](https://github.com/leenusdarnal/pdf-utils/actions/runs/50241304283); queued at the time of this update.
+- [ ] Expand meaningful-change detection to diverse authentic/scanned documents and subtle visual changes; this single controlled scan modification is not broad-corpus acceptance.
+- [ ] Complete real-scan OCR ground truth/multilingual validation, representative damaged-file repair, print-device/custom-grid validation, and sustained batch memory/cleanup measurements.
