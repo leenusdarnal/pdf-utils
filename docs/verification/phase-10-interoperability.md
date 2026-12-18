@@ -74,3 +74,9 @@ This is a narrowly scoped damaged-xref recovery regression. It does not establis
 - PR #165 adds independent Poppler checks for repair of the pinned CC0 three-page image-only scan: page count, absence of selectable text, per-page raster output and source-byte immutability. The scan is valid and image-only; it is not a deliberately corrupted PDF.
 - The new recoverable damaged-xref-entry regression supplements the existing malformed-input viewer tests; the viewer suite separately covers an incorrect `startxref` pointer. The Repair case remains one controlled corruption pattern and does not justify a general damaged-PDF recovery claim.
 - Real-scan OCR ground truth and multilingual coverage, broader authentic damaged-file repair, quantitative memory/cleanup profiling, and dated manual desktop-reader/print/device acceptance remain open.
+
+## Phase 10 follow-up — batch cleanup regression (18 December 2026)
+
+The batch workflow now exposes an explicit clear action intended to release the selected input `File` references, generated output blobs and object URLs before leaving the page. The browser regression exercises a 40-file metadata batch, confirms all outputs are produced, clears the batch, checks the selected-file/output UI is empty and verifies a generated blob URL can no longer be fetched after revocation.
+
+This is lifecycle-cleanup evidence only. It does not measure JavaScript heap, browser process RSS, GPU memory, or sustained multi-batch behavior. Quantitative memory profiling remains open until measured under a controlled browser/runtime with recorded versions and repeatable thresholds.
