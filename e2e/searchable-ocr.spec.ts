@@ -233,8 +233,36 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
     'utf8'
   );
   const accuracy = measureOcrAccuracy(expectedText, extractedText.stdout);
-  console.log('[bhl-real-scan-ocr-accuracy] ' + JSON.stringify(accuracy));
+  const packageMetadata = JSON.parse(
+    await readFile(new URL('../node_modules/tesseract.js/package.json', import.meta.url), 'utf8')
+  ) as { version: string };
+  const expectedTextSha256 = createHash('sha256').update(expectedText).digest('hex');
+  const actualTextSha256 = createHash('sha256').update(extractedText.stdout).digest('hex');
+  const benchmark = {
+    imageSha256,
+    expectedTextSha256,
+    actualTextSha256,
+    imageDimensions: dimensions,
+    imageBytes: imageBytes.length,
+    source: imageUrl,
+    ocrEngine: 'tesseract.js',
+    ocrEngineVersion: packageMetadata.version,
+    language: 'eng',
+    languageModel: '@tesseract.js-data/eng@1.0.0 (4.0.0_best_int)',
+    accuracy
+  };
+  console.log('[bhl-real-scan-ocr-benchmark] ' + JSON.stringify(benchmark));
+
+  // This is a regression ceiling anchored to the measured baseline, not a
+  // product-quality target. The current OCR result is poor and must not be
+  // represented as generally accurate; improve the engine before tightening it.
   expect(accuracy.normalized.expectedWords).toBeGreaterThan(150);
   expect(accuracy.normalized.recognizedWords).toBeGreaterThan(50);
+  expect(accuracy.normalized.wordErrorRate).toBeLessThanOrEqual(0.96);
+  expect(accuracy.normalized.characterErrorRate).toBeLessThanOrEqual(0.8);
+  expect(accuracy.diplomatic.wordErrorRate).toBeLessThanOrEqual(0.97);
+  expect(accuracy.diplomatic.characterErrorRate).toBeLessThanOrEqual(0.8);
+  expect(Number.isFinite(accuracy.normalized.wordErrorRate)).toBe(true);
+  expect(Number.isFinite(accuracy.normalized.characterErrorRate)).toBe(true);
   expect(extractedText.stdout.trim().length).toBeGreaterThan(300);
 });
