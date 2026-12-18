@@ -153,6 +153,16 @@
     results = [];
   }
 
+  function clearBatch() {
+    if (busy) return;
+    clearResults();
+    batchFiles = [];
+    batchProgress = { completed: 0, total: 0, current: '' };
+    const input = document.getElementById('batch-files') as HTMLInputElement | null;
+    if (input) input.value = '';
+    error = '';
+    status = 'Batch files and generated outputs cleared from this page.';
+  }
   function pageNumbersFromInput(value: string): number[] {
     if (!value.trim()) return [];
     const output: number[] = [];
@@ -627,6 +637,17 @@
         <p class="mt-2 text-xs text-muted">
           {batchFiles.length} file(s) selected. Each output is processed independently.
         </p>
+        {#if batchFiles.length > 0 || results.length > 0}
+          <button
+            class="mt-3 rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+            type="button"
+            data-testid="clear-batch-files"
+            disabled={busy}
+            onclick={clearBatch}
+          >
+            Clear batch files and outputs
+          </button>
+        {/if}
         {#if batchFiles.length > 0}
           <ul
             class="mt-3 max-h-40 space-y-1 overflow-y-auto rounded-lg border border-line bg-surface-muted p-3"
