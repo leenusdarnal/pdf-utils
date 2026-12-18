@@ -8,6 +8,7 @@ import hashlib
 import json
 import subprocess
 import tempfile
+import time
 import unicodedata
 from pathlib import Path
 
@@ -104,6 +105,7 @@ def main() -> None:
 
         with tempfile.TemporaryDirectory(prefix="kraken-ocr-") as temporary:
             output_path = Path(temporary) / "recognized.txt"
+            command_started = time.perf_counter()
             subprocess.run(
                 [
                     "kraken", "-i", str(image_path), str(output_path),
@@ -114,6 +116,7 @@ def main() -> None:
                 capture_output=True,
                 text=True,
             )
+            command_ms = (time.perf_counter() - command_started) * 1000
             recognized = output_path.read_text(encoding="utf-8")
         expected = truth_path.read_text(encoding="utf-8")
 
@@ -129,7 +132,11 @@ def main() -> None:
             "imageSha256": sha256(image_path),
             "groundTruthSha256": sha256(truth_path),
             "text": recognized,
-            "timing": {"initializationMs": None, "inferenceMs": None},
+            "timing": {
+                "initializationMs": None,
+                "inferenceMs": None,
+                "endToEndMs": round(command_ms, 2),
+            },
             "runtime": {"backend": "offline-cli", "worker": False},
             "metrics": score(expected, recognized),
         })
