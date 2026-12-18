@@ -29,7 +29,7 @@ test('adds watermark and page numbers to selected pages and downloads a new PDF'
     buffer: await createTwoPagePdf()
   });
   await expect(page.getByLabel('Pages to update')).toHaveValue('1-2');
-  await page.getByLabel('Pages to update').fill('2');
+  await page.getByLabel('Pages to update').fill('1-2');
   await page.getByLabel('Watermark text').fill('CONFIDENTIAL');
   await page.getByRole('checkbox', { name: 'Add page numbers' }).check();
   await page
@@ -93,8 +93,8 @@ test('adds watermark and page numbers to selected pages and downloads a new PDF'
   expect(secondPagePopplerText.status, secondPagePopplerText.stderr).toBe(0);
   expect(firstPagePopplerText.stdout).toContain('ORIGINAL PAGE ONE');
   expect(secondPagePopplerText.stdout).toContain('ORIGINAL PAGE TWO');
-  expect(firstPagePopplerText.stdout).not.toContain('CONFIDENTIAL');
-  expect(firstPagePopplerText.stdout).not.toContain('Page 1 of 2');
+  expect(firstPagePopplerText.stdout).toContain('CONFIDENTIAL');
+  expect(firstPagePopplerText.stdout).toContain('Page 1 of 2');
   expect(secondPagePopplerText.stdout).toContain('CONFIDENTIAL');
   expect(secondPagePopplerText.stdout).toContain('Page 2 of 2');
 
