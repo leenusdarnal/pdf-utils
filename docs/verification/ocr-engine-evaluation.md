@@ -103,3 +103,5 @@ No production engine or default change is authorized by this research alone.
 ---
 
 Research is decision support, not an accuracy claim. The results must be reproduced against this repository's own fixtures before any implementation decision is promoted.
+
+Evaluation scope: documentation and test planning only; no runtime behavior or production OCR defaults are changed by this PR.
