@@ -185,7 +185,7 @@ export function createMissingReferencedObjectPdf(): Buffer {
   return assemblePdf([Buffer.from('<< /Type /Catalog /Pages 3 0 R >>', 'ascii')], fileId);
 }
 
-/** A valid one-page PDF with an incorrect startxref offset; parsers should recover by scanning objects. */
+/** A valid one-page PDF with a one-byte startxref offset error for reader recovery tests. */
 export async function createBrokenXrefPointerPdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
   const page = document.addPage([612, 792]);
