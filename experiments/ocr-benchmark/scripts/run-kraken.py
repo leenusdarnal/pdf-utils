@@ -74,10 +74,34 @@ def profile(expected: str, actual: str, normalized: bool) -> dict[str, float | i
     }
 
 
-def score(expected: str, actual: str) -> dict[str, dict[str, float | int]]:
+def normalized_lines(value: str) -> list[str]:
+    lines = []
+    for line in value.splitlines():
+        folded = unicodedata.normalize("NFKC", line).upper()
+        cleaned = " ".join(
+            "".join(
+                char
+                if char == chr(0xFFFD) or unicodedata.category(char)[0] in {"L", "N"}
+                else " "
+                for char in folded
+            ).split()
+        )
+        if cleaned:
+            lines.append(cleaned)
+    return lines
+
+
+def score(expected: str, actual: str) -> dict[str, object]:
+    expected_lines = normalized_lines(expected)
+    actual_lines = normalized_lines(actual)
+    line_sequence_error_rate = (
+        edit_distance(expected_lines, actual_lines) / len(expected_lines)
+        if expected_lines else 0.0
+    )
     return {
         "diplomatic": profile(expected, actual, normalized=False),
         "normalized": profile(expected, actual, normalized=True),
+        "lineSequenceErrorRate": line_sequence_error_rate,
     }
 
 
