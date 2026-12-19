@@ -174,6 +174,7 @@ runButton.addEventListener('click', async () => {
             fixtureId: record.fixtureId,
             normalizedWer: record.metrics.normalized.wordErrorRate,
             normalizedCer: record.metrics.normalized.characterErrorRate,
+            lineSequenceErrorRate: record.metrics.lineSequenceErrorRate,
             diplomaticWer: record.metrics.diplomatic.wordErrorRate,
             diplomaticCer: record.metrics.diplomatic.characterErrorRate,
             inferenceMs,
@@ -205,6 +206,8 @@ runButton.addEventListener('click', async () => {
           pages: records.length,
           meanNormalizedWer: meanWer,
           meanNormalizedCer: meanCer,
+          meanLineSequenceErrorRate:
+            records.reduce((sum, item) => sum + item.metrics.lineSequenceErrorRate, 0) / records.length,
           worstPageByWer: worstWer?.fixtureId,
           worstNormalizedWer: worstWer?.metrics.normalized.wordErrorRate,
           worstPageByCer: worstCer?.fixtureId,
