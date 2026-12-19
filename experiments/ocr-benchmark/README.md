@@ -50,7 +50,7 @@ Each engine writes one JSON object per scan:
 }
 ```
 
-The same schema is used for Tesseract.js and Kraken. Keep raw output immutable; any corrected or normalized output must be a separate artifact. A valid three-engine comparison must match both hashes for every fixture before scores are compared.
+The same schema is used for Tesseract.js and Kraken. Keep raw output immutable; any corrected or normalized output must be a separate artifact. A valid three-engine comparison must match both hashes for every fixture before scores are compared. The current schema-v1 comparator also requires `metrics.lineSequenceErrorRate`; regenerate JSONL files made by earlier adapters before comparing them with the updated harness.
 
 Compare the exported files:
 
