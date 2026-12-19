@@ -356,6 +356,8 @@ test('profiles scan-heavy Compare and Repair cancellation, worker cleanup, and r
 
   expect(memorySamples).toHaveLength(6);
   expect(memorySamples.every((entry) => entry.processRssBytes > 0)).toBe(true);
+  expect(memorySamples.every((entry) => entry.processPssBytes > 0)).toBe(true);
+  expect(memorySamples.every((entry) => entry.privateBytes > 0)).toBe(true);
   expect(memorySamples.every((entry) => entry.activeWorkers === 0)).toBe(true);
   expect(Math.max(...memorySamples.map((entry) => entry.jsHeapBytes))).toBeLessThan(
     512 * 1024 * 1024
