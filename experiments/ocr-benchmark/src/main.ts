@@ -207,7 +207,8 @@ runButton.addEventListener('click', async () => {
           meanNormalizedWer: meanWer,
           meanNormalizedCer: meanCer,
           meanLineSequenceErrorRate:
-            records.reduce((sum, item) => sum + item.metrics.lineSequenceErrorRate, 0) / records.length,
+            records.reduce((sum, item) => sum + item.metrics.lineSequenceErrorRate, 0) /
+            records.length,
           worstPageByWer: worstWer?.fixtureId,
           worstNormalizedWer: worstWer?.metrics.normalized.wordErrorRate,
           worstPageByCer: worstCer?.fixtureId,
