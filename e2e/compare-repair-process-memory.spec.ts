@@ -347,7 +347,7 @@ test('profiles scan-heavy Compare and Repair cancellation, worker cleanup, and r
   await waitForWorkerCleanup();
   await sample('scanned-repair-completed');
 
-  expect(memorySamples).toHaveLength(5);
+  await page.waitForTimeout(3000);\n  await waitForWorkerCleanup();\n  await sample('scanned-post-idle-3s');\n\n  expect(memorySamples).toHaveLength(6);
   expect(memorySamples.every((entry) => entry.processRssBytes > 0)).toBe(true);
   expect(memorySamples.every((entry) => entry.activeWorkers === 0)).toBe(true);
   expect(Math.max(...memorySamples.map((entry) => entry.jsHeapBytes))).toBeLessThan(
