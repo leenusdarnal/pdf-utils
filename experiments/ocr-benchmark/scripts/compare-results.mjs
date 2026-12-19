@@ -66,7 +66,7 @@ for (const { path, records } of datasets) {
         `${path} has an invalid schema or missing raw OCR text for ${record.fixtureId}`
       );
     }
-    if (!record.metrics?.normalized || !record.metrics?.diplomatic) {
+    if (!record.metrics?.normalized || !record.metrics?.diplomatic ||\n        !Number.isFinite(record.metrics?.lineSequenceErrorRate) ||\n        record.metrics.lineSequenceErrorRate < 0) {
       throw new Error(`${path} is missing diplomatic/normalized metrics for ${record.fixtureId}`);
     }
     for (const profile of [record.metrics.normalized, record.metrics.diplomatic]) {
@@ -81,7 +81,7 @@ for (const { path, records } of datasets) {
 
 const summary = datasets.map(({ path, records }) => {
   const wers = records.map((record) => record.metrics.normalized.wordErrorRate);
-  const cers = records.map((record) => record.metrics.normalized.characterErrorRate);
+  const cers = records.map((record) => record.metrics.normalized.characterErrorRate);\n  const lineSequenceErrors = records.map((record) => record.metrics.lineSequenceErrorRate);
   const worstWer = records.reduce((worst, record) =>
     record.metrics.normalized.wordErrorRate > worst.metrics.normalized.wordErrorRate
       ? record
@@ -102,7 +102,7 @@ const summary = datasets.map(({ path, records }) => {
     worstPageByWer: worstWer.fixtureId,
     worstNormalizedWer: worstWer.metrics.normalized.wordErrorRate,
     meanNormalizedCer: cers.reduce((sum, value) => sum + value, 0) / cers.length,
-    medianNormalizedCer: median(cers),
+    medianNormalizedCer: median(cers),\n    meanLineSequenceErrorRate: lineSequenceErrors.reduce((sum, value) => sum + value, 0) / lineSequenceErrors.length,\n    medianLineSequenceErrorRate: median(lineSequenceErrors),
     worstPageByCer: worstCer.fixtureId,
     worstNormalizedCer: worstCer.metrics.normalized.characterErrorRate,
     perPage: records.map((record) => ({
@@ -110,7 +110,7 @@ const summary = datasets.map(({ path, records }) => {
       normalizedWer: record.metrics.normalized.wordErrorRate,
       normalizedCer: record.metrics.normalized.characterErrorRate,
       diplomaticWer: record.metrics.diplomatic.wordErrorRate,
-      diplomaticCer: record.metrics.diplomatic.characterErrorRate
+      diplomaticCer: record.metrics.diplomatic.characterErrorRate,\n      lineSequenceErrorRate: record.metrics.lineSequenceErrorRate
     }))
   };
 });
