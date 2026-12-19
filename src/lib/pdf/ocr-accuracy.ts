@@ -66,7 +66,7 @@ function measureProfile(
 
 function normalizedLines(value: string): string[] {
   return value
-    .split(/\\r?\\n/u)
+    .split(/\r?\n/u)
     .map((line) => normalizedText(line))
     .filter(Boolean);
 }
