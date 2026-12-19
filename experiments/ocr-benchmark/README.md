@@ -91,3 +91,4 @@ The original nine-page results are a historical pilot only. The exact-head 16-pa
 ## Latest exact-head evidence
 
 The expanded 16-page three-engine comparison passed in CI run `50419552457` (artifact `17282113559`). The run also passed all 170 Playwright browser tests, including the scan-heavy Compare/Repair cancellation and worker-cleanup profile. See `docs/verification/ocr-engine-evaluation.md` for the full accuracy table and `docs/verification/phase-10-manual-acceptance.md` for measured memory results and outstanding human acceptance gates. These automated results do not certify OCR quality, target-device memory, Acrobat compatibility, or physical printing.
+The 16-page accuracy figures are unweighted per-page means; no confidence interval or reading-order score is currently reported.
