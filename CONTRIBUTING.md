@@ -1,5 +1,11 @@
 # Contributing and CI
 
+## Project and agent instructions
+
+Before substantial work, read [AGENTS.md](AGENTS.md), [Architecture](docs/ARCHITECTURE.md), [Implementation Plan](docs/PROJECT_PLAN.md) and the relevant QA/implementation gates. The repository's ForgeKit-derived workflows are documented in [Engineering Adoption](docs/engineering/FORGKIT_ADOPTION.md).
+
+Select only the relevant skill from `skills/`: research-and-documentation, spec-driven-development, debug-and-verify, production-code-review or threat-modeling. Read its instructions before applying it. Do not claim native skill loading/invocation unless the agent environment provides evidence; manual application is a valid fallback and should be described honestly.
+
 ## Required local checks
 
 Use Node.js from `.nvmrc` and install dependencies with:
@@ -21,13 +27,19 @@ CI skips installing hooks and remains the authoritative check. If hooks need to 
 
 ## CI failure-prevention rules
 
-1. Finish related source, test, and documentation changes before creating a commit. Do not push one file at a time while debugging a single PR; each push starts a new CI run and intermediate commits create noisy, stale results.
-2. Run `npm run verify` against the exact final working tree before pushing. Never report checks as passed when they have not actually completed.
-3. Browser tests must wait for an explicit client-hydration marker before dispatching form or file-input events. Then synchronize on observable application state (loaded-file status, selected mode, or accessible status/error messages).
-4. Accessibility tests that change theme must wait for active CSS transitions to finish before running axe; two animation frames are not enough when the UI uses color transitions. Avoid arbitrary fixed sleeps.
-5. Do not weaken a failing assertion or add retries to hide a product defect. Capture the failure cause, fix the behavior, and add a regression assertion.
-6. Review the latest CI run for the current PR head SHA. A green run on an older commit does not validate a newer push.
+1. Finish related source, test, documentation and acceptance-criteria changes before creating a commit. Avoid pushing one file at a time while debugging a single PR.
+2. Capture the exact failure, first meaningful error, commit SHA, environment and recent changes. Reproduce and fix the root cause rather than symptoms.
+3. Run `npm run verify` against the exact final working tree before pushing. Never report checks as passed when they have not actually completed.
+4. Browser tests must wait for an explicit client-hydration marker before dispatching form or file-input events. Then synchronize on observable application state (loaded-file status, selected mode, or accessible status/error messages).
+5. Accessibility tests that change theme must wait for active CSS transitions to finish before running axe; two animation frames are not enough when the UI uses color transitions. Avoid arbitrary fixed sleeps.
+6. Do not weaken a failing assertion, disable a workflow or add retries to hide a product defect. Capture the failure cause, fix the behavior and add a regression assertion.
+7. Review the latest CI run for the current PR head SHA. A green run on an older commit does not validate a newer push.
+8. Keep document bytes, extracted text, passwords and sensitive metadata out of logs and reports. Preserve local-only processing and source-file immutability.
 
 ## Browser failure diagnostics
 
-The browser job uploads Playwright screenshots, traces, and error context as the `playwright-diagnostics` artifact even when tests fail. Use those artifacts before changing selectors or test timing.
+The browser job uploads Playwright screenshots, traces and error context as the `playwright-diagnostics` artifact even when tests fail. Use those artifacts before changing selectors or test timing.
+
+## Completion report
+
+State what changed, acceptance criteria covered, exact checks and results, the hosted CI head SHA inspected, manual/independent-reader checks not performed, and remaining limitations. Distinguish verified, partially verified, blocked and deferred work.
