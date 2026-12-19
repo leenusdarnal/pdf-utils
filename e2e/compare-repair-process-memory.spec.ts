@@ -285,7 +285,9 @@ test('profiles scan-heavy Compare and Repair cancellation, worker cleanup, and r
     buffer: scanned
   });
   await page.getByRole('button', { name: 'Repair & verify' }).click();
-  await expect(page.getByRole('progressbar', { name: 'PDF repair verification progress' })).toBeVisible();
+  await expect(
+    page.getByRole('progressbar', { name: 'PDF repair verification progress' })
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByRole('status')).toContainText('Repair cancelled.', {
     timeout: 30_000
