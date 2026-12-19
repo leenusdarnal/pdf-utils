@@ -1,6 +1,6 @@
 # Phase 10 OCR engine evaluation plan
 
-**Status:** expanded 16-page expert-transcribed English corpus prepared from the pinned FineBooks/BHL dataset; three-engine rerun and expanded worst-page review pending. Reading-order scoring remains a separate outstanding evaluation.  
+**Status:** expanded 16-page expert-transcribed English corpus prepared from the pinned FineBooks/BHL dataset. The latest exact-head three-engine rerun is pending validation; expanded worst-page review and reading-order scoring remain outstanding.  
 **Decision:** Kraken is the strongest accuracy candidate in this small pilot, but remains an offline research comparator. Keep Tesseract.js as the current production baseline; do not promote PaddleOCR.js.
 
 ## Why this evaluation is needed
@@ -50,10 +50,10 @@ The literature review found:
 
 Use the existing expert-transcribed FineBooks/BHL fixtures as the initial fixed test set:
 
-- 1907 _Birds of Great Britain_ pages 19, 23, 25, 26, 41 and 51.
-- 1849 _Conchologia Iconica_ pages 60 and 260.
+- 1907 _Birds of Great Britain_ pages 19, 23, 25, 26, 36, 41, 51, 76, 261 and 301.
+- 1849 _Conchologia Iconica_ pages 20, 60, 80, 160, 260 and 460.
 
-Expand only with source images and ground truth whose licenses and transcription provenance are recorded. Stratify additions by print era/typeface, one vs. multiple columns, image quality/degradation, page orientation, illustrations, and unusual glyphs/ligatures. Keep a held-out set untouched during tuning. Record the image and ground-truth SHA-256 hashes.
+The expanded corpus contains 16 English pages. Seven added transcriptions are stored verbatim in `e2e/fixtures/finebooks-gt/`; the manifest records the source PageIDs and barcodes. All pages are pinned to FineBooks/BHL dataset revision `b7bda5fac0471d6d2237360abc799c6d13559465`. This remains a narrow two-volume English sample, not a representative or held-out evaluation of the full 2,165-page, four-language dataset. Do not claim independent held-out performance: a separately reserved and untouched test split has not yet been established. Further expansion must record source-image and ground-truth provenance, licenses, dimensions and SHA-256 hashes, and stratify by print era/typeface, layout, image degradation, orientation, illustrations and unusual glyphs/ligatures.
 
 ### Fair engine comparison
 
