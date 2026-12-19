@@ -34,4 +34,14 @@ describe('OCR accuracy metrics', () => {
     expect(report.diplomatic.wordErrorRate).toBe(0);
     expect(Number.isNaN(report.normalized.characterErrorRate)).toBe(false);
   });
+  it('penalizes reordered OCR lines and reports line segmentation sensitivity', () => {
+    const ordered = measureOcrAccuracy('First line\\nSecond line', 'First line\\nSecond line');
+    const reversed = measureOcrAccuracy('First line\\nSecond line', 'Second line\\nFirst line');
+    const merged = measureOcrAccuracy('First line\\nSecond line', 'First line Second line');
+
+    expect(ordered.lineSequenceErrorRate).toBe(0);
+    expect(reversed.lineSequenceErrorRate).toBeGreaterThan(0);
+    expect(merged.lineSequenceErrorRate).toBeGreaterThan(0);
+  });
+
 });
