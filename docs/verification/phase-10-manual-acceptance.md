@@ -46,11 +46,11 @@ The exact-head three-engine benchmark completed on **19 December 2026** using 16
 | Diplomatic WER                             |                                     5.77% |                            12.48% |                           34.94% |
 | Diplomatic CER                             |                                     2.21% |                             4.32% |                           27.48% |
 
-| Engine | Worst normalized WER / CER | Worst page |
-| ------ | --------------------------: | ---------- |
-| Kraken | 11.51% / 8.74% | Birds of Great Britain page 51 |
-| Tesseract.js | 19.21% / 4.97% | Conchologia Iconica page 460 |
-| PaddleOCR.js | 86.04% / 69.60% | Conchologia Iconica page 60 |
+| Engine       | Worst normalized WER / CER | Worst page                     |
+| ------------ | -------------------------: | ------------------------------ |
+| Kraken       |             11.51% / 8.74% | Birds of Great Britain page 51 |
+| Tesseract.js |             19.21% / 4.97% | Conchologia Iconica page 460   |
+| PaddleOCR.js |            86.04% / 69.60% | Conchologia Iconica page 60    |
 
 Kraken's end-to-end CLI time (including process/model startup) averaged 85.43 seconds per page (median 79.15 seconds); pure initialization and inference timings are not separately available. These timings are not comparable to browser inference-only values.
 
