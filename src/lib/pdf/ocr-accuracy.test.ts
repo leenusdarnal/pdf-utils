@@ -43,5 +43,4 @@ describe('OCR accuracy metrics', () => {
     expect(reversed.lineSequenceErrorRate).toBeGreaterThan(0);
     expect(merged.lineSequenceErrorRate).toBeGreaterThan(0);
   });
-
 });

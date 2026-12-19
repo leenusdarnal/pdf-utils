@@ -42,12 +42,15 @@ async function readChromiumMemoryStats(): Promise<{
 }> {
   const result = spawnSync('ps', ['-eo', 'pid,rss,args'], { encoding: 'utf8' });
   if (result.status !== 0) throw new Error('Unable to list Chromium processes: ' + result.stderr);
-  const processes = result.stdout.split('\n').slice(1).flatMap((row) => {
-    const match = row.trim().match(/^(\d+)\s+(\d+)\s+(.+)$/u);
-    return match && /chrome|chromium|headless_shell/u.test(match[3])
-      ? [{ pid: Number(match[1]), rssBytes: Number(match[2]) * 1024 }]
-      : [];
-  });
+  const processes = result.stdout
+    .split('\n')
+    .slice(1)
+    .flatMap((row) => {
+      const match = row.trim().match(/^(\d+)\s+(\d+)\s+(.+)$/u);
+      return match && /chrome|chromium|headless_shell/u.test(match[3])
+        ? [{ pid: Number(match[1]), rssBytes: Number(match[2]) * 1024 }]
+        : [];
+    });
   if (!processes.length) throw new Error('No Chromium processes found for PSS sampling.');
 
   let rssBytes = 0;

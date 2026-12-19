@@ -109,7 +109,8 @@ const summary = datasets.map(({ path, records }) => {
     worstNormalizedWer: worstWer.metrics.normalized.wordErrorRate,
     meanNormalizedCer: cers.reduce((sum, value) => sum + value, 0) / cers.length,
     medianNormalizedCer: median(cers),
-    meanLineSequenceErrorRate: lineSequenceErrors.reduce((sum, value) => sum + value, 0) / lineSequenceErrors.length,
+    meanLineSequenceErrorRate:
+      lineSequenceErrors.reduce((sum, value) => sum + value, 0) / lineSequenceErrors.length,
     medianLineSequenceErrorRate: median(lineSequenceErrors),
     worstPageByCer: worstCer.fixtureId,
     worstNormalizedCer: worstCer.metrics.normalized.characterErrorRate,

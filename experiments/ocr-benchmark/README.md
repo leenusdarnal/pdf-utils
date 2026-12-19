@@ -93,7 +93,6 @@ The original nine-page results are a historical pilot only. The exact-head 16-pa
 The expanded 16-page three-engine comparison passed in CI run `50419552457` (artifact `17282113559`). The run also passed all 170 Playwright browser tests, including the scan-heavy Compare/Repair cancellation and worker-cleanup profile. See `docs/verification/ocr-engine-evaluation.md` for the full accuracy table and `docs/verification/phase-10-manual-acceptance.md` for measured memory results and outstanding human acceptance gates. These automated results do not certify OCR quality, target-device memory, Acrobat compatibility, or physical printing.
 The 16-page accuracy figures are unweighted per-page means; no confidence interval or reading-order score is currently reported.
 
-
 ## Line-sequence metric
 
 All three adapters now emit `metrics.lineSequenceErrorRate`. The expected and recognized text are split on line breaks, each non-empty line is normalized with NFKC, English-locale uppercase and punctuation-insensitive alphanumeric filtering, and Levenshtein distance is computed over the resulting line arrays. The distance is divided by the expected non-empty line count (zero when the reference has no non-empty lines). This score penalizes both line reordering and line merging/splitting. It is useful for identifying layout/sequence regressions but is not a pure reading-order metric. Do not set a release threshold from the current 16-page pilot.
