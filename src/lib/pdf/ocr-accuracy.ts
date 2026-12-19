@@ -12,6 +12,7 @@ export interface OcrAccuracyProfile {
 export interface OcrAccuracyReport {
   diplomatic: OcrAccuracyProfile;
   normalized: OcrAccuracyProfile;
+  lineSequenceErrorRate: number;
 }
 
 function editDistance(
