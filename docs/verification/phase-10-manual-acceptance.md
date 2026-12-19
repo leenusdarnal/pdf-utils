@@ -27,30 +27,36 @@ Print the same controlled outputs from Acrobat and a Chromium-based browser usin
 
 ## Compare / Repair and browser-process memory
 
-Existing automated coverage includes changed/unchanged/added pages, visual-only differences, cancellation, bounded repair, signed-file refusal, authentic scanned input, and repeated batch cleanup. The batch profile measures retained JavaScript heap after three rounds of ten-file processing. A new Linux-only E2E profile also samples aggregate Chromium/headless-shell process RSS and JS heap across repeated 40-page Compare and Repair runs. This is an instrumented measurement, not yet a pass/fail memory budget.
+Automated coverage now includes repeated 40-page text-PDF Compare/Repair runs and a 12-page image-heavy scan profile. The scan profile cancels and repeats both operations, samples aggregate Chromium process RSS and post-GC JS heap, and instruments Worker construction/termination. It requires zero tracked active workers after cancellation and successful repeat operations.
 
-A first Linux CI measurement (two rounds of 40-page Compare and Repair) recorded approximately 620 MB baseline aggregate process RSS, 912 MB peak aggregate RSS, 764–776 MB post-cleanup aggregate RSS, and approximately 3.4 MB post-cleanup JavaScript heap. Aggregate RSS can double-count shared pages across Chromium processes; treat these as a CI baseline, not a device memory budget or proof of a leak.
+Exact-head CI run **50419552457** passed all 170 browser tests. The 40-page profile recorded a baseline aggregate Chromium RSS of 616,579,072 bytes; peak RSS ranged from 834,850,816 to 941,240,320 bytes; post-cleanup RSS ranged from 755,281,920 to 780,447,744 bytes. Post-cleanup JS heap remained approximately 3.44 MB across four samples.
 
-Additional Linux Chromium coverage now constructs a 12-page image-heavy PDF from the checked-in three-page scanned CC0 fixture. It cancels and repeats both Compare and Repair, samples aggregate process RSS and post-GC JS heap at baseline, after cancellation and after successful repeat runs, and instruments Worker creation/termination to require zero active workers after each operation. The test deliberately records RSS without imposing an unsupported absolute budget; aggregate RSS may include shared pages. Exact-head CI must pass before this becomes accepted automated evidence. Release acceptance still requires representative desktop and physical mobile runs, recording browser process and renderer RSS, JS heap, peak memory during work and post-cleanup memory. Establish target-device budgets from measured baselines rather than inventing thresholds. Do not invent a pass threshold: first capture a stable baseline on the target desktop and representative mobile devices, then set and document budgets before release.
+The 12-page scanned-PDF profile used a 1,721,352-byte generated PDF copied from the three-page synthetic CC0 scan. It recorded aggregate process RSS of 616,886,272 bytes at baseline, 766,357,504 bytes after Compare cancellation, 1,001,512,960 bytes after successful Compare, 1,024,851,968 bytes after Repair cancellation, and 1,146,191,872 bytes after successful Repair. JS heap ranged from approximately 3.33 MB to 6.07 MB. The instrumentation observed zero active workers at all five checkpoints; both operations completed successfully after cancellation.
+
+**Interpretation:** the increasing aggregate RSS is a release investigation item. It is not proof of a JavaScript leak: the heap remained small and aggregate RSS can include shared pages, native/WASM allocations and allocator-retained memory. The current test does not measure PSS or establish a stable post-idle return-to-baseline. Do not describe memory as leak-free or within a device budget. Next automated step is to collect PSS (or per-process private memory) and add a post-idle sampling window; release acceptance still requires representative desktop and physical mobile measurements. Set budgets only after collecting target-device baselines.
 
 ## OCR benchmark pilot — three-engine comparison
 
-The reproducible three-engine benchmark completed its initial pilot on 18 December 2026 using nine expert-transcribed pages. The fixed corpus has since been expanded to 16 English pages from the same two FineBooks/BHL volumes; the expanded three-engine run is pending. The comparison validator confirmed that all three JSONL outputs contain identical fixture IDs, source-image SHA-256 hashes and ground-truth SHA-256 hashes. Results are retained in the GitHub Actions artifact **phase-10-ocr-three-engine-results** (run 50362725779; artifact 17257372406 (follow-up exact-head run; all three engines rerun successfully)).
+The exact-head three-engine benchmark completed on **19 December 2026** using 16 expert-transcribed English pages from two FineBooks/BHL volumes. CI run **50419552457** passed, and artifact **17282113559** (phase-10-ocr-three-engine-results) contains 16 JSONL records per engine. The comparison validator checks identical fixture IDs, source-image SHA-256 hashes and ground-truth SHA-256 hashes before comparing scores.
 
-| Metric (unweighted mean of nine page scores) | Kraken 7.2 / PP-OCRv6 medium multilingual | Tesseract.js 7.0.0 / eng best_int | PaddleOCR.js 0.4.2 / PP-OCRv5 en |
-| -------------------------------------------- | ----------------------------------------: | --------------------------------: | -------------------------------: |
-| Normalized WER                               |                                 **2.75%** |                             7.05% |                           21.81% |
-| Normalized CER                               |                                 **1.61%** |                             2.67% |                           17.03% |
-| Diplomatic WER                               |                                     6.40% |                            10.41% |                           24.70% |
-| Diplomatic CER                               |                                     2.54% |                             3.88% |                           18.05% |
+| Metric (unweighted mean of 16 page scores) | Kraken 7.2 / PP-OCRv6 medium multilingual | Tesseract.js 7.0.0 / eng best_int | PaddleOCR.js 0.4.2 / PP-OCRv5 en |
+| ------------------------------------------ | ----------------------------------------: | --------------------------------: | -------------------------------: |
+| Normalized WER                             |                                     2.59% |                             8.47% |                           32.30% |
+| Normalized CER                             |                                     1.41% |                             3.05% |                           26.67% |
+| Diplomatic WER                             |                                     5.77% |                            12.48% |                           34.94% |
+| Diplomatic CER                             |                                     2.21% |                             4.32% |                           27.48% |
 
-Kraken's worst normalized WER/CER is 11.51% / 8.74% on Birds of Great Britain page 51. Tesseract's worst normalized WER is 17.57% on Conchologia page 60 and worst CER is 9.22% on Birds of Great Britain page 51. PaddleOCR's worst normalized WER/CER is 86.04% / 69.60% on Conchologia page 60; page 260 is also a severe outlier at 79.73% WER / 68.56% CER. Paddle's median normalized WER/CER (3.12% / 1.34%) masks these failures.
+| Engine | Worst normalized WER / CER | Worst page |
+| ------ | --------------------------: | ---------- |
+| Kraken | 11.51% / 8.74% | Birds of Great Britain page 51 |
+| Tesseract.js | 19.21% / 4.97% | Conchologia Iconica page 460 |
+| PaddleOCR.js | 86.04% / 69.60% | Conchologia Iconica page 60 |
 
-The initial Kraken JSONL timing fields were null. The follow-up exact-head run records per-page end-to-end CLI duration (including process/model startup): mean 55.07 s, median 49.79 s, range 40.66–74.56 s across nine pages. InitializationMs and inferenceMs remain null; these are not isolated model-inference timings and must not be compared directly with browser-engine inference timings. The nine-page pilot is small and its pages are not a statistically representative sample. The expanded 16-page corpus remains a narrow English-only sample and is not a certification of OCR quality.
+Kraken's end-to-end CLI time (including process/model startup) averaged 85.43 seconds per page (median 79.15 seconds); pure initialization and inference timings are not separately available. These timings are not comparable to browser inference-only values.
 
-**Decision:** Kraken is the strongest accuracy candidate in this nine-page pilot and should proceed to expanded, expert-reviewed evaluation. It is an offline Python/PyTorch engine, not a browser replacement. Do not promote it to production or claim it is release-ready. Keep Tesseract.js as the current production baseline pending broader evaluation; this does not certify Tesseract as release-ready. Do not promote PaddleOCR.js: its mean and worst-page results are materially worse on this corpus.
+**Decision:** Kraken is the strongest accuracy candidate in this small 16-page sample, but it is an offline Python/PyTorch engine, not a browser replacement. Tesseract.js remains the production baseline for continuity, not because it is release-certified. PaddleOCR.js is not promoted because of severe worst-page failures and poor mean scores. No engine is release-certified or approved for a production default change.
 
-The next OCR work is corpus expansion, expert review of the worst pages, line/reading-order scoring, and reproducible latency/memory measurements. No engine has been promoted based on this pilot.
+Outstanding OCR acceptance: independently review the worst-page transcriptions, establish a separately held-out test split, add reading-order/line-order scoring, and measure latency/memory on representative desktop and mobile devices. The 16-page corpus is English-only and drawn from two volumes; it is not statistically representative of the wider dataset.
 
 ## Sign-off
 
