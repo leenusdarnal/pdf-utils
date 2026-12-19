@@ -1,0 +1,98 @@
+# Isolated OCR engine benchmark
+
+This folder is an opt-in research harness. It is not imported by the application and does not change the production Tesseract.js path.
+
+## Engines and execution boundaries
+
+- **PaddleOCR.js** runs in a browser worker through the official `@paddleocr/paddleocr-js` SDK. The SDK is pinned to 0.4.2 in the prototype install command.
+- **Tesseract.js** runs through the repository's existing self-hosted worker assets and pinned 7.0.0 English model.
+- **Kraken** is an offline Python reference. It is not presented as a browser candidate. Its output is normalized into the same JSONL record format.
+
+The harness uses the same pinned scan URLs and canonical expert transcriptions for every engine. It records the SHA-256 of every scan and transcription; `compare-results.mjs` rejects records with mismatched hashes or fixture IDs. It reports diplomatic and normalized WER/CER plus a normalized line-sequence error rate per page. The line-sequence score is Levenshtein distance over non-empty normalized lines divided by the expected line count; it is sensitive to both line order and line segmentation, not a pure reading-order metric. Aggregate averages are not a substitute for the worst-page result.
+
+## Corpus and attribution
+
+The expanded fixed corpus now contains **16 expert-transcribed English pages** from two FineBooks/BHL volumes: ten Birds of Great Britain (1907) pages and six Conchologia Iconica (1849) pages. Seven added pages (Birds pages 36, 76 and 261; Conchologia pages 20, 80, 160 and 460) were selected from the same pinned expert ground-truth dataset. The added transcriptions are stored verbatim in `e2e/fixtures/finebooks-gt/`, with source PageIDs and barcodes recorded in the manifest. Original ligatures, unusual spellings, punctuation and line breaks are preserved. This is a broader pilot, not a representative sample of all 2,165 pages.
+
+Ground-truth transcription source: IMPACT Centre of Competence & Biodiversity Heritage Library (2012), IMPACT-BHL PAGE XML, CC-BY 3.0. Attribute **IMPACT / Biodiversity Heritage Library**. The scan images are served from the pinned FineBooks dataset revision. BHL item-level rights and holding-institution attribution must be retained when adding further scans or redistributing source images; do not assume every BHL item has identical reuse terms.
+
+## Run the browser prototypes
+
+From the repository root:
+
+```sh
+npm install --no-save --package-lock=false @paddleocr/paddleocr-js@0.4.2
+npm run predev
+node experiments/ocr-benchmark/scripts/copy-onnx-wasm.mjs
+npm exec -- vite build --config experiments/ocr-benchmark/vite.config.ts
+npm exec -- vite preview --config experiments/ocr-benchmark/vite.config.ts --host 127.0.0.1 --port 4179
+```
+
+Open `http://127.0.0.1:4179`, select PaddleOCR.js or Tesseract.js, and run the pinned corpus. Use Vite preview rather than the dev server: ONNX Runtime dynamically imports its WASM glue modules, which Vite's dev server otherwise attempts to transform from the public asset directory. Both engines receive the same source image bytes at native dimensions and the same canonical transcriptions. The UI reports model initialization, per-page inference timings, raw line output, per-page scores and worst-page metrics. To automate the actual browser run and save JSONL output, run `node experiments/ocr-benchmark/scripts/run-browser-benchmark.mjs paddleocr-js` and repeat with `tesseract-js` after building the prototype; the script starts the isolated Vite preview server, launches Chromium, waits for all 16 pages, and saves results under `artifacts/ocr-benchmark/`. Paddle uses PP-OCRv5 English with worker mode and WASM. The helper copies the exact installed `onnxruntime-web` WASM binaries and their matching JavaScript/ES-module glue files to the static prototype path and records its version, avoiding the SDK worker's fallback CDN version. The Vite server and preview both set COOP/COEP headers so the browser is cross-origin isolated for the SDK's threaded WASM build. The initial benchmark deliberately uses one WASM thread to keep resource usage conservative; thread-count tuning is a separate experiment. No production model or OCR default is changed.
+
+## Shared adapter record
+
+Each engine writes one JSON object per scan:
+
+```json
+{
+  "schemaVersion": 1,
+  "engine": "paddleocr-js",
+  "engineVersion": "0.4.2",
+  "model": "PP-OCRv5/en",
+  "fixtureId": "bhl-1907-page-19",
+  "imageSha256": "<sha256>",
+  "groundTruthSha256": "<sha256>",
+  "text": "<raw OCR text>",
+  "timing": { "initializationMs": 0, "inferenceMs": 0 },
+  "runtime": { "backend": "wasm", "worker": true },
+  "metrics": { "diplomatic": {}, "normalized": {}, "lineSequenceErrorRate": 0 }
+}
+```
+
+The same schema is used for Tesseract.js and Kraken. Keep raw output immutable; any corrected or normalized output must be a separate artifact. A valid three-engine comparison must match both hashes for every fixture before scores are compared. The current schema-v1 comparator also requires `metrics.lineSequenceErrorRate`; regenerate JSONL files made by earlier adapters before comparing them with the updated harness.
+
+Compare the exported files:
+
+```sh
+node experiments/ocr-benchmark/scripts/compare-results.mjs artifacts/ocr-benchmark/paddleocr-js.jsonl artifacts/ocr-benchmark/tesseract-js.jsonl artifacts/ocr-benchmark/kraken.jsonl
+```
+
+## Kraken offline adapter
+
+Use the reviewed Kraken **7.2.0** runtime and the pinned PP-OCRv6 medium multilingual recognition model. This model is trained on historical and contemporary printed/handwritten material across 44 languages and 10 scripts. Its published English held-out result is 5.90% CER / 20.35% WER; that is the model authors' in-domain evaluation, not a prediction of performance on this pilot corpus. The published test split is not manuscript-disjoint, so independent testing on our held-out pages remains essential.
+
+Create a dedicated Python environment and install the exact engine version:
+
+```sh
+python -m venv .venv-kraken
+. .venv-kraken/bin/activate
+python -m pip install 'kraken==7.2.0'
+python experiments/ocr-benchmark/scripts/download-kraken-model.py --output artifacts/kraken-model/medium.safetensors
+python experiments/ocr-benchmark/scripts/download-fixtures.py --manifest experiments/ocr-benchmark/fixtures.json --output-dir artifacts/ocr-scans
+python experiments/ocr-benchmark/scripts/run-kraken.py --manifest experiments/ocr-benchmark/fixtures.json --output artifacts/ocr-benchmark/kraken.jsonl --image-dir artifacts/ocr-scans --model artifacts/kraken-model/medium.safetensors
+```
+
+The model download is a one-time, explicit action. The helper verifies the published Zenodo MD5 before saving the model. Inference then runs offline on CPU with full precision, using Kraken's baseline segmenter and no extra binarization stage. The adapter records the model SHA-256, engine version, input hashes, per-page diplomatic/normalized WER/CER and normalized line-sequence error rate. The model is Apache-2.0; preserve the model DOI and attribution in any redistributed benchmark archive.
+
+## Fairness and acceptance
+
+- All engines receive byte-identical source scans at native dimensions; no engine-specific preprocessing in the primary comparison.
+- Keep tuned/preprocessed experiments separate from the off-the-shelf baseline.
+- Preserve expert transcriptions, provenance, license, dimensions and hashes. Do not add machine-generated text as ground truth.
+- Report per-page diplomatic and normalized WER/CER, mean, median, worst page, latency, model bytes, memory and line-order metrics.
+- A candidate is not promoted on mean accuracy alone. Any worst-page regression, reading-order regression, text-layer export failure, privacy failure or unacceptable mobile memory peak blocks promotion.
+- The manual Acrobat, Poppler, mobile and physical-print checklist remains a human acceptance task; browser automation cannot claim those checks.
+
+## Known limitations
+
+The original nine-page results are a historical pilot only. The exact-head 16-page three-engine run completed in CI run 50419552457; artifact 17282113559 contains 16 records per engine. Unweighted mean normalized WER/CER: Kraken 2.59% / 1.41%; Tesseract.js 8.47% / 3.05%; PaddleOCR.js 32.30% / 26.67%. Mean diplomatic WER/CER: Kraken 5.77% / 2.21%; Tesseract.js 12.48% / 4.32%; PaddleOCR.js 34.94% / 27.48%. Worst normalized WER/CER: Kraken 11.51% / 8.74% (Birds page 51); Tesseract.js 19.21% / 4.97% (Conchologia page 460); PaddleOCR.js 86.04% / 69.60% (Conchologia page 60). Kraken remains the best accuracy result in this small pilot, but is an offline Python/PyTorch engine. Paddle's median scores mask severe illustrated-page failures. The current corpus remains a narrow English-only sample from two volumes, not a statistically representative benchmark. The wider FineBooks/BHL ground-truth corpus contains 2,165 expert-transcribed pages across six volumes and four languages; it is the preferred source for stratified expansion and a separately held-out test split. Preserve language/model parity and source provenance. A CI OCR run is a reproducible pilot, not a release-quality statistical evaluation; independent held-out evaluation, expert worst-page review, and target-device latency/memory acceptance remain outstanding. The new line-sequence metric is a segmentation-and-order diagnostic only; it does not establish reading-order accuracy.
+
+## Latest exact-head evidence
+
+The expanded 16-page three-engine comparison passed in CI run `50419552457` (artifact `17282113559`). The run also passed all 170 Playwright browser tests, including the scan-heavy Compare/Repair cancellation and worker-cleanup profile. See `docs/verification/ocr-engine-evaluation.md` for the full accuracy table and `docs/verification/phase-10-manual-acceptance.md` for measured memory results and outstanding human acceptance gates. These automated results do not certify OCR quality, target-device memory, Acrobat compatibility, or physical printing.
+The 16-page accuracy figures are unweighted per-page means; no confidence interval or reading-order score is currently reported.
+
+## Line-sequence metric
+
+All three adapters now emit `metrics.lineSequenceErrorRate`. The expected and recognized text are split on line breaks, each non-empty line is normalized with NFKC, English-locale uppercase and punctuation-insensitive alphanumeric filtering, and Levenshtein distance is computed over the resulting line arrays. The distance is divided by the expected non-empty line count (zero when the reference has no non-empty lines). This score penalizes both line reordering and line merging/splitting. It is useful for identifying layout/sequence regressions but is not a pure reading-order metric. Do not set a release threshold from the current 16-page pilot.

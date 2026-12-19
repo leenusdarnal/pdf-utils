@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "corpus": "FineBooks/BHL historical print expert ground truth",
+  "datasetRevision": "b7bda5fac0471d6d2237360abc799c6d13559465",
+  "attribution": "IMPACT Centre of Competence & Biodiversity Heritage Library (2012), CC-BY 3.0",
+  "fixtures": [
+    {
+      "id": "bhl-1907-page-19",
+      "title": "Birds of Great Britain (1907), page 19",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0019_full.webp",
+      "groundTruth": "../../e2e/fixtures/bhl-1907-page-19.txt",
+      "width": 2293,
+      "height": 3062,
+      "strata": ["historical-print", "single-column", "1900s"]
+    },
+    {
+      "id": "bhl-1907-page-23",
+      "title": "Birds of Great Britain (1907), page 23",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0023_full.webp",
+      "groundTruth": "../../e2e/fixtures/bhl-1907-page-23.txt",
+      "width": 2293,
+      "height": 3062,
+      "strata": ["historical-print", "single-column", "1900s"]
+    },
+    {
+      "id": "bhl-1907-page-25",
+      "title": "Birds of Great Britain (1907), page 25",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0025_full.webp",
+      "groundTruth": "../../e2e/fixtures/bhl-1907-page-25.txt",
+      "width": 2293,
+      "height": 3062,
+      "strata": ["historical-print", "single-column", "1900s"]
+    },
+    {
+      "id": "bhl-1907-page-26",
+      "title": "Birds of Great Britain (1907), page 26",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0026_full.webp",
+      "width": 2293,
+      "height": 3062,
+      "groundTruth": "../../e2e/fixtures/bhl-1907-page-26.txt",
+      "strata": ["historical-print", "single-column", "1900s"]
+    },
+    {
+      "id": "bhl-1907-page-41",
+      "title": "Birds of Great Britain (1907), page 41",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0041_full.webp",
+      "groundTruth": "../../e2e/fixtures/bhl-1907-page-41.txt",
+      "width": 2293,
+      "height": 3062,
+      "strata": ["historical-print", "single-column", "1900s"]
+    },
+    {
+      "id": "bhl-1907-page-51",
+      "title": "Birds of Great Britain (1907), page 51",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0051_full.webp",
+      "width": 2293,
+      "height": 3062,
+      "groundTruth": "../../e2e/fixtures/bhl-1907-page-51.txt",
+      "strata": ["historical-print", "single-column", "1900s"]
+    },
+    {
+      "id": "bhl-1907-page-301",
+      "title": "Birds of Great Britain (1907), page 301",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0301_full.webp",
+      "groundTruth": "../../e2e/fixtures/bhl-1907-page-301.txt",
+      "width": 2293,
+      "height": 3062,
+      "strata": ["historical-print", "single-column", "1900s", "long-running-text"]
+    },
+    {
+      "id": "conchologia-1849-page-60",
+      "title": "Conchologia Iconica (1849), page 60",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/conchologiaiconi05reev/conchologiaiconi05reev_0060_full.webp",
+      "width": 2453,
+      "height": 3167,
+      "groundTruth": "../../e2e/fixtures/conchologia-1849-page-60.txt",
+      "strata": ["historical-print", "illustrated-page", "1840s"]
+    },
+    {
+      "id": "conchologia-1849-page-260",
+      "title": "Conchologia Iconica (1849), page 260",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/conchologiaiconi05reev/conchologiaiconi05reev_0260_full.webp",
+      "groundTruth": "../../e2e/fixtures/conchologia-1849-page-260.txt",
+      "width": 2368,
+      "height": 3167,
+      "strata": ["historical-print", "illustrated-page", "1840s", "mixed-latin-english"]
+    },
+    {
+      "id": "bhl-1907-page-36",
+      "title": "Birds of Great Britain (1907), page 36",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0036_full.webp",
+      "groundTruth": "../../e2e/fixtures/finebooks-gt/bhl-1907-page-36.txt",
+      "width": 2293,
+      "height": 3062,
+      "sourcePageId": 8992329,
+      "sourceBarCode": "birdsofgreatbrit02butl",
+      "strata": ["historical-print", "single-column", "1900s", "running-text"]
+    },
+    {
+      "id": "bhl-1907-page-76",
+      "title": "Birds of Great Britain (1907), page 76",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0076_full.webp",
+      "groundTruth": "../../e2e/fixtures/finebooks-gt/bhl-1907-page-76.txt",
+      "width": 2293,
+      "height": 3062,
+      "sourcePageId": 8992392,
+      "sourceBarCode": "birdsofgreatbrit02butl",
+      "strata": ["historical-print", "single-column", "1900s", "running-text"]
+    },
+    {
+      "id": "bhl-1907-page-261",
+      "title": "Birds of Great Britain (1907), page 261",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0261_full.webp",
+      "groundTruth": "../../e2e/fixtures/finebooks-gt/bhl-1907-page-261.txt",
+      "width": 2293,
+      "height": 3062,
+      "sourcePageId": 8992577,
+      "sourceBarCode": "birdsofgreatbrit02butl",
+      "strata": ["historical-print", "single-column", "1900s", "running-text"]
+    },
+    {
+      "id": "conchologia-1849-page-20",
+      "title": "Conchologia Iconica (1849), page 20",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/conchologiaiconi05reev/conchologiaiconi05reev_0020_full.webp",
+      "groundTruth": "../../e2e/fixtures/finebooks-gt/conchologia-1849-page-20.txt",
+      "width": 2526,
+      "height": 3172,
+      "sourcePageId": 8966747,
+      "sourceBarCode": "conchologiaiconi05reev",
+      "strata": ["historical-print", "illustrated-page", "1840s", "mixed-latin-english"]
+    },
+    {
+      "id": "conchologia-1849-page-80",
+      "title": "Conchologia Iconica (1849), page 80",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/conchologiaiconi05reev/conchologiaiconi05reev_0080_full.webp",
+      "groundTruth": "../../e2e/fixtures/finebooks-gt/conchologia-1849-page-80.txt",
+      "width": 2453,
+      "height": 3167,
+      "sourcePageId": 8966790,
+      "sourceBarCode": "conchologiaiconi05reev",
+      "strata": ["historical-print", "illustrated-page", "1840s", "mixed-latin-english"]
+    },
+    {
+      "id": "conchologia-1849-page-160",
+      "title": "Conchologia Iconica (1849), page 160",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/conchologiaiconi05reev/conchologiaiconi05reev_0160_full.webp",
+      "groundTruth": "../../e2e/fixtures/finebooks-gt/conchologia-1849-page-160.txt",
+      "width": 2368,
+      "height": 3167,
+      "sourcePageId": 8966870,
+      "sourceBarCode": "conchologiaiconi05reev",
+      "strata": ["historical-print", "illustrated-page", "1840s", "mixed-latin-english"]
+    },
+    {
+      "id": "conchologia-1849-page-460",
+      "title": "Conchologia Iconica (1849), page 460",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/conchologiaiconi05reev/conchologiaiconi05reev_0460_full.webp",
+      "groundTruth": "../../e2e/fixtures/finebooks-gt/conchologia-1849-page-460.txt",
+      "width": 2368,
+      "height": 3167,
+      "sourcePageId": 8967170,
+      "sourceBarCode": "conchologiaiconi05reev",
+      "strata": ["historical-print", "illustrated-page", "1840s", "mixed-latin-english"]
+    }
+  ]
+}

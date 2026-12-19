@@ -12,6 +12,7 @@ export interface OcrAccuracyProfile {
 export interface OcrAccuracyReport {
   diplomatic: OcrAccuracyProfile;
   normalized: OcrAccuracyProfile;
+  lineSequenceErrorRate: number;
 }
 
 function editDistance(
@@ -64,6 +65,13 @@ function measureProfile(
   };
 }
 
+function normalizedLines(value: string): string[] {
+  return value
+    .split(/\r?\n/u)
+    .map((line) => normalizedText(line))
+    .filter(Boolean);
+}
+
 function diplomaticText(value: string): string {
   return value.normalize('NFC').replace(/\s+/gu, ' ').trim();
 }
@@ -101,6 +109,14 @@ export function measureOcrAccuracy(expectedText: string, actualText: string): Oc
       actualNormalized ? actualNormalized.split(' ') : [],
       Array.from(expectedNormalized.replace(/ /g, '')),
       Array.from(actualNormalized.replace(/ /g, ''))
-    )
+    ),
+    // This sequence score intentionally reflects both line order and line segmentation.
+    lineSequenceErrorRate: (() => {
+      const expectedLines = normalizedLines(expectedText);
+      const actualLines = normalizedLines(actualText);
+      return expectedLines.length
+        ? editDistance(expectedLines, actualLines) / expectedLines.length
+        : 0;
+    })()
   };
 }

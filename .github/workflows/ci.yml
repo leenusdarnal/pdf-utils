@@ -76,3 +76,96 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
+  ocr-prototype:
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'PaddleOCR')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install repository dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install isolated PaddleOCR.js SDK
+        run: npm install --no-save --package-lock=false @paddleocr/paddleocr-js@0.4.2
+      - name: Prepare self-hosted OCR assets
+        run: |
+          npm run predev
+          node experiments/ocr-benchmark/scripts/copy-onnx-wasm.mjs
+          npm exec -- svelte-kit sync
+      - name: Build isolated browser prototype
+        run: npm exec -- vite build --config experiments/ocr-benchmark/vite.config.ts
+      - name: Install Chromium for actual OCR execution
+        run: npx playwright install --with-deps chromium
+      - name: Execute PaddleOCR.js on the 16-page corpus
+        id: paddle
+        continue-on-error: true
+        run: node experiments/ocr-benchmark/scripts/run-browser-benchmark.mjs paddleocr-js
+      - name: Execute Tesseract.js on the identical 16-page corpus
+        id: tesseract
+        if: always()
+        continue-on-error: true
+        run: node experiments/ocr-benchmark/scripts/run-browser-benchmark.mjs tesseract-js
+      - name: Compare engine results and require both runs to succeed
+        if: always()
+        env:
+          PADDLE_OUTCOME: ${{ steps.paddle.outcome }}
+          TESSERACT_OUTCOME: ${{ steps.tesseract.outcome }}
+        run: |
+          test "$PADDLE_OUTCOME" = success
+          test "$TESSERACT_OUTCOME" = success
+          node experiments/ocr-benchmark/scripts/compare-results.mjs artifacts/ocr-benchmark/paddleocr-js.jsonl artifacts/ocr-benchmark/tesseract-js.jsonl
+      - name: Upload reproducible OCR benchmark results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-10-ocr-benchmark-results
+          path: artifacts/ocr-benchmark/*.jsonl
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Validate benchmark adapters
+        run: |
+          node --check experiments/ocr-benchmark/scripts/compare-results.mjs
+          python -m py_compile experiments/ocr-benchmark/scripts/download-fixtures.py
+          python -m py_compile experiments/ocr-benchmark/scripts/download-kraken-model.py
+          python -m py_compile experiments/ocr-benchmark/scripts/run-kraken.py
+
+  kraken-offline:
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'PaddleOCR')
+    needs: ocr-prototype
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install pinned Kraken runtime
+        run: python -m pip install --upgrade pip && python -m pip install 'kraken==7.2.0'
+      - name: Download and verify expert-transcribed scan fixtures
+        run: python experiments/ocr-benchmark/scripts/download-fixtures.py --manifest experiments/ocr-benchmark/fixtures.json --output-dir artifacts/ocr-scans
+      - name: Download and verify pinned PP-OCRv6 model
+        run: python experiments/ocr-benchmark/scripts/download-kraken-model.py --output artifacts/kraken-model/medium.safetensors
+      - name: Run offline Kraken benchmark
+        run: python experiments/ocr-benchmark/scripts/run-kraken.py --manifest experiments/ocr-benchmark/fixtures.json --output artifacts/ocr-benchmark/kraken.jsonl --image-dir artifacts/ocr-scans --model artifacts/kraken-model/medium.safetensors
+      - name: Download browser benchmark results
+        uses: actions/download-artifact@v4
+        with:
+          name: phase-10-ocr-benchmark-results
+          path: artifacts/ocr-benchmark
+      - name: Compare all three engines on identical inputs
+        run: node experiments/ocr-benchmark/scripts/compare-results.mjs artifacts/ocr-benchmark/paddleocr-js.jsonl artifacts/ocr-benchmark/tesseract-js.jsonl artifacts/ocr-benchmark/kraken.jsonl
+      - name: Upload three-engine benchmark results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-10-ocr-three-engine-results
+          path: artifacts/ocr-benchmark/*.jsonl
+          if-no-files-found: ignore
+          retention-days: 30

@@ -1,24 +1,24 @@
 # Phase 10 OCR engine evaluation plan
 
-**Status:** research completed; candidate engines are not yet benchmarked in this repository.  
-**Decision:** retain the production Tesseract.js pipeline and its current defaults until a reproducible same-image comparison demonstrates a material improvement.
+**Status:** exact-head 16-page three-engine pilot completed in CI. Expanded worst-page review, a separately held-out test split, human-reviewed reading-order evaluation and target-device memory/latency acceptance remain outstanding. A line-sequence diagnostic is now emitted, but it conflates ordering with line segmentation.  
+**Decision:** Kraken is the strongest accuracy candidate in this 16-page pilot, but remains an offline research comparator. Keep Tesseract.js as the current production baseline; do not promote PaddleOCR.js. No OCR engine is release-certified.
 
 ## Why this evaluation is needed
 
 **Repository baseline pinned for this evaluation:** `tesseract.js` 7.0.0 with the `eng` `4.0.0_best_int` model package. Benchmark reports must distinguish the JS wrapper version from the underlying language-data model version.
 
-The existing six-page FineBooks/BHL experiment shows that parameter tuning on one scan is not sufficient to establish OCR quality. On the six-page corpus, Tesseract PSM.AUTO + Otsu had mean normalized WER 6.90% and CER 2.99%, but the worst page reached WER 17.57% and CER 9.22%. Other configurations improved some pages but regressed others. The page-19 export defect was separately fixed by writing one invisible PDF text object per recognized line (PR #182); its pinned-page Poppler-default result is normalized WER 4.57% / CER 2.40%. These results are limited to the named fixtures and are not a general OCR certification.
+The earlier six-page FineBooks/BHL experiment showed that tuning on one scan is not sufficient. The nine-page figures are retained as historical pilot evidence only; they have been superseded for current comparison by the 16-page exact-head run documented below. The expanded run uses PaddleOCR.js 0.4.2 (PP-OCRv5/en), Tesseract.js 7.0.0 (eng/4.0.0_best_int), and offline Kraken 7.2 / PP-OCRv6 medium multilingual against identical source scans and expert-transcription hashes. Do not combine the nine-page and 16-page figures or treat either small sample as a general OCR certification. Kraken timing remains end-to-end CLI duration, including process/model startup, and is not directly comparable to browser inference-only timings.
 
 ## Candidate assessment
 
-| Candidate                                | Browser feasibility                                                                                                                   | Historical-print relevance                                                                                                        | Current disposition                                                                          |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Tesseract.js 7 + existing English model  | Proven in this application using WebAssembly and a dedicated worker                                                                   | Strong reproducible baseline; current corpus has material page-level outliers                                                     | Keep as baseline; do not change production parameters from a single-page win                 |
-| PaddleOCR.js (`@paddleocr/paddleocr-js`) | Official PaddleOCR browser SDK. Supports browser inference, worker mode, ONNX Runtime Web WASM backend, and PP-OCRv5 model selection. | Modern detector/recognizer and layout pipeline; historical English performance on our scans is unknown                            | **First browser candidate to prototype and benchmark**                                       |
-| Kraken                                   | Python/PyTorch toolkit, not a drop-in browser library                                                                                 | Specifically designed for historical/non-Latin material; trainable layout, reading order and recognition; public model repository | **Offline reference/accuracy ceiling**, not a browser production candidate                   |
-| OCR4all / Calamari                       | Desktop/server-oriented workflow                                                                                                      | Published historical-print workflows and high-quality results with training/manual correction                                     | Optional offline comparator if Kraken does not cover the source typography                   |
-| OCRmyPDF / Tesseract CLI                 | Server/desktop workflow                                                                                                               | Useful independent searchable-PDF reference; not a browser engine                                                                 | Use for cross-checks, not a client-side replacement                                          |
-| Vision-language OCR                      | Usually remote or multi-billion-parameter local models                                                                                | Promising in selected historical-document studies                                                                                 | Out of scope for the privacy-first local default; optional separately consented service only |
+| Candidate                                | Browser feasibility                                                                                                                   | Historical-print relevance                                                                                          | Current disposition                                                                          |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Tesseract.js 7 + existing English model  | Proven in this application using WebAssembly and a dedicated worker                                                                   | Strong reproducible baseline; current corpus has material page-level outliers                                       | Keep as baseline; do not change production parameters from a single-page win                 |
+| PaddleOCR.js (`@paddleocr/paddleocr-js`) | Official PaddleOCR browser SDK. Supports browser inference, worker mode, ONNX Runtime Web WASM backend, and PP-OCRv5 model selection. | Modern detector/recognizer and layout pipeline; historical English performance on our scans is unknown              | **Prototype completed; not promoted after poor 16-page accuracy**                            |
+| Kraken                                   | Python/PyTorch toolkit, not a drop-in browser library                                                                                 | Strongest accuracy in the 16-page pilot (2.59% normalized WER / 1.41% CER); worst page still 11.51% WER / 8.74% CER | **Offline research candidate; expand corpus before any promotion**                           |
+| OCR4all / Calamari                       | Desktop/server-oriented workflow                                                                                                      | Published historical-print workflows and high-quality results with training/manual correction                       | Optional offline comparator if Kraken does not cover the source typography                   |
+| OCRmyPDF / Tesseract CLI                 | Server/desktop workflow                                                                                                               | Useful independent searchable-PDF reference; not a browser engine                                                   | Use for cross-checks, not a client-side replacement                                          |
+| Vision-language OCR                      | Usually remote or multi-billion-parameter local models                                                                                | Promising in selected historical-document studies                                                                   | Out of scope for the privacy-first local default; optional separately consented service only |
 
 ### PaddleOCR.js implementation facts
 
@@ -50,10 +50,10 @@ The literature review found:
 
 Use the existing expert-transcribed FineBooks/BHL fixtures as the initial fixed test set:
 
-- 1907 _Birds of Great Britain_ pages 19, 23, 25, 26, 41 and 51.
-- 1849 _Conchologia Iconica_ page 60.
+- 1907 _Birds of Great Britain_ pages 19, 23, 25, 26, 36, 41, 51, 76, 261 and 301.
+- 1849 _Conchologia Iconica_ pages 20, 60, 80, 160, 260 and 460.
 
-Expand only with source images and ground truth whose licenses and transcription provenance are recorded. Stratify additions by print era/typeface, one vs. multiple columns, image quality/degradation, page orientation, illustrations, and unusual glyphs/ligatures. Keep a held-out set untouched during tuning. Record the image and ground-truth SHA-256 hashes.
+The expanded corpus contains 16 English pages. Seven added transcriptions are stored verbatim in `e2e/fixtures/finebooks-gt/`; the manifest records the source PageIDs and barcodes. All pages are pinned to FineBooks/BHL dataset revision `b7bda5fac0471d6d2237360abc799c6d13559465`. This remains a narrow two-volume English sample, not a representative or held-out evaluation of the full 2,165-page, four-language dataset. Do not claim independent held-out performance: a separately reserved and untouched test split has not yet been established. Further expansion must record source-image and ground-truth provenance, licenses, dimensions and SHA-256 hashes, and stratify by print era/typeface, layout, image degradation, orientation, illustrations and unusual glyphs/ligatures.
 
 ### Fair engine comparison
 
@@ -85,7 +85,29 @@ No production engine or default change is authorized by this research alone.
 2. Pin a self-hosted English mobile detection/recognition model pair and record licenses, sizes and hashes.
 3. Add a benchmark adapter that emits the same structured metrics as the existing Tesseract experiments.
 4. Run the fixed corpus and report per-page accuracy, line order, latency and memory.
-5. Compare PaddleOCR.js against Tesseract.js and an offline Kraken run. Decide based on measured evidence; retain Tesseract if the candidate fails any gate.
+5. **Completed:** compare PaddleOCR.js against Tesseract.js on the same 16 pages and include Kraken as an offline comparator. Paddle failed the accuracy gate; retain Tesseract as the baseline, not as release-certified.
+6. **Completed:** execute all three engines on the expanded 16-page corpus in exact-head CI and retain the JSONL artifact. **Completed:** add a normalized line-sequence diagnostic to all three adapters. **Outstanding:** independently review worst-page failures, create a separately held-out split, add a human-reviewed reading-order evaluation distinct from line segmentation, and measure target-device memory/latency before any production decision.
+
+## Latest exact-head 16-page results (19 December 2026)
+
+The 16-page exact-head run completed successfully in CI run **50419552457**, artifact **17282113559** (phase-10-ocr-three-engine-results). All three JSONL files contain 16 records and the comparison validator checks identical fixture IDs, image SHA-256 hashes and ground-truth SHA-256 hashes before computing comparisons.
+
+| Metric (unweighted mean of 16 page scores) | Kraken 7.2 / PP-OCRv6 medium multilingual | Tesseract.js 7.0.0 / eng best_int | PaddleOCR.js 0.4.2 / PP-OCRv5 en |
+| ------------------------------------------ | ----------------------------------------: | --------------------------------: | -------------------------------: |
+| Normalized WER                             |                                     2.59% |                             8.47% |                           32.30% |
+| Normalized CER                             |                                     1.41% |                             3.05% |                           26.67% |
+| Diplomatic WER                             |                                     5.77% |                            12.48% |                           34.94% |
+| Diplomatic CER                             |                                     2.21% |                             4.32% |                           27.48% |
+
+| Engine       | Worst normalized WER / CER | Worst page                     |
+| ------------ | -------------------------: | ------------------------------ |
+| Kraken       |             11.51% / 8.74% | Birds of Great Britain page 51 |
+| Tesseract.js |             19.21% / 4.97% | Conchologia Iconica page 460   |
+| PaddleOCR.js |            86.04% / 69.60% | Conchologia Iconica page 60    |
+
+PaddleOCR.js has a median normalized WER/CER of 4.65% / 2.21%, but its mean and worst-page scores are dominated by severe failures on illustrated Conchologia pages. This is why median or mean alone is insufficient. Kraken remains best on this small sample, but its offline Python/PyTorch runtime is not a browser replacement. Kraken end-to-end command timing (including process/model startup) averages 85.43 seconds per page (median 79.15 seconds); initialization and pure inference timings are not separately measured. These timings are not directly comparable to browser-engine inference timings.
+
+The corpus is still only 16 English pages from two volumes. It is not a statistically representative sample, and a separately reserved held-out test set has not yet been established. WER/CER do not measure reading order. No production engine/default change is authorized. The current production baseline is retained for continuity, not certified as release-ready.
 
 ## References
 
