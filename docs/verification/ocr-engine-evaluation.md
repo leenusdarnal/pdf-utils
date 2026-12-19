@@ -1,7 +1,7 @@
 # Phase 10 OCR engine evaluation plan
 
-**Status:** expanded 16-page expert-transcribed English corpus prepared from the pinned FineBooks/BHL dataset. The latest exact-head three-engine rerun is pending validation; expanded worst-page review and reading-order scoring remain outstanding.  
-**Decision:** Kraken is the strongest accuracy candidate in this small pilot, but remains an offline research comparator. Keep Tesseract.js as the current production baseline; do not promote PaddleOCR.js.
+**Status:** exact-head 16-page three-engine pilot completed in CI. Expanded worst-page review, a separately held-out test split, reading-order scoring and target-device memory/latency acceptance remain outstanding.  
+**Decision:** Kraken is the strongest accuracy candidate in this 16-page pilot, but remains an offline research comparator. Keep Tesseract.js as the current production baseline; do not promote PaddleOCR.js. No OCR engine is release-certified.
 
 ## Why this evaluation is needed
 
@@ -86,7 +86,28 @@ No production engine or default change is authorized by this research alone.
 3. Add a benchmark adapter that emits the same structured metrics as the existing Tesseract experiments.
 4. Run the fixed corpus and report per-page accuracy, line order, latency and memory.
 5. **Completed:** compare PaddleOCR.js against Tesseract.js on the same nine pages. Paddle failed the accuracy/latency gate; retain Tesseract as the baseline, not as release-certified.
-6. **In progress:** execute the pinned offline Kraken run on the same nine pages in CI; expand expert-reviewed ground truth from the larger FineBooks/BHL corpus; investigate the Conchologia worst-page failures and add line-order scoring.
+6. **Completed:** execute all three engines on the expanded 16-page corpus in exact-head CI and retain the JSONL artifact. **Outstanding:** independently review worst-page failures, create a separately held-out split, add line-order scoring, and measure target-device memory/latency before any production decision.
+
+## Latest exact-head 16-page results (19 December 2026)
+
+The 16-page exact-head run completed successfully in CI run **50419552457**, artifact **17282113559** (phase-10-ocr-three-engine-results). All three JSONL files contain 16 records and the comparison validator checks identical fixture IDs, image SHA-256 hashes and ground-truth SHA-256 hashes before computing comparisons.
+
+| Metric (unweighted mean of 16 page scores) | Kraken 7.2 / PP-OCRv6 medium multilingual | Tesseract.js 7.0.0 / eng best_int | PaddleOCR.js 0.4.2 / PP-OCRv5 en |
+| ------------------------------------------ | ----------------------------------------: | --------------------------------: | -------------------------------: |
+| Normalized WER                             |                                     2.59% |                             8.47% |                           32.30% |
+| Normalized CER                             |                                     1.41% |                             3.05% |                           26.67% |
+| Diplomatic WER                             |                                     5.77% |                            12.48% |                           34.94% |
+| Diplomatic CER                             |                                     2.21% |                             4.32% |                           27.48% |
+
+| Engine | Worst normalized WER / CER | Worst page |
+| ------ | --------------------------: | ---------- |
+| Kraken | 11.51% / 8.74% | Birds of Great Britain page 51 |
+| Tesseract.js | 19.21% / 4.97% | Conchologia Iconica page 460 |
+| PaddleOCR.js | 86.04% / 69.60% | Conchologia Iconica page 60 |
+
+PaddleOCR.js has a median normalized WER/CER of 4.65% / 2.21%, but its mean and worst-page scores are dominated by severe failures on illustrated Conchologia pages. This is why median or mean alone is insufficient. Kraken remains best on this small sample, but its offline Python/PyTorch runtime is not a browser replacement. Kraken end-to-end command timing (including process/model startup) averages 85.43 seconds per page (median 79.15 seconds); initialization and pure inference timings are not separately measured. These timings are not directly comparable to browser-engine inference timings.
+
+The corpus is still only 16 English pages from two volumes. It is not a statistically representative sample, and a separately reserved held-out test set has not yet been established. WER/CER do not measure reading order. No production engine/default change is authorized. The current production baseline is retained for continuity, not certified as release-ready.
 
 ## References
 
