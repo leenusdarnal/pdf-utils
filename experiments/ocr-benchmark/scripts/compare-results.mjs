@@ -86,7 +86,8 @@ for (const { path, records } of datasets) {
 
 const summary = datasets.map(({ path, records }) => {
   const wers = records.map((record) => record.metrics.normalized.wordErrorRate);
-  const cers = records.map((record) => record.metrics.normalized.characterErrorRate);\n  const lineSequenceErrors = records.map((record) => record.metrics.lineSequenceErrorRate);
+  const cers = records.map((record) => record.metrics.normalized.characterErrorRate);
+  const lineSequenceErrors = records.map((record) => record.metrics.lineSequenceErrorRate);
   const worstWer = records.reduce((worst, record) =>
     record.metrics.normalized.wordErrorRate > worst.metrics.normalized.wordErrorRate
       ? record
@@ -108,7 +109,8 @@ const summary = datasets.map(({ path, records }) => {
     worstNormalizedWer: worstWer.metrics.normalized.wordErrorRate,
     meanNormalizedCer: cers.reduce((sum, value) => sum + value, 0) / cers.length,
     medianNormalizedCer: median(cers),
-    meanLineSequenceErrorRate: lineSequenceErrors.reduce((sum, value) => sum + value, 0) / lineSequenceErrors.length,\n    medianLineSequenceErrorRate: median(lineSequenceErrors),
+    meanLineSequenceErrorRate: lineSequenceErrors.reduce((sum, value) => sum + value, 0) / lineSequenceErrors.length,
+    medianLineSequenceErrorRate: median(lineSequenceErrors),
     worstPageByCer: worstCer.fixtureId,
     worstNormalizedCer: worstCer.metrics.normalized.characterErrorRate,
     perPage: records.map((record) => ({
