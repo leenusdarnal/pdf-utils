@@ -129,7 +129,7 @@ The dedicated CI diagnostic now runs the same two-repeat experiment on four diff
 
 A separate opt-in benchmark is available for the Moroccan Official Gazette Arabic line corpus (Zenodo DOI [10.5281/zenodo.21702529](https://doi.org/10.5281/zenodo.21702529), CC BY 4.0). It uses the publisher-defined `real_holdout_test.jsonl` containing 1,212 manually verified Arabic line images. The publisher says the reference text is Unicode logical (memory) order and unnormalized. This is a **line-crop recognition** track; it does not test full-page layout, region segmentation, reading order, or searchable-PDF placement. Do not combine its numbers with the 16-page FineBooks English full-page results.
 
-The scripts download only `images.zip`, `real_holdout_test.jsonl` and `checksums.txt`; they do not download the training/validation JSONL. The archive, holdout JSONL and official checksum-file entries are pinned to SHA-256 values. Extraction is limited to held-out images. The generated manifest records provenance, license, attribution, source order and image paths.
+The scripts download only `images.zip` and `real_holdout_test.jsonl`; they do not download the training/validation JSONL. Their SHA-256 values are pinned from the publisher's `checksums.txt` and verified before extraction. The downloader uses the record's official Zenodo API content URLs. Extraction is limited to held-out images. The generated manifest records provenance, license, attribution, source order and image paths.
 
 Install the exact Tesseract.js Arabic language data package in a disposable environment and run the full holdout:
 
