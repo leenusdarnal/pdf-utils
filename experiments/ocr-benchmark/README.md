@@ -124,3 +124,25 @@ The 16-page accuracy figures are unweighted per-page means; no confidence interv
 All three adapters now emit `metrics.lineSequenceErrorRate`. The expected and recognized text are split on line breaks, each non-empty line is normalized with NFKC, English-locale uppercase and punctuation-insensitive alphanumeric filtering, and Levenshtein distance is computed over the resulting line arrays. The distance is divided by the expected non-empty line count (zero when the reference has no non-empty lines). This score penalizes both line reordering and line merging/splitting. It is useful for identifying layout/sequence regressions but is not a pure reading-order metric. Do not set a release threshold from the current 16-page pilot.
 
 The dedicated CI diagnostic now runs the same two-repeat experiment on four difficult pages selected from the current expert-transcribed corpus: `bhl-1907-page-51`, `bhl-1907-page-26`, `conchologia-1849-page-20` and `conchologia-1849-page-60`. It downloads only those fixtures, reuses one verified model download, and stores each page's report/overlay/crops in a separate subdirectory of the `phase-10-kraken-segmentation-diagnostic` artifact. These pages are worst-page triage targets, not a representative or held-out test set. The automatic crop outputs remain preliminary; do not infer segmentation causality until a source-image-hash-pinned human-reviewed crop manifest has been reviewed and run.
+
+## Arabic line-recognition track (research-only)
+
+A separate opt-in benchmark is available for the Moroccan Official Gazette Arabic line corpus (Zenodo DOI [10.5281/zenodo.21702529](https://doi.org/10.5281/zenodo.21702529), CC BY 4.0). It uses the publisher-defined `real_holdout_test.jsonl` containing 1,212 manually verified Arabic line images. The publisher says the reference text is Unicode logical (memory) order and unnormalized. This is a **line-crop recognition** track; it does not test full-page layout, region segmentation, reading order, or searchable-PDF placement. Do not combine its numbers with the 16-page FineBooks English full-page results.
+
+The scripts download only `images.zip`, `real_holdout_test.jsonl` and `checksums.txt`; they do not download the training/validation JSONL. The archive, holdout JSONL and official checksum-file entries are pinned to SHA-256 values. Extraction is limited to held-out images. The generated manifest records provenance, license, attribution, source order and image paths.
+
+Install the exact Tesseract.js Arabic language data package in a disposable environment and run the full holdout:
+
+```sh
+npm ci --no-audit --no-fund
+npm install --no-save --package-lock=false @tesseract.js-data/ara@1.0.0
+node experiments/ocr-benchmark/scripts/prepare-arabic-line-corpus.mjs \
+  --output-dir artifacts/arabic-line-corpus
+node experiments/ocr-benchmark/scripts/run-arabic-line-benchmark.mjs \
+  --corpus-dir artifacts/arabic-line-corpus \
+  --output-dir artifacts/arabic-line-ocr
+```
+
+Use `--limit 20` only for a smoke test; it is not the publisher's full held-out evaluation. Results are streamed as immutable JSONL with raw reference and prediction, per-line image/reference hashes, timing and errors. The summary reports diplomatic and NFC/whitespace-normalized CER/WER, corpus-weighted error rates, per-line median/p95/worst results, empty/error counts, startup/latency and sampled Node process RSS. The normalization intentionally preserves Arabic diacritics, punctuation, tatweel and letter variants. Raw prediction text is not bidi-reordered or language-model corrected.
+
+The Tesseract.js model is an experimental candidate; the benchmark pins `@tesseract.js-data/ara@1.0.0` and records the installed package/model versions and SHA-256. Verify model/package attribution and license before redistributing weights. No application dependency, production language setting, OCR default or worker behavior changes. A line-crop accuracy score does not establish page-level Arabic OCR quality.
