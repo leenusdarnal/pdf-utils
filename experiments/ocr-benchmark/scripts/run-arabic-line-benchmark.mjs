@@ -322,6 +322,7 @@ async function main() {
       doi: corpusManifest.dataset.doi,
       version: corpusManifest.dataset.version,
       license: corpusManifest.dataset.license,
+      attribution: corpusManifest.attribution,
       holdoutSha256: corpusManifest.holdoutSha256,
       imagesArchiveSha256: corpusManifest.imagesArchiveSha256,
       declaredHoldoutLines: corpusManifest.dataset.expectedLines,
