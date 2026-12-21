@@ -22,6 +22,18 @@ Use when a decision depends on external, niche or version-sensitive facts: PDF s
 
 For PDF engines, examine text extraction order, forms, outlines, annotations, attachments, signatures, incremental updates, object streams, encryption, malformed-input behavior and output interoperability as applicable. For OCR, compare against expert-transcribed ground truth using normalized and diplomatic WER/CER, page-level worst cases and representative scans. For WASM, assess asset provenance, size, worker compatibility, memory ceilings and cancellation.
 
+## Inputs
+
+- The decision, implementation question or claim that needs evidence.
+- The project's requirements, constraints, current dependency versions and operating environment.
+- Existing sources, research notes or decisions that must be checked, plus the required freshness level.
+
+If version or environment context is unknown, identify that gap before drawing compatibility conclusions.
+
+## Not a substitute for
+
+This skill does not approve product scope, provide legal advice, certify security or prove implementation correctness. Use spec-driven development for approved plans, threat modeling for security scenarios and debug-and-verify for implementation evidence.
+
 ## Required output
 
 Research question; verified facts with source URLs, versions and access date; alternatives and trade-offs; recommendation; assumptions and unknowns; license/privacy/security implications; acceptance criteria and verification plan.
