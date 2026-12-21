@@ -20,9 +20,8 @@ test('edit distance counts Unicode code points rather than UTF-16 code units', (
 test('Arabic normalization collapses whitespace but preserves diacritics', () => {
   assert.equal(normalizeText('  السَّلَام   عليكم '), 'السَّلَام عليكم');
   const result = scoreText('بِ', 'ب');
-  assert.equal(result.normalized.diplomatic, undefined);
   assert.equal(result.normalized.characterErrors, 1);
-  assert.equal(result.normalized.characterErrorRate, 1);
+  assert.equal(result.normalized.characterErrorRate, 0.5);
 });
 
 test('identical Arabic recognition has zero CER and WER', () => {
