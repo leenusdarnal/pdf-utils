@@ -7,7 +7,7 @@ import {
   scoreText,
   summarize
 } from '../scripts/run-arabic-line-benchmark.mjs';
-import { parseJsonl, validateArchiveEntries } from '../scripts/prepare-arabic-line-corpus.mjs';
+import { parseChecksums, parseJsonl, validateArchiveEntries } from '../scripts/prepare-arabic-line-corpus.mjs';
 
 test('edit distance counts Unicode code points rather than UTF-16 code units', () => {
   assert.equal(editDistance('كتاب', 'كتابة'), 1);
