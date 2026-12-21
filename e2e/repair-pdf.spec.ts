@@ -308,3 +308,122 @@ test('repairs a recoverable damaged cross-reference entry and preserves page con
   expect(reopened.getPageCount()).toBe(1);
   expect(source).toEqual(originalSource);
 });
+
+test('repairs the pinned authentic 28-page CC-BY-4.0 PDF without changing its content', async ({
+  page
+}) => {
+  test.setTimeout(300_000);
+
+  const fixturePath = join(
+    process.cwd(),
+    '.cache',
+    'real-world-fixtures',
+    'arxiv-rational-cherednik-torus-knots.pdf'
+  );
+  const source = await readFile(fixturePath);
+  const originalSource = Buffer.from(source);
+  const sourceDocument = await PDFDocument.load(source);
+  expect(sourceDocument.getPageCount()).toBe(28);
+
+  const sourceDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-real-world-repair-'));
+  const sourcePath = join(sourceDirectory, 'arxiv-rational-cherednik-torus-knots.pdf');
+  await writeFile(sourcePath, source);
+
+  try {
+    const sourceInfo = spawnSync('pdfinfo', [sourcePath], { encoding: 'utf8' });
+    expect(sourceInfo.status, sourceInfo.stderr).toBe(0);
+    expect(sourceInfo.stdout).toMatch(/Pages:\s+28/);
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+    await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
+    await expect(page.getByRole('heading', { name: 'Repair PDF' })).toBeVisible();
+    await page.locator('#repair-pdf-input').setInputFiles({
+      name: 'arxiv-rational-cherednik-torus-knots.pdf',
+      mimeType: 'application/pdf',
+      buffer: source
+    });
+    await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Repair & verify' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toBeVisible({
+      timeout: 240_000
+    });
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download repaired PDF' }).click()
+    ]);
+    expect(download.suggestedFilename()).toBe('arxiv-rational-cherednik-torus-knots-repaired.pdf');
+    const outputPath = await download.path();
+    expect(outputPath).toBeTruthy();
+
+    const outputBytes = new Uint8Array(await readFile(outputPath!));
+    const outputDocument = await PDFDocument.load(outputBytes);
+    expect(outputDocument.getPageCount()).toBe(28);
+
+    const sourcePages = sourceDocument.getPages();
+    const outputPages = outputDocument.getPages();
+    expect(outputPages).toHaveLength(sourcePages.length);
+    for (let index = 0; index < sourcePages.length; index += 1) {
+      expect(outputPages[index].getMediaBox()).toMatchObject(sourcePages[index].getMediaBox());
+      expect(outputPages[index].getCropBox()).toMatchObject(sourcePages[index].getCropBox());
+      expect(outputPages[index].getRotation().angle).toBe(sourcePages[index].getRotation().angle);
+    }
+
+    const outputInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
+    expect(outputInfo.status, outputInfo.stderr).toBe(0);
+    expect(outputInfo.stdout).toMatch(/Pages:\s+28/);
+
+    const sourceText = spawnSync('pdftotext', [sourcePath, '-'], { encoding: 'utf8' });
+    const outputText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
+    expect(sourceText.status, sourceText.stderr).toBe(0);
+    expect(outputText.status, outputText.stderr).toBe(0);
+    const normalizeExtractedText = (value: string) => value.replace(/\s+/gu, ' ').trim();
+    expect(normalizeExtractedText(outputText.stdout)).toBe(
+      normalizeExtractedText(sourceText.stdout)
+    );
+    expect(outputText.stdout).toMatch(/Rational Cherednik/i);
+
+    const renderDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-real-world-repair-render-'));
+    try {
+      for (const pageNumber of [1, 14, 28]) {
+        const sourcePrefix = join(renderDirectory, `source-page-${pageNumber}`);
+        const outputPrefix = join(renderDirectory, `repaired-page-${pageNumber}`);
+        for (const [pdfPath, prefix] of [
+          [sourcePath, sourcePrefix],
+          [outputPath!, outputPrefix]
+        ]) {
+          const render = spawnSync(
+            'pdftoppm',
+            [
+              '-f',
+              String(pageNumber),
+              '-l',
+              String(pageNumber),
+              '-singlefile',
+              '-png',
+              pdfPath,
+              prefix
+            ],
+            { encoding: 'utf8' }
+          );
+          expect(render.status, render.stderr).toBe(0);
+        }
+
+        const sourcePng = await readFile(`${sourcePrefix}.png`);
+        const outputPng = await readFile(`${outputPrefix}.png`);
+        expect(sourcePng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+        expect(outputPng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+        expect(outputPng.readUInt32BE(16)).toBe(sourcePng.readUInt32BE(16));
+        expect(outputPng.readUInt32BE(20)).toBe(sourcePng.readUInt32BE(20));
+      }
+    } finally {
+      await rm(renderDirectory, { recursive: true, force: true });
+    }
+
+    expect(source).toEqual(originalSource);
+  } finally {
+    await rm(sourceDirectory, { recursive: true, force: true });
+  }
+});
