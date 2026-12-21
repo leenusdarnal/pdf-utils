@@ -32,7 +32,7 @@ If a requirement or approval is missing and could change scope, stop and surface
 
 This skill does not replace product-owner approval, detailed threat analysis, implementation, code review or test evidence. It defines what should be built and how completion will be demonstrated.
 
-## Required output
+## Outputs
 
 Problem and user scenario; goals/non-goals; requirements and constraints; assumptions and owner decisions; architecture/data boundaries; risks; acceptance criteria; small delivery slices; automated and manual verification; rollout/rollback.
 
@@ -44,6 +44,6 @@ Ask what structures must survive (text, images, page boxes/rotation, forms, anno
 
 Do not invent an approved requirement from an assumption. Pause for ambiguous data handling, licensing, cryptographic/security decisions, destructive behavior, material architecture changes or unapproved remote processing.
 
-## Completion
+## Completion criteria
 
 The next slice is bounded, criteria are testable, dependencies and risks are explicit, and each important requirement has planned verification evidence.
