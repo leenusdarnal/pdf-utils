@@ -48,8 +48,8 @@ async function digestFile(path, algorithm = 'sha256') {
 
 function parseChecksums(content) {
   const entries = new Map();
-  for (const line of String(content).split(/\\r?\\n/u).filter((value) => value.trim())) {
-    const match = line.trim().match(/^([a-f0-9]{64})\\s+(.+)$/u);
+  for (const line of String(content).split(/\r?\n/u).filter((value) => value.trim())) {
+    const match = line.trim().match(/^([a-f0-9]{64})\s+(.+)$/u);
     if (!match || entries.has(match[2])) throw new Error('Invalid or duplicate publisher checksum row');
     entries.set(match[2], match[1]);
   }
