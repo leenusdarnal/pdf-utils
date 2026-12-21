@@ -125,7 +125,6 @@ All three adapters now emit `metrics.lineSequenceErrorRate`. The expected and re
 
 The dedicated CI diagnostic now runs the same two-repeat experiment on four difficult pages selected from the current expert-transcribed corpus: `bhl-1907-page-51`, `bhl-1907-page-26`, `conchologia-1849-page-20` and `conchologia-1849-page-60`. It downloads only those fixtures, reuses one verified model download, and stores each page's report/overlay/crops in a separate subdirectory of the `phase-10-kraken-segmentation-diagnostic` artifact. These pages are worst-page triage targets, not a representative or held-out test set. The automatic crop outputs remain preliminary; do not infer segmentation causality until a source-image-hash-pinned human-reviewed crop manifest has been reviewed and run.
 
-
 ## Reading-order evaluation (research-only)
 
 The Kraken segmentation diagnostic's automatic ALTO polygons do not constitute expert line-order ground truth. Use the separate evaluator to freeze the exact ALTO output, export stable line IDs and score an expert-reviewed order without rerunning recognition:
