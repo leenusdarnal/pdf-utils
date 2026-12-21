@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "status": "unreviewed-template",
+  "fixtureId": "<fixture-id>",
+  "source": {
+    "imagePath": "<path-to-exact-source-image>",
+    "imageSha256": "<64-character-sha256>",
+    "altoPath": "<path-to-exact-alto-file>",
+    "altoSha256": "<64-character-sha256>",
+    "imageWidth": 0,
+    "imageHeight": 0,
+    "inventoryPath": "<path-to-line-inventory.json>"
+  },
+  "annotation": {
+    "format": "PAGE-XML-or-sidecar",
+    "tool": "<tool-name-and-version>",
+    "reviewedAt": "<ISO-8601-date>",
+    "reviewer": "<reviewer-id-or-pseudonym>",
+    "secondReviewer": "<reviewer-id-or-pseudonym>",
+    "adjudication": {
+      "required": true,
+      "completed": false,
+      "notes": ""
+    }
+  },
+  "regions": [
+    {
+      "id": "<region-id>",
+      "class": "body",
+      "polygon": [],
+      "order": 1,
+      "orderingGroup": "<sequence-id-or-null>",
+      "ordered": true,
+      "lineIds": []
+    }
+  ],
+  "lines": [
+    {
+      "id": "<exact-line-id-from-inventory>",
+      "regionId": "<region-id>",
+      "class": "body",
+      "polygon": [],
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      "orderWithinRegion": 1,
+      "detectionStatus": "confirmed",
+      "issues": [],
+      "transcriptionReview": "not-in-scope",
+      "notes": ""
+    }
+  ],
+  "unmatchedOrUnresolved": [
+    {
+      "id": "<inventory-line-id-or-human-assigned-missing-object-id>",
+      "status": "unresolved",
+      "issue": "missing",
+      "reason": "<human-observed-explanation>"
+    }
+  ],
+  "reviewedTotalOrder": {
+    "eligible": false,
+    "reason": "<explain-if-page-has-independent-or-unordered-regions>",
+    "lineIds": []
+  },
+  "qualityControl": {
+    "allInventoryLinesAccountedFor": false,
+    "geometryCheckedAgainstRaster": false,
+    "regionReferencesValidated": false,
+    "readingOrderReimportVerified": false,
+    "secondReviewCompleted": false,
+    "disagreementsBeforeAdjudication": [],
+    "finalAnnotationSha256": null
+  }
+}
