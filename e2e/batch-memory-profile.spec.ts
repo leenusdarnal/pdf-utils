@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type BrowserContext } from '@playwright/test';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { PDFDocument, StandardFonts, degrees } from 'pdf-lib';
 
 const BATCH_SIZE = 10;
 const BATCH_ROUNDS = 3;
@@ -110,7 +110,7 @@ async function makeRotatedMixedBatchPdf(): Promise<Buffer> {
   firstPage.drawText('MIXED BATCH PAGE ONE', { x: 48, y: 720, size: 18, font });
   const secondPage = document.addPage([420, 300]);
   secondPage.setCropBox(20, 20, 380, 260);
-  secondPage.setRotation(90);
+  secondPage.setRotation(degrees(90));
   secondPage.drawText('MIXED BATCH ROTATED PAGE TWO', { x: 48, y: 240, size: 14, font });
   return Buffer.from(await document.save());
 }
