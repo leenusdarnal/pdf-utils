@@ -108,7 +108,7 @@ function aggregate(records, profile, metric) {
 }
 
 function summarize(records) {
-  const successfulTimes = records
+  const lineTimes = records
     .filter((record) => Number.isFinite(record.elapsedMs))
     .map((record) => record.elapsedMs);
   const worstWer = records.reduce((worst, record) => {
@@ -170,10 +170,10 @@ function summarize(records) {
         : null
     },
     latencyMs: {
-      total: successfulTimes.reduce((sum, value) => sum + value, 0),
-      median: percentile(successfulTimes, 0.5),
-      p95: percentile(successfulTimes, 0.95),
-      max: successfulTimes.length ? Math.max(...successfulTimes) : null
+      total: lineTimes.reduce((sum, value) => sum + value, 0),
+      median: percentile(lineTimes, 0.5),
+      p95: percentile(lineTimes, 0.95),
+      max: lineTimes.length ? Math.max(...lineTimes) : null
     }
   };
 }
