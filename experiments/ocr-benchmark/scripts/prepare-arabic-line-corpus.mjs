@@ -189,6 +189,9 @@ async function main() {
     imageCount: fileNames.length,
     sourceTextOrder: 'Unicode logical (memory) order, unnormalized',
     trainingDataDownloaded: false,
+    imagePathByFilename: Object.fromEntries(
+      fileNames.map((filename) => [filename, archivePaths.get(filename)])
+    ),
     outputFiles: {
       imagesDirectory: 'images/',
       holdout: 'real_holdout_test.jsonl',
