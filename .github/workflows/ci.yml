@@ -134,6 +134,7 @@ jobs:
           python -m py_compile experiments/ocr-benchmark/scripts/download-fixtures.py
           python -m py_compile experiments/ocr-benchmark/scripts/download-kraken-model.py
           python -m py_compile experiments/ocr-benchmark/scripts/run-kraken.py
+          python -m py_compile experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py
 
   kraken-offline:
     if: (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'PaddleOCR')) || github.event_name == 'workflow_dispatch'
