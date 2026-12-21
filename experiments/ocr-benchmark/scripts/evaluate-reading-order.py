@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
 import xml.etree.ElementTree as ET
 from itertools import combinations
 from pathlib import Path
@@ -70,12 +69,14 @@ def extract_lines(alto_path: Path) -> list[dict[str, Any]]:
         if local_name(element.tag) != "TextLine":
             continue
         points, bounds = line_geometry(element)
-        text_parts = [
-            (node.text or "").strip()
-            for node in element.iter()
-            if local_name(node.tag) in {"String", "SP"}
-        ]
-        text = " ".join(part for part in text_parts if part)
+        text_parts = []
+        for node in element.iter():
+            name = local_name(node.tag)
+            if name == "String":
+                text_parts.append(node.attrib.get("CONTENT", node.text or ""))
+            elif name == "SP":
+                text_parts.append(" ")
+        text = " ".join("".join(text_parts).split())
         lines.append({
             "id": f"line-{len(lines) + 1:04d}",
             "serializedIndex": len(lines),
