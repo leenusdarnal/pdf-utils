@@ -36,6 +36,7 @@ jobs:
           python3 -m py_compile experiments/ocr-benchmark/scripts/run-kraken.py
           python3 -m py_compile experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py
           python3 -m py_compile experiments/ocr-benchmark/scripts/evaluate-reading-order.py
+          python3 -m unittest discover -s experiments/ocr-benchmark/tests -p 'test_*.py'
       - name: Static checks, unit tests, and production builds
         run: npm run verify:static
 
