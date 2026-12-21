@@ -48,9 +48,12 @@ async function digestFile(path, algorithm = 'sha256') {
 
 function parseChecksums(content) {
   const entries = new Map();
-  for (const line of String(content).split(/\r?\n/u).filter((value) => value.trim())) {
+  for (const line of String(content)
+    .split(/\r?\n/u)
+    .filter((value) => value.trim())) {
     const match = line.trim().match(/^([a-f0-9]{64})\s+(.+)$/u);
-    if (!match || entries.has(match[2])) throw new Error('Invalid or duplicate publisher checksum row');
+    if (!match || entries.has(match[2]))
+      throw new Error('Invalid or duplicate publisher checksum row');
     entries.set(match[2], match[1]);
   }
   for (const filename of ['images.zip', 'real_holdout_test.jsonl']) {
@@ -103,13 +106,22 @@ async function downloadVerified(name, destination) {
       const actual = await digestFile(destination, algorithm);
       if (actual !== expected) {
         failures.push(
-          url + ': ' + algorithm.toUpperCase() + ' mismatch (expected ' + expected + ', got ' + actual + ')'
+          url +
+            ': ' +
+            algorithm.toUpperCase() +
+            ' mismatch (expected ' +
+            expected +
+            ', got ' +
+            actual +
+            ')'
         );
         await rm(destination, { force: true });
         continue;
       }
 
-      process.stdout.write('Downloaded and verified ' + name + ' ' + algorithm.toUpperCase() + ' ' + actual + '\n');
+      process.stdout.write(
+        'Downloaded and verified ' + name + ' ' + algorithm.toUpperCase() + ' ' + actual + '\n'
+      );
       return;
     } catch (error) {
       failures.push(url + ': ' + String(error && error.message ? error.message : error));
@@ -190,7 +202,9 @@ async function main() {
   const officialChecksums = parseChecksums(await readFile(checksumsPath, 'utf8'));
   for (const filename of ['images.zip', 'real_holdout_test.jsonl']) {
     if (officialChecksums.get(filename) !== DATASET.files[filename].sha256) {
-      throw new Error('Publisher checksums.txt differs from the reviewed pinned SHA-256 for ' + filename);
+      throw new Error(
+        'Publisher checksums.txt differs from the reviewed pinned SHA-256 for ' + filename
+      );
     }
   }
   await Promise.all([

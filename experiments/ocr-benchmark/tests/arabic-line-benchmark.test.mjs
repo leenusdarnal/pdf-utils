@@ -7,7 +7,11 @@ import {
   scoreText,
   summarize
 } from '../scripts/run-arabic-line-benchmark.mjs';
-import { parseChecksums, parseJsonl, validateArchiveEntries } from '../scripts/prepare-arabic-line-corpus.mjs';
+import {
+  parseChecksums,
+  parseJsonl,
+  validateArchiveEntries
+} from '../scripts/prepare-arabic-line-corpus.mjs';
 
 test('edit distance counts Unicode code points rather than UTF-16 code units', () => {
   assert.equal(editDistance('كتاب', 'كتابة'), 1);
@@ -88,5 +92,11 @@ test('publisher checksums require both pinned benchmark files', () => {
   const checksums = parseChecksums(rows);
   assert.equal(checksums.size, 2);
   assert.throws(() => parseChecksums('bad  images.zip'), /Invalid or duplicate/);
-  assert.throws(() => parseChecksums('e5836edf3bba4a4b49ed6cb2018cc08fcf0f026d48605fe14a329acf6fda3f75  images.zip'), /missing real_holdout_test.jsonl/);
+  assert.throws(
+    () =>
+      parseChecksums(
+        'e5836edf3bba4a4b49ed6cb2018cc08fcf0f026d48605fe14a329acf6fda3f75  images.zip'
+      ),
+    /missing real_holdout_test.jsonl/
+  );
 });
