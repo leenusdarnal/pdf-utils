@@ -17,13 +17,14 @@
     "prebuild": "node scripts/copy-ocr-assets.mjs",
     "audit": "npm audit --omit=dev --audit-level=moderate",
     "build:pages": "node scripts/build-pages.mjs",
-    "verify:static": "npm run lint && npm run check && npm run license:check && npm run security:lockfile && npm run privacy:check && npm test && npm run build && npm run build:pages",
+    "verify:static": "npm run lint && npm run skills:check && npm run check && npm run license:check && npm run security:lockfile && npm run privacy:check && npm test && npm run build && npm run build:pages",
     "verify": "npm run audit && npm run verify:static && npm run test:e2e",
     "prepare": "node scripts/install-hooks.mjs",
     "license:check": "node scripts/audit-licenses.mjs",
     "security:lockfile": "node scripts/audit-critical-dependencies.mjs",
     "privacy:check": "node scripts/audit-runtime-boundaries.mjs",
-    "audit:full": "npm audit --audit-level=low"
+    "audit:full": "npm audit --audit-level=low",
+    "skills:check": "node scripts/validate-skills.mjs && node --test scripts/validate-skills.test.mjs"
   },
   "devDependencies": {
     "@sveltejs/kit": "3.4.1",
