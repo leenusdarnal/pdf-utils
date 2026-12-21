@@ -396,7 +396,16 @@ test('repairs the pinned authentic 28-page CC-BY-4.0 PDF without changing its co
         ]) {
           const render = spawnSync(
             'pdftoppm',
-            ['-f', String(pageNumber), '-l', String(pageNumber), '-singlefile', '-png', pdfPath, prefix],
+            [
+              '-f',
+              String(pageNumber),
+              '-l',
+              String(pageNumber),
+              '-singlefile',
+              '-png',
+              pdfPath,
+              prefix
+            ],
             { encoding: 'utf8' }
           );
           expect(render.status, render.stderr).toBe(0);
@@ -404,12 +413,8 @@ test('repairs the pinned authentic 28-page CC-BY-4.0 PDF without changing its co
 
         const sourcePng = await readFile(`${sourcePrefix}.png`);
         const outputPng = await readFile(`${outputPrefix}.png`);
-        expect(sourcePng.subarray(0, 8)).toEqual(
-          Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
-        );
-        expect(outputPng.subarray(0, 8)).toEqual(
-          Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
-        );
+        expect(sourcePng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+        expect(outputPng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
         expect(outputPng.readUInt32BE(16)).toBe(sourcePng.readUInt32BE(16));
         expect(outputPng.readUInt32BE(20)).toBe(sourcePng.readUInt32BE(20));
       }
