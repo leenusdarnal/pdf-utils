@@ -61,7 +61,7 @@ test('summary keeps corpus-weighted and per-line metrics distinct', () => {
   const result = summarize(records);
   assert.equal(result.lineCount, 2);
   assert.equal(result.failedLines, 0);
-  assert.equal(result.corpusWeighted.normalized.characterErrorRate, 1 / 8);
+  assert.equal(result.corpusWeighted.normalizedCER.errorRate, 1 / 8);
   assert.equal(result.perLineNormalizedWER.worst.image, 'two.png');
   assert.equal(result.latencyMs.median, 10);
 });
