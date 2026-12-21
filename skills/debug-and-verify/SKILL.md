@@ -42,7 +42,7 @@ If logs or the exact revision are unavailable, state the limitation and avoid cl
 
 This skill does not replace production code review, security threat modeling, independent PDF-reader acceptance or manual device/accessibility testing. Passing a diagnostic or regression test is not proof of overall product quality.
 
-## Required diagnosis record
+## Outputs
 
 Symptoms and reproduction; revision/environment; first meaningful failure; hypotheses and experiments; confirmed cause or explicit unknown; minimal fix; regression coverage; exact checks/results; skipped checks; residual risk.
 
@@ -50,6 +50,6 @@ Symptoms and reproduction; revision/environment; first meaningful failure; hypot
 
 Stop before destructive document/data repair, production mutation or permission changes without authorization. Escalate suspected data corruption, privacy exposure, active compromise or a risk outside the approved scope.
 
-## Completion
+## Completion criteria
 
 The original failure is retested, relevant regressions and checks pass, exact-head hosted CI is inspected where applicable, the diff is reviewed and remaining uncertainty is disclosed.
