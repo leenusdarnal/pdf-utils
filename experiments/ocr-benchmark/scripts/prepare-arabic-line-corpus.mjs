@@ -27,7 +27,7 @@ const DATASET = {
         'https://zenodo.org/records/21702529/files/real_holdout_test.jsonl?download=1'
       ],
       sha256: 'c5cc4af3d9731d740ac54cec765c7ad17afa5fd1b6534013a056f51cd988119d'
-    },
+    }
   },
   expectedLines: 1212
 };
@@ -69,15 +69,22 @@ async function downloadVerified(name, destination) {
         }
       });
       if (!response.ok || !response.body) {
-        const detail = await response.clone().text().catch(() => '');
-        failures.push(url + ': HTTP ' + response.status + (detail ? ' — ' + detail.slice(0, 500) : ''));
+        const detail = await response
+          .clone()
+          .text()
+          .catch(() => '');
+        failures.push(
+          url + ': HTTP ' + response.status + (detail ? ' — ' + detail.slice(0, 500) : '')
+        );
         continue;
       }
 
       await pipeline(Readable.fromWeb(response.body), createWriteStream(destination));
       const actual = await digestFile(destination);
       if (actual !== metadata.sha256) {
-        failures.push(url + ': SHA-256 mismatch (expected ' + metadata.sha256 + ', got ' + actual + ')');
+        failures.push(
+          url + ': SHA-256 mismatch (expected ' + metadata.sha256 + ', got ' + actual + ')'
+        );
         await rm(destination, { force: true });
         continue;
       }
@@ -90,7 +97,9 @@ async function downloadVerified(name, destination) {
     }
   }
 
-  throw new Error('Could not obtain verified ' + name + ' from official Zenodo endpoints:\n' + failures.join('\n'));
+  throw new Error(
+    'Could not obtain verified ' + name + ' from official Zenodo endpoints:\n' + failures.join('\n')
+  );
 }
 
 function parseJsonl(content) {
