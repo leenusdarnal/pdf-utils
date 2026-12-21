@@ -75,6 +75,35 @@ python experiments/ocr-benchmark/scripts/run-kraken.py --manifest experiments/oc
 
 The model download is a one-time, explicit action. The helper verifies the published Zenodo MD5 before saving the model. Inference then runs offline on CPU with full precision, using Kraken's baseline segmenter and no extra binarization stage. The adapter records the model SHA-256, engine version, input hashes, per-page diplomatic/normalized WER/CER and normalized line-sequence error rate. The model is Apache-2.0; preserve the model DOI and attribution in any redistributed benchmark archive.
 
+
+### Diagnose segmentation versus recognition
+
+For a worst-page investigation (initial target: `bhl-1907-page-51`), run the isolated diagnostic after downloading the pinned scans and model:
+
+```sh
+python experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py \
+  --manifest experiments/ocr-benchmark/fixtures.json \
+  --fixture-id bhl-1907-page-51 \
+  --image-dir artifacts/ocr-scans \
+  --model artifacts/kraken-model/medium.safetensors \
+  --output-dir artifacts/ocr-benchmark/diagnostics/bhl-1907-page-51
+```
+
+The tool exports Kraken's segmentation as ALTO, writes a numbered polygon overlay and individual line crops, then compares repeated full-page pipeline runs with recognition-only runs over those crops using the same pinned model. It records input/model hashes, per-run timings, WER/CER and line-alignment differences. The automatic crops are **not** human-reviewed and are only a first diagnostic; their scores cannot establish the effect of segmentation independently.
+
+For a true segmentation-bypass comparison, prepare a human-reviewed crop manifest against the exact source image hash:
+
+```json
+{
+  "imageSha256": "<sha256 of the exact source image>",
+  "crops": [
+    { "id": "line-0001", "x": 120, "y": 240, "width": 1400, "height": 72, "order": 1 }
+  ]
+}
+```
+
+Pass it with `--reviewed-crops path/to/reviewed-crops.json`. Coordinates are source-image pixels; every crop must be inside the image and IDs must be unique. Preserve the reviewed manifest and overlay with the run artifacts. The report distinguishes human-reviewed crops from automatic ALTO bounds and records repeat output hashes so nondeterminism is visible. Peak process memory is not measured by this script and remains a separate profiling gate.
+
 ## Fairness and acceptance
 
 - All engines receive byte-identical source scans at native dimensions; no engine-specific preprocessing in the primary comparison.
