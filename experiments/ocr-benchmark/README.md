@@ -75,7 +75,6 @@ python experiments/ocr-benchmark/scripts/run-kraken.py --manifest experiments/oc
 
 The model download is a one-time, explicit action. The helper verifies the published Zenodo MD5 before saving the model. Inference then runs offline on CPU with full precision, using Kraken's baseline segmenter and no extra binarization stage. The adapter records the model SHA-256, engine version, input hashes, per-page diplomatic/normalized WER/CER and normalized line-sequence error rate. The model is Apache-2.0; preserve the model DOI and attribution in any redistributed benchmark archive.
 
-
 ### Diagnose segmentation versus recognition
 
 For a worst-page investigation (initial target: `bhl-1907-page-51`), run the isolated diagnostic after downloading the pinned scans and model:
@@ -96,9 +95,7 @@ For a true segmentation-bypass comparison, prepare a human-reviewed crop manifes
 ```json
 {
   "imageSha256": "<sha256 of the exact source image>",
-  "crops": [
-    { "id": "line-0001", "x": 120, "y": 240, "width": 1400, "height": 72, "order": 1 }
-  ]
+  "crops": [{ "id": "line-0001", "x": 120, "y": 240, "width": 1400, "height": 72, "order": 1 }]
 }
 ```
 
