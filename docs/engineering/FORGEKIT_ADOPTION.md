@@ -33,6 +33,12 @@ For substantial work, maintain a lightweight chain:
 
 Use stable local identifiers when multiple artifacts must be reconciled. Link evidence from the existing `docs/PROJECT_PLAN.md`, QA matrices, verification reports and release checklist rather than creating duplicate trackers.
 
+## Maintenance approach
+
+Keep the five focused skills and repository-level guidance concise and task-specific. Review them manually when the relevant workflow or project constraints change. Do not add a dedicated skill validator, CI gate or host-specific duplicate skill directories unless a demonstrated compatibility or maintenance problem justifies them.
+
+The skills are guidance, not proof that an agent discovered, loaded or correctly applied a workflow. Continue to verify actual implementation through the existing tests, reviews and release evidence.
+
 ## Existing quality systems retained
 
 The existing `npm run verify`, GitHub Actions workflows, PDF operation matrix, implementation gates, release checklist, dependency/license checks and runtime privacy audit remain authoritative. This adoption does not add duplicate CI jobs or weaken existing thresholds.
