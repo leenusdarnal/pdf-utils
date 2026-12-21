@@ -98,7 +98,10 @@ test('keeps post-cleanup JavaScript heap bounded across repeated batch runs', as
 });
 
 const realWorldBatchFixturePath = fileURLToPath(
-  new URL('../.cache/real-world-fixtures/arxiv-rational-cherednik-torus-knots.pdf', import.meta.url)
+  new URL(
+    '../.cache/real-world-fixtures/arxiv-rational-cherednik-torus-knots.pdf',
+    import.meta.url
+  )
 );
 const MAX_MIXED_BATCH_RETAINED_HEAP_GROWTH_BYTES = 64 * 1024 * 1024;
 
@@ -136,9 +139,21 @@ test('processes mixed real-world, scanned and rotated PDFs across repeated batch
   const mixedGeometryBytes = await makeRotatedMixedBatchPdf();
 
   const inputs = [
-    { name: 'real-world-selectable-text.pdf', mimeType: 'application/pdf', buffer: realWorldBytes },
-    { name: 'external-image-only-scan.pdf', mimeType: 'application/pdf', buffer: scannedBytes },
-    { name: 'rotated-mixed-geometry.pdf', mimeType: 'application/pdf', buffer: mixedGeometryBytes }
+    {
+      name: 'real-world-selectable-text.pdf',
+      mimeType: 'application/pdf',
+      buffer: realWorldBytes
+    },
+    {
+      name: 'external-image-only-scan.pdf',
+      mimeType: 'application/pdf',
+      buffer: scannedBytes
+    },
+    {
+      name: 'rotated-mixed-geometry.pdf',
+      mimeType: 'application/pdf',
+      buffer: mixedGeometryBytes
+    }
   ] as const;
   const sourceSnapshots = inputs.map((input) => Buffer.from(input.buffer));
   const expected = [
