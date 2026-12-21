@@ -30,6 +30,18 @@ Check parser/writer interoperability, source immutability, text order and extrac
 
 Never disable workflows/tests, weaken thresholds without approved evidence, add blanket ignores, discard errors or use unconditional success fallbacks. Distinguish product defects, flaky tests, environment/permissions failures and dependency issues. A local pass is not hosted CI proof.
 
+## Inputs
+
+- The exact failing command, workflow/job, runtime symptom or unexpected behavior.
+- The commit/revision, environment, dependency versions and complete relevant logs.
+- Relevant source, tests, workflow configuration and recent changes.
+
+If logs or the exact revision are unavailable, state the limitation and avoid claiming a confirmed root cause.
+
+## Not a substitute for
+
+This skill does not replace production code review, security threat modeling, independent PDF-reader acceptance or manual device/accessibility testing. Passing a diagnostic or regression test is not proof of overall product quality.
+
 ## Required diagnosis record
 
 Symptoms and reproduction; revision/environment; first meaningful failure; hypotheses and experiments; confirmed cause or explicit unknown; minimal fix; regression coverage; exact checks/results; skipped checks; residual risk.
