@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { createWorker, OEM, PSM } from 'tesseract.js';
 import { performance } from 'node:perf_hooks';
 import { tmpdir } from 'node:os';
@@ -238,24 +238,29 @@ async function main() {
   });
 
   const modelHash = await sha256File(modelPath);
-  const initializationStart = performance.now();
-  const worker = await createWorker('ara', OEM.LSTM_ONLY, {
-    langPath: modelDirectory,
-    cachePath: join(tmpdir(), 'pdf-utils-tesseractjs-cache'),
-    gzip: true
-  });
-  const initializationMs = performance.now() - initializationStart;
-  await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE });
-
-  let peakRssBytes = process.memoryUsage().rss;
+  const cacheDirectory = join(tmpdir(), 'pdf-utils-tesseractjs-cache');
+  await mkdir(cacheDirectory, { recursive: true });
+  const initialRssBytes = process.memoryUsage().rss;
+  let peakRssBytes = initialRssBytes;
   const memorySampler = setInterval(() => {
     peakRssBytes = Math.max(peakRssBytes, process.memoryUsage().rss);
   }, 100);
   memorySampler.unref();
 
-  const start = performance.now();
+  const totalStart = performance.now();
+  const initializationStart = performance.now();
+  let initializationMs = 0;
+  let worker;
   const results = [];
   try {
+    worker = await createWorker('ara', OEM.LSTM_ONLY, {
+      langPath: modelDirectory,
+      cachePath: cacheDirectory,
+      gzip: true
+    });
+    initializationMs = performance.now() - initializationStart;
+    await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE });
+
     for (let index = 0; index < selectedRecords.length; index += 1) {
       const source = selectedRecords[index];
       const imageName = basename(source.image);
@@ -301,12 +306,15 @@ async function main() {
     }
   } finally {
     clearInterval(memorySampler);
-    await worker.terminate();
-    output.end();
-    await outputDone;
+    try {
+      await worker?.terminate();
+    } finally {
+      output.end();
+      await outputDone;
+    }
   }
 
-  const elapsedTotalMs = performance.now() - start;
+  const elapsedTotalMs = performance.now() - totalStart;
   const summary = {
     schemaVersion: 1,
     dataset: {
@@ -338,7 +346,7 @@ async function main() {
       architecture: process.arch,
       initializationMs: Number(initializationMs.toFixed(3)),
       totalElapsedMs: Number(elapsedTotalMs.toFixed(3)),
-      initialRssBytes: null,
+      initialRssBytes,
       finalRssBytes: process.memoryUsage().rss,
       sampledPeakRssBytes: peakRssBytes,
       finalHeapUsedBytes: process.memoryUsage().heapUsed
