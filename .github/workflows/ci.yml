@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -77,7 +78,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
   ocr-prototype:
-    if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'PaddleOCR')
+    if: (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'PaddleOCR')) || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -135,7 +136,7 @@ jobs:
           python -m py_compile experiments/ocr-benchmark/scripts/run-kraken.py
 
   kraken-offline:
-    if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'PaddleOCR')
+    if: (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'PaddleOCR')) || github.event_name == 'workflow_dispatch'
     needs: ocr-prototype
     runs-on: ubuntu-latest
     timeout-minutes: 90
