@@ -292,7 +292,7 @@ def main() -> None:
         )
         recognized_lines = []
         for crop in crops:
-            output_path = repeat_crops / f'{crop["id"]}.png.txt'
+            output_path = repeat_crops / f'{crop["id"]}.txt'
             if not output_path.is_file():
                 raise SystemExit(f"Kraken did not produce {output_path.name}.")
             recognized_lines.append(output_path.read_text(encoding="utf-8").strip())
