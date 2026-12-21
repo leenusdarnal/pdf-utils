@@ -124,3 +124,27 @@ The 16-page accuracy figures are unweighted per-page means; no confidence interv
 All three adapters now emit `metrics.lineSequenceErrorRate`. The expected and recognized text are split on line breaks, each non-empty line is normalized with NFKC, English-locale uppercase and punctuation-insensitive alphanumeric filtering, and Levenshtein distance is computed over the resulting line arrays. The distance is divided by the expected non-empty line count (zero when the reference has no non-empty lines). This score penalizes both line reordering and line merging/splitting. It is useful for identifying layout/sequence regressions but is not a pure reading-order metric. Do not set a release threshold from the current 16-page pilot.
 
 The dedicated CI diagnostic now runs the same two-repeat experiment on four difficult pages selected from the current expert-transcribed corpus: `bhl-1907-page-51`, `bhl-1907-page-26`, `conchologia-1849-page-20` and `conchologia-1849-page-60`. It downloads only those fixtures, reuses one verified model download, and stores each page's report/overlay/crops in a separate subdirectory of the `phase-10-kraken-segmentation-diagnostic` artifact. These pages are worst-page triage targets, not a representative or held-out test set. The automatic crop outputs remain preliminary; do not infer segmentation causality until a source-image-hash-pinned human-reviewed crop manifest has been reviewed and run.
+
+
+## Reading-order evaluation (research-only)
+
+The Kraken segmentation diagnostic's automatic ALTO polygons do not constitute expert line-order ground truth. Use the separate evaluator to freeze the exact ALTO output, export stable line IDs and score an expert-reviewed order without rerunning recognition:
+
+```sh
+python experiments/ocr-benchmark/scripts/evaluate-reading-order.py \\
+  --alto artifacts/ocr-benchmark/diagnostics/bhl-1907-page-51/segmentation.alto.xml \\
+  --image artifacts/ocr-scans/bhl-1907-page-51.webp \\
+  --output-dir artifacts/ocr-benchmark/reading-order/bhl-1907-page-51
+```
+
+The command writes `line-inventory.json` with each line's ID, serialized index, text, polygon and bounds, plus source-image and ALTO SHA-256 hashes. Review the numbered line IDs against the overlay and author a separate JSON order manifest:
+
+```json
+{
+  "imageSha256": "<exact source image SHA-256>",
+  "altoSha256": "<exact ALTO SHA-256>",
+  "lineIds": ["line-0001", "line-0003", "line-0002"]
+}
+```
+
+The IDs are tied to the exact ALTO hash; if segmentation changes, regenerate the inventory and review the order again. Score the reviewed order with `--reviewed-order reviewed-order.json`. A candidate order can additionally be scored with `--candidate-order candidate-order.json`. Pairwise precedence scores use only matched detected lines; missing IDs are reported separately and must be reviewed as detection/segmentation issues, not silently counted as order errors. This evaluator does not infer ground truth, create a column-aware ordering algorithm, or measure OCR accuracy. It is an evidence-collection utility, not a quality gate. Keep all annotation manifests and outputs as research artifacts; do not add them to production OCR.
