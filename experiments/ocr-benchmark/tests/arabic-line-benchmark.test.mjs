@@ -47,7 +47,7 @@ test('percentile uses the nearest-rank convention', () => {
 test('summary keeps corpus-weighted and per-line metrics distinct', () => {
   const records = [
     { image: 'one.png', elapsedMs: 10, error: null, prediction: 'سلام', metrics: scoreText('سلام', 'سلام') },
-    { image: 'two.png', elapsedMs: 20, error: null, prediction: 'سلام', metrics: scoreText('سلام', 'سالم') }
+    { image: 'two.png', elapsedMs: 20, error: null, prediction: 'سلم', metrics: scoreText('سلام', 'سلم') }
   ];
   const result = summarize(records);
   assert.equal(result.lineCount, 2);
