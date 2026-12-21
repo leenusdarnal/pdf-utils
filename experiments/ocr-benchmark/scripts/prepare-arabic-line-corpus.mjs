@@ -14,6 +14,11 @@ const DATASET = {
   license: 'CC BY 4.0',
   baseUrl: 'https://zenodo.org/records/21702529/files',
   files: {
+    'checksums.txt': {
+      urls: ['https://zenodo.org/api/records/21702529/files/checksums.txt/content'],
+      algorithm: 'md5',
+      checksum: 'e60a91f85629a96f510a57b4e7c35489'
+    },
     'images.zip': {
       urls: [
         'https://zenodo.org/api/records/21702529/files/images.zip/content',
@@ -32,22 +37,37 @@ const DATASET = {
   expectedLines: 1212
 };
 
-function digest(buffer) {
-  return createHash('sha256').update(buffer).digest('hex');
+function digest(buffer, algorithm = 'sha256') {
+  return createHash(algorithm).update(buffer).digest('hex');
 }
 
-async function digestFile(path) {
+async function digestFile(path, algorithm = 'sha256') {
   const content = await readFile(path);
-  return digest(content);
+  return digest(content, algorithm);
+}
+
+function parseChecksums(content) {
+  const entries = new Map();
+  for (const line of String(content).split(/\\r?\\n/u).filter((value) => value.trim())) {
+    const match = line.trim().match(/^([a-f0-9]{64})\\s+(.+)$/u);
+    if (!match || entries.has(match[2])) throw new Error('Invalid or duplicate publisher checksum row');
+    entries.set(match[2], match[1]);
+  }
+  for (const filename of ['images.zip', 'real_holdout_test.jsonl']) {
+    if (!entries.has(filename)) throw new Error('Publisher checksums are missing ' + filename);
+  }
+  return entries;
 }
 
 async function downloadVerified(name, destination) {
   const metadata = DATASET.files[name];
   if (!metadata) throw new Error('Unpinned dataset file: ' + name);
+  const algorithm = metadata.algorithm || 'sha256';
+  const expected = metadata.checksum || metadata.sha256;
   await mkdir(resolve(destination, '..'), { recursive: true });
 
   try {
-    if ((await digestFile(destination)) === metadata.sha256) {
+    if ((await digestFile(destination, algorithm)) === expected) {
       process.stdout.write('Reusing verified ' + name + '\n');
       return;
     }
@@ -80,8 +100,8 @@ async function downloadVerified(name, destination) {
       }
 
       await pipeline(Readable.fromWeb(response.body), createWriteStream(destination));
-      const actual = await digestFile(destination);
-      if (actual !== metadata.sha256) {
+      const actual = await digestFile(destination, algorithm);
+      if (actual !== expected) {
         failures.push(
           url + ': SHA-256 mismatch (expected ' + metadata.sha256 + ', got ' + actual + ')'
         );
@@ -89,7 +109,7 @@ async function downloadVerified(name, destination) {
         continue;
       }
 
-      process.stdout.write('Downloaded and verified ' + name + ' SHA-256 ' + actual + '\n');
+      process.stdout.write('Downloaded and verified ' + name + ' ' + algorithm.toUpperCase() + ' ' + actual + '\n');
       return;
     } catch (error) {
       failures.push(url + ': ' + String(error && error.message ? error.message : error));
@@ -164,7 +184,15 @@ async function main() {
 
   await mkdir(outputDirectory, { recursive: true });
   const imageArchive = join(outputDirectory, 'images.zip');
+  const checksumsPath = join(outputDirectory, 'checksums.txt');
   const holdoutPath = join(outputDirectory, 'real_holdout_test.jsonl');
+  await downloadVerified('checksums.txt', checksumsPath);
+  const officialChecksums = parseChecksums(await readFile(checksumsPath, 'utf8'));
+  for (const filename of ['images.zip', 'real_holdout_test.jsonl']) {
+    if (officialChecksums.get(filename) !== DATASET.files[filename].sha256) {
+      throw new Error('Publisher checksums.txt differs from the reviewed pinned SHA-256 for ' + filename);
+    }
+  }
   await Promise.all([
     downloadVerified('images.zip', imageArchive),
     downloadVerified('real_holdout_test.jsonl', holdoutPath)
@@ -216,7 +244,8 @@ async function main() {
     holdoutSha256: await digestFile(holdoutPath),
     lineCount: records.length,
     imageCount: fileNames.length,
-    sha256Source: 'https://zenodo.org/records/21702529/files/checksums.txt?download=1',
+    publisherChecksumsMd5: DATASET.files['checksums.txt'].checksum,
+    sha256Source: 'https://zenodo.org/api/records/21702529/files/checksums.txt/content',
     sourceTextOrder: 'Unicode logical (memory) order, unnormalized',
     trainingDataDownloaded: false,
     imagePathByFilename: Object.fromEntries(
@@ -248,4 +277,4 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   });
 }
 
-export { DATASET, digest, parseJsonl, validateArchiveEntries };
+export { DATASET, digest, parseChecksums, parseJsonl, validateArchiveEntries };
