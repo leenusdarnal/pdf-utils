@@ -40,6 +40,8 @@ jobs:
           node --check experiments/ocr-benchmark/scripts/prepare-arabic-line-corpus.mjs
           node --check experiments/ocr-benchmark/scripts/run-arabic-line-benchmark.mjs
           node --test experiments/ocr-benchmark/tests/arabic-line-benchmark.test.mjs
+      - name: Validate ForgeKit skill contracts
+        run: npm run skills:check
       - name: Static checks, unit tests, and production builds
         run: npm run verify:static
 
