@@ -35,7 +35,7 @@ If the exact diff or current head cannot be established, do not issue a merge re
 
 This skill does not certify security, replace specialist accessibility/legal review, or prove behavior outside the inspected evidence. It is a risk-focused review of a defined change set.
 
-## Required final assessment
+## Outputs
 
 Revision/scope; prioritized findings; areas reviewed/not reviewed; checks independently executed versus externally supplied; merge/release recommendation; unresolved manual or independent verification.
 
@@ -43,6 +43,10 @@ Revision/scope; prioritized findings; areas reviewed/not reviewed; checks indepe
 
 Do not invent vulnerabilities or imply a no-findings review proves absence of defects. Do not perform intrusive testing outside authorized scope. Escalate critical privacy, security, data-integrity or safety findings.
 
-## Completion
+## Stop and escalate
+
+Stop and escalate critical privacy, security, data-integrity or safety findings. If the exact change set, requirement or verification evidence is unavailable, state the review limitation and do not imply approval.
+
+## Completion criteria
 
 The exact change set and context have been examined, findings are actionable and evidence-based, and blockers/limits are explicit.
