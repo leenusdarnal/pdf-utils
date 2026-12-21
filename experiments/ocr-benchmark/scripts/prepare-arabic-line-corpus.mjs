@@ -172,7 +172,7 @@ async function main() {
   const selectedArchivePaths = fileNames.map((filename) => archivePaths.get(filename));
   execFileSync(
     'unzip',
-    ['-q', '-o', imageArchive, '-d', imageDirectory, ...selectedArchivePaths],
+    ['-q', '-o', imageArchive, ...selectedArchivePaths, '-d', imageDirectory],
     { stdio: 'inherit' }
   );
   for (const filename of fileNames) {
