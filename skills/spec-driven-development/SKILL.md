@@ -20,6 +20,18 @@ Use before substantial features, architecture changes, refactors or migrations. 
 8. Identify dependencies, manual independent-reader checks, rollback and release gates.
 9. Update the plan when discoveries change scope; seek approval for material scope or architecture changes.
 
+## Inputs
+
+- The intended user outcome and affected workflow.
+- Existing requirements, architecture decisions, implementation gates and relevant source/tests.
+- Known constraints, dependencies, risks and unresolved owner decisions.
+
+If a requirement or approval is missing and could change scope, stop and surface the decision.
+
+## Not a substitute for
+
+This skill does not replace product-owner approval, detailed threat analysis, implementation, code review or test evidence. It defines what should be built and how completion will be demonstrated.
+
 ## Required output
 
 Problem and user scenario; goals/non-goals; requirements and constraints; assumptions and owner decisions; architecture/data boundaries; risks; acceptance criteria; small delivery slices; automated and manual verification; rollout/rollback.
