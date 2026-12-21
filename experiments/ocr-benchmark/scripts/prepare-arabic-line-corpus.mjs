@@ -64,7 +64,14 @@ async function downloadVerified(name, destination) {
     await rm(destination, { force: true });
     throw new Error(name + ' SHA-256 mismatch: expected ' + metadata.sha256 + ', got ' + actual);
   }
-  process.stdout.write('Downloaded ' + name + (metadata.sha256 ? ' and verified SHA-256 ' + actual : '; file hashes will be checked against this list') + '\n');
+  process.stdout.write(
+    'Downloaded ' +
+      name +
+      (metadata.sha256
+        ? ' and verified SHA-256 ' + actual
+        : '; file hashes will be checked against this list') +
+      '\n'
+  );
 }
 
 function parseJsonl(content) {
@@ -83,9 +90,15 @@ function parseJsonl(content) {
       typeof record.text !== 'string' ||
       !record.text
     ) {
-      throw new Error('Holdout JSONL line ' + (index + 1) + ' must contain non-empty image and text strings');
+      throw new Error(
+        'Holdout JSONL line ' + (index + 1) + ' must contain non-empty image and text strings'
+      );
     }
-    if (record.image !== basename(record.image) || record.image.includes('\\') || !record.image.endsWith('.png')) {
+    if (
+      record.image !== basename(record.image) ||
+      record.image.includes('\\') ||
+      !record.image.endsWith('.png')
+    ) {
       throw new Error('Unsafe or unexpected image filename at holdout line ' + (index + 1));
     }
     return { image: record.image, text: record.text };
@@ -149,7 +162,9 @@ async function main() {
 
   const records = parseJsonl(await readFile(holdoutPath, 'utf8'));
   if (records.length !== DATASET.expectedLines) {
-    throw new Error('Expected ' + DATASET.expectedLines + ' held-out lines, found ' + records.length);
+    throw new Error(
+      'Expected ' + DATASET.expectedLines + ' held-out lines, found ' + records.length
+    );
   }
   const fileNames = records.map((record) => record.image);
   if (new Set(fileNames).size !== fileNames.length) {
@@ -170,11 +185,9 @@ async function main() {
   const imageDirectory = join(outputDirectory, 'images');
   await mkdir(imageDirectory, { recursive: true });
   const selectedArchivePaths = fileNames.map((filename) => archivePaths.get(filename));
-  execFileSync(
-    'unzip',
-    ['-q', '-o', imageArchive, ...selectedArchivePaths, '-d', imageDirectory],
-    { stdio: 'inherit' }
-  );
+  execFileSync('unzip', ['-q', '-o', imageArchive, ...selectedArchivePaths, '-d', imageDirectory], {
+    stdio: 'inherit'
+  });
   for (const filename of fileNames) {
     const relativePath = archivePaths.get(filename);
     const imagePath = join(imageDirectory, ...relativePath.split('/'));
@@ -187,7 +200,8 @@ async function main() {
   const manifest = {
     schemaVersion: 1,
     dataset: DATASET,
-    attribution: 'Moroccan Official Gazette (Bulletin Officiel) Arabic text-line corpus, Zenodo DOI 10.5281/zenodo.21702529',
+    attribution:
+      'Moroccan Official Gazette (Bulletin Officiel) Arabic text-line corpus, Zenodo DOI 10.5281/zenodo.21702529',
     imagesArchiveSha256: await digestFile(imageArchive),
     holdoutSha256: await digestFile(holdoutPath),
     lineCount: records.length,
@@ -210,7 +224,9 @@ async function main() {
   );
 
   process.stdout.write(
-    'Prepared ' + records.length + ' publisher-defined Arabic held-out lines. Training corpus was not downloaded.\n'
+    'Prepared ' +
+      records.length +
+      ' publisher-defined Arabic held-out lines. Training corpus was not downloaded.\n'
   );
 }
 

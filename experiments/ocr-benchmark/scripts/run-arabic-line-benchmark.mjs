@@ -34,11 +34,7 @@ function editDistance(leftValues, rightValues) {
     current[0] = row;
     for (let column = 1; column <= left.length; column += 1) {
       const substitution = previous[column - 1] + (left[column - 1] === right[row - 1] ? 0 : 1);
-      current[column] = Math.min(
-        previous[column] + 1,
-        current[column - 1] + 1,
-        substitution
-      );
+      current[column] = Math.min(previous[column] + 1, current[column - 1] + 1, substitution);
     }
     previous = current;
   }
@@ -112,7 +108,8 @@ function aggregate(records, profile, metric) {
 }
 
 function summarize(records) {
-  const successfulTimes = records.filter((record) => Number.isFinite(record.elapsedMs))
+  const successfulTimes = records
+    .filter((record) => Number.isFinite(record.elapsedMs))
     .map((record) => record.elapsedMs);
   const worstWer = records.reduce((worst, record) => {
     const rate = record.metrics.normalized.wordErrorRate ?? -1;
@@ -137,8 +134,14 @@ function summarize(records) {
       normalizedCER: aggregate(records, 'normalized', 'characterErrorRate')
     },
     perLineNormalizedWER: {
-      median: percentile(records.map((record) => record.metrics.normalized.wordErrorRate ?? 0), 0.5),
-      p95: percentile(records.map((record) => record.metrics.normalized.wordErrorRate ?? 0), 0.95),
+      median: percentile(
+        records.map((record) => record.metrics.normalized.wordErrorRate ?? 0),
+        0.5
+      ),
+      p95: percentile(
+        records.map((record) => record.metrics.normalized.wordErrorRate ?? 0),
+        0.95
+      ),
       worst: worstWer
         ? {
             image: worstWer.image,
@@ -149,8 +152,14 @@ function summarize(records) {
         : null
     },
     perLineNormalizedCER: {
-      median: percentile(records.map((record) => record.metrics.normalized.characterErrorRate ?? 0), 0.5),
-      p95: percentile(records.map((record) => record.metrics.normalized.characterErrorRate ?? 0), 0.95),
+      median: percentile(
+        records.map((record) => record.metrics.normalized.characterErrorRate ?? 0),
+        0.5
+      ),
+      p95: percentile(
+        records.map((record) => record.metrics.normalized.characterErrorRate ?? 0),
+        0.95
+      ),
       worst: worstCer
         ? {
             image: worstCer.image,
@@ -181,7 +190,8 @@ function parseArgs(args) {
     else if (flag === '--output-dir') options.outputDirectory = resolve(args[++index] ?? '');
     else if (flag === '--limit') {
       const value = Number(args[++index]);
-      if (!Number.isSafeInteger(value) || value <= 0) throw new Error('--limit must be a positive integer');
+      if (!Number.isSafeInteger(value) || value <= 0)
+        throw new Error('--limit must be a positive integer');
       options.limit = value;
     } else {
       throw new Error('Unknown argument: ' + flag);
@@ -207,7 +217,9 @@ async function main() {
         }
         return { ...record, lineIndex: index + 1 };
       } catch (error) {
-        throw new Error('Invalid held-out JSONL record at line ' + (index + 1) + ': ' + error.message);
+        throw new Error(
+          'Invalid held-out JSONL record at line ' + (index + 1) + ': ' + error.message
+        );
       }
     });
   if (sourceRecords.length !== corpusManifest.dataset.expectedLines) {
@@ -226,7 +238,8 @@ async function main() {
     readFile(modelPackagePath, 'utf8').then(JSON.parse),
     stat(modelPath)
   ]);
-  if (!modelFile.isFile() || modelFile.size === 0) throw new Error('Arabic traineddata is missing or empty.');
+  if (!modelFile.isFile() || modelFile.size === 0)
+    throw new Error('Arabic traineddata is missing or empty.');
 
   await mkdir(options.outputDirectory, { recursive: true });
   const rawOutputPath = join(options.outputDirectory, 'arabic-tesseract-lines.jsonl');
@@ -301,8 +314,17 @@ async function main() {
         await new Promise((resolvePromise) => output.once('drain', resolvePromise));
       }
       process.stdout.write(
-        '[' + (index + 1) + '/' + selectedRecords.length + '] ' + imageName +
-        ' ' + elapsedMs.toFixed(0) + 'ms' + (error ? ' ERROR' : '') + '\n'
+        '[' +
+          (index + 1) +
+          '/' +
+          selectedRecords.length +
+          '] ' +
+          imageName +
+          ' ' +
+          elapsedMs.toFixed(0) +
+          'ms' +
+          (error ? ' ERROR' : '') +
+          '\n'
       );
     }
   } finally {
@@ -338,7 +360,8 @@ async function main() {
       modelPackageVersion: modelPackage.version,
       modelPackageLicense: modelPackage.license ?? null,
       modelDataSource: 'https://github.com/naptha/tessdata',
-      modelDataSourceLicense: 'Apache-2.0 (upstream repository license; verify package contents before redistribution)',
+      modelDataSourceLicense:
+        'Apache-2.0 (upstream repository license; verify package contents before redistribution)',
       model: '4.0.0_best_int/ara.traineddata.gz',
       modelSha256: modelHash,
       modelBytes: modelFile.size,
@@ -357,11 +380,16 @@ async function main() {
       finalHeapUsedBytes: process.memoryUsage().heapUsed
     },
     metricPolicy: {
-      diplomatic: 'Raw Unicode code points; WER tokenized on whitespace. No Unicode or orthographic normalization.',
-      normalized: 'NFC and collapse Unicode whitespace; preserve Arabic diacritics, punctuation, tatweel and letter variants.',
-      referenceOrder: 'Dataset specifies Unicode logical (memory) order; raw predictions are compared as returned.',
-      errorRates: 'Levenshtein edit errors divided by reference code-point/word count; rates are not capped at 100%.',
-      caveat: 'This is a line-crop recognition track, not page layout, reading order or searchable-PDF validation.'
+      diplomatic:
+        'Raw Unicode code points; WER tokenized on whitespace. No Unicode or orthographic normalization.',
+      normalized:
+        'NFC and collapse Unicode whitespace; preserve Arabic diacritics, punctuation, tatweel and letter variants.',
+      referenceOrder:
+        'Dataset specifies Unicode logical (memory) order; raw predictions are compared as returned.',
+      errorRates:
+        'Levenshtein edit errors divided by reference code-point/word count; rates are not capped at 100%.',
+      caveat:
+        'This is a line-crop recognition track, not page layout, reading order or searchable-PDF validation.'
     },
     summary: summarize(results),
     rawResultsFile: basename(rawOutputPath),
@@ -378,10 +406,4 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   });
 }
 
-export {
-  editDistance,
-  normalizeText,
-  percentile,
-  scoreText,
-  summarize
-};
+export { editDistance, normalizeText, percentile, scoreText, summarize };
