@@ -147,3 +147,25 @@ The command writes `line-inventory.json` with each line's ID, serialized index, 
 ```
 
 The IDs are tied to the exact ALTO hash; if segmentation changes, regenerate the inventory and review the order again. Score the reviewed order with `--reviewed-order reviewed-order.json`. A candidate order can additionally be scored with `--candidate-order candidate-order.json`. Pairwise precedence scores use only matched detected lines; missing IDs are reported separately and must be reviewed as detection/segmentation issues, not silently counted as order errors. When fewer than two lines match, there are no comparable pairs and `pairwisePrecedenceAccuracy` is `null`, not a misleading perfect score. This evaluator does not infer ground truth, create a column-aware ordering algorithm, or measure OCR accuracy. It is an evidence-collection utility, not a quality gate. Keep all annotation manifests and outputs as research artifacts; do not add them to production OCR.
+
+## Arabic line-recognition track (research-only)
+
+A separate opt-in benchmark is available for the Moroccan Official Gazette Arabic line corpus (Zenodo DOI [10.5281/zenodo.21702529](https://doi.org/10.5281/zenodo.21702529), CC BY 4.0). It uses the publisher-defined `real_holdout_test.jsonl` containing 1,212 manually verified Arabic line images. The publisher says the reference text is Unicode logical (memory) order and unnormalized. This is a **line-crop recognition** track; it does not test full-page layout, region segmentation, reading order, or searchable-PDF placement. Do not combine its numbers with the 16-page FineBooks English full-page results.
+
+The scripts download only `images.zip` and `real_holdout_test.jsonl`; they do not download the training/validation JSONL. Their SHA-256 values are pinned from the publisher's `checksums.txt` and verified before extraction. The downloader tries the record's official Zenodo API content URL and its official record-page download URL, and does not accept a result unless the pinned hash matches. Extraction is limited to held-out images. The generated manifest records provenance, license, attribution, source order and image paths.
+
+Install the exact Tesseract.js Arabic language data package in a disposable environment and run the full holdout:
+
+```sh
+npm ci --no-audit --no-fund
+npm install --no-save --package-lock=false @tesseract.js-data/ara@1.0.0
+node experiments/ocr-benchmark/scripts/prepare-arabic-line-corpus.mjs \
+  --output-dir artifacts/arabic-line-corpus
+node experiments/ocr-benchmark/scripts/run-arabic-line-benchmark.mjs \
+  --corpus-dir artifacts/arabic-line-corpus \
+  --output-dir artifacts/arabic-line-ocr
+```
+
+Use `--limit 20` only for a smoke test; it is not the publisher's full held-out evaluation. Results are streamed as immutable JSONL with raw reference and prediction, per-line image/reference hashes, timing and errors. The summary reports diplomatic and NFC/whitespace-normalized CER/WER, corpus-weighted error rates, per-line median/p95/worst results, empty/error counts, startup/latency and sampled Node process RSS. The normalization intentionally preserves Arabic diacritics, punctuation, tatweel and letter variants. Raw prediction text is not bidi-reordered or language-model corrected.
+
+The Tesseract.js model is an experimental candidate; the benchmark pins `@tesseract.js-data/ara@1.0.0` and records the installed package/model versions and SHA-256. Verify model/package attribution and license before redistributing weights. No application dependency, production language setting, OCR default or worker behavior changes. A line-crop accuracy score does not establish page-level Arabic OCR quality.
