@@ -29,6 +29,12 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Dependency audit
         run: npm run audit
+      - name: Validate isolated OCR research scripts
+        run: |
+          python3 -m py_compile experiments/ocr-benchmark/scripts/download-fixtures.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/download-kraken-model.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/run-kraken.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py
       - name: Static checks, unit tests, and production builds
         run: npm run verify:static
 
