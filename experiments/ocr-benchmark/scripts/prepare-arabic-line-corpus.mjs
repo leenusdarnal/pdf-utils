@@ -15,7 +15,10 @@ const DATASET = {
   baseUrl: 'https://zenodo.org/records/21702529/files',
   files: {
     'checksums.txt': {
-      urls: ['https://zenodo.org/api/records/21702529/files/checksums.txt/content'],
+      urls: [
+        'https://zenodo.org/api/records/21702529/files/checksums.txt/content',
+        'https://zenodo.org/records/21702529/files/checksums.txt?download=1'
+      ],
       algorithm: 'md5',
       checksum: 'e60a91f85629a96f510a57b4e7c35489'
     },
