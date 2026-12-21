@@ -264,7 +264,8 @@ async function main() {
     for (let index = 0; index < selectedRecords.length; index += 1) {
       const source = selectedRecords[index];
       const imageName = basename(source.image);
-      const imagePath = join(imageDirectory, imageName);
+      const relativeImagePath = corpusManifest.imagePathByFilename?.[imageName] ?? imageName;
+      const imagePath = join(imageDirectory, ...relativeImagePath.split('/'));
       const imageInfo = await stat(imagePath);
       if (!imageInfo.isFile() || imageInfo.size === 0) {
         throw new Error('Missing/empty holdout image: ' + imageName);
