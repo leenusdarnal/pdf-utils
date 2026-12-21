@@ -34,7 +34,7 @@ If version or environment context is unknown, identify that gap before drawing c
 
 This skill does not approve product scope, provide legal advice, certify security or prove implementation correctness. Use spec-driven development for approved plans, threat modeling for security scenarios and debug-and-verify for implementation evidence.
 
-## Required output
+## Outputs
 
 Research question; verified facts with source URLs, versions and access date; alternatives and trade-offs; recommendation; assumptions and unknowns; license/privacy/security implications; acceptance criteria and verification plan.
 
@@ -42,6 +42,10 @@ Research question; verified facts with source URLs, versions and access date; al
 
 Never invent APIs, benchmark results, support status, license permissions or sources. Search snippets and marketing claims are not proof. Do not provide legal or security certification. Stop and request owner input when unresolved licensing, privacy, fidelity or cost issues could reverse the recommendation.
 
-## Completion
+## Stop and escalate
+
+Stop and ask for owner input when primary sources conflict on a high-impact point, licensing or regulatory interpretation is material, or a decision could cause data loss, security exposure or irreversible cost. State the missing evidence and its consequence.
+
+## Completion criteria
 
 Decision-relevant claims are traceable to appropriate sources, version context is recorded, uncertainties are visible and implementation/verification consequences are explicit.
