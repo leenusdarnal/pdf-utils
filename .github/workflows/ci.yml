@@ -177,3 +177,42 @@ jobs:
           path: artifacts/ocr-benchmark/*.jsonl
           if-no-files-found: ignore
           retention-days: 30
+
+  kraken-segmentation-diagnostic:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'Kraken segmentation'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install pinned Kraken runtime
+        run: python -m pip install --upgrade pip && python -m pip install 'kraken==7.2.0'
+      - name: Download page-51 expert-transcribed scan
+        run: |
+          python experiments/ocr-benchmark/scripts/download-fixtures.py \
+            --manifest experiments/ocr-benchmark/fixtures.json \
+            --output-dir artifacts/ocr-scans \
+            --fixture-id bhl-1907-page-51
+      - name: Download and verify pinned PP-OCRv6 model
+        run: python experiments/ocr-benchmark/scripts/download-kraken-model.py --output artifacts/kraken-model/medium.safetensors
+      - name: Run repeated segmentation-versus-recognition diagnostic
+        run: |
+          python experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py \
+            --manifest experiments/ocr-benchmark/fixtures.json \
+            --fixture-id bhl-1907-page-51 \
+            --image-dir artifacts/ocr-scans \
+            --model artifacts/kraken-model/medium.safetensors \
+            --output-dir artifacts/ocr-benchmark/diagnostics/bhl-1907-page-51 \
+            --repeats 2
+      - name: Upload segmentation diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-10-kraken-segmentation-diagnostic
+          path: artifacts/ocr-benchmark/diagnostics/bhl-1907-page-51/
+          if-no-files-found: ignore
+          retention-days: 30
