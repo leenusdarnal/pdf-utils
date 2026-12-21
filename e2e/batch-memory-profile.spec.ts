@@ -68,9 +68,7 @@ test('keeps post-cleanup JavaScript heap bounded across repeated batch runs', as
     await expect(
       page.getByText('0 file(s) selected. Each output is processed independently.')
     ).toBeVisible();
-      await expect(
-      page.locator('section[aria-labelledby="advanced-results-title"]')
-    ).toHaveCount(0);
+    await expect(page.locator('section[aria-labelledby="advanced-results-title"]')).toHaveCount(0);
 
     const usedHeapBytes = await readUsedHeapBytes(client);
     measurements.push(usedHeapBytes);
@@ -100,10 +98,7 @@ test('keeps post-cleanup JavaScript heap bounded across repeated batch runs', as
 });
 
 const realWorldBatchFixturePath = fileURLToPath(
-  new URL(
-    '../.cache/real-world-fixtures/arxiv-rational-cherednik-torus-knots.pdf',
-    import.meta.url
-  )
+  new URL('../.cache/real-world-fixtures/arxiv-rational-cherednik-torus-knots.pdf', import.meta.url)
 );
 const MAX_MIXED_BATCH_RETAINED_HEAP_GROWTH_BYTES = 64 * 1024 * 1024;
 
@@ -125,9 +120,10 @@ function runPdfUtility(command: string, args: string[]): string {
   return result.stdout;
 }
 
-test(
-  'processes mixed real-world, scanned and rotated PDFs across repeated batches',
-  async ({ page, browserName }) => {
+test('processes mixed real-world, scanned and rotated PDFs across repeated batches', async ({
+  page,
+  browserName
+}) => {
   test.skip(browserName !== 'chromium', 'Mixed batch profiling uses Chromium CDP metrics.');
   test.setTimeout(360_000);
 
@@ -203,7 +199,7 @@ test(
         outputs.nth(index).click()
       ]);
       const outputPath = await download.path();
-          if (!outputPath) {
+      if (!outputPath) {
         throw new Error('A mixed-batch PDF download was not materialized.');
       }
       const info = runPdfUtility('pdfinfo', [outputPath]);
@@ -214,9 +210,7 @@ test(
       } else {
         expect(extractedText.trim()).toBe('');
       }
-          const reopened = await PDFDocument.load(
-        new Uint8Array(await readFile(outputPath))
-      );
+      const reopened = await PDFDocument.load(new Uint8Array(await readFile(outputPath)));
       expect(reopened.getPageCount()).toBe(expected[index].pages);
     }
 
