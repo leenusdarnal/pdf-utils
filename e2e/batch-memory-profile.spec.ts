@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type BrowserContext } from '@playwright/test';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 
 const BATCH_SIZE = 10;
 const BATCH_ROUNDS = 3;
@@ -105,7 +105,7 @@ const MAX_MIXED_BATCH_RETAINED_HEAP_GROWTH_BYTES = 64 * 1024 * 1024;
 
 async function makeRotatedMixedBatchPdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
-  const font = await document.embedFont('Helvetica');
+  const font = await document.embedFont(StandardFonts.Helvetica);
   const firstPage = document.addPage([612, 792]);
   firstPage.drawText('MIXED BATCH PAGE ONE', { x: 48, y: 720, size: 18, font });
   const secondPage = document.addPage([420, 300]);
@@ -133,7 +133,7 @@ test('processes mixed real-world, scanned and rotated PDFs across repeated batch
     new URL('./fixtures/external-cc0/sample-scanned.pdf.b64', import.meta.url),
     'utf8'
   );
-  const scannedBytes = Buffer.from(scanEncoded.replace(/\\s+/gu, ''), 'base64');
+  const scannedBytes = Buffer.from(scanEncoded.replace(/\s+/gu, ''), 'base64');
   const mixedGeometryBytes = await makeRotatedMixedBatchPdf();
 
   const inputs = [
