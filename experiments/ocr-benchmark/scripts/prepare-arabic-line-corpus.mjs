@@ -103,7 +103,7 @@ async function downloadVerified(name, destination) {
       const actual = await digestFile(destination, algorithm);
       if (actual !== expected) {
         failures.push(
-          url + ': SHA-256 mismatch (expected ' + metadata.sha256 + ', got ' + actual + ')'
+          url + ': ' + algorithm.toUpperCase() + ' mismatch (expected ' + expected + ', got ' + actual + ')'
         );
         await rm(destination, { force: true });
         continue;
