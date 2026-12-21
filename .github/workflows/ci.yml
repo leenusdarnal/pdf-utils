@@ -35,6 +35,9 @@ jobs:
           python3 -m py_compile experiments/ocr-benchmark/scripts/download-kraken-model.py
           python3 -m py_compile experiments/ocr-benchmark/scripts/run-kraken.py
           python3 -m py_compile experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py
+          node --check experiments/ocr-benchmark/scripts/prepare-arabic-line-corpus.mjs
+          node --check experiments/ocr-benchmark/scripts/run-arabic-line-benchmark.mjs
+          node --test experiments/ocr-benchmark/tests/arabic-line-benchmark.test.mjs
       - name: Static checks, unit tests, and production builds
         run: npm run verify:static
 
@@ -224,4 +227,38 @@ jobs:
           name: phase-10-kraken-segmentation-diagnostic
           path: artifacts/ocr-benchmark/diagnostics/
           if-no-files-found: ignore
+          retention-days: 30
+
+  arabic-line-ocr:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'Arabic line OCR'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install repository dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install archive utility
+        run: sudo apt-get update && sudo apt-get install --yes unzip
+      - name: Install isolated Arabic Tesseract.js language data
+        run: npm install --no-save --package-lock=false @tesseract.js-data/ara@1.0.0
+      - name: Download and verify publisher-defined Arabic holdout
+        run: node experiments/ocr-benchmark/scripts/prepare-arabic-line-corpus.mjs --output-dir artifacts/arabic-line-corpus
+      - name: Run the complete 1,212-line Arabic holdout
+        run: node experiments/ocr-benchmark/scripts/run-arabic-line-benchmark.mjs --corpus-dir artifacts/arabic-line-corpus --output-dir artifacts/arabic-line-ocr
+      - name: Upload Arabic line OCR evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-10-arabic-line-ocr
+          path: |
+            artifacts/arabic-line-corpus/corpus-manifest.json
+            artifacts/arabic-line-ocr/arabic-tesseract-lines.jsonl
+            artifacts/arabic-line-ocr/arabic-tesseract-summary.json
+          if-no-files-found: warn
           retention-days: 30
