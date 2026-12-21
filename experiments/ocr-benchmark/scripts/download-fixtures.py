@@ -14,12 +14,26 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument(
+        "--fixture-id",
+        action="append",
+        dest="fixture_ids",
+        help="Download only this fixture ID; may be repeated.",
+    )
     args = parser.parse_args()
 
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    fixtures = manifest["fixtures"]
+    if args.fixture_ids:
+        available = {fixture["id"] for fixture in fixtures}
+        unknown = sorted(set(args.fixture_ids) - available)
+        if unknown:
+            raise SystemExit(f"Unknown fixture ID(s): {', '.join(unknown)}")
+        requested = set(args.fixture_ids)
+        fixtures = [fixture for fixture in fixtures if fixture["id"] in requested]
     args.output_dir.mkdir(parents=True, exist_ok=True)
     records = []
-    for fixture in manifest["fixtures"]:
+    for fixture in fixtures:
         destination = args.output_dir / f'{fixture["id"]}.webp'
         request = urllib.request.Request(
             fixture["imageUrl"], headers={"User-Agent": "pdf-utils-ocr-benchmark/1.0"}
