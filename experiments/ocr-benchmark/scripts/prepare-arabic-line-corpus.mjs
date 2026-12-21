@@ -169,7 +169,12 @@ async function main() {
 
   const imageDirectory = join(outputDirectory, 'images');
   await mkdir(imageDirectory, { recursive: true });
-  execFileSync('unzip', ['-q', '-o', imageArchive, '-d', imageDirectory], { stdio: 'inherit' });
+  const selectedArchivePaths = fileNames.map((filename) => archivePaths.get(filename));
+  execFileSync(
+    'unzip',
+    ['-q', '-o', imageArchive, '-d', imageDirectory, ...selectedArchivePaths],
+    { stdio: 'inherit' }
+  );
   for (const filename of fileNames) {
     const relativePath = archivePaths.get(filename);
     const imagePath = join(imageDirectory, ...relativePath.split('/'));
