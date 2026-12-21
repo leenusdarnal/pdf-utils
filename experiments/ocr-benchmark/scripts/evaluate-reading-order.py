@@ -129,7 +129,7 @@ def pairwise_score(reference: list[str], candidate: list[str]) -> dict[str, Any]
         "comparablePairs": total,
         "correctPrecedencePairs": correct,
         "incorrectPrecedencePairs": total - correct,
-        "pairwisePrecedenceAccuracy": correct / total if total else 1.0,
+        "pairwisePrecedenceAccuracy": correct / total if total else None,
     }
 
 
