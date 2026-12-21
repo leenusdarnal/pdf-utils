@@ -79,3 +79,14 @@ test('archive validator rejects traversal and duplicate image basenames', () => 
   assert.throws(() => validateArchiveEntries(['../../outside.png']));
   assert.throws(() => validateArchiveEntries(['set-a/line.png', 'set-b/line.png']));
 });
+
+test('publisher checksums require both pinned benchmark files', () => {
+  const rows = [
+    'e5836edf3bba4a4b49ed6cb2018cc08fcf0f026d48605fe14a329acf6fda3f75  images.zip',
+    'c5cc4af3d9731d740ac54cec765c7ad17afa5fd1b6534013a056f51cd988119d  real_holdout_test.jsonl'
+  ].join('\\n');
+  const checksums = parseChecksums(rows);
+  assert.equal(checksums.size, 2);
+  assert.throws(() => parseChecksums('bad  images.zip'), /Invalid or duplicate/);
+  assert.throws(() => parseChecksums('e5836edf3bba4a4b49ed6cb2018cc08fcf0f026d48605fe14a329acf6fda3f75  images.zip'), /missing real_holdout_test.jsonl/);
+});
