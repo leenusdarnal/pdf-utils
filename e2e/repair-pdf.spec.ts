@@ -332,7 +332,7 @@ test('repairs the pinned authentic 28-page CC-BY-4.0 PDF without changing its co
   try {
     const sourceInfo = spawnSync('pdfinfo', [sourcePath], { encoding: 'utf8' });
     expect(sourceInfo.status, sourceInfo.stderr).toBe(0);
-    expect(sourceInfo.stdout).toMatch(/Pages:\\s+28/);
+    expect(sourceInfo.stdout).toMatch(/Pages:\s+28/);
 
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
@@ -373,13 +373,13 @@ test('repairs the pinned authentic 28-page CC-BY-4.0 PDF without changing its co
 
     const outputInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
     expect(outputInfo.status, outputInfo.stderr).toBe(0);
-    expect(outputInfo.stdout).toMatch(/Pages:\\s+28/);
+    expect(outputInfo.stdout).toMatch(/Pages:\s+28/);
 
     const sourceText = spawnSync('pdftotext', [sourcePath, '-'], { encoding: 'utf8' });
     const outputText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
     expect(sourceText.status, sourceText.stderr).toBe(0);
     expect(outputText.status, outputText.stderr).toBe(0);
-    const normalizeExtractedText = (value: string) => value.replace(/\\s+/gu, ' ').trim();
+    const normalizeExtractedText = (value: string) => value.replace(/\s+/gu, ' ').trim();
     expect(normalizeExtractedText(outputText.stdout)).toBe(
       normalizeExtractedText(sourceText.stdout)
     );
