@@ -33,6 +33,14 @@ For substantial work, maintain a lightweight chain:
 
 Use stable local identifiers when multiple artifacts must be reconciled. Link evidence from the existing `docs/PROJECT_PLAN.md`, QA matrices, verification reports and release checklist rather than creating duplicate trackers.
 
+## Skill contract validation
+
+The five repository skills must expose the shared contract sections: Inputs, Outputs, Completion criteria, Stop and escalate, and Not a substitute for. Their frontmatter must identify the matching skill name, a non-empty description and the MIT license.
+
+Run `npm run skills:check` to validate the inventory and contract. This check is part of `npm run verify:static` and CI. It checks repository structure and required sections only; it cannot prove that an agent discovered, loaded, invoked or correctly applied a skill.
+
+The canonical files remain under `skills/`. Host-specific mirrors are intentionally not added until a target agent surface is selected and its discovery behavior is tested.
+
 ## Existing quality systems retained
 
 The existing `npm run verify`, GitHub Actions workflows, PDF operation matrix, implementation gates, release checklist, dependency/license checks and runtime privacy audit remain authoritative. This adoption does not add duplicate CI jobs or weaken existing thresholds.
