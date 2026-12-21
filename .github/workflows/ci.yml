@@ -29,6 +29,12 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Dependency audit
         run: npm run audit
+      - name: Validate isolated OCR research scripts
+        run: |
+          python3 -m py_compile experiments/ocr-benchmark/scripts/download-fixtures.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/download-kraken-model.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/run-kraken.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py
       - name: Static checks, unit tests, and production builds
         run: npm run verify:static
 
@@ -134,6 +140,7 @@ jobs:
           python -m py_compile experiments/ocr-benchmark/scripts/download-fixtures.py
           python -m py_compile experiments/ocr-benchmark/scripts/download-kraken-model.py
           python -m py_compile experiments/ocr-benchmark/scripts/run-kraken.py
+          python -m py_compile experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py
 
   kraken-offline:
     if: (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'PaddleOCR')) || github.event_name == 'workflow_dispatch'
@@ -168,5 +175,53 @@ jobs:
         with:
           name: phase-10-ocr-three-engine-results
           path: artifacts/ocr-benchmark/*.jsonl
+          if-no-files-found: ignore
+          retention-days: 30
+
+  kraken-segmentation-diagnostic:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'Kraken segmentation'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install pinned Kraken runtime
+        run: python -m pip install --upgrade pip && python -m pip install 'kraken==7.2.0'
+      - name: Download worst-page expert-transcribed scans
+        run: |
+          python experiments/ocr-benchmark/scripts/download-fixtures.py \
+            --manifest experiments/ocr-benchmark/fixtures.json \
+            --output-dir artifacts/ocr-scans \
+            --fixture-id bhl-1907-page-51 \
+            --fixture-id bhl-1907-page-26 \
+            --fixture-id conchologia-1849-page-20 \
+            --fixture-id conchologia-1849-page-60
+      - name: Download and verify pinned PP-OCRv6 model
+        run: python experiments/ocr-benchmark/scripts/download-kraken-model.py --output artifacts/kraken-model/medium.safetensors
+      - name: Run repeated segmentation-versus-recognition diagnostics
+        run: |
+          for fixture_id in \
+            bhl-1907-page-51 \
+            bhl-1907-page-26 \
+            conchologia-1849-page-20 \
+            conchologia-1849-page-60; do
+            python experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py \
+              --manifest experiments/ocr-benchmark/fixtures.json \
+              --fixture-id "$fixture_id" \
+              --image-dir artifacts/ocr-scans \
+              --model artifacts/kraken-model/medium.safetensors \
+              --output-dir "artifacts/ocr-benchmark/diagnostics/$fixture_id" \
+              --repeats 2
+          done
+      - name: Upload segmentation diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-10-kraken-segmentation-diagnostic
+          path: artifacts/ocr-benchmark/diagnostics/
           if-no-files-found: ignore
           retention-days: 30
