@@ -15,11 +15,17 @@ const DATASET = {
   baseUrl: 'https://zenodo.org/records/21702529/files',
   files: {
     'images.zip': {
-      url: 'https://zenodo.org/api/records/21702529/files/images.zip/content',
+      urls: [
+        'https://zenodo.org/api/records/21702529/files/images.zip/content',
+        'https://zenodo.org/records/21702529/files/images.zip?download=1'
+      ],
       sha256: 'e5836edf3bba4a4b49ed6cb2018cc08fcf0f026d48605fe14a329acf6fda3f75'
     },
     'real_holdout_test.jsonl': {
-      url: 'https://zenodo.org/api/records/21702529/files/real_holdout_test.jsonl/content',
+      urls: [
+        'https://zenodo.org/api/records/21702529/files/real_holdout_test.jsonl/content',
+        'https://zenodo.org/records/21702529/files/real_holdout_test.jsonl?download=1'
+      ],
       sha256: 'c5cc4af3d9731d740ac54cec765c7ad17afa5fd1b6534013a056f51cd988119d'
     },
   },
@@ -41,7 +47,7 @@ async function downloadVerified(name, destination) {
   await mkdir(resolve(destination, '..'), { recursive: true });
 
   try {
-    if (metadata.sha256 && (await digestFile(destination)) === metadata.sha256) {
+    if ((await digestFile(destination)) === metadata.sha256) {
       process.stdout.write('Reusing verified ' + name + '\n');
       return;
     }
@@ -49,33 +55,42 @@ async function downloadVerified(name, destination) {
     // Missing or incomplete file; download it again.
   }
 
-  await rm(destination, { force: true });
-  const response = await fetch(metadata.url, {
-    redirect: 'follow',
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.112 Safari/537.36',
-      Accept: 'application/octet-stream'
+  const failures = [];
+  for (const url of metadata.urls) {
+    await rm(destination, { force: true });
+    try {
+      const response = await fetch(url, {
+        redirect: 'follow',
+        signal: AbortSignal.timeout(5 * 60 * 1000),
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.112 Safari/537.36',
+          Accept: 'application/octet-stream'
+        }
+      });
+      if (!response.ok || !response.body) {
+        const detail = await response.clone().text().catch(() => '');
+        failures.push(url + ': HTTP ' + response.status + (detail ? ' — ' + detail.slice(0, 500) : ''));
+        continue;
+      }
+
+      await pipeline(Readable.fromWeb(response.body), createWriteStream(destination));
+      const actual = await digestFile(destination);
+      if (actual !== metadata.sha256) {
+        failures.push(url + ': SHA-256 mismatch (expected ' + metadata.sha256 + ', got ' + actual + ')');
+        await rm(destination, { force: true });
+        continue;
+      }
+
+      process.stdout.write('Downloaded and verified ' + name + ' SHA-256 ' + actual + '\n');
+      return;
+    } catch (error) {
+      failures.push(url + ': ' + String(error && error.message ? error.message : error));
+      await rm(destination, { force: true });
     }
-  });
-  if (!response.ok || !response.body) {
-    const detail = await response.clone().text().catch(() => '');
-    throw new Error('Could not download ' + name + ': HTTP ' + response.status + (detail ? ' — ' + detail.slice(0, 500) : ''));
   }
 
-  await pipeline(Readable.fromWeb(response.body), createWriteStream(destination));
-  const actual = await digestFile(destination);
-  if (metadata.sha256 && actual !== metadata.sha256) {
-    await rm(destination, { force: true });
-    throw new Error(name + ' SHA-256 mismatch: expected ' + metadata.sha256 + ', got ' + actual);
-  }
-  process.stdout.write(
-    'Downloaded ' +
-      name +
-      (metadata.sha256
-        ? ' and verified SHA-256 ' + actual
-        : '; file hashes will be checked against this list') +
-      '\n'
-  );
+  throw new Error('Could not obtain verified ' + name + ' from official Zenodo endpoints:\n' + failures.join('\n'));
 }
 
 function parseJsonl(content) {
