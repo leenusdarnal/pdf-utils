@@ -23,6 +23,18 @@ Review the exact diff and surrounding implementation. Prioritize evidence-backed
 
 For each finding state severity (Critical/High/Medium/Low), exact file/line or boundary, triggering conditions, impact, evidence and concrete remediation. Separate confirmed defects from questions and residual risks.
 
+## Inputs
+
+- The exact proposed diff and base/head revisions.
+- The requirement, acceptance criteria and affected architecture boundaries.
+- Relevant tests, CI results, risk context and known manual verification gaps.
+
+If the exact diff or current head cannot be established, do not issue a merge recommendation.
+
+## Not a substitute for
+
+This skill does not certify security, replace specialist accessibility/legal review, or prove behavior outside the inspected evidence. It is a risk-focused review of a defined change set.
+
 ## Required final assessment
 
 Revision/scope; prioritized findings; areas reviewed/not reviewed; checks independently executed versus externally supplied; merge/release recommendation; unresolved manual or independent verification.
