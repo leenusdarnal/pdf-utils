@@ -97,7 +97,6 @@ test('keeps post-cleanup JavaScript heap bounded across repeated batch runs', as
   await client.detach();
 });
 
-
 const realWorldBatchFixturePath = fileURLToPath(
   new URL('../.cache/real-world-fixtures/arxiv-rational-cherednik-torus-knots.pdf', import.meta.url)
 );
