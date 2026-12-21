@@ -127,3 +127,49 @@ The corpus is still only 16 English pages from two volumes. It is not a statisti
 Research is decision support, not an accuracy claim. The results must be reproduced against this repository's own fixtures before any implementation decision is promoted.
 
 Evaluation scope: documentation and test planning only; no runtime behavior or production OCR defaults are changed by this PR.
+
+## External OCR ground-truth tracks — research update (21 December 2026)
+
+The current 16-page FineBooks/BHL corpus remains a pilot only. External data must be added as distinct tracks with dataset-specific rights, annotation granularity and document-level splits. Do not combine line-crop datasets with full-page results in one WER/CER aggregate.
+
+### Candidate datasets and acquisition rules
+
+| Dataset | Verified coverage and annotations | Stated rights / files | Intended track and caveats |
+| --- | --- | --- | --- |
+| [BnL Historical Newspapers Ground Truth Packs](https://data.bnl.lu/data/historical-newspapers/) | Pre-1878 Luxembourg newspaper material; German, French and Luxembourgish; 33,000 double-keyed corrected text lines (19,000 Antiqua, 14,000 Fraktur) and 1,700 raw uncropped text blocks paired with ALTO | BnL states Public Domain / CC0. Ground-truth and raw packs are separate ZIP downloads from the dataset page. | Line recognition and line-segmentation tracks. The line pack is not a page-level held-out set; split by source issue/title and inspect metadata before fixing an untouched test split. Do not infer complete reading-order annotations from line crops. |
+| [KB IMPACT ground truth](https://lab.kb.nl/dataset/ground-truth-impact-project) | Dutch: 2,055 book pages (1630–1796), 1,024 newspaper pages (1618–1885), 1,179 parliamentary pages (1814–1945), plus 205 radio-bulletin pages. TIFF master images with corresponding PAGE XML text/layout ground truth; ALTO is also listed. | KB states Public Domain / CC0. Book TIFF archive is 15.1 GB, newspapers 16.7 GB; XML archives are small. A metadata spreadsheet maps files to records. | Strong candidate for page-level historical OCR/layout. Do not download whole TIFF archives by default. Select a bounded source-group subset through the metadata spreadsheet; check test-batch pages that may not link to live source items and verify each image/XML pair. Inspect PAGE XML to confirm reading-order and line annotation coverage before scoring. |
+| [Berlin State Library Historical Newspapers Ground Truth](https://zenodo.org/records/2583866) | 50 German historical newspaper pages with PAGE XML, full-resolution TIF, binarized TIF and associated OCR. gt_page.zip is 813.9 kB; img_full.zip is 31.0 MB. | Zenodo item states CC0-1.0; item file MD5 values are published on the record. | Small independent page-layout/reading-order candidate. Before treating it as line ground truth, inspect the original PAGE XML: a derived evaluation card reports region-level order and zero TextLine elements, so line-recognition and baseline scoring are not assumed. |
+| [Moroccan Official Gazette Arabic line corpus](https://zenodo.org/records/21702529) | 12,890 Arabic line crops from scanned Gazette issues with manually verified UTF-8 JSONL transcriptions. The publisher-defined real_holdout_test.jsonl contains 1,212 lines; its filenames must be excluded from training. | Zenodo states CC BY 4.0. images.zip 145.7 MB (MD5 92a23fa2b77a04ada35812cb34c83cc7); merged.jsonl 2.5 MB (MD5 99071657c9b295b87cefacc96fdeae30); real_holdout_test.jsonl 242.9 kB (MD5 5dcc7d21a062b98d9401824577ba28ce). | Separate Arabic line-recognition track only; it does not measure page segmentation, page reading order or searchable-PDF output. Preserve the provided holdout exactly. |
+| [OCR-D-LAYOUT-GT-DTA](https://zenodo.org/records/19348674) | 5,944 German historical pages. For 4,413 DTA pages, PAGE XML supplies regions and reading order plus text-line annotations for the same images; additional graphic-region and marginalia subsets. | Zenodo states CC BY-SA 4.0. Main archive 4.9 GB, line archive 124.6 MB, other archives larger; file listing CSV is 1 MB. | Valuable structural/segmentation track after explicit ShareAlike compliance review and selection of a bounded subset. Do not redistribute adapted benchmark data without checking the obligations. |
+
+**Rights policy:** a dataset record's stated license is not automatically proof of rights for every underlying historical item. Preserve the issuing institution's item-level rights/attribution and exclude items that cannot be cleared. Do not bundle third-party benchmark corpora into the application or release artifacts by default.
+
+### Multilingual prototype candidate
+
+Tesseract.js publishes language-specific data packages, including @tesseract.js-data/ara@1.0.0; the package listing identifies it as an Arabic traineddata package. This makes an isolated Arabic worker experiment technically plausible, but it does not establish historical Arabic accuracy, model suitability, package/model provenance, or suitability for production. Before running or shipping it, pin the package and traineddata hashes, inspect the exact model source/license, confirm Arabic right-to-left output ordering and normalization, and compare raw results with the publisher-provided 1,212-line held-out split. Keep this separate from the English FineBooks pilot and keep the production eng configuration unchanged.
+
+### Required ingestion and benchmark sequence
+
+1. Download only the official archive files needed for one track. Verify the publisher's MD5 (or stronger SHA-256 if provided) before extraction; record the original archive hash, dataset version, download URL/date, license, attribution and file list.
+2. Build a manifest mapping each image or line crop to its exact transcription/annotation file and stable source/document/page/line ID. Validate dimensions, missing files, duplicate hashes, duplicate/near-duplicate pages, encoding and malformed annotation XML/JSON before any OCR run.
+3. Split full-page datasets by source work/volume/issue, not by random page or line. Use the publisher's fixed held-out split unchanged for the Arabic corpus. Never train or tune on held-out examples.
+4. Keep distinct tracks: (a) full-page recognition and text order, (b) line recognition, (c) baseline/region segmentation, (d) reading-order relations, (e) language/script robustness. Do not report a single cross-track average.
+5. Compare identical image bytes, fixed models and parameters. Report raw and normalized CER/WER, line/region metrics, reading-order relation accuracy, per-item results, corpus-weighted and macro summaries, median, worst page/document, failures and latency. Publish the normalization/tokenization policy for each script; preserve diacritics and historical spelling in diplomatic scores.
+6. Include the acquisition manifest and scoring tools in version control; keep large raw images, model weights and generated OCR out of Git. CI should download only a bounded sample or use a manually triggered job and verify hashes; full dataset ingestion must not become an every-commit test.
+
+### Annotation workflow
+
+Use eScriptorium/Kraken or another PAGE-compatible editor for expert correction of regions, baselines, line transcription and reading order. Freeze the original scan and generated ALTO; use numbered overlays only as a reviewer aid. A person must verify missing/split/merged lines, drop-cap attachment, captions, page furniture and column transitions. Export/re-import PAGE XML and confirm that region and line order survives. The order evaluator in PR #191 scores the order of matched detected lines only; it does not replace annotation or evaluate missed lines.
+
+### Completion status
+
+- [x] Survey candidate datasets, file formats, stated licenses and annotation granularity.
+- [ ] Download and verify a bounded, rights-cleared full-page dataset subset.
+- [ ] Inspect original PAGE XML pairing and reading-order semantics.
+- [ ] Add a separate Arabic line-recognition adapter and run the official held-out split.
+- [ ] Add expert-reviewed PAGE/order annotations for the four Kraken diagnostic pages.
+- [ ] Establish document-disjoint held-out page sets and publish worst-page/stratified metrics.
+- [ ] Measure peak process RSS and large mixed-document OCR behavior.
+- [ ] Complete independent-reader searchable-PDF validation across the expanded corpus.
+
+The dataset survey is research, not a completed benchmark run or OCR quality claim. No production language, model, OCR default or bundle dependency is changed by this work.
