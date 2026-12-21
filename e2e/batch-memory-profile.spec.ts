@@ -98,10 +98,7 @@ test('keeps post-cleanup JavaScript heap bounded across repeated batch runs', as
 });
 
 const realWorldBatchFixturePath = fileURLToPath(
-  new URL(
-    '../.cache/real-world-fixtures/arxiv-rational-cherednik-torus-knots.pdf',
-    import.meta.url
-  )
+  new URL('../.cache/real-world-fixtures/arxiv-rational-cherednik-torus-knots.pdf', import.meta.url)
 );
 const MAX_MIXED_BATCH_RETAINED_HEAP_GROWTH_BYTES = 64 * 1024 * 1024;
 
