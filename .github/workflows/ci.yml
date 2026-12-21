@@ -191,28 +191,37 @@ jobs:
           python-version: '3.12'
       - name: Install pinned Kraken runtime
         run: python -m pip install --upgrade pip && python -m pip install 'kraken==7.2.0'
-      - name: Download page-51 expert-transcribed scan
+      - name: Download worst-page expert-transcribed scans
         run: |
           python experiments/ocr-benchmark/scripts/download-fixtures.py \
             --manifest experiments/ocr-benchmark/fixtures.json \
             --output-dir artifacts/ocr-scans \
-            --fixture-id bhl-1907-page-51
+            --fixture-id bhl-1907-page-51 \
+            --fixture-id bhl-1907-page-26 \
+            --fixture-id conchologia-1849-page-20 \
+            --fixture-id conchologia-1849-page-60
       - name: Download and verify pinned PP-OCRv6 model
         run: python experiments/ocr-benchmark/scripts/download-kraken-model.py --output artifacts/kraken-model/medium.safetensors
-      - name: Run repeated segmentation-versus-recognition diagnostic
+      - name: Run repeated segmentation-versus-recognition diagnostics
         run: |
-          python experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py \
-            --manifest experiments/ocr-benchmark/fixtures.json \
-            --fixture-id bhl-1907-page-51 \
-            --image-dir artifacts/ocr-scans \
-            --model artifacts/kraken-model/medium.safetensors \
-            --output-dir artifacts/ocr-benchmark/diagnostics/bhl-1907-page-51 \
-            --repeats 2
+          for fixture_id in \
+            bhl-1907-page-51 \
+            bhl-1907-page-26 \
+            conchologia-1849-page-20 \
+            conchologia-1849-page-60; do
+            python experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py \
+              --manifest experiments/ocr-benchmark/fixtures.json \
+              --fixture-id "$fixture_id" \
+              --image-dir artifacts/ocr-scans \
+              --model artifacts/kraken-model/medium.safetensors \
+              --output-dir "artifacts/ocr-benchmark/diagnostics/$fixture_id" \
+              --repeats 2
+          done
       - name: Upload segmentation diagnostic evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: phase-10-kraken-segmentation-diagnostic
-          path: artifacts/ocr-benchmark/diagnostics/bhl-1907-page-51/
+          path: artifacts/ocr-benchmark/diagnostics/
           if-no-files-found: ignore
           retention-days: 30
