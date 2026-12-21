@@ -33,6 +33,11 @@ class ReadingOrderTests(unittest.TestCase):
         self.assertEqual(result["comparablePairs"], 1)
         self.assertEqual(result["incorrectPrecedencePairs"], 1)
 
+    def test_pairwise_score_is_null_without_comparable_pairs(self) -> None:
+        result = MODULE.pairwise_score(["a"], ["a"])
+        self.assertEqual(result["comparablePairs"], 0)
+        self.assertIsNone(result["pairwisePrecedenceAccuracy"])
+
     def test_extract_lines_uses_serialized_ids_and_text(self) -> None:
         xml = """<alto xmlns="http://www.loc.gov/standards/alto/ns-v4#">
           <Layout><Page WIDTH="100" HEIGHT="100"><PrintSpace>
