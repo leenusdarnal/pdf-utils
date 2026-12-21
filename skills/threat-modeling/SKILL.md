@@ -36,7 +36,7 @@ If the scope or data flow is unclear, document the uncertainty before assessing 
 
 This skill does not perform penetration testing, certify security, provide legal advice or guarantee that vulnerabilities are absent. Convert important mitigations into tests and obtain specialist review where the impact warrants it.
 
-## Required output
+## Outputs
 
 Scope/assumptions; assets/security objectives; actors; data flows/trust boundaries; threat register with ID, scenario, preconditions, impact and evidence; existing controls/gaps; prioritized mitigations and verification; residual risks/review triggers.
 
@@ -44,6 +44,6 @@ Scope/assumptions; assets/security objectives; actors; data flows/trust boundari
 
 Distinguish observed facts, plausible scenarios and unknowns. Do not expose secrets or private document content. Do not probe live systems or exploit vulnerabilities without explicit authorization. Escalate active compromise, exposed credentials, sensitive-data exposure and high-impact unmitigated risks.
 
-## Completion
+## Completion criteria
 
 Important assets and trust boundaries are visible, credible scenarios map to mitigations and verification, and residual risks are explicit.
