@@ -44,7 +44,7 @@ async function downloadVerified(name, destination) {
   await mkdir(resolve(destination, '..'), { recursive: true });
 
   try {
-    if ((await digestFile(destination)) === metadata.sha256) {
+    if (metadata.sha256 && (await digestFile(destination)) === metadata.sha256) {
       process.stdout.write('Reusing verified ' + name + '\n');
       return;
     }
@@ -60,11 +60,11 @@ async function downloadVerified(name, destination) {
 
   await pipeline(Readable.fromWeb(response.body), createWriteStream(destination));
   const actual = await digestFile(destination);
-  if (actual !== metadata.sha256) {
+  if (metadata.sha256 && actual !== metadata.sha256) {
     await rm(destination, { force: true });
     throw new Error(name + ' SHA-256 mismatch: expected ' + metadata.sha256 + ', got ' + actual);
   }
-  process.stdout.write('Downloaded and verified ' + name + ' SHA-256 ' + actual + '\n');
+  process.stdout.write('Downloaded ' + name + (metadata.sha256 ? ' and verified SHA-256 ' + actual : '; file hashes will be checked against this list') + '\n');
 }
 
 function parseJsonl(content) {
@@ -93,7 +93,7 @@ function parseJsonl(content) {
 }
 
 function validateArchiveEntries(entries) {
-  const seen = new Set();
+  const seen = new Map();
   for (const entry of entries) {
     if (entry.endsWith('/')) continue;
     const normalized = posix.normalize(entry);
@@ -107,9 +107,9 @@ function validateArchiveEntries(entries) {
     ) {
       throw new Error('Unexpected or unsafe entry in pinned images archive: ' + entry);
     }
-    const name = basename(normalized);
+    const name = posix.basename(normalized);
     if (seen.has(name)) throw new Error('Duplicate image basename in archive: ' + name);
-    seen.add(name);
+    seen.set(name, normalized);
   }
   return seen;
 }
@@ -128,10 +128,16 @@ async function main() {
   await downloadVerified('checksums.txt', checksumsPath);
 
   const checksumText = await readFile(checksumsPath, 'utf8');
+  const checksumEntries = new Map();
+  for (const line of checksumText.split(/\r?\n/u).filter(Boolean)) {
+    const fields = line.trim().split(/\s+/u);
+    if (fields.length !== 2 || !/^[a-f0-9]{64}$/u.test(fields[0])) {
+      throw new Error('Official checksums.txt contains an invalid row');
+    }
+    checksumEntries.set(fields[1], fields[0]);
+  }
   for (const [name, metadata] of Object.entries(DATASET.files)) {
-    if (!metadata.sha256) continue;
-    const match = checksumText.match(new RegExp('^([a-f0-9]{64})\\\\s+' + name.replace('.', '\\\\.') + '$', 'mu'));
-    if (!match || match[1] !== metadata.sha256) {
+    if (metadata.sha256 && checksumEntries.get(name) !== metadata.sha256) {
       throw new Error('Official checksums.txt does not match the pinned ' + name + ' digest');
     }
   }
@@ -154,9 +160,9 @@ async function main() {
   const entries = execFileSync('unzip', ['-Z1', imageArchive], { encoding: 'utf8' })
     .split(/\r?\n/u)
     .filter(Boolean);
-  const archivedNames = validateArchiveEntries(entries);
+  const archivePaths = validateArchiveEntries(entries);
   for (const filename of fileNames) {
-    if (!archivedNames.has(filename)) {
+    if (!archivePaths.has(filename)) {
       throw new Error('Held-out image is missing from images.zip: ' + filename);
     }
   }
@@ -165,7 +171,8 @@ async function main() {
   await mkdir(imageDirectory, { recursive: true });
   execFileSync('unzip', ['-q', '-o', imageArchive, '-d', imageDirectory], { stdio: 'inherit' });
   for (const filename of fileNames) {
-    const imagePath = join(imageDirectory, filename);
+    const relativePath = archivePaths.get(filename);
+    const imagePath = join(imageDirectory, ...relativePath.split('/'));
     const file = await stat(imagePath);
     if (!file.isFile() || file.size === 0) {
       throw new Error('Extracted held-out image is missing or empty: ' + filename);
