@@ -61,17 +61,24 @@ def parse_alto_lines(path: Path) -> list[list[tuple[int, int]]]:
             ),
             None,
         )
-        if polygon is None:
-            continue
         points = []
-        for pair in polygon.attrib.get("POINTS", "").split():
+        if polygon is not None:
+            for pair in polygon.attrib.get("POINTS", "").split():
+                try:
+                    x, y = pair.split(",", 1)
+                    points.append((int(float(x)), int(float(y))))
+                except (TypeError, ValueError):
+                    continue
+        if len(points) < 3:
             try:
-                x, y = pair.split(",", 1)
-                points.append((int(float(x)), int(float(y))))
-            except (TypeError, ValueError):
+                left = int(float(element.attrib["HPOS"]))
+                top = int(float(element.attrib["VPOS"]))
+                right = left + int(float(element.attrib["WIDTH"]))
+                bottom = top + int(float(element.attrib["HEIGHT"]))
+            except (KeyError, TypeError, ValueError):
                 continue
-        if len(points) >= 3:
-            lines.append(points)
+            points = [(left, top), (right, top), (right, bottom), (left, bottom)]
+        lines.append(points)
     return lines
 
 
