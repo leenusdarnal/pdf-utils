@@ -12,15 +12,15 @@
 
 ## Results
 
-| Candidate | pdfinfo | pdftotext | pdftoppm | Observation |
-|---|---:|---:|---:|---|
-| xref-truncated | 0; 1 page | 0; 86 bytes | 0; 10,982-byte PNG | Poppler recovered the truncated xref and extracted the base document text. |
-| eof-missing | 0; 1 page | 0; 86 bytes | 0; 10,982-byte PNG | Missing EOF marker did not prevent Poppler from opening, extracting, or rasterizing. |
-| header-truncated | 0; 1 page | 0; 86 bytes | 0; 10,982-byte PNG | Missing PDF header did not prevent Poppler from opening, extracting, or rasterizing. |
-| trailer-missing | 1; no page count | 1; 0 bytes | 1; no PNG | Refused: trailer dictionary and xref table could not be read. |
-| stream-length-mismatch | 0; 1 page | 0; 86 bytes | 0; 10,982-byte PNG | Opened and recovered output with a Missing endstream or incorrect stream length warning. |
-| object-generation-mismatch | 0; 1 page | 0; 1 byte (form feed only) | 0; 2,622-byte PNG | Opened with xref/font warnings, but text content was not recovered; raster output was much smaller than the other cases. |
-| byte-flipped-mid-stream | 0; 1 page | 0; 1 byte (form feed only) | 0; 2,622-byte PNG | Opened with content-stream operator errors, but text content was not recovered; raster output was much smaller than the other cases. |
+| Candidate                  |          pdfinfo |                  pdftotext |           pdftoppm | Observation                                                                                                                          |
+| -------------------------- | ---------------: | -------------------------: | -----------------: | ------------------------------------------------------------------------------------------------------------------------------------ |
+| xref-truncated             |        0; 1 page |                0; 86 bytes | 0; 10,982-byte PNG | Poppler recovered the truncated xref and extracted the base document text.                                                           |
+| eof-missing                |        0; 1 page |                0; 86 bytes | 0; 10,982-byte PNG | Missing EOF marker did not prevent Poppler from opening, extracting, or rasterizing.                                                 |
+| header-truncated           |        0; 1 page |                0; 86 bytes | 0; 10,982-byte PNG | Missing PDF header did not prevent Poppler from opening, extracting, or rasterizing.                                                 |
+| trailer-missing            | 1; no page count |                 1; 0 bytes |          1; no PNG | Refused: trailer dictionary and xref table could not be read.                                                                        |
+| stream-length-mismatch     |        0; 1 page |                0; 86 bytes | 0; 10,982-byte PNG | Opened and recovered output with a Missing endstream or incorrect stream length warning.                                             |
+| object-generation-mismatch |        0; 1 page | 0; 1 byte (form feed only) |  0; 2,622-byte PNG | Opened with xref/font warnings, but text content was not recovered; raster output was much smaller than the other cases.             |
+| byte-flipped-mid-stream    |        0; 1 page | 0; 1 byte (form feed only) |  0; 2,622-byte PNG | Opened with content-stream operator errors, but text content was not recovered; raster output was much smaller than the other cases. |
 
 Input hashes are the manifest hashes. For the detailed command errors, extraction preview and output sizes, see the accompanying baseline summary in the working acquisition record; this repository intentionally does not store the PDF bytes or generated rasters.
 
