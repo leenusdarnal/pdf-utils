@@ -27,6 +27,14 @@ def require(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
+def positive_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def finite_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 def score(reference: list[str], candidate: list[str]) -> dict[str, Any]:
     reference_set, candidate_set = set(reference), set(candidate)
     matched = reference_set & candidate_set
@@ -55,6 +63,8 @@ def validate_and_score(
     inventory: dict[str, Any], review: dict[str, Any],
     image_path: Path | None = None, alto_path: Path | None = None,
 ) -> dict[str, Any]:
+    require(isinstance(inventory, dict), "inventory must be an object")
+    require(isinstance(review, dict), "review record must be an object")
     require(inventory.get("schemaVersion") == 1, "Unsupported inventory schemaVersion")
     require(review.get("schemaVersion") == 1, "Unsupported review schemaVersion")
     require(review.get("status") == "reviewed", "Review status must be 'reviewed'")
@@ -74,8 +84,8 @@ def validate_and_score(
         require(sha256(alto_path) == inventory.get("altoSha256"),
                 "ALTO source bytes do not match inventory altoSha256")
     width, height = source.get("imageWidth"), source.get("imageHeight")
-    require(isinstance(width, int) and width > 0, "source.imageWidth must be a positive integer")
-    require(isinstance(height, int) and height > 0, "source.imageHeight must be a positive integer")
+    require(positive_int(width), "source.imageWidth must be a positive integer")
+    require(positive_int(height), "source.imageHeight must be a positive integer")
 
     annotation = review.get("annotation")
     require(isinstance(annotation, dict), "annotation must be an object")
@@ -102,6 +112,8 @@ def validate_and_score(
     inventory_lines = inventory.get("lines")
     require(isinstance(inventory_lines, list) and inventory_lines,
             "inventory.lines must be a non-empty array")
+    require(all(isinstance(line, dict) for line in inventory_lines),
+            "every inventory line must be an object")
     valid_ids = [line.get("id") for line in inventory_lines]
     require(all(isinstance(item, str) and item for item in valid_ids),
             "every inventory line must have an ID")
@@ -114,13 +126,19 @@ def validate_and_score(
     require(isinstance(regions, list) and regions, "regions must be a non-empty array")
     require(isinstance(lines, list), "lines must be an array")
     require(isinstance(unresolved, list), "unmatchedOrUnresolved must be an array")
+    require(all(isinstance(region, dict) for region in regions),
+            "every region must be an object")
+    require(all(isinstance(line, dict) for line in lines),
+            "every reviewed line must be an object")
+    require(all(isinstance(item, dict) for item in unresolved),
+            "every unresolved entry must be an object")
 
     region_by_id: dict[str, dict[str, Any]] = {}
     for region in regions:
         region_id = region.get("id")
         require(isinstance(region_id, str) and region_id and not region_id.startswith("<")
                 and region_id not in region_by_id, "region IDs must be completed and unique")
-        require(isinstance(region.get("order"), int) and region["order"] > 0,
+        require(positive_int(region.get("order")),
                 f"region {region_id} needs a positive integer order")
         require(isinstance(region.get("ordered"), bool),
                 f"region {region_id} must declare whether it is ordered")
@@ -144,21 +162,21 @@ def validate_and_score(
         region = region_by_id[region_id]
         order = line.get("orderWithinRegion")
         if region["ordered"]:
-            require(isinstance(order, int) and order > 0,
+            require(positive_int(order),
                     f"ordered line {line_id} needs a positive orderWithinRegion")
         polygon = line.get("polygon")
         require(isinstance(polygon, list) and len(polygon) >= 3,
                 f"line {line_id} needs a reviewed polygon with at least three points")
         for point in polygon:
             require(isinstance(point, list) and len(point) == 2
-                    and all(isinstance(coord, (int, float)) for coord in point),
+                    and all(finite_number(coord) for coord in point),
                     f"line {line_id} has an invalid polygon point")
             require(0 <= point[0] <= width and 0 <= point[1] <= height,
                     f"line {line_id} polygon is outside source image bounds")
         bounds = line.get("bounds")
         require(isinstance(bounds, dict), f"line {line_id} needs reviewed bounds")
         x, y, w, h = (bounds.get(key) for key in ("x", "y", "width", "height"))
-        require(all(isinstance(value, (int, float)) for value in (x, y, w, h))
+        require(all(finite_number(value) for value in (x, y, w, h))
                 and x >= 0 and y >= 0 and w > 0 and h > 0
                 and x + w <= width and y + h <= height,
                 f"line {line_id} has invalid or out-of-bounds reviewed bounds")
@@ -188,6 +206,8 @@ def validate_and_score(
         expected = {line_id for line_id, line in line_by_id.items()
                     if line["regionId"] == region_id}
         declared = region["lineIds"]
+        require(all(isinstance(item, str) for item in declared),
+                f"region {region_id}.lineIds must contain only line IDs")
         require(len(declared) == len(set(declared)),
                 f"region {region_id} contains duplicate line IDs")
         require(set(declared) == expected,
@@ -225,6 +245,10 @@ def validate_and_score(
 
     total_order = review.get("reviewedTotalOrder")
     require(isinstance(total_order, dict), "reviewedTotalOrder must be an object")
+    require(isinstance(total_order.get("eligible"), bool),
+            "reviewedTotalOrder.eligible must be a boolean")
+    require(isinstance(total_order.get("lineIds"), list),
+            "reviewedTotalOrder.lineIds must be an array")
     if total_order.get("eligible") is True:
         require(len(groups) == 1 and not unordered_regions,
                 "reviewedTotalOrder cannot be eligible with multiple or unordered groups")
@@ -234,6 +258,8 @@ def validate_and_score(
         for region in sorted(expected_total, key=lambda item: item["order"]):
             flattened.extend(sorted(region["lineIds"],
                                     key=lambda line_id: line_by_id[line_id]["orderWithinRegion"]))
+        require(all(isinstance(item, str) for item in declared_total),
+                "reviewedTotalOrder.lineIds must contain only line IDs")
         require(declared_total == flattened,
                 "reviewedTotalOrder.lineIds does not match reviewed region order")
 
