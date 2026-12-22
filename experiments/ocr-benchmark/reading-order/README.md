@@ -107,6 +107,8 @@ The inventory evaluator above accepts a single total order only. For a reviewed 
 python experiments/ocr-benchmark/scripts/validate-reading-order-review.py \
   --inventory path/to/line-inventory.json \
   --review-record path/to/completed-review-record.json \
+  --image path/to/exact-source.webp \
+  --alto path/to/exact-segmentation.alto.xml \
   --output path/to/grouped-reading-order-report.json
 ```
 
