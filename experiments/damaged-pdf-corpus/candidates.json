@@ -108,13 +108,6 @@
     "baselines/qpdf-pdfjs-2026-12-22.md",
     "baselines/reader-compatibility-2026-12-22.md"
   ],
-  "reader_families": [
-    "Poppler",
-    "MuPDF",
-    "pypdf",
-    "pdfminer.six",
-    "qpdf",
-    "PDF.js"
-  ],
+  "reader_families": ["Poppler", "MuPDF", "pypdf", "pdfminer.six", "qpdf", "PDF.js"],
   "pending_readers": []
 }

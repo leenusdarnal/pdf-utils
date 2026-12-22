@@ -29,7 +29,6 @@ All six parser implementations have been run against the same seven hash-verifie
 - Complete security/safety review and decide whether any candidate is suitable for an isolated repair experiment.
 - Keep all candidates out of ordinary browser CI until the review and fixture-role decision is recorded.
 
-
 ## Manifest status vocabulary
 
 - `candidate`: discovered and recorded; no baseline acceptance implied.

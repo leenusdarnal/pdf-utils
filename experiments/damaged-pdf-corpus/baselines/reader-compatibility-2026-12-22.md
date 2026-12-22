@@ -30,15 +30,15 @@
 
 The exact-head qpdf/PDF.js run used CI run `51082550393`, artifact `phase-10-damaged-pdf-independent-readers` (ID `17558010843`). It reverified each source Git blob SHA, byte count and SHA-256 before parsing.
 
-| Candidate | qpdf `--check` | qpdf `--show-npages` | PDF.js | PDF.js text bytes |
-|---|---|---|---|---:|
-| `xref-truncated` | Exit 3; damaged xref / missing `startxref` warnings | Exit 3; 1 page | Opened; 1 page | 83 |
-| `eof-missing` | Exit 0; no syntax or stream-encoding errors | Exit 0; 1 page | Opened; 1 page | 83 |
-| `header-truncated` | Exit 3; missing PDF header and damage warnings | Exit 3; 1 page | Opened; 1 page | 83 |
-| `trailer-missing` | Exit 3; damaged xref/trailer warnings | Exit 3; 1 page | Rejected with `InvalidPDFException` | — |
-| `stream-length-mismatch` | Exit 3; expected `endstream` warning | Exit 0; 1 page | Opened; 1 page | 83 |
-| `object-generation-mismatch` | Exit 3; object generation/xref warnings | Exit 0; 1 page | Opened; 1 page | 0 |
-| `byte-flipped-mid-stream` | Exit 2; stream decoding error | Exit 0; 1 page | Opened; 1 page | 83 |
+| Candidate                    | qpdf `--check`                                      | qpdf `--show-npages` | PDF.js                              | PDF.js text bytes |
+| ---------------------------- | --------------------------------------------------- | -------------------- | ----------------------------------- | ----------------: |
+| `xref-truncated`             | Exit 3; damaged xref / missing `startxref` warnings | Exit 3; 1 page       | Opened; 1 page                      |                83 |
+| `eof-missing`                | Exit 0; no syntax or stream-encoding errors         | Exit 0; 1 page       | Opened; 1 page                      |                83 |
+| `header-truncated`           | Exit 3; missing PDF header and damage warnings      | Exit 3; 1 page       | Opened; 1 page                      |                83 |
+| `trailer-missing`            | Exit 3; damaged xref/trailer warnings               | Exit 3; 1 page       | Rejected with `InvalidPDFException` |                 — |
+| `stream-length-mismatch`     | Exit 3; expected `endstream` warning                | Exit 0; 1 page       | Opened; 1 page                      |                83 |
+| `object-generation-mismatch` | Exit 3; object generation/xref warnings             | Exit 0; 1 page       | Opened; 1 page                      |                 0 |
+| `byte-flipped-mid-stream`    | Exit 2; stream decoding error                       | Exit 0; 1 page       | Opened; 1 page                      |                83 |
 
 PDF.js reports first-page geometry 595.2756 × 841.8898 points for each opened input. All 83-byte extracted-text results share SHA-256 `1b56ba90ef7ad80f11dbd4f0762c1b010562da9240ff8fef742f8dacdc06df02`; the zero-byte object-generation result has the empty-string SHA-256. PDF.js opening is not proof of text preservation: the object-generation mismatch opens but has no text items.
 

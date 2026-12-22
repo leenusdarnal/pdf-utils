@@ -157,14 +157,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "enum": [
-          "Poppler",
-          "MuPDF",
-          "pypdf",
-          "pdfminer.six",
-          "qpdf",
-          "PDF.js"
-        ]
+        "enum": ["Poppler", "MuPDF", "pypdf", "pdfminer.six", "qpdf", "PDF.js"]
       }
     },
     "pending_readers": {
