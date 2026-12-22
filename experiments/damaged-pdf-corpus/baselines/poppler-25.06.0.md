@@ -1,6 +1,6 @@
 # Poppler 25.06.0 baseline — synthetic damaged PDF pilot
 
-**Evidence status:** one parser family only; preliminary and incomplete. This is not repair acceptance, test-input acceptance, or proof of cross-reader compatibility.
+**Component report:** Poppler 25.06.0 results for this parser only. The current consolidated four-reader matrix is `reader-compatibility-2026-12-22.md`. This remains preliminary parser evidence, not repair acceptance or test-input acceptance.
 
 ## Execution
 
@@ -33,4 +33,4 @@ Input hashes are the manifest hashes. For the detailed command errors, extractio
 - These are seven synthetic mutations of one generated base, not seven independent authentic damaged documents.
 - This is only one reader/parser family. qpdf, MuPDF and PDF.js baselines have not been run. No repair code, safety disposition, or fixture acceptance decision follows from these observations.
 
-**Next:** run qpdf, MuPDF and PDF.js independently on the same hash-pinned bytes with bounded resources; preserve complete tool versions, exit codes, warnings, text/raster outcomes and input hashes. Then review which cases are suitable as refusal controls versus recoverability experiments. Keep all seven out of ordinary browser CI until that review is complete.
+**Next:** qpdf and PDF.js remain outstanding. Consult `reader-compatibility-2026-12-22.md` for the consolidated Poppler, MuPDF, pypdf and pdfminer.six results. Formal cross-reader preservation comparison, safety review and fixture-role acceptance remain open. Keep all seven out of ordinary browser CI.
