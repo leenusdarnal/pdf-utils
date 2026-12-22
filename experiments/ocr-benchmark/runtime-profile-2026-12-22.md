@@ -13,23 +13,23 @@
 
 ## Initialization
 
-| Stage | Measured duration |
-|---|---:|
-| Python/Kraken runtime imports | 3.379 s |
-| Packaged segmentation-model load | 0.927 s |
-| Recognition-model load | 0.575 s |
-| Script start to runtime ready | 3.381 s |
+| Stage                            | Measured duration |
+| -------------------------------- | ----------------: |
+| Python/Kraken runtime imports    |           3.379 s |
+| Packaged segmentation-model load |           0.927 s |
+| Recognition-model load           |           0.575 s |
+| Script start to runtime ready    |           3.381 s |
 
 ## Per-page measurements
 
 The Task API timings are averages across two repeats. The CLI reference is a separate ordinary Kraken CLI invocation for the same image; its elapsed time includes a separate process start and model initialization.
 
-| Fixture | Segmentation avg (s) | Recognition avg (s) | API inference sum (s) | CLI total (s) | API deterministic | Exact API/CLI text parity |
-|---|---:|---:|---:|---:|---|---|
-| `bhl-1907-page-51` | 11.801 | 66.045 | 77.846 | 90.230 | Yes | Yes |
-| `bhl-1907-page-26` | 11.694 | 67.778 | 79.472 | 94.772 | Yes | Yes |
-| `conchologia-1849-page-20` | 12.227 | 27.347 | 39.574 | 48.732 | Yes | Yes |
-| `conchologia-1849-page-60` | 13.554 | 82.493 | 96.046 | 107.134 | Yes | Yes |
+| Fixture                    | Segmentation avg (s) | Recognition avg (s) | API inference sum (s) | CLI total (s) | API deterministic | Exact API/CLI text parity |
+| -------------------------- | -------------------: | ------------------: | --------------------: | ------------: | ----------------- | ------------------------- |
+| `bhl-1907-page-51`         |               11.801 |              66.045 |                77.846 |        90.230 | Yes               | Yes                       |
+| `bhl-1907-page-26`         |               11.694 |              67.778 |                79.472 |        94.772 | Yes               | Yes                       |
+| `conchologia-1849-page-20` |               12.227 |              27.347 |                39.574 |        48.732 | Yes               | Yes                       |
+| `conchologia-1849-page-60` |               13.554 |              82.493 |                96.046 |       107.134 | Yes               | Yes                       |
 
 Every Task API repeat produced identical text hashes per page. The CLI text hash exactly matched both Task API repeats on all four pages. This establishes parity for these four inputs and this pinned configuration only; it does not establish OCR accuracy or general performance across layouts/hardware.
 
