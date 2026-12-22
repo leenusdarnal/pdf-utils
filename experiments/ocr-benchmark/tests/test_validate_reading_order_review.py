@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -87,6 +89,30 @@ class ReviewValidationTests(unittest.TestCase):
         review["source"]["imageSha256"] = "wrong"
         with self.assertRaisesRegex(ValueError, "imageSha256"):
             MODULE.validate_and_score(inventory, review)
+
+    def test_verifies_actual_source_image_and_alto_bytes(self):
+        inventory, review = fixtures()
+        with tempfile.TemporaryDirectory() as directory:
+            image = Path(directory) / "source.webp"
+            alto = Path(directory) / "source.xml"
+            image.write_bytes(b"pinned image bytes")
+            alto.write_bytes(b"pinned ALTO bytes")
+            inventory["imageSha256"] = hashlib.sha256(image.read_bytes()).hexdigest()
+            inventory["altoSha256"] = hashlib.sha256(alto.read_bytes()).hexdigest()
+            review["source"]["imageSha256"] = inventory["imageSha256"]
+            review["source"]["altoSha256"] = inventory["altoSha256"]
+            report = MODULE.validate_and_score(inventory, review, image, alto)
+            self.assertEqual(report["imageSha256"], inventory["imageSha256"])
+
+    def test_rejects_changed_source_bytes(self):
+        inventory, review = fixtures()
+        with tempfile.TemporaryDirectory() as directory:
+            image = Path(directory) / "source.webp"
+            alto = Path(directory) / "source.xml"
+            image.write_bytes(b"changed image bytes")
+            alto.write_bytes(b"pinned ALTO bytes")
+            with self.assertRaisesRegex(ValueError, "source image bytes"):
+                MODULE.validate_and_score(inventory, review, image, alto)
 
     def test_rejects_unreviewed_template(self):
         inventory, review = fixtures()
