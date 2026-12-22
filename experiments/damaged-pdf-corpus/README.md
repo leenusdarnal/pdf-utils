@@ -1,6 +1,6 @@
 # Synthetic damaged-PDF pilot candidates
 
-This directory records seven synthetic candidates. All seven byte streams have been retrieved from the pinned upstream Git blobs and matched to the catalog's exact byte count and SHA-256. Preliminary Poppler 25.06.0 and PyMuPDF/MuPDF 1.26.7 baselines are now recorded in baselines/poppler-25.06.0.md and baselines/mupdf-1.26.7.md. The corpus remains **partially baselined and unaccepted**: qpdf and PDF.js results, cross-reader content comparison, safety disposition, and repair acceptance are still outstanding. Do not add these inputs to normal Playwright CI yet.
+This directory records seven synthetic candidates. All seven byte streams have been retrieved from the pinned upstream Git blobs and matched to the catalog's exact byte count and SHA-256. Four reader implementations have now been run: Poppler 25.06.0, PyMuPDF/MuPDF 1.26.12, pypdf 5.9.0 and pdfminer.six 20251230. The consolidated matrix is in baselines/reader-compatibility-2026-12-22.md; the Poppler and MuPDF reports retain parser-specific details. The corpus remains **partially baselined and unaccepted**: qpdf, PDF.js, formal preservation comparison, safety disposition and repair acceptance are still outstanding. Do not add these inputs to normal Playwright CI yet.
 
 ## Source and rights
 
@@ -24,7 +24,7 @@ Seven small synthetic corruption cases are listed to cover different failure mod
 
 For each parser-baseline run, obtain bytes from the recorded canonical URL or the pinned Git blob source in an isolated acquisition step. Recheck exact byte count and SHA-256 before invoking any parser. Record the source path used, acquisition timestamp, source revision, Git blob SHA and catalog blob SHA.
 
-Then run qpdf, Poppler, MuPDF and PDF.js independently with bounded time and memory. Record tool versions, exit codes, stderr/stdout summaries, whether the document opens, page count, text extraction and representative rendering. Treat parser recovery as a baseline observation, not evidence that the source is valid or repairable.
+Four reader implementations (Poppler, MuPDF, pypdf and pdfminer.six) have been run with bounded resources; see the consolidated matrix and parser-specific reports. qpdf and PDF.js remain the next independent-reader checks. Preserve tool versions, exit codes, warnings, open/page-count results, text extraction and representative raster outcomes. Treat parser recovery as a baseline observation, not evidence that the source is valid or repairable.
 
 No candidate is accepted as a repair target until its corruption is confirmed and its expected preservation checks are defined. A file that has no known-good parent must not be judged by invented restoration expectations. Keep parser-crash or otherwise hostile cases out of normal browser CI.
 
@@ -39,8 +39,10 @@ No candidate is accepted as a repair target until its corruption is confirmed an
 
 See `candidates.json` for machine-readable source and file metadata.
 
-## Preliminary parser baseline
+## Independent reader baseline
 
-Poppler 25.06.0 and PyMuPDF/MuPDF 1.26.7 have been run as unprivileged, resource-limited processes against the seven exact hash-pinned bytes. Results are recorded separately in the two baseline reports. The PNG byte counts are diagnostic size signals only; no pixel-difference comparison or visual ground-truth acceptance has been performed. Poppler opened/recovered six inputs and refused the missing-trailer file; MuPDF opened all seven but reported structural recovery warnings on several. Outcomes differ across readers, and both readers show that zero errors/open success can still coincide with loss or corruption of extracted/rendered content. These are parser observations, not repair-success results.
+Four reader implementations have been run as unprivileged, resource-limited processes against the seven exact hash-pinned bytes: Poppler 25.06.0, PyMuPDF 1.26.7 / MuPDF 1.26.12, pypdf 5.9.0 (`strict=False`) and pdfminer.six 20251230. The consolidated matrix is in `baselines/reader-compatibility-2026-12-22.md`; parser-specific details remain in the Poppler and MuPDF reports.
 
-qpdf and PDF.js have not yet been run, and no formal cross-reader preservation comparison, safety disposition, or repair acceptance has been completed. Keep baseline_status as poppler-mupdf-incomplete until the remaining independent-reader and human review gates are recorded. Do not add candidate PDFs to normal browser CI.
+The results differ materially. MuPDF recovered the missing-trailer case that Poppler, pypdf and pdfminer.six refused. Poppler opened the object-generation and byte-flipped candidates with zero exit codes but produced only a form-feed for text and visually blank/small raster outputs. pypdf/pdfminer also differ on xref, EOF, stream-length and byte-flip inputs. Parser opening, exit codes and extraction success are not repair-success criteria.
+
+qpdf and PDF.js have not been run. Formal pixel-difference/preservation comparison, safety disposition and repair acceptance remain outstanding. The manifest therefore records `baseline_status: four-reader-partial-incomplete`; all candidates remain unaccepted and excluded from normal browser CI.
