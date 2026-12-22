@@ -39,6 +39,21 @@ No candidate is accepted as a repair target until its corruption is confirmed an
 
 See `candidates.json` for machine-readable source and file metadata.
 
+## qpdf and PDF.js baseline runner
+
+The opt-in runner `scripts/run-damaged-pdf-reader-baseline.mjs` uses the repository-pinned `pdfjs-dist` package and a runner-installed qpdf binary to measure the remaining two parser families. It fetches each candidate from the exact pinned upstream Git commit and verifies byte count, SHA-256 and Git blob SHA before any parser receives the file. Each parser runs in a child process with CPU, address-space, output-file, open-file and wall-clock limits. The temporary PDF inputs are deleted after each run.
+
+The dedicated `damaged-pdf-reader-baseline` Actions job runs only when this PR title contains `damaged PDF baseline`, or on manual `workflow_dispatch`. It uploads one JSON artifact containing qpdf exit/warning results and PDF.js open/page-count/geometry/text-hash outcomes. It does not upload PDFs or raster files and does not run in ordinary browser CI. A parser rejection is recorded as an outcome, not treated as a job failure; runtime/setup failures fail the job.
+
+Run locally after installing qpdf and the exact repository dependencies:
+
+```sh
+node scripts/run-damaged-pdf-reader-baseline.mjs \
+  --manifest experiments/damaged-pdf-corpus/candidates.json \
+  --output artifacts/damaged-pdf-corpus/reader-baseline.json
+```
+
+These new results must be reviewed and added to the consolidated report before changing `baseline_status`. Even after all six readers run, parser opening and text extraction do not establish visual/content preservation or repair correctness.
 ## Independent reader baseline
 
 Four reader implementations have been run as unprivileged, resource-limited processes against the seven exact hash-pinned bytes: Poppler 25.06.0, PyMuPDF 1.26.7 / MuPDF 1.26.12, pypdf 5.9.0 (`strict=False`) and pdfminer.six 20251230. The consolidated matrix is in `baselines/reader-compatibility-2026-12-22.md`; parser-specific details remain in the Poppler and MuPDF reports.
