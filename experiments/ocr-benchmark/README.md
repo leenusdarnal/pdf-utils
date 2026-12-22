@@ -122,6 +122,34 @@ The report writes `runtime-profile.json` plus API/CLI text sidecars. CPU, full p
 
 Memory is a 50 ms sampled sum of RSS over the Python process and its child processes. Shared pages can be counted more than once and brief peaks can be missed; this is not PSS, GPU memory, browser-process memory or a device memory acceptance result. The profiler is Linux-only because it reads `/proc`. It is opt-in research tooling and does not modify production OCR or change the default engine.
 
+## Measured Kraken runtime and segmentation diagnostic — 22 December 2026
+
+CI run `51070215840`, artifact `phase-10-kraken-segmentation-diagnostic` (artifact ID `17554505535`), completed on four worst-page fixtures using Kraken 7.2.0, CPU, FP32, batch size 1, one intra-op thread and two line workers. The pinned recognition model SHA-256 was `15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9`; the packaged BLLA segmentation model SHA-256 was `a3ccc7309fe8df62d1cbd372706edc73db6a2a32806e3758522ed8528a734073`.
+
+Runtime imports took 2.60 s, packaged segmentation-model load 0.75 s and recognition-model load 0.44 s. The persistent Task API run then measured the following per-page averages across two repeats:
+
+| Fixture | Segmentation (s) | Recognition (s) | Separate CLI total (s) | API repeat deterministic | API/CLI exact text parity |
+|---|---:|---:|---:|---|---|
+| `bhl-1907-page-51` | 7.91 | 35.51 | 51.94 | Yes | Yes |
+| `bhl-1907-page-26` | 7.91 | 41.25 | 54.50 | Yes | Yes |
+| `conchologia-1849-page-20` | 8.23 | 15.23 | 29.06 | Yes | Yes |
+| `conchologia-1849-page-60` | 9.18 | 45.70 | 61.01 | Yes | Yes |
+
+Every Task API repeat produced the same text SHA-256, and the separate CLI text SHA-256 matched both API repeats for all four pages. This validates the API/CLI comparison path for these four inputs; it is not a general benchmark across hardware or layouts.
+
+The sampled process-tree RSS maximum was `4,346,867,712` bytes (about `4.05 GiB`) across 6,810 samples at 50 ms intervals. The highest phase sample occurred during segmentation inference on `conchologia-1849-page-20`, repeat 2. This is the sum of sampled `VmRSS` values for the Python process and descendants. Shared pages may be counted more than once and short-lived peaks may be missed; this is **not** PSS, a definitive absolute peak, a browser memory result, or a device-memory budget. Treat the magnitude as an investigation signal, not a production acceptance threshold.
+
+The same run repeated full-page CLI recognition and recognition-only runs over **automatic ALTO polygon crops**. All full-page and crop outputs were deterministic across two repeats. Normalized WER/CER (full page → automatic crops) were:
+
+| Fixture | Full-page WER / CER | Automatic-crop WER / CER |
+|---|---:|---:|
+| `bhl-1907-page-51` | 11.51% / 8.74% | 11.90% / 8.82% |
+| `bhl-1907-page-26` | 3.74% / 2.72% | 3.43% / 2.65% |
+| `conchologia-1849-page-20` | 7.14% / 3.96% | 5.19% / 4.20% |
+| `conchologia-1849-page-60` | 2.93% / 0.53% | 3.38% / 0.61% |
+
+These crop results are **not** a clean segmentation-causality test: the crops are derived from automatic ALTO polygons, are not human-reviewed, and may clip or include incorrect content. The mixed gains/losses do not justify changing the segmentation method or OCR default. The next valid comparison still requires source-image-hash-pinned, expert-reviewed crop boundaries and review of reading order/detection separately.
+
 ## Fairness and acceptance
 
 - All engines receive byte-identical source scans at native dimensions; no engine-specific preprocessing in the primary comparison.
