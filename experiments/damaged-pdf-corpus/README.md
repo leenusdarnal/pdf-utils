@@ -1,6 +1,6 @@
 # Synthetic damaged-PDF pilot candidates
 
-This directory records seven synthetic candidates. All seven byte streams have been retrieved from the pinned upstream Git blobs and matched to the catalog's exact byte count and SHA-256. Preliminary Poppler 25.06.0 and PyMuPDF/MuPDF 1.26.7 baselines are now recorded in baselines/poppler-25.06.0.md and baselines/mupdf-1.26.7.md. The corpus remains **partially baselined and unaccepted**: qpdf and PDF.js results, cross-reader content comparison, safety disposition, and repair acceptance are still outstanding. Do not add these inputs to normal Playwright CI yet.
+This directory records seven synthetic candidates whose source Git blob, byte count and SHA-256 are pinned and verified. Six parser implementations have now been exercised across two isolated CI runs: Poppler, MuPDF, pypdf, pdfminer.six, qpdf and PDF.js. See `baselines/reader-compatibility-2026-12-22.md` for the consolidated matrix and parser-specific reports for details. The results are **observations, not acceptance**: visual/content-preservation review, safety disposition and fixture-role decisions remain open. Keep these inputs out of ordinary Playwright CI.
 
 ## Source and rights
 
@@ -22,11 +22,13 @@ Seven small synthetic corruption cases are listed to cover different failure mod
 
 ## Required next gate
 
-For each parser-baseline run, obtain bytes from the recorded canonical URL or the pinned Git blob source in an isolated acquisition step. Recheck exact byte count and SHA-256 before invoking any parser. Record the source path used, acquisition timestamp, source revision, Git blob SHA and catalog blob SHA.
+All six parser implementations have been run against the same seven hash-verified inputs. The remaining work is review, not another parser installation:
 
-Then run qpdf, Poppler, MuPDF and PDF.js independently with bounded time and memory. Record tool versions, exit codes, stderr/stdout summaries, whether the document opens, page count, text extraction and representative rendering. Treat parser recovery as a baseline observation, not evidence that the source is valid or repairable.
+- Compare extracted text, page geometry and available raster output across readers; inspect the actual raster images and distinguish rendering differences from missing/corrupt content.
+- Classify each candidate's intended role (recovery experiment, refusal control, or reject) with explicit expected-preservation criteria. The byte-flipped case has no separately hashed clean parent, so do not invent a restoration oracle.
+- Complete security/safety review and decide whether any candidate is suitable for an isolated repair experiment.
+- Keep all candidates out of ordinary browser CI until the review and fixture-role decision is recorded.
 
-No candidate is accepted as a repair target until its corruption is confirmed and its expected preservation checks are defined. A file that has no known-good parent must not be judged by invented restoration expectations. Keep parser-crash or otherwise hostile cases out of normal browser CI.
 
 ## Manifest status vocabulary
 
@@ -47,10 +49,12 @@ The runner retrieves each candidate from the upstream Git blob API at the pinned
 
 PDF.js reports page count, first-page geometry and text extraction. Poppler and MuPDF also produce a first-page raster, recording byte sizes and SHA-256 values. These are comparison signals, not a pixel-diff or human visual acceptance. Parser warnings, failure, refusal, exit status, extracted-text loss and raster-size changes must be interpreted separately. No candidate becomes an accepted repair-success target automatically.
 
-## Preliminary parser baseline
+## Six-parser baseline status
 
-Poppler 25.06.0 and PyMuPDF/MuPDF 1.26.7 were first run as unprivileged, resource-limited processes. A separate GitHub Actions baseline then tested the same seven hash-pinned bytes with qpdf 12.3.2, Poppler 26.01.0, MuPDF 1.27.0 and PDF.js 6.5.438. The multi-reader results are recorded in `baselines/qpdf-pdfjs-2026-12-22.md`.
+The six parser implementations are Poppler, MuPDF, pypdf, pdfminer.six, qpdf and PDF.js. The consolidated report records the first four implementations on their earlier pinned versions and qpdf/PDF.js plus updated Poppler/MuPDF versions in a separate exact-head CI run. Each run uses the same seven integrity-verified source bytes.
 
-qpdf reports structural damage on six candidates, although its page-count command can still report one page for all seven. PDF.js opens six and rejects the missing-trailer file; the object-generation mismatch opens but yields zero text items. qpdf, Poppler, MuPDF and PDF.js disagree on some recovery and extraction outcomes. Poppler/MuPDF raster byte sizes and hashes are recorded as diagnostics only; no pixel-difference comparison or human visual ground truth has been performed. Parser acceptance is not repair success.
+qpdf reports structural damage for six candidates, although its page-count command still reports one page for all seven. PDF.js opens six and refuses the missing-trailer case; it opens the object-generation mismatch but extracts zero text items. The earlier matrix also shows materially different recovery behavior: MuPDF recovers the missing-trailer file, while Poppler, pypdf and pdfminer.six refuse it; Poppler can return success while extracting only a form-feed or rendering a visually blank page.
 
-All four reader families have now been exercised, but cross-reader preservation review, safety disposition, and repair/test-fixture acceptance remain outstanding. The manifest state is `four-reader-observed-unreviewed`. Do not add these candidates to ordinary browser CI or treat any as accepted repair-success fixtures.
+These outcomes demonstrate parser tolerance differences, not repair quality. A successful open, zero exit code or recovered page count is not proof of content preservation. No repaired outputs were generated. The seven candidates are synthetic mutations of one generated base, not a representative real-world corpus.
+
+The manifest records `six-reader-observed-unreviewed` and an empty `pending_readers` list because the six parser runs are complete. This does not mean review or acceptance is complete. Cross-reader visual/content comparison, safety disposition and fixture-role acceptance remain open.
