@@ -98,6 +98,7 @@ A deterministic column-aware baseline is a separate follow-up: implement it only
 After the four-page protocol is locked, add at least four additional pages held out by work/volume, not random pages from the same page sequence. Preserve item-level rights and source attribution. Do not train or tune a reading-order model on the held-out pages.
 
 No production OCR changes, model/default promotion, browser bundle dependencies, or release-quality claims are authorized by this experiment. Report page-level examples, pair coverage, detection errors, repeatability, runtime and peak process RSS. See [issue #190](https://github.com/leenusdarnal/pdf-utils/issues/190) for acceptance criteria and [issue #149](https://github.com/leenusdarnal/pdf-utils/issues/149) for the overall roadmap.
+
 ## Validate a completed multi-region review
 
 The inventory evaluator above accepts a single total order only. For a reviewed PAGE/sidecar record with multiple regions or independent labels, validate the richer `review-record.template.json` structure and score only explicitly comparable ordering groups:
