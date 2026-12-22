@@ -1,0 +1,100 @@
+from __future__ import annotations
+
+import importlib.util
+import unittest
+from pathlib import Path
+
+
+SCRIPT = Path(__file__).parents[1] / "scripts" / "validate-reading-order-review.py"
+SPEC = importlib.util.spec_from_file_location("validate_reading_order_review", SCRIPT)
+assert SPEC is not None and SPEC.loader is not None
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+def fixtures():
+    inventory = {
+        "schemaVersion": 1,
+        "imageSha256": "image-hash",
+        "altoSha256": "alto-hash",
+        "lines": [{"id": item} for item in ["a", "b", "c", "d"]],
+    }
+    review = {
+        "schemaVersion": 1,
+        "status": "reviewed",
+        "fixtureId": "fixture-1",
+        "source": {"imageSha256": "image-hash", "altoSha256": "alto-hash"},
+        "annotation": {
+            "tool": "PAGE editor 1.0", "reviewedAt": "2026-12-22",
+            "reviewer": "reviewer-a", "secondReviewer": "reviewer-b",
+        },
+        "regions": [
+            {"id": "body-left", "order": 1, "orderingGroup": "body",
+             "ordered": True, "lineIds": ["a", "b"]},
+            {"id": "body-right", "order": 2, "orderingGroup": "body",
+             "ordered": True, "lineIds": ["c", "d"]},
+            {"id": "labels", "order": 1, "orderingGroup": None,
+             "ordered": False, "lineIds": []},
+        ],
+        "lines": [
+            {"id": "a", "regionId": "body-left", "orderWithinRegion": 1},
+            {"id": "b", "regionId": "body-left", "orderWithinRegion": 2},
+            {"id": "c", "regionId": "body-right", "orderWithinRegion": 1},
+            {"id": "d", "regionId": "body-right", "orderWithinRegion": 2},
+        ],
+        "qualityControl": {
+            "allInventoryLinesAccountedFor": True,
+            "geometryCheckedAgainstRaster": True,
+            "regionReferencesValidated": True,
+            "readingOrderReimportVerified": True,
+            "secondReviewCompleted": True,
+            "finalAnnotationSha256": "a" * 64,
+        },
+    }
+    return inventory, review
+
+
+class ReviewValidationTests(unittest.TestCase):
+    def test_scores_only_comparable_ordering_group(self):
+        inventory, review = fixtures()
+        report = MODULE.validate_and_score(inventory, review)
+        self.assertEqual(report["orderingGroupCount"], 1)
+        self.assertEqual(report["unorderedRegionIds"], ["labels"])
+        result = report["comparisons"]["body"]
+        self.assertEqual(result["comparablePairs"], 6)
+        self.assertEqual(result["incorrectPrecedencePairs"], 1)
+
+    def test_rejects_source_hash_mismatch(self):
+        inventory, review = fixtures()
+        review["source"]["imageSha256"] = "wrong"
+        with self.assertRaisesRegex(ValueError, "imageSha256"):
+            MODULE.validate_and_score(inventory, review)
+
+    def test_rejects_unreviewed_template(self):
+        inventory, review = fixtures()
+        review["status"] = "unreviewed-template"
+        with self.assertRaisesRegex(ValueError, "status"):
+            MODULE.validate_and_score(inventory, review)
+
+    def test_rejects_missing_inventory_line(self):
+        inventory, review = fixtures()
+        review["lines"].pop()
+        review["regions"][1]["lineIds"].pop()
+        with self.assertRaisesRegex(ValueError, "every inventory line"):
+            MODULE.validate_and_score(inventory, review)
+
+    def test_rejects_duplicate_region_line_order(self):
+        inventory, review = fixtures()
+        review["lines"][1]["orderWithinRegion"] = 1
+        with self.assertRaisesRegex(ValueError, "duplicate line order"):
+            MODULE.validate_and_score(inventory, review)
+
+    def test_rejects_invalid_region_membership(self):
+        inventory, review = fixtures()
+        review["regions"][0]["lineIds"] = ["a"]
+        with self.assertRaisesRegex(ValueError, "lineIds does not match"):
+            MODULE.validate_and_score(inventory, review)
+
+
+if __name__ == "__main__":
+    unittest.main()
