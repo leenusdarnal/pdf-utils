@@ -128,12 +128,12 @@ CI run `51070215840`, artifact `phase-10-kraken-segmentation-diagnostic` (artifa
 
 Runtime imports took 2.60 s, packaged segmentation-model load 0.75 s and recognition-model load 0.44 s. The persistent Task API run then measured the following per-page averages across two repeats:
 
-| Fixture | Segmentation (s) | Recognition (s) | Separate CLI total (s) | API repeat deterministic | API/CLI exact text parity |
-|---|---:|---:|---:|---|---|
-| `bhl-1907-page-51` | 7.91 | 35.51 | 51.94 | Yes | Yes |
-| `bhl-1907-page-26` | 7.91 | 41.25 | 54.50 | Yes | Yes |
-| `conchologia-1849-page-20` | 8.23 | 15.23 | 29.06 | Yes | Yes |
-| `conchologia-1849-page-60` | 9.18 | 45.70 | 61.01 | Yes | Yes |
+| Fixture                    | Segmentation (s) | Recognition (s) | Separate CLI total (s) | API repeat deterministic | API/CLI exact text parity |
+| -------------------------- | ---------------: | --------------: | ---------------------: | ------------------------ | ------------------------- |
+| `bhl-1907-page-51`         |             7.91 |           35.51 |                  51.94 | Yes                      | Yes                       |
+| `bhl-1907-page-26`         |             7.91 |           41.25 |                  54.50 | Yes                      | Yes                       |
+| `conchologia-1849-page-20` |             8.23 |           15.23 |                  29.06 | Yes                      | Yes                       |
+| `conchologia-1849-page-60` |             9.18 |           45.70 |                  61.01 | Yes                      | Yes                       |
 
 Every Task API repeat produced the same text SHA-256, and the separate CLI text SHA-256 matched both API repeats for all four pages. This validates the API/CLI comparison path for these four inputs; it is not a general benchmark across hardware or layouts.
 
@@ -141,12 +141,12 @@ The sampled process-tree RSS maximum was `4,346,867,712` bytes (about `4.05 GiB`
 
 The same run repeated full-page CLI recognition and recognition-only runs over **automatic ALTO polygon crops**. All full-page and crop outputs were deterministic across two repeats. Normalized WER/CER (full page → automatic crops) were:
 
-| Fixture | Full-page WER / CER | Automatic-crop WER / CER |
-|---|---:|---:|
-| `bhl-1907-page-51` | 11.51% / 8.74% | 11.90% / 8.82% |
-| `bhl-1907-page-26` | 3.74% / 2.72% | 3.43% / 2.65% |
-| `conchologia-1849-page-20` | 7.14% / 3.96% | 5.19% / 4.20% |
-| `conchologia-1849-page-60` | 2.93% / 0.53% | 3.38% / 0.61% |
+| Fixture                    | Full-page WER / CER | Automatic-crop WER / CER |
+| -------------------------- | ------------------: | -----------------------: |
+| `bhl-1907-page-51`         |      11.51% / 8.74% |           11.90% / 8.82% |
+| `bhl-1907-page-26`         |       3.74% / 2.72% |            3.43% / 2.65% |
+| `conchologia-1849-page-20` |       7.14% / 3.96% |            5.19% / 4.20% |
+| `conchologia-1849-page-60` |       2.93% / 0.53% |            3.38% / 0.61% |
 
 These crop results are **not** a clean segmentation-causality test: the crops are derived from automatic ALTO polygons, are not human-reviewed, and may clip or include incorrect content. The mixed gains/losses do not justify changing the segmentation method or OCR default. The next valid comparison still requires source-image-hash-pinned, expert-reviewed crop boundaries and review of reading order/detection separately.
 
