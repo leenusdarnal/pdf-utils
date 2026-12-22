@@ -41,6 +41,7 @@ jobs:
           node --check experiments/ocr-benchmark/scripts/prepare-arabic-line-corpus.mjs
           node --check experiments/ocr-benchmark/scripts/run-arabic-line-benchmark.mjs
           node --test experiments/ocr-benchmark/tests/arabic-line-benchmark.test.mjs
+          node --check scripts/run-damaged-pdf-reader-baseline.mjs
       - name: Static checks, unit tests, and production builds
         run: npm run verify:static
 
@@ -89,6 +90,32 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
+  damaged-pdf-reader-baseline:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'damaged PDF baseline'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install repository dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install qpdf
+        run: sudo apt-get update && sudo apt-get install --yes qpdf && qpdf --version
+      - name: Run hash-pinned qpdf and PDF.js baselines
+        run: node scripts/run-damaged-pdf-reader-baseline.mjs --manifest experiments/damaged-pdf-corpus/candidates.json --output artifacts/damaged-pdf-corpus/reader-baseline.json
+      - name: Upload JSON parser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-10-damaged-pdf-reader-baseline
+          path: artifacts/damaged-pdf-corpus/reader-baseline.json
+          if-no-files-found: ignore
+          retention-days: 30
   ocr-prototype:
     if: (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'PaddleOCR')) || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
