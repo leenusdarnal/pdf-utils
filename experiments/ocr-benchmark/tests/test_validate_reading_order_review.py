@@ -19,14 +19,25 @@ def fixtures():
         "altoSha256": "alto-hash",
         "lines": [{"id": item} for item in ["a", "c", "b", "d"]],
     }
+    def line(item, region, order, x):
+        return {
+            "id": item, "regionId": region, "orderWithinRegion": order,
+            "polygon": [[x, 10], [x + 8, 10], [x + 8, 18], [x, 18]],
+            "bounds": {"x": x, "y": 10, "width": 8, "height": 8},
+        }
     review = {
         "schemaVersion": 1,
         "status": "reviewed",
         "fixtureId": "fixture-1",
-        "source": {"imageSha256": "image-hash", "altoSha256": "alto-hash"},
+        "source": {
+            "imageSha256": "image-hash", "altoSha256": "alto-hash",
+            "imageWidth": 100, "imageHeight": 100,
+        },
         "annotation": {
-            "tool": "PAGE editor 1.0", "reviewedAt": "2026-12-22",
-            "reviewer": "reviewer-a", "secondReviewer": "reviewer-b",
+            "format": "PAGE-XML", "tool": "eScriptorium 1.0",
+            "reviewedAt": "2026-12-22", "reviewer": "reviewer-a",
+            "secondReviewer": "reviewer-b",
+            "adjudication": {"required": True, "completed": True, "notes": ""},
         },
         "regions": [
             {"id": "body-left", "order": 1, "orderingGroup": "body",
@@ -37,17 +48,24 @@ def fixtures():
              "ordered": False, "lineIds": []},
         ],
         "lines": [
-            {"id": "a", "regionId": "body-left", "orderWithinRegion": 1},
-            {"id": "b", "regionId": "body-left", "orderWithinRegion": 2},
-            {"id": "c", "regionId": "body-right", "orderWithinRegion": 1},
-            {"id": "d", "regionId": "body-right", "orderWithinRegion": 2},
+            line("a", "body-left", 1, 10),
+            line("b", "body-left", 2, 20),
+            line("c", "body-right", 1, 30),
+            line("d", "body-right", 2, 40),
         ],
+        "unmatchedOrUnresolved": [],
+        "reviewedTotalOrder": {
+            "eligible": False,
+            "reason": "Independent labels are unordered",
+            "lineIds": [],
+        },
         "qualityControl": {
             "allInventoryLinesAccountedFor": True,
             "geometryCheckedAgainstRaster": True,
             "regionReferencesValidated": True,
             "readingOrderReimportVerified": True,
             "secondReviewCompleted": True,
+            "disagreementsBeforeAdjudication": [],
             "finalAnnotationSha256": "a" * 64,
         },
     }
@@ -83,7 +101,18 @@ class ReviewValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "every inventory line"):
             MODULE.validate_and_score(inventory, review)
 
-    def test_rejects_duplicate_region_line_order(self):
+    def test_accepts_inventory_line_explicitly_marked_unresolved(self):
+        inventory, review = fixtures()
+        review["lines"].pop()
+        review["regions"][1]["lineIds"].pop()
+        review["unmatchedOrUnresolved"].append({
+            "id": "d", "status": "unresolved",
+            "issue": "false-positive", "reason": "Cannot verify against raster",
+        })
+        report = MODULE.validate_and_score(inventory, review)
+        self.assertEqual(report["unresolvedInventoryLineIds"], ["d"])
+
+    def test_rejects_duplicate_line_order(self):
         inventory, review = fixtures()
         review["lines"][1]["orderWithinRegion"] = 1
         with self.assertRaisesRegex(ValueError, "duplicate line order"):
@@ -99,6 +128,21 @@ class ReviewValidationTests(unittest.TestCase):
         inventory, review = fixtures()
         review["regions"][1]["order"] = 1
         with self.assertRaisesRegex(ValueError, "duplicate region order"):
+            MODULE.validate_and_score(inventory, review)
+
+    def test_rejects_geometry_outside_source_raster(self):
+        inventory, review = fixtures()
+        review["lines"][0]["polygon"][0] = [101, 10]
+        with self.assertRaisesRegex(ValueError, "outside source image"):
+            MODULE.validate_and_score(inventory, review)
+
+    def test_rejects_inventory_line_duplicated_as_unresolved(self):
+        inventory, review = fixtures()
+        review["unmatchedOrUnresolved"].append({
+            "id": "a", "status": "unresolved", "issue": "uncertain",
+            "reason": "Duplicate accounting",
+        })
+        with self.assertRaisesRegex(ValueError, "both reviewed and unresolved"):
             MODULE.validate_and_score(inventory, review)
 
 
