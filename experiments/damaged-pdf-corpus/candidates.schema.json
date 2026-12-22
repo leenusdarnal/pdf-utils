@@ -169,10 +169,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "enum": [
-          "qpdf",
-          "PDF.js"
-        ]
+        "enum": ["qpdf", "PDF.js"]
       }
     }
   },

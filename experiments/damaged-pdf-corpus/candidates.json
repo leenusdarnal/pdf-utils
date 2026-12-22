@@ -112,8 +112,5 @@
     "pypdf 5.9.0 (strict=false)",
     "pdfminer.six 20251230"
   ],
-  "pending_readers": [
-    "qpdf",
-    "PDF.js"
-  ]
+  "pending_readers": ["qpdf", "PDF.js"]
 }
