@@ -1,4 +1,4 @@
-# PyMuPDF / MuPDF 1.26.7 baseline — synthetic damaged PDF pilot
+# PyMuPDF 1.26.7 / MuPDF 1.26.12 baseline — synthetic damaged PDF pilot
 
 **Component report:** PyMuPDF 1.26.7 / MuPDF 1.26.12 results for this parser only. The current consolidated four-reader matrix is `reader-compatibility-2026-12-22.md`. This remains preliminary parser evidence, not repair acceptance or test-input acceptance.
 
