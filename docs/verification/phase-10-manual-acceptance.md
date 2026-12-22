@@ -1,6 +1,6 @@
 # Phase 10 — manual interoperability and device acceptance
 
-**Status:** Pending physical/manual execution. Automated Poppler, MuPDF, PDF.js and Chromium checks are tracked separately in `phase-10-interoperability.md`.
+**Status:** Desktop manual reader acceptance remains pending. Physical Android/iOS device testing and physical-print acceptance are deferred to later QA/release validation and are not current Phase 10 implementation blockers. Automated Poppler, MuPDF, PDF.js and Chromium checks are tracked separately in `phase-10-interoperability.md`. Browser automation does not substitute for the deferred physical-device checks.
 
 This checklist must be completed against a release-candidate build. Do not mark an item passed from a unit test or screenshot alone. Record app commit, browser/OS, reader version, printer model/driver, source fixture, output filename and evidence for every run.
 
@@ -14,16 +14,18 @@ This checklist must be completed against a release-candidate build. Do not mark 
 
 ## Mobile acceptance
 
-| Device/browser         | Required checks                                                                                                                                                                    | Status                  |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| Android / Chrome       | Open app, load large PDF, rotate/zoom, compare, repair, OCR and export. Check memory pressure, tab reloads, worker cleanup, download/share behavior and portrait/landscape layout. | Pending physical device |
-| iPhone / iPad / Safari | Repeat supported workflows; verify file picker, share/download, worker/WASM compatibility, touch targets, viewport and memory behavior.                                            | Pending physical device |
+| Device/browser         | Required checks                                                                                                                                                                    | Status                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Android / Chrome       | Open app, load large PDF, rotate/zoom, compare, repair, OCR and export. Check memory pressure, tab reloads, worker cleanup, download/share behavior and portrait/landscape layout. | Deferred to later QA/release validation |
+| iPhone / iPad / Safari | Repeat supported workflows; verify file picker, share/download, worker/WASM compatibility, touch targets, viewport and memory behavior.                                            | Deferred to later QA/release validation |
 
 ## Physical-print acceptance
 
+**Status: deferred to later QA/release validation; not a current Phase 10 implementation blocker.** Retain this acceptance checklist for the later physical-printer pass; do not infer physical-print success from automated raster tests.
+
 Print the same controlled outputs from Acrobat and a Chromium-based browser using at least one representative office printer. Include A4 and A3 where supported, portrait and landscape, grayscale and colour, single- and double-sided, and 100% / actual-size scaling. Check margins, clipping, orientation, page order, legibility, embedded fonts, image sharpness and whether the printed result matches the preview. Record printer model, driver, paper, settings and a scan/photo of each result.
 
-**Status: pending physical print.** A PDF raster test is not evidence of a successful physical print.
+**Status: deferred to later QA/release validation.** A PDF raster test is not evidence of a successful physical print.
 
 ## Compare / Repair and browser-process memory
 
@@ -33,7 +35,7 @@ Exact-head CI run **50419552457** passed all 170 browser tests. The 40-page prof
 
 The 12-page scanned-PDF profile used a 1,721,352-byte generated PDF copied from the three-page synthetic CC0 scan. It recorded aggregate process RSS of 616,886,272 bytes at baseline, 766,357,504 bytes after Compare cancellation, 1,001,512,960 bytes after successful Compare, 1,024,851,968 bytes after Repair cancellation, and 1,146,191,872 bytes after successful Repair. JS heap ranged from approximately 3.33 MB to 6.07 MB. The instrumentation observed zero active workers at all five checkpoints; both operations completed successfully after cancellation.
 
-**Interpretation:** the increasing aggregate RSS is a release investigation item. It is not proof of a JavaScript leak: the heap remained small and aggregate RSS can include shared pages, native/WASM allocations and allocator-retained memory. The updated test now collects PSS and private-memory samples and adds a three-second post-idle checkpoint. The values from the latest exact-head run are not yet accepted or recorded here; inspect the run artifact/logs before drawing conclusions. Do not describe memory as leak-free or within a device budget. Release acceptance still requires representative desktop and physical mobile measurements. Set budgets only after collecting target-device baselines.
+**Interpretation:** the increasing aggregate RSS is a release investigation item. It is not proof of a JavaScript leak: the heap remained small and aggregate RSS can include shared pages, native/WASM allocations and allocator-retained memory. The updated test now collects PSS and private-memory samples and adds a three-second post-idle checkpoint. The values from the latest exact-head run are not yet accepted or recorded here; inspect the run artifact/logs before drawing conclusions. Do not describe memory as leak-free or within a device budget. Representative desktop measurements remain part of release readiness. Physical mobile-device measurements are deferred to later QA/release validation; set device budgets only after collecting target-device baselines.
 
 ## OCR benchmark pilot — three-engine comparison
 
@@ -56,8 +58,8 @@ Kraken's end-to-end CLI time (including process/model startup) averaged 85.43 se
 
 **Decision:** Kraken is the strongest accuracy candidate in this small 16-page sample, but it is an offline Python/PyTorch engine, not a browser replacement. Tesseract.js remains the production baseline for continuity, not because it is release-certified. PaddleOCR.js is not promoted because of severe worst-page failures and poor mean scores. No engine is release-certified or approved for a production default change.
 
-Outstanding OCR acceptance: independently review the worst-page transcriptions, establish a separately held-out test split, add reading-order/line-order scoring, and measure latency/memory on representative desktop and mobile devices. The 16-page corpus is English-only and drawn from two volumes; it is not statistically representative of the wider dataset.
+Outstanding OCR acceptance: independently review the worst-page transcriptions, establish a separately held-out test split, add reading-order/line-order scoring, and measure latency/memory on representative desktop hardware. Physical mobile/device performance acceptance is deferred to later QA/release validation. The 16-page corpus is English-only and drawn from two volumes; it is not statistically representative of the wider dataset.
 
 ## Sign-off
 
-No manual/device/physical-print item is complete until a human records the environment, fixture/output, result and evidence. Keep this section pending rather than infer acceptance from CI.
+Desktop manual reader acceptance remains pending until a human records the environment, fixture/output, result and evidence. Physical mobile-device and physical-print checks remain explicitly deferred to later QA/release validation; do not infer their completion from CI or raster tests.
