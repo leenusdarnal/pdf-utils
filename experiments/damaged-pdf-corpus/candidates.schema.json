@@ -140,10 +140,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "enum": [
-          "baselines/poppler-25.06.0.md",
-          "baselines/mupdf-1.26.7.md"
-        ]
+        "enum": ["baselines/poppler-25.06.0.md", "baselines/mupdf-1.26.7.md"]
       }
     }
   },

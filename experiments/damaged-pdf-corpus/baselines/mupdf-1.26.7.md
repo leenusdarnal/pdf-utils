@@ -11,15 +11,15 @@
 
 ## Results
 
-| Candidate | Open | Text extraction | Raster | Warnings / interpretation |
-|---|---:|---:|---:|---|
-| xref-truncated | Open; 1 page | 84 bytes | 596 × 842; 10,571-byte PNG | Recovered xref; warnings: cannot find startxref, trying to repair broken xref, repairing PDF. |
-| eof-missing | Open; 1 page | 84 bytes | 596 × 842; 10,571-byte PNG | No warnings. |
-| header-truncated | Open; 1 page | 84 bytes | 596 × 842; 10,571-byte PNG | Warnings: cannot find version marker, trying to repair broken xref, repairing PDF. |
-| trailer-missing | Open; 1 page | 84 bytes | 596 × 842; 10,571-byte PNG | Warning: expected trailer marker, trying to repair broken xref, repairing PDF. This differs from Poppler, which refused this candidate. |
-| stream-length-mismatch | Open; 1 page | 84 bytes | 596 × 842; 10,571-byte PNG | No warnings observed in this run. |
-| object-generation-mismatch | Open; 1 page | 84 bytes | 596 × 842; 10,571-byte PNG | No warnings observed; text and rendering recovered in this run. This differs from Poppler, which emitted xref/font warnings and returned only a form feed for text. |
-| byte-flipped-mid-stream | Open; 1 page | 0 bytes | 596 × 842; 3,262-byte PNG | Warnings: bad ASCII85 data, read error treated as EOF, premature end of Flate data (repeated). Text was empty; raster output was smaller than the other candidates. |
+| Candidate                  |         Open | Text extraction |                     Raster | Warnings / interpretation                                                                                                                                           |
+| -------------------------- | -----------: | --------------: | -------------------------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| xref-truncated             | Open; 1 page |        84 bytes | 596 × 842; 10,571-byte PNG | Recovered xref; warnings: cannot find startxref, trying to repair broken xref, repairing PDF.                                                                       |
+| eof-missing                | Open; 1 page |        84 bytes | 596 × 842; 10,571-byte PNG | No warnings.                                                                                                                                                        |
+| header-truncated           | Open; 1 page |        84 bytes | 596 × 842; 10,571-byte PNG | Warnings: cannot find version marker, trying to repair broken xref, repairing PDF.                                                                                  |
+| trailer-missing            | Open; 1 page |        84 bytes | 596 × 842; 10,571-byte PNG | Warning: expected trailer marker, trying to repair broken xref, repairing PDF. This differs from Poppler, which refused this candidate.                             |
+| stream-length-mismatch     | Open; 1 page |        84 bytes | 596 × 842; 10,571-byte PNG | No warnings observed in this run.                                                                                                                                   |
+| object-generation-mismatch | Open; 1 page |        84 bytes | 596 × 842; 10,571-byte PNG | No warnings observed; text and rendering recovered in this run. This differs from Poppler, which emitted xref/font warnings and returned only a form feed for text. |
+| byte-flipped-mid-stream    | Open; 1 page |         0 bytes |  596 × 842; 3,262-byte PNG | Warnings: bad ASCII85 data, read error treated as EOF, premature end of Flate data (repeated). Text was empty; raster output was smaller than the other candidates. |
 
 All seven source hashes match the candidate manifest. Text byte counts refer to extracted page text only, not the trailing form-feed convention used by Poppler.
 

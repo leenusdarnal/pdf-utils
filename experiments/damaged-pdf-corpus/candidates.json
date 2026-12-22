@@ -102,8 +102,5 @@
     }
   ],
   "baseline_report": "baselines/poppler-25.06.0.md",
-  "baseline_reports": [
-    "baselines/poppler-25.06.0.md",
-    "baselines/mupdf-1.26.7.md"
-  ]
+  "baseline_reports": ["baselines/poppler-25.06.0.md", "baselines/mupdf-1.26.7.md"]
 }
