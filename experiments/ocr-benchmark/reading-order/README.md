@@ -110,7 +110,7 @@ python experiments/ocr-benchmark/scripts/validate-reading-order-review.py \
   --output path/to/grouped-reading-order-report.json
 ```
 
-The validator follows the supplied review-record template. It requires exact source-image and ALTO hashes, positive raster dimensions, completed reviewer/second-review/adjudication metadata, a final annotation hash, explicit QC sign-off, unique region/line IDs, reviewed polygons and bounds within the source raster, and complete inventory-line accounting. Every detected inventory line must be either reviewed or explicitly listed as unresolved. It preserves unordered regions and never compares lines across independent ordering groups; ambiguous region-order ties are rejected. The report includes per-group pairwise precedence counts and denominators; it does not turn a score into an OCR quality threshold. An unreviewed template is intentionally rejected.
+The validator follows the supplied review-record template. It requires exact source-image and ALTO hashes, positive raster dimensions, completed reviewer/second-review/adjudication metadata, a final annotation hash, explicit QC sign-off, unique region/line IDs, reviewed polygons and bounds within the source raster, and complete inventory-line accounting. Every detected inventory line must be either reviewed as a confirmed detection or explicitly listed as unresolved; unconfirmed detections cannot enter the order score. It preserves unordered regions and never compares lines across independent ordering groups; ambiguous region-order ties are rejected. The report includes per-group pairwise precedence counts and denominators; it does not turn a score into an OCR quality threshold. An unreviewed template is intentionally rejected.
 
 Run its regression tests with:
 
