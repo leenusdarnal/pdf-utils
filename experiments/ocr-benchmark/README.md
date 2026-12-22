@@ -126,18 +126,18 @@ Memory is a 50 ms sampled sum of RSS over the Python process and its child proce
 
 CI run `51070215840`, artifact `phase-10-kraken-segmentation-diagnostic` (artifact ID `17554505535`), completed on four worst-page fixtures using Kraken 7.2.0, CPU, FP32, batch size 1, one intra-op thread and two line workers. The pinned recognition model SHA-256 was `15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9`; the packaged BLLA segmentation model SHA-256 was `a3ccc7309fe8df62d1cbd372706edc73db6a2a32806e3758522ed8528a734073`.
 
-Runtime imports took 2.60 s, packaged segmentation-model load 0.75 s and recognition-model load 0.44 s. The persistent Task API run then measured the following per-page averages across two repeats:
+The current exact-head runtime profile is recorded in `runtime-profile-2026-12-22.md` (CI run `51076100115`, artifact `17558321292`). Runtime imports took 3.379 s, packaged segmentation-model load 0.927 s and recognition-model load 0.575 s. The persistent Task API averages across two repeats were:
 
-| Fixture                    | Segmentation (s) | Recognition (s) | Separate CLI total (s) | API repeat deterministic | API/CLI exact text parity |
-| -------------------------- | ---------------: | --------------: | ---------------------: | ------------------------ | ------------------------- |
-| `bhl-1907-page-51`         |             7.91 |           35.51 |                  51.94 | Yes                      | Yes                       |
-| `bhl-1907-page-26`         |             7.91 |           41.25 |                  54.50 | Yes                      | Yes                       |
-| `conchologia-1849-page-20` |             8.23 |           15.23 |                  29.06 | Yes                      | Yes                       |
-| `conchologia-1849-page-60` |             9.18 |           45.70 |                  61.01 | Yes                      | Yes                       |
+| Fixture                    | Segmentation (s) | Recognition (s) | API inference sum (s) | Separate CLI total (s) | Deterministic / CLI parity |
+| -------------------------- | ---------------: | --------------: | --------------------: | ---------------------: | -------------------------- |
+| `bhl-1907-page-51`         |           11.801 |          66.045 |                77.846 |                 90.230 | Yes / Yes                  |
+| `bhl-1907-page-26`         |           11.694 |          67.778 |                79.472 |                 94.772 | Yes / Yes                  |
+| `conchologia-1849-page-20` |           12.227 |          27.347 |                39.574 |                 48.732 | Yes / Yes                  |
+| `conchologia-1849-page-60` |           13.554 |          82.493 |                96.046 |                107.134 | Yes / Yes                  |
 
-Every Task API repeat produced the same text SHA-256, and the separate CLI text SHA-256 matched both API repeats for all four pages. This validates the API/CLI comparison path for these four inputs; it is not a general benchmark across hardware or layouts.
+All four pages produced deterministic Task API text across repeats, and each CLI text hash exactly matched both API repeats. This validates output parity for these four fixtures and this pinned configuration only.
 
-The sampled process-tree RSS maximum was `4,346,867,712` bytes (about `4.05 GiB`) across 6,810 samples at 50 ms intervals. The highest phase sample occurred during segmentation inference on `conchologia-1849-page-20`, repeat 2. That phase-specific sample was also `4,346,867,712` bytes; the reported high-water mark is the largest sample observed, not a kernel-recorded lifetime maximum. This is the sum of sampled `VmRSS` values for the Python process and descendants. Shared pages may be counted more than once and short-lived peaks may be missed; this is **not** PSS, a definitive absolute peak, a browser memory result, or a device-memory budget. Treat the magnitude as an investigation signal, not a production acceptance threshold.
+The 50 ms sampled process-tree RSS reached `4,320,739,328` bytes (4.02 GiB) across 11,529 samples. The highest phase sample occurred during segmentation inference on `conchologia-1849-page-20`, repeat 2. RSS is a sum of sampled `VmRSS` for the Python process and descendants; shared pages may be counted more than once and short-lived peaks may be missed. This is not PSS, a kernel-recorded lifetime peak, browser memory or a device-memory acceptance result. Treat the magnitude as an investigation signal, not a production threshold.
 
 The same run repeated full-page CLI recognition and recognition-only runs over **automatic ALTO polygon crops**. All full-page and crop outputs were deterministic across two repeats. Normalized WER/CER (full page → automatic crops) were:
 
