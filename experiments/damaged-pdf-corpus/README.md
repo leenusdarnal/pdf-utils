@@ -1,6 +1,6 @@
 # Synthetic damaged-PDF pilot candidates
 
-This directory records seven synthetic candidates. All seven byte streams have been retrieved from the pinned upstream Git blobs and matched to the catalog's exact byte count and SHA-256. A preliminary Poppler 25.06.0 baseline is now recorded in baselines/poppler-25.06.0.md. The corpus remains **partially baselined and unaccepted**: qpdf, MuPDF and PDF.js results, safety disposition, and repair acceptance are still outstanding. Do not add these inputs to normal Playwright CI yet.
+This directory records seven synthetic candidates. All seven byte streams have been retrieved from the pinned upstream Git blobs and matched to the catalog's exact byte count and SHA-256. Preliminary Poppler 25.06.0 and PyMuPDF/MuPDF 1.26.7 baselines are now recorded in baselines/poppler-25.06.0.md and baselines/mupdf-1.26.7.md. The corpus remains **partially baselined and unaccepted**: qpdf and PDF.js results, cross-reader content comparison, safety disposition, and repair acceptance are still outstanding. Do not add these inputs to normal Playwright CI yet.
 
 ## Source and rights
 
@@ -41,6 +41,6 @@ See `candidates.json` for machine-readable source and file metadata.
 
 ## Preliminary parser baseline
 
-Poppler 25.06.0 has been run as an unprivileged, resource-limited process against the seven exact hash-pinned bytes. Results and interpretation are recorded in baselines/poppler-25.06.0.md. It opened or recovered six inputs; the missing-trailer file was refused. Some inputs that returned zero exit codes nevertheless yielded almost no text and much smaller raster output. These are parser observations, not repair-success results.
+Poppler 25.06.0 and PyMuPDF/MuPDF 1.26.7 have been run as unprivileged, resource-limited processes against the seven exact hash-pinned bytes. Results are recorded separately in the two baseline reports. Poppler opened/recovered six inputs and refused the missing-trailer file; MuPDF opened all seven but reported structural recovery warnings on several. Outcomes differ across readers, and both readers show that zero errors/open success can still coincide with loss or corruption of extracted/rendered content. These are parser observations, not repair-success results.
 
-qpdf, MuPDF and PDF.js have not yet been run. Keep baseline_status as poppler-only-incomplete until independent reader results and a safety/outcome review are recorded. Do not add candidate PDFs to normal browser CI.
+qpdf and PDF.js have not yet been run, and no formal cross-reader preservation comparison, safety disposition, or repair acceptance has been completed. Keep baseline_status as poppler-mupdf-incomplete until the remaining independent-reader and human review gates are recorded. Do not add candidate PDFs to normal browser CI.
