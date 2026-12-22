@@ -1,6 +1,6 @@
 # PyMuPDF / MuPDF 1.26.7 baseline — synthetic damaged PDF pilot
 
-**Evidence status:** second parser family measured; still preliminary and incomplete. This is not repair acceptance, test-input acceptance, or proof of cross-reader correctness.
+**Component report:** PyMuPDF 1.26.7 / MuPDF 1.26.12 results for this parser only. The current consolidated four-reader matrix is `reader-compatibility-2026-12-22.md`. This remains preliminary parser evidence, not repair acceptance or test-input acceptance.
 
 ## Execution
 
@@ -32,4 +32,4 @@ All seven source hashes match the candidate manifest. Text byte counts refer to 
 - These remain seven synthetic mutations of one generated base, not independent real-world damaged documents.
 - qpdf and PDF.js baselines remain outstanding. No application repair result, content-preservation acceptance, or safety disposition follows from this run.
 
-**Next:** run qpdf and PDF.js on the same hash-pinned bytes with bounded resources, compare extracted text/raster content across readers, then review expected preservation and refusal-control roles. Keep inputs out of ordinary browser CI pending that review.
+**Next:** qpdf and PDF.js remain outstanding. Consult `reader-compatibility-2026-12-22.md` for the consolidated Poppler, MuPDF, pypdf and pdfminer.six results. Formal cross-reader preservation comparison, safety review and fixture-role acceptance remain open. Keep inputs out of ordinary browser CI pending that review.
