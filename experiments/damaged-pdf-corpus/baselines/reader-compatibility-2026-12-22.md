@@ -46,3 +46,21 @@
 ## Conclusion
 
 This pilot demonstrates materially different parser recovery strategies. Poppler, MuPDF, pypdf and pdfminer.six together provide a useful first compatibility matrix, but they do not establish qpdf interoperability, PDF.js behavior, application repair correctness or a production repair guarantee. The corpus remains `integrity-verified-partially-baselined`.
+
+## qpdf 12.3.2 results
+
+qpdf 12.3.2 `--check` ran against all seven exact bytes in the targeted GitHub Actions diagnostic after the script independently reverified each candidate's byte count, SHA-256 and source Git blob SHA.
+
+| Candidate | qpdf exit | Observation |
+|---|---:|---|
+| `xref-truncated` | 3 | Reconstructed the xref table after `can't find startxref`; returned warnings. |
+| `eof-missing` | 0 | No syntax or stream encoding errors reported. |
+| `header-truncated` | 3 | Could not find the PDF header; reconstructed the xref table with warnings. |
+| `trailer-missing` | 3 | Reconstructed the xref table but could not find the trailer dictionary. |
+| `stream-length-mismatch` | 3 | Reported `expected endstream`; recovered the stream length as 196 bytes. |
+| `object-generation-mismatch` | 3 | Regenerated the xref but object `1 0` was not found in the file. |
+| `byte-flipped-mid-stream` | 2 | Reported an ASCII85 decoding error and content-stream decode errors on page 1. |
+
+qpdf exit 3 on several inputs means warnings while the operation succeeded; exit 2 for the byte-flipped content stream reports errors. These are qpdf parser/validation outcomes, not proof that application repair can restore the intended document. qpdf did not generate or validate repaired outputs.
+
+PDF.js remains pending. Its first isolated child attempt failed before PDF parsing in Node's built-in Undici WebAssembly initialization (`Cannot allocate Wasm memory` under the 4 GiB virtual-address cap). This is a runner/runtime failure, not a PDF.js refusal. The child virtual-address limit has been raised to 8 GiB with its V8 heap still capped at 512 MiB; only a successful rerun and artifact inspection can complete the PDF.js row.
