@@ -101,18 +101,22 @@ def acquire_fixture(fixture: dict[str, Any]) -> bytes:
     return data
 
 
-def process_limits() -> None:
+def process_limits(address_space_bytes: int = MAX_ADDRESS_SPACE_BYTES) -> None:
     resource.setrlimit(resource.RLIMIT_CPU, (CPU_SECONDS, CPU_SECONDS + 1))
     resource.setrlimit(
         resource.RLIMIT_AS,
-        (MAX_ADDRESS_SPACE_BYTES, MAX_ADDRESS_SPACE_BYTES),
+        (address_space_bytes, address_space_bytes),
     )
     resource.setrlimit(resource.RLIMIT_FSIZE, (MAX_OUTPUT_BYTES, MAX_OUTPUT_BYTES))
     resource.setrlimit(resource.RLIMIT_NOFILE, (MAX_OPEN_FILES, MAX_OPEN_FILES))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
 
-def run_command(command: list[str], cwd: Path | None = None) -> dict[str, Any]:
+def run_command(
+    command: list[str],
+    cwd: Path | None = None,
+    address_space_bytes: int = MAX_ADDRESS_SPACE_BYTES,
+) -> dict[str, Any]:
     started = time.perf_counter()
     try:
         completed = subprocess.run(
@@ -124,7 +128,7 @@ def run_command(command: list[str], cwd: Path | None = None) -> dict[str, Any]:
             encoding="utf-8",
             errors="replace",
             timeout=WALL_SECONDS,
-            preexec_fn=process_limits,
+            preexec_fn=lambda: process_limits(address_space_bytes),
             env={
                 "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
                 "HOME": str(cwd or Path("/tmp")),
@@ -201,7 +205,11 @@ def baseline_fixture(
             ["mutool", "draw", "-o", str(mupdf_raster), "-r", "72", str(input_path), "1"],
             root,
         ),
-        "pdfjs": run_command(["node", str(pdfjs_script), str(input_path)], root),
+        "pdfjs": run_command(
+            ["node", "--max-old-space-size=512", str(pdfjs_script), str(input_path)],
+            root,
+            address_space_bytes=6 * 1024 * 1024 * 1024,
+        ),
     }
     commands["popplerRasterOutput"] = artifact_metadata(raster_prefix.with_suffix(".png"))
     commands["mupdfRasterOutput"] = artifact_metadata(mupdf_raster)
@@ -255,7 +263,9 @@ def main() -> None:
         "limits": {
             "cpuSeconds": CPU_SECONDS,
             "wallSeconds": WALL_SECONDS,
-            "addressSpaceBytes": MAX_ADDRESS_SPACE_BYTES,
+            "nativeReaderAddressSpaceBytes": MAX_ADDRESS_SPACE_BYTES,
+            "pdfjsAddressSpaceBytes": 6 * 1024 * 1024 * 1024,
+            "nodeOldSpaceBytes": 512 * 1024 * 1024,
             "outputFileBytes": MAX_OUTPUT_BYTES,
             "openFileLimit": MAX_OPEN_FILES,
         },
