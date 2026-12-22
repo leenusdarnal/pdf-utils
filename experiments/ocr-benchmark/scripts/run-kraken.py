@@ -9,6 +9,7 @@ import json
 import subprocess
 import tempfile
 import time
+from difflib import SequenceMatcher
 import unicodedata
 from pathlib import Path
 
@@ -73,6 +74,55 @@ def profile(expected: str, actual: str, normalized: bool) -> dict[str, float | i
         "recognizedCharacters": len(actual_chars),
     }
 
+
+
+def align_lines(expected: list[str], recognized: list[str]) -> dict[str, object]:
+    """Summarize line differences without treating them as OCR-only errors.
+
+    A 1:1 replacement is a substitution. A replacement block with different
+    line counts is a boundary-mismatch candidate, not proof of a specific
+    split/merge cause. Insertions and deletions remain separate.
+    """
+    matcher = SequenceMatcher(a=expected, b=recognized, autojunk=False)
+    differences = []
+    counts = {
+        "equalBlocks": 0,
+        "matchedLines": 0,
+        "insertionBlocks": 0,
+        "insertedLines": 0,
+        "deletionBlocks": 0,
+        "deletedLines": 0,
+        "replacementBlocks": 0,
+        "oneToOneSubstitutionBlocks": 0,
+        "lineBoundaryMismatchBlocks": 0,
+        "expectedLineCount": len(expected),
+        "recognizedLineCount": len(recognized),
+    }
+    for operation, a1, a2, b1, b2 in matcher.get_opcodes():
+        expected_block = expected[a1:a2]
+        recognized_block = recognized[b1:b2]
+        if operation == "equal":
+            counts["equalBlocks"] += 1
+            counts["matchedLines"] += a2 - a1
+            continue
+        if operation == "insert":
+            counts["insertionBlocks"] += 1
+            counts["insertedLines"] += b2 - b1
+        elif operation == "delete":
+            counts["deletionBlocks"] += 1
+            counts["deletedLines"] += a2 - a1
+        elif operation == "replace":
+            counts["replacementBlocks"] += 1
+            if a2 - a1 == 1 and b2 - b1 == 1:
+                counts["oneToOneSubstitutionBlocks"] += 1
+            elif a2 - a1 != b2 - b1:
+                counts["lineBoundaryMismatchBlocks"] += 1
+        differences.append({
+            "operation": operation,
+            "expected": expected_block,
+            "recognized": recognized_block,
+        })
+    return {"counts": counts, "differences": differences}
 
 def normalized_lines(value: str) -> list[str]:
     lines = []
