@@ -21,7 +21,7 @@
       "minLength": 1
     },
     "status": {
-      "const": "candidate-only-unbaselined"
+      "const": "integrity-verified-unbaselined"
     },
     "source": {
       "type": "object",
@@ -30,7 +30,10 @@
         "revision",
         "catalog_path",
         "fixture_license_default",
-        "catalog_blob_sha"
+        "catalog_blob_sha",
+        "catalog_license",
+        "acquisition_method",
+        "acquisition_verified_at"
       ],
       "properties": {
         "repository": {
@@ -45,7 +48,7 @@
           "type": "string"
         },
         "catalog_license": {
-          "type": "string"
+          "const": "CC0-1.0"
         },
         "fixture_license_default": {
           "const": "CC0-1.0"
@@ -56,6 +59,13 @@
         "catalog_blob_sha": {
           "type": "string",
           "pattern": "^[a-f0-9]{40}$"
+        },
+        "acquisition_method": {
+          "const": "pinned-git-blob-api"
+        },
+        "acquisition_verified_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
         }
       },
       "additionalProperties": false
@@ -80,7 +90,8 @@
           "corruption_class",
           "description",
           "source_script",
-          "status"
+          "status",
+          "source_blob_sha"
         ],
         "properties": {
           "id": {
@@ -112,7 +123,11 @@
             "type": "string"
           },
           "status": {
-            "const": "candidate"
+            "const": "integrity-verified"
+          },
+          "source_blob_sha": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
           }
         },
         "additionalProperties": false
