@@ -51,15 +51,15 @@ This pilot demonstrates materially different parser recovery strategies. Poppler
 
 qpdf 12.3.2 `--check` ran against all seven exact bytes in the targeted GitHub Actions diagnostic after the script independently reverified each candidate's byte count, SHA-256 and source Git blob SHA.
 
-| Candidate | qpdf exit | Observation |
-|---|---:|---|
-| `xref-truncated` | 3 | Reconstructed the xref table after `can't find startxref`; returned warnings. |
-| `eof-missing` | 0 | No syntax or stream encoding errors reported. |
-| `header-truncated` | 3 | Could not find the PDF header; reconstructed the xref table with warnings. |
-| `trailer-missing` | 3 | Reconstructed the xref table but could not find the trailer dictionary. |
-| `stream-length-mismatch` | 3 | Reported `expected endstream`; recovered the stream length as 196 bytes. |
-| `object-generation-mismatch` | 3 | Regenerated the xref but object `1 0` was not found in the file. |
-| `byte-flipped-mid-stream` | 2 | Reported an ASCII85 decoding error and content-stream decode errors on page 1. |
+| Candidate                    | qpdf exit | Observation                                                                    |
+| ---------------------------- | --------: | ------------------------------------------------------------------------------ |
+| `xref-truncated`             |         3 | Reconstructed the xref table after `can't find startxref`; returned warnings.  |
+| `eof-missing`                |         0 | No syntax or stream encoding errors reported.                                  |
+| `header-truncated`           |         3 | Could not find the PDF header; reconstructed the xref table with warnings.     |
+| `trailer-missing`            |         3 | Reconstructed the xref table but could not find the trailer dictionary.        |
+| `stream-length-mismatch`     |         3 | Reported `expected endstream`; recovered the stream length as 196 bytes.       |
+| `object-generation-mismatch` |         3 | Regenerated the xref but object `1 0` was not found in the file.               |
+| `byte-flipped-mid-stream`    |         2 | Reported an ASCII85 decoding error and content-stream decode errors on page 1. |
 
 qpdf exit 3 on several inputs means warnings while the operation succeeded; exit 2 for the byte-flipped content stream reports errors. These are qpdf parser/validation outcomes, not proof that application repair can restore the intended document. qpdf did not generate or validate repaired outputs.
 

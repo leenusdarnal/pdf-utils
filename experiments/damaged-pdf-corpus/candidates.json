@@ -113,7 +113,5 @@
     "pdfminer.six 20251230",
     "qpdf 12.3.2"
   ],
-  "pending_readers": [
-    "PDF.js"
-  ]
+  "pending_readers": ["PDF.js"]
 }

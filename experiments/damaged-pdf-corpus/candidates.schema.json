@@ -170,9 +170,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "enum": [
-          "PDF.js"
-        ]
+        "enum": ["PDF.js"]
       }
     }
   },
