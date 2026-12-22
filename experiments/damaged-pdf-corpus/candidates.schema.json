@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/leenusdarnal/pdf-utils/blob/main/experiments/damaged-pdf-corpus/candidates.schema.json",
+  "title": "Damaged PDF candidate manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "corpus_id",
+    "status",
+    "source",
+    "classification",
+    "baseline_status",
+    "fixtures"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "corpus_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "const": "candidate-only-unbaselined"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "repository",
+        "revision",
+        "catalog_path",
+        "fixture_license_default"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "catalog_path": {
+          "type": "string"
+        },
+        "catalog_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "catalog_license": {
+          "type": "string"
+        },
+        "fixture_license_default": {
+          "const": "CC0-1.0"
+        },
+        "rights_note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "classification": {
+      "const": "synthetic-corruption"
+    },
+    "baseline_status": {
+      "const": "not-run"
+    },
+    "fixtures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "license",
+          "size_bytes",
+          "sha256",
+          "corruption_class",
+          "description",
+          "source_script",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "license": {
+            "const": "CC0-1.0"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "corruption_class": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "source_script": {
+            "type": "string"
+          },
+          "status": {
+            "const": "candidate"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
