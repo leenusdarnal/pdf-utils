@@ -6,7 +6,7 @@ This directory records a **candidate list only**. None of these files has yet pa
 
 The source is [mintfax/pdfbin](https://github.com/mintfax/pdfbin), pinned to upstream Git commit `12f80d37bb47e62429d53694afdecdf233972dca`. Its README and LICENSE state that PDF fixture bytes are dedicated under CC0-1.0; the pinned `static/catalog.json` also records `CC0-1.0` on each selected item. The upstream site describes its URLs as immutable. The site/pipeline code has a separate MIT licence; that MIT licence is not the fixture licence.
 
-The manifest preserves the upstream file ID, URL, declared byte count, SHA-256, corruption description and source builder. The pinned catalog's blob SHA is `<catalog-blob-sha-to-be-recorded-after-pinned-fetch>`; do not treat the mutable `main` catalog as evidence for the pinned revision. Before acquisition, retrieve the catalog from the exact revision and record its blob SHA, then confirm every selected record still matches this manifest.
+The manifest preserves the upstream file ID, URL, declared byte count, SHA-256, corruption description and source builder. The pinned catalog's blob SHA is `7faefeaf8f98923be493cec12e3695f4b00807d8`; do not treat the mutable `main` catalog as evidence for the pinned revision. Before acquisition, retrieve the catalog from the exact revision and record its blob SHA, then confirm every selected record still matches this manifest.
 
 ## Candidate selection
 
@@ -24,7 +24,7 @@ Seven small synthetic corruption cases are listed to cover different failure mod
 
 ## Required next gate
 
-For each candidate, download from its recorded URL in an isolated acquisition step and verify exact byte count, PDF signature where applicable, and SHA-256 before invoking any parser. Record the actual downloaded bytes' hash, acquisition timestamp, source revision, and manifest/catalog blob identity.
+For each candidate, download from its recorded URL in an isolated acquisition step and verify exact byte count, PDF signature where applicable, and SHA-256 before invoking any parser. Record the actual downloaded bytes' hash, acquisition timestamp, source revision, and manifest/catalog blob SHA.
 
 Then run qpdf, Poppler, MuPDF and PDF.js independently with bounded time and memory. Record tool versions, exit codes, stderr/stdout summaries, whether the document opens, page count, text extraction and representative rendering. Treat parser recovery as a baseline observation, not evidence that the source is valid or repairable.
 
