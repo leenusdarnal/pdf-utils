@@ -60,13 +60,21 @@ def read_rss_bytes(pid: int, proc_root: Path = Path("/proc")) -> int:
 
 
 def child_pids(pid: int, proc_root: Path = Path("/proc")) -> list[int]:
-    """Return child PIDs reported by the process' main task."""
-    children = proc_root / str(pid) / "task" / str(pid) / "children"
+    """Return child PIDs reported by every thread in a process."""
+    task_root = proc_root / str(pid) / "task"
     try:
-        values = children.read_text(encoding="ascii").split()
+        task_dirs = list(task_root.iterdir())
     except OSError:
         return []
-    return [int(value) for value in values if value.isdigit()]
+    found: set[int] = set()
+    for task_dir in task_dirs:
+        children = task_dir / "children"
+        try:
+            values = children.read_text(encoding="ascii").split()
+        except OSError:
+            continue
+        found.update(int(value) for value in values if value.isdigit())
+    return sorted(found)
 
 
 def process_tree_rss_bytes(root_pid: int, proc_root: Path = Path("/proc")) -> int:
