@@ -43,13 +43,6 @@
         "catalog_path": {
           "type": "string"
         },
-        "catalog_sha256": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "pattern": "^[a-f0-9]{64}$"
-        },
         "catalog_license": {
           "type": "string"
         },
@@ -58,6 +51,10 @@
         },
         "rights_note": {
           "type": "string"
+        },
+        "catalog_blob_sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
         }
       },
       "additionalProperties": false
