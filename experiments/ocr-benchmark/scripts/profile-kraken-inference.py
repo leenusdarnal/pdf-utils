@@ -368,7 +368,6 @@ def main() -> None:
                 }
             )
 
-    api_by_id = {str(item["fixtureId"]): item for item in api_results}
     cli_by_id = {str(item["fixtureId"]): item for item in cli_results}
     for page in api_results:
         page["cliReference"] = cli_by_id[str(page["fixtureId"])]
