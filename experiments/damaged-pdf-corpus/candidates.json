@@ -14,7 +14,7 @@
     "acquisition_verified_at": "2026-12-22"
   },
   "classification": "synthetic-corruption",
-  "baseline_status": "poppler-mupdf-incomplete",
+  "baseline_status": "four-reader-partial-incomplete",
   "fixtures": [
     {
       "id": "xref-truncated",
@@ -102,5 +102,19 @@
     }
   ],
   "baseline_report": "baselines/poppler-25.06.0.md",
-  "baseline_reports": ["baselines/poppler-25.06.0.md", "baselines/mupdf-1.26.7.md"]
+  "baseline_reports": [
+    "baselines/poppler-25.06.0.md",
+    "baselines/mupdf-1.26.7.md",
+    "experiments/damaged-pdf-corpus/baselines/reader-compatibility-2026-12-22.md"
+  ],
+  "reader_families": [
+    "Poppler 25.06.0",
+    "PyMuPDF 1.26.7 / MuPDF 1.26.12",
+    "pypdf 5.9.0 (strict=false)",
+    "pdfminer.six 20251230"
+  ],
+  "pending_readers": [
+    "qpdf",
+    "PDF.js"
+  ]
 }
