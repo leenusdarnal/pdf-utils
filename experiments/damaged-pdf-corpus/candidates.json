@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "corpus_id": "pdfbin-damaged-pdf-synthetic-pilot",
-  "status": "integrity-verified-unbaselined",
+  "status": "integrity-verified-partially-baselined",
   "source": {
     "repository": "https://github.com/mintfax/pdfbin",
     "revision": "12f80d37bb47e62429d53694afdecdf233972dca",
@@ -14,7 +14,7 @@
     "acquisition_verified_at": "2026-12-22"
   },
   "classification": "synthetic-corruption",
-  "baseline_status": "not-run",
+  "baseline_status": "poppler-only-incomplete",
   "fixtures": [
     {
       "id": "xref-truncated",
@@ -100,5 +100,6 @@
       "status": "integrity-verified",
       "source_blob_sha": "38a936fdbfc5af5364710266110ab115c8cfe65a"
     }
-  ]
+  ],
+  "baseline_report": "baselines/poppler-25.06.0.md"
 }
