@@ -216,7 +216,6 @@ def validate_and_score(inventory: dict[str, Any], review: dict[str, Any]) -> dic
         require(len(groups) == 1 and not unordered_regions,
                 "reviewedTotalOrder cannot be eligible with multiple or unordered groups")
         declared_total = total_order.get("lineIds")
-        computed_total = next(iter(comparisons.values()), {}).get("reviewedLineIds")
         expected_total = next(iter(groups.values()))
         flattened = []
         for region in sorted(expected_total, key=lambda item: item["order"]):
