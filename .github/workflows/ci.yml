@@ -35,6 +35,7 @@ jobs:
           python3 -m py_compile experiments/ocr-benchmark/scripts/download-kraken-model.py
           python3 -m py_compile experiments/ocr-benchmark/scripts/run-kraken.py
           python3 -m py_compile experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/profile-kraken-inference.py
           python3 -m py_compile experiments/ocr-benchmark/scripts/evaluate-reading-order.py
           python3 -m py_compile experiments/ocr-benchmark/scripts/validate-reading-order-review.py
           python3 -m py_compile experiments/damaged-pdf-corpus/scripts/run-independent-readers.py
@@ -225,6 +226,16 @@ jobs:
               --output-dir "artifacts/ocr-benchmark/diagnostics/$fixture_id" \
               --repeats 2
           done
+      - name: Profile Kraken model load, page inference and process-tree RSS
+        run: |
+          python experiments/ocr-benchmark/scripts/profile-kraken-inference.py \
+            --image artifacts/ocr-scans/bhl-1907-page-51.webp \
+            --image artifacts/ocr-scans/bhl-1907-page-26.webp \
+            --image artifacts/ocr-scans/conchologia-1849-page-20.webp \
+            --image artifacts/ocr-scans/conchologia-1849-page-60.webp \
+            --model artifacts/kraken-model/medium.safetensors \
+            --output-dir artifacts/ocr-benchmark/diagnostics/runtime-profile \
+            --repeats 2
       - name: Upload segmentation diagnostic evidence
         if: always()
         uses: actions/upload-artifact@v4

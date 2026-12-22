@@ -101,6 +101,55 @@ For a true segmentation-bypass comparison, prepare a human-reviewed crop manifes
 
 Pass it with `--reviewed-crops path/to/reviewed-crops.json`. Coordinates are source-image pixels; every crop must be inside the image and IDs must be unique. Preserve the reviewed manifest and overlay with the run artifacts. The report distinguishes human-reviewed crops from automatic ALTO bounds and records repeat output hashes so nondeterminism is visible. Peak process memory is not measured by this script and remains a separate profiling gate.
 
+## Kraken runtime and memory profiling
+
+The separate runtime profiler measures Kraken 7.2.0 through its task API in one persistent CPU process. It records Python/Kraken import time, segmentation-model load, recognition-model load, per-page segmentation and recognition durations, repeated output hashes, and sampled process-tree RSS. It then runs the ordinary Kraken CLI for each same page and compares the exact output text. This parity check is important: the API timings are not directly comparable with CLI timings unless the output matches.
+
+Run it against the four current worst-page fixtures after downloading the scans and pinned model:
+
+```sh
+python experiments/ocr-benchmark/scripts/profile-kraken-inference.py \
+  --image artifacts/ocr-scans/bhl-1907-page-51.webp \
+  --image artifacts/ocr-scans/bhl-1907-page-26.webp \
+  --image artifacts/ocr-scans/conchologia-1849-page-20.webp \
+  --image artifacts/ocr-scans/conchologia-1849-page-60.webp \
+  --model artifacts/kraken-model/medium.safetensors \
+  --output-dir artifacts/ocr-benchmark/runtime-profile \
+  --repeats 2
+```
+
+The report writes `runtime-profile.json` plus API/CLI text sidecars. CPU, full precision, batch size 1, one intra-op thread and two line workers mirror the existing CLI defaults. Adjust `--num-line-workers` only as a separate documented experiment. Model-load and inference timings are distinct; CLI timings include their own process startup and model load. `exactTextMatchesEveryApiRepeat` must be true before comparing API and CLI inference timings.
+
+Memory is a 50 ms sampled sum of RSS over the Python process and its child processes. Shared pages can be counted more than once and brief peaks can be missed; this is not PSS, GPU memory, browser-process memory or a device memory acceptance result. The profiler is Linux-only because it reads `/proc`. It is opt-in research tooling and does not modify production OCR or change the default engine.
+
+## Measured Kraken runtime and segmentation diagnostic — 22 December 2026
+
+CI run `51070215840`, artifact `phase-10-kraken-segmentation-diagnostic` (artifact ID `17554505535`), completed on four worst-page fixtures using Kraken 7.2.0, CPU, FP32, batch size 1, one intra-op thread and two line workers. The pinned recognition model SHA-256 was `15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9`; the packaged BLLA segmentation model SHA-256 was `a3ccc7309fe8df62d1cbd372706edc73db6a2a32806e3758522ed8528a734073`.
+
+The current exact-head runtime profile is recorded in `runtime-profile-2026-12-22.md` (CI run `51076100115`, artifact `17558321292`). Runtime imports took 3.379 s, packaged segmentation-model load 0.927 s and recognition-model load 0.575 s. The persistent Task API averages across two repeats were:
+
+| Fixture                    | Segmentation (s) | Recognition (s) | API inference sum (s) | Separate CLI total (s) | Deterministic / CLI parity |
+| -------------------------- | ---------------: | --------------: | --------------------: | ---------------------: | -------------------------- |
+| `bhl-1907-page-51`         |           11.801 |          66.045 |                77.846 |                 90.230 | Yes / Yes                  |
+| `bhl-1907-page-26`         |           11.694 |          67.778 |                79.472 |                 94.772 | Yes / Yes                  |
+| `conchologia-1849-page-20` |           12.227 |          27.347 |                39.574 |                 48.732 | Yes / Yes                  |
+| `conchologia-1849-page-60` |           13.554 |          82.493 |                96.046 |                107.134 | Yes / Yes                  |
+
+All four pages produced deterministic Task API text across repeats, and each CLI text hash exactly matched both API repeats. This validates output parity for these four fixtures and this pinned configuration only.
+
+The 50 ms sampled process-tree RSS reached `4,320,739,328` bytes (4.02 GiB) across 11,529 samples. The highest phase sample occurred during segmentation inference on `conchologia-1849-page-20`, repeat 2. RSS is a sum of sampled `VmRSS` for the Python process and descendants; shared pages may be counted more than once and short-lived peaks may be missed. This is not PSS, a kernel-recorded lifetime peak, browser memory or a device-memory acceptance result. Treat the magnitude as an investigation signal, not a production threshold.
+
+The same run repeated full-page CLI recognition and recognition-only runs over **automatic ALTO polygon crops**. All full-page and crop outputs were deterministic across two repeats. Normalized WER/CER (full page → automatic crops) were:
+
+| Fixture                    | Full-page WER / CER | Automatic-crop WER / CER |
+| -------------------------- | ------------------: | -----------------------: |
+| `bhl-1907-page-51`         |      11.51% / 8.74% |           11.90% / 8.82% |
+| `bhl-1907-page-26`         |       3.74% / 2.72% |            3.43% / 2.65% |
+| `conchologia-1849-page-20` |       7.14% / 3.96% |            5.19% / 4.20% |
+| `conchologia-1849-page-60` |       2.93% / 0.53% |            3.38% / 0.61% |
+
+These crop results are **not** a clean segmentation-causality test: the crops are derived from automatic ALTO polygons, are not human-reviewed, and may clip or include incorrect content. The mixed gains/losses do not justify changing the segmentation method or OCR default. The next valid comparison still requires source-image-hash-pinned, expert-reviewed crop boundaries and review of reading order/detection separately.
+
 ## Fairness and acceptance
 
 - All engines receive byte-identical source scans at native dimensions; no engine-specific preprocessing in the primary comparison.
