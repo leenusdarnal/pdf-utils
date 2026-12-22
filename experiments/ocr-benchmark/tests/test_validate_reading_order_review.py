@@ -23,7 +23,8 @@ def fixtures():
     }
     def line(item, region, order, x):
         return {
-            "id": item, "regionId": region, "orderWithinRegion": order,\n            "detectionStatus": "confirmed",
+            "id": item, "regionId": region, "orderWithinRegion": order,
+            "detectionStatus": "confirmed",
             "polygon": [[x, 10], [x + 8, 10], [x + 8, 18], [x, 18]],
             "bounds": {"x": x, "y": 10, "width": 8, "height": 8},
         }
