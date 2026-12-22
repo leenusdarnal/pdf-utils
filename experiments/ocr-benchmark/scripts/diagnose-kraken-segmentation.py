@@ -10,7 +10,6 @@ optional reviewed-crops JSON file lets a human replace automatic crop bounds.
 from __future__ import annotations
 
 import argparse
-from difflib import SequenceMatcher
 import hashlib
 import importlib.util
 import json
@@ -160,54 +159,6 @@ def write_overlay(
 
 
 
-def align_lines(expected: list[str], recognized: list[str]) -> dict[str, Any]:
-    """Describe line-level differences without conflating recognition and segmentation.
-
-    A 1:1 replacement is counted as a substitution. A replacement block with
-    different line counts is a boundary-mismatch candidate, not proof of a
-    particular split/merge cause. Insertions and deletions remain separate.
-    """
-    matcher = SequenceMatcher(a=expected, b=recognized, autojunk=False)
-    differences = []
-    counts = {
-        "equalBlocks": 0,
-        "matchedLines": 0,
-        "insertionBlocks": 0,
-        "insertedLines": 0,
-        "deletionBlocks": 0,
-        "deletedLines": 0,
-        "replacementBlocks": 0,
-        "oneToOneSubstitutionBlocks": 0,
-        "lineBoundaryMismatchBlocks": 0,
-        "expectedLineCount": len(expected),
-        "recognizedLineCount": len(recognized),
-    }
-    for operation, a1, a2, b1, b2 in matcher.get_opcodes():
-        expected_block = expected[a1:a2]
-        recognized_block = recognized[b1:b2]
-        if operation == "equal":
-            counts["equalBlocks"] += 1
-            counts["matchedLines"] += a2 - a1
-            continue
-        if operation == "insert":
-            counts["insertionBlocks"] += 1
-            counts["insertedLines"] += b2 - b1
-        elif operation == "delete":
-            counts["deletionBlocks"] += 1
-            counts["deletedLines"] += a2 - a1
-        elif operation == "replace":
-            counts["replacementBlocks"] += 1
-            if a2 - a1 == 1 and b2 - b1 == 1:
-                counts["oneToOneSubstitutionBlocks"] += 1
-            elif a2 - a1 != b2 - b1:
-                counts["lineBoundaryMismatchBlocks"] += 1
-        differences.append({
-            "operation": operation,
-            "expected": expected_block,
-            "recognized": recognized_block,
-        })
-    return {"counts": counts, "differences": differences}
-
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, required=True)
@@ -353,8 +304,8 @@ def main() -> None:
 
         expected_lines = metrics.normalized_lines(expected)
         recognized_normalized_lines = metrics.normalized_lines(line_text)
-        crop_alignment = align_lines(expected_lines, recognized_normalized_lines)
-        full_page_alignment = align_lines(
+        crop_alignment = metrics.align_lines(expected_lines, recognized_normalized_lines)
+        full_page_alignment = metrics.align_lines(
             expected_lines, metrics.normalized_lines(full_page_text)
         )
         results.append(
