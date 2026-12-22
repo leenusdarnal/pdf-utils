@@ -247,10 +247,15 @@ def main() -> None:
         )
 
         with threadpool_limits(limits=1):
+            started = time.perf_counter()
             with sampler.phase("segmentationModelLoad"):
                 segmenter = SegmentationTaskModel.load_model()
+            segmentation_load_ms = round((time.perf_counter() - started) * 1000, 2)
+
+            started = time.perf_counter()
             with sampler.phase("recognitionModelLoad"):
                 recognizer = RecognitionTaskModel.load_model(str(args.model))
+            recognition_load_ms = round((time.perf_counter() - started) * 1000, 2)
 
             for image_path in args.image:
                 with sampler.phase(f"imageLoad:{image_path.stem}"):
@@ -391,10 +396,8 @@ def main() -> None:
         },
         "initialization": {
             "krakenRuntimeImportMs": import_ms,
-            "segmentationModelLoadMs": sampler.result()[
-                "sampledPhasePeakProcessTreeRssBytes"
-            ].get("segmentationModelLoad"),
-            "recognitionModelLoadMs": None,
+            "segmentationModelLoadMs": segmentation_load_ms,
+            "recognitionModelLoadMs": recognition_load_ms,
         },
         "pages": api_results,
         "cliReferences": cli_results,
@@ -409,14 +412,6 @@ def main() -> None:
             "No OCR quality or production-default decision is made by this profile."
         ),
     }
-    # Preserve the measured model-load durations explicitly; the phase RSS mapping
-    # is memory-only and never used as a timing source.
-    report["initialization"]["segmentationModelLoadMs"] = segmentation_load_ms
-    report["initialization"]["recognitionModelLoadMs"] = recognition_load_ms
-    report["scriptStartupMs"] = import_ms
-    report["pages"] = api_results
-    report["cliReferences"] = cli_results
-    report["memory"] = sampler.result()
 
     output_path = args.output_dir / "runtime-profile.json"
     output_path.write_text(
