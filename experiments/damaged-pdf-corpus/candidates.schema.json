@@ -25,7 +25,13 @@
     },
     "source": {
       "type": "object",
-      "required": ["repository", "revision", "catalog_path", "fixture_license_default"],
+      "required": [
+        "repository",
+        "revision",
+        "catalog_path",
+        "fixture_license_default",
+        "catalog_blob_sha"
+      ],
       "properties": {
         "repository": {
           "type": "string",
