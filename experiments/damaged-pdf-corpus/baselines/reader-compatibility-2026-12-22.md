@@ -7,9 +7,9 @@
 - Upstream source: `mintfax/pdfbin`, commit `12f80d37bb47e62429d53694afdecdf233972dca`.
 - Pinned catalog Git blob: `7faefeaf8f98923be493cec12e3695f4b00807d8`; all seven fixture records declare CC0-1.0.
 - The seven input byte streams were retrieved from the pinned Git blobs and rechecked against manifest byte count and SHA-256 before parser execution.
-- Execution account: unprivileged `nobody` using `setpriv --reuid=nobody --regid=nogroup --clear-groups`.
-- Process limits: 30 CPU seconds, 1 GiB address-space limit and 64 MiB maximum output file. Each Poppler command had a 5-second timeout.
-- Reader versions: Poppler 25.06.0 (`pdfinfo`, `pdftotext`, `pdftoppm`); PyMuPDF 1.26.7 / MuPDF 1.26.12; pypdf 5.9.0 (`strict=False`); pdfminer.six 20251230.
+- Poppler 25.06.0 commands ran as unprivileged `nobody` with 30 CPU seconds, a 1 GiB address-space limit, a 64 MiB output-file limit and a 5-second timeout per command.
+- PyMuPDF 1.26.7 / MuPDF 1.26.12 ran as unprivileged `nobody` with an 8-second CPU limit, 768 MiB address-space limit, an 8 MiB output-file limit and 32 file descriptors; rendering was kept in memory.
+- pypdf 5.9.0 (`strict=False`) and pdfminer.six 20251230 were used as independent text-extraction parsers on the exact same hash-verified input bytes. Their individual per-process resource-limit settings were not preserved in the acquisition record, so those results are parser comparisons, not resource-stress measurements.
 - Poppler and MuPDF rasterization used 72 DPI. pypdf and pdfminer.six were evaluated for text extraction only.
 - Poppler emitted non-fatal Fontconfig cache warnings under the unprivileged account; raster outputs were still produced. These environment warnings are distinct from PDF syntax/parser warnings.
 
@@ -37,8 +37,8 @@
 
 ## Remaining gates
 
-- qpdf parser/repair diagnostics have not been run; qpdf is not installed in the current test environment.
-- PDF.js baseline has not been run; `pdfjs-dist` is not installed in the current test environment.
+- qpdf parser/repair diagnostics have not been run; qpdf is not installed in the current container, and package installation could not be completed because registry/network DNS access was unavailable.
+- PDF.js baseline has not been run. The repository pins `pdfjs-dist` 6.5.438, but it is not installed in the current working environment and could not be fetched from npm during this session.
 - Formal pixel-difference/preservation comparison across readers, safety review, repair outcome classification and repair acceptance remain open.
 - Keep all candidates out of ordinary Playwright CI until qpdf/PDF.js evidence, safety review and explicit fixture-role decisions are complete.
 - Where a parser recovers a file, compare output page count, geometry, extracted text and raster against a known-good parent only when one exists. Do not invent a restoration oracle for the byte-flipped file.
