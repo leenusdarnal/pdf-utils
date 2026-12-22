@@ -21,7 +21,7 @@ def fixtures():
     }
     def line(item, region, order, x):
         return {
-            "id": item, "regionId": region, "orderWithinRegion": order,
+            "id": item, "regionId": region, "orderWithinRegion": order,\n            "detectionStatus": "confirmed",
             "polygon": [[x, 10], [x + 8, 10], [x + 8, 18], [x, 18]],
             "bounds": {"x": x, "y": 10, "width": 8, "height": 8},
         }
@@ -134,6 +134,12 @@ class ReviewValidationTests(unittest.TestCase):
         inventory, review = fixtures()
         review["lines"][0]["polygon"][0] = [101, 10]
         with self.assertRaisesRegex(ValueError, "outside source image"):
+            MODULE.validate_and_score(inventory, review)
+
+    def test_rejects_unconfirmed_detection_from_scoring(self):
+        inventory, review = fixtures()
+        review["lines"][0]["detectionStatus"] = "unresolved"
+        with self.assertRaisesRegex(ValueError, "not confirmed"):
             MODULE.validate_and_score(inventory, review)
 
     def test_rejects_inventory_line_duplicated_as_unresolved(self):
