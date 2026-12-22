@@ -107,20 +107,20 @@ The separate runtime profiler measures Kraken 7.2.0 through its task API in one 
 
 Run it against the four current worst-page fixtures after downloading the scans and pinned model:
 
-\`\`\`sh
-python experiments/ocr-benchmark/scripts/profile-kraken-inference.py \\
-  --image artifacts/ocr-scans/bhl-1907-page-51.webp \\
-  --image artifacts/ocr-scans/bhl-1907-page-26.webp \\
-  --image artifacts/ocr-scans/conchologia-1849-page-20.webp \\
-  --image artifacts/ocr-scans/conchologia-1849-page-60.webp \\
-  --model artifacts/kraken-model/medium.safetensors \\
-  --output-dir artifacts/ocr-benchmark/runtime-profile \\
+```sh
+python experiments/ocr-benchmark/scripts/profile-kraken-inference.py \
+  --image artifacts/ocr-scans/bhl-1907-page-51.webp \
+  --image artifacts/ocr-scans/bhl-1907-page-26.webp \
+  --image artifacts/ocr-scans/conchologia-1849-page-20.webp \
+  --image artifacts/ocr-scans/conchologia-1849-page-60.webp \
+  --model artifacts/kraken-model/medium.safetensors \
+  --output-dir artifacts/ocr-benchmark/runtime-profile \
   --repeats 2
-\`\`\`
+```
 
-The report writes \`runtime-profile.json\` plus API/CLI text sidecars. CPU, full precision, batch size 1, one intra-op thread and two line workers mirror the existing CLI defaults. Adjust \`--num-line-workers\` only as a separate documented experiment. Model-load and inference timings are distinct; CLI timings include their own process startup and model load. \`exactTextMatchesEveryApiRepeat\` must be true before comparing API and CLI inference timings.
+The report writes `runtime-profile.json` plus API/CLI text sidecars. CPU, full precision, batch size 1, one intra-op thread and two line workers mirror the existing CLI defaults. Adjust `--num-line-workers` only as a separate documented experiment. Model-load and inference timings are distinct; CLI timings include their own process startup and model load. `exactTextMatchesEveryApiRepeat` must be true before comparing API and CLI inference timings.
 
-Memory is a 50 ms sampled sum of RSS over the Python process and its child processes. Shared pages can be counted more than once and brief peaks can be missed; this is not PSS, GPU memory, browser-process memory or a device memory acceptance result. The profiler is Linux-only because it reads \`/proc\`. It is opt-in research tooling and does not modify production OCR or change the default engine.
+Memory is a 50 ms sampled sum of RSS over the Python process and its child processes. Shared pages can be counted more than once and brief peaks can be missed; this is not PSS, GPU memory, browser-process memory or a device memory acceptance result. The profiler is Linux-only because it reads `/proc`. It is opt-in research tooling and does not modify production OCR or change the default engine.
 
 ## Fairness and acceptance
 
