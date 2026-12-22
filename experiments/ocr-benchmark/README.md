@@ -88,7 +88,7 @@ python experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py \
   --output-dir artifacts/ocr-benchmark/diagnostics/bhl-1907-page-51
 ```
 
-The tool exports Kraken's segmentation as ALTO, writes a numbered polygon overlay and individual line crops, then compares repeated full-page pipeline runs with recognition-only runs over those crops using the same pinned model. It records input/model hashes, per-run timings, WER/CER and line-alignment differences. The automatic crops are **not** human-reviewed and are only a first diagnostic; their scores cannot establish the effect of segmentation independently.
+The tool exports Kraken's segmentation as ALTO, writes a numbered polygon overlay and individual line crops, then compares repeated full-page pipeline runs with recognition-only runs over those crops using the same pinned model. It records input/model hashes, per-run timings, WER/CER and line-alignment differences. The automatic crops are **not** human-reviewed and are only a first diagnostic; their scores cannot establish the effect of segmentation independently. Each full-page and crop-recognition result also reports matched lines, insertion/deletion counts, one-to-one substitutions and replacement blocks with unequal line counts (boundary-mismatch candidates). These are sequence-alignment diagnostics, not semantic classifications or proof of a specific split/merge cause.
 
 For a true segmentation-bypass comparison, prepare a human-reviewed crop manifest against the exact source image hash:
 
