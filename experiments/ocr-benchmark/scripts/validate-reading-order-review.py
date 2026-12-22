@@ -143,6 +143,10 @@ def validate_and_score(inventory: dict[str, Any], review: dict[str, Any]) -> dic
             unordered_regions.append(region["id"])
             continue
         groups.setdefault(group, []).append(region)
+    for group, group_regions in groups.items():
+        region_orders = [region["order"] for region in group_regions]
+        require(len(region_orders) == len(set(region_orders)),
+                f"ordering group {group} has duplicate region order values")
 
     serialized = [line["id"] for line in inventory_lines]
     comparisons = {}
