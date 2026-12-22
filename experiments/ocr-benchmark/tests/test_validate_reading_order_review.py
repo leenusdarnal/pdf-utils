@@ -17,7 +17,7 @@ def fixtures():
         "schemaVersion": 1,
         "imageSha256": "image-hash",
         "altoSha256": "alto-hash",
-        "lines": [{"id": item} for item in ["a", "b", "c", "d"]],
+        "lines": [{"id": item} for item in ["a", "c", "b", "d"]],
     }
     review = {
         "schemaVersion": 1,
