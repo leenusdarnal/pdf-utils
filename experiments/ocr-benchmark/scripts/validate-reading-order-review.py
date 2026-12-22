@@ -2,8 +2,7 @@
 """Validate and score hash-pinned, multi-region human reading-order reviews.
 
 Research-only: no OCR is run and no production behavior is changed. Scores are
-computed only within explicitly comparable ordering groups; independent groups
-are never forced into a page-wide total order.
+computed only within explicitly comparable ordering groups.
 """
 from __future__ import annotations
 
@@ -56,18 +55,28 @@ def validate_and_score(inventory: dict[str, Any], review: dict[str, Any]) -> dic
     require(inventory.get("schemaVersion") == 1, "Unsupported inventory schemaVersion")
     require(review.get("schemaVersion") == 1, "Unsupported review schemaVersion")
     require(review.get("status") == "reviewed", "Review status must be 'reviewed'")
+    require(isinstance(review.get("fixtureId"), str) and review["fixtureId"]
+            and not review["fixtureId"].startswith("<"), "fixtureId must be completed")
+
     source = review.get("source")
     require(isinstance(source, dict), "source must be an object")
     for key in ("imageSha256", "altoSha256"):
         require(source.get(key) == inventory.get(key), f"source.{key} does not match inventory")
-    require(review.get("fixtureId") and not str(review["fixtureId"]).startswith("<"),
-            "fixtureId must be a real fixture ID")
+    width, height = source.get("imageWidth"), source.get("imageHeight")
+    require(isinstance(width, int) and width > 0, "source.imageWidth must be a positive integer")
+    require(isinstance(height, int) and height > 0, "source.imageHeight must be a positive integer")
+
     annotation = review.get("annotation")
     require(isinstance(annotation, dict), "annotation must be an object")
-    for key in ("tool", "reviewedAt", "reviewer", "secondReviewer"):
+    for key in ("format", "tool", "reviewedAt", "reviewer", "secondReviewer"):
         value = annotation.get(key)
         require(isinstance(value, str) and value.strip() and not value.startswith("<"),
                 f"annotation.{key} must be completed")
+    adjudication = annotation.get("adjudication")
+    require(isinstance(adjudication, dict), "annotation.adjudication must be an object")
+    require(adjudication.get("required") is True, "annotation.adjudication.required must be true")
+    require(adjudication.get("completed") is True, "annotation.adjudication.completed must be true")
+
     qc = review.get("qualityControl")
     require(isinstance(qc, dict), "qualityControl must be an object")
     for key in ("allInventoryLinesAccountedFor", "geometryCheckedAgainstRaster",
@@ -90,13 +99,16 @@ def validate_and_score(inventory: dict[str, Any], review: dict[str, Any]) -> dic
 
     regions = review.get("regions")
     lines = review.get("lines")
+    unresolved = review.get("unmatchedOrUnresolved")
     require(isinstance(regions, list) and regions, "regions must be a non-empty array")
     require(isinstance(lines, list), "lines must be an array")
+    require(isinstance(unresolved, list), "unmatchedOrUnresolved must be an array")
+
     region_by_id: dict[str, dict[str, Any]] = {}
     for region in regions:
         region_id = region.get("id")
-        require(isinstance(region_id, str) and region_id and region_id not in region_by_id,
-                "region IDs must be non-empty and unique")
+        require(isinstance(region_id, str) and region_id and not region_id.startswith("<")
+                and region_id not in region_by_id, "region IDs must be completed and unique")
         require(isinstance(region.get("order"), int) and region["order"] > 0,
                 f"region {region_id} needs a positive integer order")
         require(isinstance(region.get("ordered"), bool),
@@ -116,13 +128,49 @@ def validate_and_score(inventory: dict[str, Any], review: dict[str, Any]) -> dic
         require(line_id not in line_by_id, f"duplicate reviewed line ID: {line_id}")
         region_id = line.get("regionId")
         require(region_id in region_by_id, f"line {line_id} references unknown region {region_id}")
-        require(isinstance(line.get("orderWithinRegion"), int)
-                and line["orderWithinRegion"] > 0,
-                f"line {line_id} needs a positive orderWithinRegion")
+        region = region_by_id[region_id]
+        order = line.get("orderWithinRegion")
+        if region["ordered"]:
+            require(isinstance(order, int) and order > 0,
+                    f"ordered line {line_id} needs a positive orderWithinRegion")
+        polygon = line.get("polygon")
+        require(isinstance(polygon, list) and len(polygon) >= 3,
+                f"line {line_id} needs a reviewed polygon with at least three points")
+        for point in polygon:
+            require(isinstance(point, list) and len(point) == 2
+                    and all(isinstance(coord, (int, float)) for coord in point),
+                    f"line {line_id} has an invalid polygon point")
+            require(0 <= point[0] <= width and 0 <= point[1] <= height,
+                    f"line {line_id} polygon is outside source image bounds")
+        bounds = line.get("bounds")
+        require(isinstance(bounds, dict), f"line {line_id} needs reviewed bounds")
+        x, y, w, h = (bounds.get(key) for key in ("x", "y", "width", "height"))
+        require(all(isinstance(value, (int, float)) for value in (x, y, w, h))
+                and x >= 0 and y >= 0 and w > 0 and h > 0
+                and x + w <= width and y + h <= height,
+                f"line {line_id} has invalid or out-of-bounds reviewed bounds")
         line_by_id[line_id] = line
 
-    require(set(line_by_id) == valid_set,
-            "every inventory line must appear exactly once in review.lines; classify unresolved detections explicitly")
+    unresolved_inventory_ids: set[str] = set()
+    unresolved_ids: set[str] = set()
+    for item in unresolved:
+        item_id = item.get("id")
+        require(isinstance(item_id, str) and item_id and not item_id.startswith("<"),
+                "unmatchedOrUnresolved entries need completed IDs")
+        require(item_id not in unresolved_ids, f"duplicate unresolved ID: {item_id}")
+        unresolved_ids.add(item_id)
+        require(isinstance(item.get("status"), str) and item["status"].strip(),
+                f"unresolved item {item_id} needs a status")
+        require(isinstance(item.get("issue"), str) and item["issue"].strip(),
+                f"unresolved item {item_id} needs an issue classification")
+        if item_id in valid_set:
+            unresolved_inventory_ids.add(item_id)
+
+    require(not (set(line_by_id) & unresolved_inventory_ids),
+            "an inventory line cannot be both reviewed and unresolved")
+    require(set(line_by_id) | unresolved_inventory_ids == valid_set,
+            "every inventory line must be reviewed or explicitly listed as unresolved")
+
     for region_id, region in region_by_id.items():
         expected = {line_id for line_id, line in line_by_id.items()
                     if line["regionId"] == region_id}
@@ -131,7 +179,8 @@ def validate_and_score(inventory: dict[str, Any], review: dict[str, Any]) -> dic
                 f"region {region_id} contains duplicate line IDs")
         require(set(declared) == expected,
                 f"region {region_id}.lineIds does not match line region assignments")
-        orders = [line_by_id[line_id]["orderWithinRegion"] for line_id in declared]
+        orders = [line_by_id[line_id]["orderWithinRegion"] for line_id in declared
+                  if region["ordered"]]
         require(len(orders) == len(set(orders)),
                 f"region {region_id} has duplicate line order values")
 
@@ -161,6 +210,21 @@ def validate_and_score(inventory: dict[str, Any], review: dict[str, Any]) -> dic
         candidate = [line_id for line_id in serialized if line_id in set(reviewed_order)]
         comparisons[group] = score(reviewed_order, candidate)
 
+    total_order = review.get("reviewedTotalOrder")
+    require(isinstance(total_order, dict), "reviewedTotalOrder must be an object")
+    if total_order.get("eligible") is True:
+        require(len(groups) == 1 and not unordered_regions,
+                "reviewedTotalOrder cannot be eligible with multiple or unordered groups")
+        declared_total = total_order.get("lineIds")
+        computed_total = next(iter(comparisons.values()), {}).get("reviewedLineIds")
+        expected_total = next(iter(groups.values()))
+        flattened = []
+        for region in sorted(expected_total, key=lambda item: item["order"]):
+            flattened.extend(sorted(region["lineIds"],
+                                    key=lambda line_id: line_by_id[line_id]["orderWithinRegion"]))
+        require(declared_total == flattened,
+                "reviewedTotalOrder.lineIds does not match reviewed region order")
+
     return {
         "schemaVersion": 1,
         "fixtureId": review["fixtureId"],
@@ -168,14 +232,16 @@ def validate_and_score(inventory: dict[str, Any], review: dict[str, Any]) -> dic
         "altoSha256": inventory["altoSha256"],
         "annotationSha256": annotation_hash,
         "lineCount": len(valid_ids),
+        "reviewedLineCount": len(line_by_id),
+        "unresolvedInventoryLineIds": sorted(unresolved_inventory_ids),
         "orderingGroupCount": len(comparisons),
         "unorderedRegionIds": sorted(unordered_regions),
         "comparisons": comparisons,
         "limitations": [
             "Serialized ALTO order is observed engine output, not expert ground truth.",
             "Scores compare precedence only within explicitly declared ordering groups.",
-            "Missing, split, merged, duplicate and recognition errors require separate review.",
-            "A review with no comparable pairs yields null accuracy, not a pass.",
+            "Unresolved, missing, split, merged, duplicate and recognition errors require separate review.",
+            "A group with no comparable pairs yields null accuracy, not a pass.",
         ],
     }
 
