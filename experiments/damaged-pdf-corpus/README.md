@@ -12,15 +12,13 @@ The manifest preserves the upstream file ID, URL, declared byte count, SHA-256, 
 
 Seven small synthetic corruption cases are listed to cover different failure modes. They are not seven independent authentic damaged documents, and several may share the same generated parent/template. The candidate set is intentionally not a claim of broad corpus diversity.
 
-| Candidate                    | Defect class                        | Intended role                                                    |
-| ---------------------------- | ----------------------------------- | ---------------------------------------------------------------- |
-| `xref-truncated`             | xref section truncated              | xref recovery candidate                                          |
-| `eof-missing`                | EOF marker missing                  | EOF handling candidate                                           |
-| `header-truncated`           | header missing                      | import/refusal candidate; not necessarily repairable             |
-| `trailer-missing`            | trailer missing                     | trailer recovery candidate                                       |
-| `stream-length-mismatch`     | stream length incorrect             | stream-structure candidate                                       |
-| `object-generation-mismatch` | object/xref generation disagreement | object-reference candidate                                       |
-| `byte-flipped-mid-stream`    | content byte altered                | content-integrity/refusal control; no known-good parent supplied |
+- `xref-truncated`: xref section truncated; xref recovery candidate.
+- `eof-missing`: EOF marker missing; EOF handling candidate.
+- `header-truncated`: header missing; import/refusal control, not necessarily repairable.
+- `trailer-missing`: trailer missing; trailer recovery candidate.
+- `stream-length-mismatch`: stream length incorrect; stream-structure candidate.
+- `object-generation-mismatch`: object/xref generation disagreement; object-reference candidate.
+- `byte-flipped-mid-stream`: content byte altered; content-integrity/refusal control with no known-good parent supplied.
 
 ## Required next gate
 
