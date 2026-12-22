@@ -15,9 +15,10 @@ if (!input) {
   process.exitCode = 2;
 } else {
   let document;
+  let loadingTask;
   try {
     const bytes = await readFile(input);
-    const loadingTask = getDocument({
+    loadingTask = getDocument({
       data: new Uint8Array(bytes),
       verbosity: VerbosityLevel.ERRORS,
       isEvalSupported: false,
@@ -54,8 +55,8 @@ if (!input) {
       }) + '\n'
     );
   } finally {
-    if (document) {
-      await document.destroy();
+    if (loadingTask) {
+      await loadingTask.destroy();
     }
   }
 }
