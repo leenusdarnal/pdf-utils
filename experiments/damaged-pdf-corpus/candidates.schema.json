@@ -11,7 +11,7 @@
     "classification",
     "baseline_status",
     "fixtures",
-    "baseline_report"
+    "baseline_reports"
   ],
   "properties": {
     "schema_version": {
@@ -75,7 +75,7 @@
       "const": "synthetic-corruption"
     },
     "baseline_status": {
-      "const": "poppler-only-incomplete"
+      "const": "poppler-mupdf-incomplete"
     },
     "fixtures": {
       "type": "array",
@@ -134,9 +134,17 @@
         "additionalProperties": false
       }
     },
-    "baseline_report": {
-      "type": "string",
-      "const": "baselines/poppler-25.06.0.md"
+    "baseline_reports": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "baselines/poppler-25.06.0.md",
+          "baselines/mupdf-1.26.7.md"
+        ]
+      }
     }
   },
   "additionalProperties": false
