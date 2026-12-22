@@ -54,6 +54,7 @@ node scripts/run-damaged-pdf-reader-baseline.mjs \
 ```
 
 These new results must be reviewed and added to the consolidated report before changing `baseline_status`. Even after all six readers run, parser opening and text extraction do not establish visual/content preservation or repair correctness.
+
 ## Independent reader baseline
 
 Four reader implementations have been run as unprivileged, resource-limited processes against the seven exact hash-pinned bytes: Poppler 25.06.0, PyMuPDF 1.26.7 / MuPDF 1.26.12, pypdf 5.9.0 (`strict=False`) and pdfminer.six 20251230. The consolidated matrix is in `baselines/reader-compatibility-2026-12-22.md`; parser-specific details remain in the Poppler and MuPDF reports.
