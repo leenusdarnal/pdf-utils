@@ -14,7 +14,7 @@
     "acquisition_verified_at": "2026-12-22"
   },
   "classification": "synthetic-corruption",
-  "baseline_status": "four-reader-observed-unreviewed",
+  "baseline_status": "six-reader-observed-unreviewed",
   "fixtures": [
     {
       "id": "xref-truncated",
@@ -105,6 +105,16 @@
   "baseline_reports": [
     "baselines/poppler-25.06.0.md",
     "baselines/mupdf-1.26.7.md",
-    "baselines/qpdf-pdfjs-2026-12-22.md"
-  ]
+    "baselines/qpdf-pdfjs-2026-12-22.md",
+    "baselines/reader-compatibility-2026-12-22.md"
+  ],
+  "reader_families": [
+    "Poppler",
+    "MuPDF",
+    "pypdf",
+    "pdfminer.six",
+    "qpdf",
+    "PDF.js"
+  ],
+  "pending_readers": []
 }
