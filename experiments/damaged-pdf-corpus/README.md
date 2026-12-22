@@ -1,6 +1,6 @@
 # Synthetic damaged-PDF pilot candidates
 
-This directory records seven synthetic candidates. All seven byte streams have now been retrieved from the pinned upstream Git blobs and independently matched to the catalog's exact byte count and SHA-256. They remain **unbaselined**: no qpdf, Poppler, MuPDF or PDF.js parser outcome, safety disposition, or repair acceptance is recorded. Do not add these inputs to normal Playwright CI yet.
+This directory records seven synthetic candidates. All seven byte streams have been retrieved from the pinned upstream Git blobs and matched to the catalog's exact byte count and SHA-256. A preliminary Poppler 25.06.0 baseline is now recorded in baselines/poppler-25.06.0.md. The corpus remains **partially baselined and unaccepted**: qpdf, MuPDF and PDF.js results, safety disposition, and repair acceptance are still outstanding. Do not add these inputs to normal Playwright CI yet.
 
 ## Source and rights
 
@@ -38,3 +38,9 @@ No candidate is accepted as a repair target until its corruption is confirmed an
 - `rejected`: failed rights, integrity, safety, or classification review.
 
 See `candidates.json` for machine-readable source and file metadata.
+
+## Preliminary parser baseline
+
+Poppler 25.06.0 has been run as an unprivileged, resource-limited process against the seven exact hash-pinned bytes. Results and interpretation are recorded in baselines/poppler-25.06.0.md. It opened or recovered six inputs; the missing-trailer file was refused. Some inputs that returned zero exit codes nevertheless yielded almost no text and much smaller raster output. These are parser observations, not repair-success results.
+
+qpdf, MuPDF and PDF.js have not yet been run. Keep baseline_status as poppler-only-incomplete until independent reader results and a safety/outcome review are recorded. Do not add candidate PDFs to normal browser CI.
