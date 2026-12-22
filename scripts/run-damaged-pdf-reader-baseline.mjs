@@ -261,7 +261,13 @@ async function runBaseline({ manifestPath, outputPath }) {
       // JavaScript heap capped separately while allowing a larger address range.
       const pdfjsProcess = runBounded(
         process.execPath,
-        ['--no-experimental-fetch', '--max-old-space-size=512', SCRIPT_PATH, '--pdfjs-worker', pdfPath],
+        [
+          '--no-experimental-fetch',
+          '--max-old-space-size=512',
+          SCRIPT_PATH,
+          '--pdfjs-worker',
+          pdfPath
+        ],
         {},
         8_388_608
       );
