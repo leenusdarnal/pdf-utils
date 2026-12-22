@@ -212,6 +212,7 @@ def main() -> None:
     api_text_by_image: dict[Path, list[str]] = {}
 
     try:
+        imports_started = time.perf_counter()
         with sampler.phase("krakenRuntimeImports"):
             from kraken.configs import (
                 RecognitionInferenceConfig,
@@ -230,7 +231,8 @@ def main() -> None:
                 else None
             )
 
-        import_ms = round((time.perf_counter() - SCRIPT_STARTED) * 1000, 2)
+        kraken_import_ms = round((time.perf_counter() - imports_started) * 1000, 2)
+        script_ready_ms = round((time.perf_counter() - SCRIPT_STARTED) * 1000, 2)
         segmentation_config = SegmentationInferenceConfig(
             accelerator="cpu",
             device="auto",
@@ -378,7 +380,7 @@ def main() -> None:
         "engineVersion": kraken_version,
         "pythonVersion": platform.python_version(),
         "platform": platform.platform(),
-        "scriptStartupMs": import_ms,
+        "scriptToRuntimeReadyMs": script_ready_ms,
         "model": {
             "recognitionPath": str(args.model),
             "recognitionSha256": sha256_file(args.model),
@@ -395,7 +397,7 @@ def main() -> None:
             "repeats": args.repeats,
         },
         "initialization": {
-            "krakenRuntimeImportMs": import_ms,
+            "krakenRuntimeImportMs": kraken_import_ms,
             "segmentationModelLoadMs": segmentation_load_ms,
             "recognitionModelLoadMs": recognition_load_ms,
         },
