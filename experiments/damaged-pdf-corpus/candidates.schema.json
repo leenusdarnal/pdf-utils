@@ -10,7 +10,8 @@
     "source",
     "classification",
     "baseline_status",
-    "fixtures"
+    "fixtures",
+    "baseline_report"
   ],
   "properties": {
     "schema_version": {
@@ -21,7 +22,7 @@
       "minLength": 1
     },
     "status": {
-      "const": "integrity-verified-unbaselined"
+      "const": "integrity-verified-partially-baselined"
     },
     "source": {
       "type": "object",
@@ -74,7 +75,7 @@
       "const": "synthetic-corruption"
     },
     "baseline_status": {
-      "const": "not-run"
+      "const": "poppler-only-incomplete"
     },
     "fixtures": {
       "type": "array",
@@ -132,6 +133,10 @@
         },
         "additionalProperties": false
       }
+    },
+    "baseline_report": {
+      "type": "string",
+      "const": "baselines/poppler-25.06.0.md"
     }
   },
   "additionalProperties": false
