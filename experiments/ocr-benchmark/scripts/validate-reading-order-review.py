@@ -126,6 +126,8 @@ def validate_and_score(inventory: dict[str, Any], review: dict[str, Any]) -> dic
         require(isinstance(line_id, str) and line_id in valid_set,
                 f"review line has unknown inventory ID: {line_id}")
         require(line_id not in line_by_id, f"duplicate reviewed line ID: {line_id}")
+        require(line.get("detectionStatus") == "confirmed",
+                f"line {line_id} is not confirmed; record it as unresolved instead of scoring it")
         region_id = line.get("regionId")
         require(region_id in region_by_id, f"line {line_id} references unknown region {region_id}")
         region = region_by_id[region_id]
