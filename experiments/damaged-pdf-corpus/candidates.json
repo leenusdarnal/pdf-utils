@@ -6,10 +6,10 @@
     "repository": "https://github.com/mintfax/pdfbin",
     "revision": "12f80d37bb47e62429d53694afdecdf233972dca",
     "catalog_path": "static/catalog.json",
-    "catalog_sha256": null,
     "catalog_license": "MIT",
     "fixture_license_default": "CC0-1.0",
-    "rights_note": "The upstream README and LICENSE explicitly dedicate the PDF fixtures to CC0-1.0. Each catalog record also states license CC0-1.0. Verify the pinned catalog and exact bytes before acquisition or redistribution."
+    "rights_note": "The upstream README and LICENSE explicitly dedicate the PDF fixtures to CC0-1.0. Each catalog record also states license CC0-1.0. Verify the pinned catalog and exact bytes before acquisition or redistribution.",
+    "catalog_blob_sha": "7faefeaf8f98923be493cec12e3695f4b00807d8"
   },
   "classification": "synthetic-corruption",
   "baseline_status": "not-run",
