@@ -231,7 +231,7 @@ jobs:
             --image artifacts/ocr-scans/bhl-1907-page-26.webp \
             --image artifacts/ocr-scans/conchologia-1849-page-20.webp \
             --image artifacts/ocr-scans/conchologia-1849-page-60.webp \
-            --model artifacts/ocr-benchmark/medium.safetensors \
+            --model artifacts/kraken-model/medium.safetensors \
             --output-dir artifacts/ocr-benchmark/diagnostics/runtime-profile \
             --repeats 2
       - name: Upload segmentation diagnostic evidence
