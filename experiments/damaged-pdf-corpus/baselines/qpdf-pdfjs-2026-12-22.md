@@ -14,15 +14,15 @@
 
 ## Results
 
-| Candidate | qpdf `--check` | qpdf `--show-npages` | PDF.js | PDF.js text bytes | Poppler PNG | MuPDF PNG |
-|---|---|---|---|---:|---:|---:|
-| `xref-truncated` | Exit 3; damaged xref / missing `startxref` warnings | Exit 3; 1 page | Opened; 1 page | 83 | 13,520 | 10,571 |
-| `eof-missing` | Exit 0; no syntax or stream-encoding errors | Exit 0; 1 page | Opened; 1 page | 83 | 13,520 | 10,571 |
-| `header-truncated` | Exit 3; missing PDF header and damage warnings | Exit 3; 1 page | Opened; 1 page | 83 | 13,520 | 10,571 |
-| `trailer-missing` | Exit 3; damaged xref/trailer warnings | Exit 3; 1 page | Rejected with `InvalidPDFException` | — | No output | 10,571 |
-| `stream-length-mismatch` | Exit 3; expected `endstream` warning | Exit 0; 1 page | Opened; 1 page | 83 | 13,520 | 10,571 |
-| `object-generation-mismatch` | Exit 3; object generation/xref warnings | Exit 0; 1 page | Opened; 1 page | 0 | 3,543 | 10,571 |
-| `byte-flipped-mid-stream` | Exit 2; stream decoding error | Exit 0; 1 page | Opened; 1 page | 83 | 3,543 | 3,262 |
+| Candidate                    | qpdf `--check`                                      | qpdf `--show-npages` | PDF.js                              | PDF.js text bytes | Poppler PNG | MuPDF PNG |
+| ---------------------------- | --------------------------------------------------- | -------------------- | ----------------------------------- | ----------------: | ----------: | --------: |
+| `xref-truncated`             | Exit 3; damaged xref / missing `startxref` warnings | Exit 3; 1 page       | Opened; 1 page                      |                83 |      13,520 |    10,571 |
+| `eof-missing`                | Exit 0; no syntax or stream-encoding errors         | Exit 0; 1 page       | Opened; 1 page                      |                83 |      13,520 |    10,571 |
+| `header-truncated`           | Exit 3; missing PDF header and damage warnings      | Exit 3; 1 page       | Opened; 1 page                      |                83 |      13,520 |    10,571 |
+| `trailer-missing`            | Exit 3; damaged xref/trailer warnings               | Exit 3; 1 page       | Rejected with `InvalidPDFException` |                 — |   No output |    10,571 |
+| `stream-length-mismatch`     | Exit 3; expected `endstream` warning                | Exit 0; 1 page       | Opened; 1 page                      |                83 |      13,520 |    10,571 |
+| `object-generation-mismatch` | Exit 3; object generation/xref warnings             | Exit 0; 1 page       | Opened; 1 page                      |                 0 |       3,543 |    10,571 |
+| `byte-flipped-mid-stream`    | Exit 2; stream decoding error                       | Exit 0; 1 page       | Opened; 1 page                      |                83 |       3,543 |     3,262 |
 
 All PDF.js-opened documents report first-page geometry 595.2756 × 841.8898 points. The 83-byte PDF.js text outputs share SHA-256 `1b56ba90ef7ad80f11dbd4f0762c1b010562da9240ff8fef742f8dacdc06df02`; the zero-byte text result for `object-generation-mismatch` has the SHA-256 of the empty string. PDF.js does not render a raster in this baseline; it reports page count, geometry and text only.
 
