@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0.0",
+  "corpus_id": "pdfbin-damaged-pdf-synthetic-pilot",
+  "status": "candidate-only-unbaselined",
+  "source": {
+    "repository": "https://github.com/mintfax/pdfbin",
+    "revision": "12f80d37bb47e62429d53694afdecdf233972dca",
+    "catalog_path": "static/catalog.json",
+    "catalog_sha256": null,
+    "catalog_license": "MIT",
+    "fixture_license_default": "CC0-1.0",
+    "rights_note": "The upstream README and LICENSE explicitly dedicate the PDF fixtures to CC0-1.0. Each catalog record also states license CC0-1.0. Verify the pinned catalog and exact bytes before acquisition or redistribution."
+  },
+  "classification": "synthetic-corruption",
+  "baseline_status": "not-run",
+  "fixtures": [
+    {
+      "id": "xref-truncated",
+      "url": "https://pdfbin.net/xref-truncated.pdf",
+      "license": "CC0-1.0",
+      "size_bytes": 1517,
+      "sha256": "b3dd5100a9f3c51e4c0864efa780eb16ccd56207158b3725854d2e11ab086fd5",
+      "corruption_class": "xref-truncated",
+      "description": "PDF byte-truncated at the start of the xref table.",
+      "source_script": "generate/builders/health.py:xref_truncated",
+      "status": "candidate"
+    },
+    {
+      "id": "eof-missing",
+      "url": "https://pdfbin.net/eof-missing.pdf",
+      "license": "CC0-1.0",
+      "size_bytes": 1528,
+      "sha256": "e706e414b019ebb623757dda5ca2a65f362e6321df648a15062cf845f034fdb5",
+      "corruption_class": "eof-marker-missing",
+      "description": "The %%EOF marker is stripped.",
+      "source_script": "generate/builders/health.py:eof_missing",
+      "status": "candidate"
+    },
+    {
+      "id": "header-truncated",
+      "url": "https://pdfbin.net/header-truncated.pdf",
+      "license": "CC0-1.0",
+      "size_bytes": 1524,
+      "sha256": "ff0e6f17dcdfb4215045c5af62645cf1ea945bd0eeabea77b1f3daa3eb937bb7",
+      "corruption_class": "header-missing",
+      "description": "The first line (%PDF-1.7) is removed.",
+      "source_script": "generate/builders/health.py:header_truncated",
+      "status": "candidate"
+    },
+    {
+      "id": "trailer-missing",
+      "url": "https://pdfbin.net/trailer-missing.pdf",
+      "license": "CC0-1.0",
+      "size_bytes": 1338,
+      "sha256": "56d9eed776f5ed23a53377ec802a7b63d5583de8d75aed0779082854ea8a4406",
+      "corruption_class": "trailer-missing",
+      "description": "Trailer dictionary removed; startxref remains but does not identify a useful trailer.",
+      "source_script": "generate/builders/health.py:trailer_missing",
+      "status": "candidate"
+    },
+    {
+      "id": "stream-length-mismatch",
+      "url": "https://pdfbin.net/stream-length-mismatch.pdf",
+      "license": "CC0-1.0",
+      "size_bytes": 1533,
+      "sha256": "2a241452c29344675007cf4d69e49e21919ee17394e408844edaaefef535b1cd",
+      "corruption_class": "stream-length-mismatch",
+      "description": "A stream object's /Length is overstated by 99 bytes.",
+      "source_script": "generate/builders/health.py:stream_length_mismatch",
+      "status": "candidate"
+    },
+    {
+      "id": "object-generation-mismatch",
+      "url": "https://pdfbin.net/object-generation-mismatch.pdf",
+      "license": "CC0-1.0",
+      "size_bytes": 1533,
+      "sha256": "86d86664fa907ec7a54697e48c9f51d903b2c5ad5b7d33a5c4051e0b104fe2ae",
+      "corruption_class": "object-generation-mismatch",
+      "description": "An object header and its xref entry disagree on generation number.",
+      "source_script": "generate/builders/health.py:object_generation_mismatch",
+      "status": "candidate"
+    },
+    {
+      "id": "byte-flipped-mid-stream",
+      "url": "https://pdfbin.net/byte-flipped-mid-stream.pdf",
+      "license": "CC0-1.0",
+      "size_bytes": 1533,
+      "sha256": "c7138418376ec12787cfa35af0f19546e29afca04b9c518f806d79514495ecaa",
+      "corruption_class": "content-stream-byte-flip",
+      "description": "One byte is XOR-flipped within a content stream; page rendering may contain garbage.",
+      "source_script": "generate/builders/health.py:byte_flipped_mid_stream",
+      "status": "candidate"
+    }
+  ]
+}
