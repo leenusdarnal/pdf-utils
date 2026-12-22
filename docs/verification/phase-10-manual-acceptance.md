@@ -1,6 +1,6 @@
 # Phase 10 — manual interoperability and device acceptance
 
-**Status:** Desktop manual reader acceptance remains pending. Physical Android/iOS device testing and physical-print acceptance are deferred to later QA/release validation and are not current Phase 10 implementation blockers. Automated Poppler, MuPDF, PDF.js and Chromium checks are tracked separately in `phase-10-interoperability.md`.
+**Status:** Desktop manual reader acceptance remains pending. Physical Android/iOS device testing and physical-print acceptance are deferred to later QA/release validation and are not current Phase 10 implementation blockers. Automated Poppler, MuPDF, PDF.js and Chromium checks are tracked separately in `phase-10-interoperability.md`. Browser automation does not substitute for the deferred physical-device checks.
 
 This checklist must be completed against a release-candidate build. Do not mark an item passed from a unit test or screenshot alone. Record app commit, browser/OS, reader version, printer model/driver, source fixture, output filename and evidence for every run.
 
