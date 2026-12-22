@@ -48,12 +48,12 @@ function parseArgs(argv) {
   return result;
 }
 
-function runBounded(command, args, extraEnv = {}) {
+function runBounded(command, args, extraEnv = {}, addressSpaceKiB = 1_048_576) {
   // Limits apply inside the child before exec; the parent timeout is a second
   // guard for hangs in native code or parsers that ignore CPU signals.
   const limitAndExec = [
     'ulimit -t 15',
-    'ulimit -v 1048576',
+    'ulimit -v ' + addressSpaceKiB,
     'ulimit -f 16384',
     'ulimit -n 64',
     'exec "$@"'
@@ -243,6 +243,7 @@ async function runBaseline({ manifestPath, outputPath }) {
 
   const temporaryDirectory = await mkdtemp(path.join(tmpdir(), 'pdf-damaged-baseline-'));
   const results = [];
+  const runtimeFailures = [];
   try {
     for (const fixture of manifest.fixtures) {
       const { bytes, url, observed } = await fetchPinnedPdf(manifest.source, fixture);
@@ -256,24 +257,36 @@ async function runBaseline({ manifestPath, outputPath }) {
         );
       }
 
-      const pdfjsProcess = runBounded(process.execPath, [
-        '--max-old-space-size=512',
-        SCRIPT_PATH,
-        '--pdfjs-worker',
-        pdfPath
-      ]);
+      // V8 uses virtual address space for its runtime and workers; keep the
+      // JavaScript heap capped separately while allowing a larger address range.
+      const pdfjsProcess = runBounded(
+        process.execPath,
+        [
+          '--max-old-space-size=512',
+          SCRIPT_PATH,
+          '--pdfjs-worker',
+          pdfPath
+        ],
+        {},
+        4_194_304
+      );
       const pdfjs = lastJsonLine(pdfjsProcess.stdout);
-      if (
+      const pdfjsRuntimeFailed =
         pdfjsProcess.spawnError ||
         pdfjsProcess.timedOut ||
         pdfjs?.status === 'runtime-error' ||
-        !pdfjs
-      ) {
-        throw new Error(
-          fixture.id +
-            ': PDF.js runtime failed: ' +
-            (pdfjsProcess.spawnError ?? pdfjs?.error ?? 'no JSON result')
-        );
+        !pdfjs;
+      if (pdfjsRuntimeFailed) {
+        runtimeFailures.push({
+          fixtureId: fixture.id,
+          exitCode: pdfjsProcess.exitCode,
+          signal: pdfjsProcess.signal,
+          timedOut: pdfjsProcess.timedOut,
+          spawnError: pdfjsProcess.spawnError,
+          stdout: pdfjsProcess.stdout,
+          stderr: pdfjsProcess.stderr,
+          result: pdfjs
+        });
       }
 
       results.push({
@@ -292,7 +305,7 @@ async function runBaseline({ manifestPath, outputPath }) {
           command: 'qpdf --check',
           ...qpdf
         },
-        pdfjs,
+        pdfjs: pdfjs ?? { status: 'runtime-error', error: 'PDF.js worker produced no JSON result' },
         pdfjsProcess: {
           exitCode: pdfjsProcess.exitCode,
           signal: pdfjsProcess.signal,
@@ -317,9 +330,11 @@ async function runBaseline({ manifestPath, outputPath }) {
       qpdf: qpdfVersion.stdout.trim(),
       pdfjs: 'pdfjs-dist from the repository lockfile'
     },
+    runtimeFailures,
     limits: {
       cpuSeconds: 15,
-      addressSpaceBytes: 1_073_741_824,
+      qpdfAddressSpaceBytes: 1_073_741_824,
+      pdfjsAddressSpaceBytes: 4_294_967_296,
       outputFileBytes: 8_388_608,
       openFiles: 64,
       wallClockMs: COMMAND_TIMEOUT_MS,
@@ -340,6 +355,10 @@ async function runBaseline({ manifestPath, outputPath }) {
   await mkdir(path.dirname(outputPath), { recursive: true });
   await writeFile(outputPath, JSON.stringify(report, null, 2) + '\n', 'utf8');
   process.stdout.write('Wrote qpdf/PDF.js baseline JSON to ' + outputPath + '\n');
+  if (runtimeFailures.length > 0) {
+    process.stderr.write('PDF.js runtime failures were recorded in the JSON artifact.\n');
+    process.exitCode = 1;
+  }
 }
 
 async function main() {
