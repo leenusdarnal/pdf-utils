@@ -39,6 +39,14 @@ No candidate is accepted as a repair target until its corruption is confirmed an
 
 See `candidates.json` for machine-readable source and file metadata.
 
+## qpdf and PDF.js baseline runner
+
+The opt-in GitHub Actions job `damaged-pdf-independent-readers` runs only when a pull request title contains `damaged PDF baseline`, or when the CI workflow is manually dispatched. It installs qpdf, Poppler and MuPDF on a separate GitHub-hosted job and uses the repository-pinned `pdfjs-dist` 6.5.438 package for PDF.js text/geometry inspection.
+
+The runner retrieves each candidate from the upstream Git blob API at the pinned catalog revision, verifies the catalog Git blob, each source Git blob SHA, byte count and SHA-256, then runs qpdf, pdfinfo/pdftotext/pdftoppm, mutool info/draw and PDF.js. The parser subprocesses have CPU, wall-clock, address-space, file-size and file-descriptor limits. PDF.js runs with a bounded Node heap and a separate virtual-address-space ceiling because V8 reserves larger virtual regions than native command-line tools. The runner writes only a JSON summary to the workflow artifact; source PDFs and generated rasters remain in a temporary directory and are not uploaded or committed.
+
+PDF.js reports page count, first-page geometry and text extraction. Poppler and MuPDF also produce a first-page raster, recording byte sizes and SHA-256 values. These are comparison signals, not a pixel-diff or human visual acceptance. Parser warnings, failure, refusal, exit status, extracted-text loss and raster-size changes must be interpreted separately. No candidate becomes an accepted repair-success target automatically.
+
 ## Preliminary parser baseline
 
 Poppler 25.06.0 and PyMuPDF/MuPDF 1.26.7 have been run as unprivileged, resource-limited processes against the seven exact hash-pinned bytes. Results are recorded separately in the two baseline reports. The PNG byte counts are diagnostic size signals only; no pixel-difference comparison or visual ground-truth acceptance has been performed. Poppler opened/recovered six inputs and refused the missing-trailer file; MuPDF opened all seven but reported structural recovery warnings on several. Outcomes differ across readers, and both readers show that zero errors/open success can still coincide with loss or corruption of extracted/rendered content. These are parser observations, not repair-success results.
