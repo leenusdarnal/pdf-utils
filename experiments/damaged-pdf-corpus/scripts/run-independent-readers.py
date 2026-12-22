@@ -206,12 +206,12 @@ def baseline_fixture(
             root,
         ),
         "pdfjs": run_command(
-            ["node", "--max-old-space-size=512", str(pdfjs_script), str(input_path)],
+            ["node", "--max-old-space-size=512", str(pdfjs_script.resolve()), str(input_path)],
             root,
             address_space_bytes=6 * 1024 * 1024 * 1024,
         ),
     }
-    commands["popplerRasterOutput"] = artifact_metadata(raster_prefix.with_suffix(".png"))
+    commands["popplerRasterOutput"] = artifact_metadata(Path(f"{raster_prefix}.png"))
     commands["mupdfRasterOutput"] = artifact_metadata(mupdf_raster)
     try:
         pdfjs_result = json.loads(commands["pdfjs"]["stdout"])
