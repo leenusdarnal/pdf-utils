@@ -14,8 +14,8 @@ This checklist must be completed against a release-candidate build. Do not mark 
 
 ## Mobile acceptance
 
-| Device/browser         | Required checks                                                                                                                                                                    | Status                  |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| Device/browser         | Required checks                                                                                                                                                                    | Status                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | Android / Chrome       | Open app, load large PDF, rotate/zoom, compare, repair, OCR and export. Check memory pressure, tab reloads, worker cleanup, download/share behavior and portrait/landscape layout. | Deferred to later QA/release validation |
 | iPhone / iPad / Safari | Repeat supported workflows; verify file picker, share/download, worker/WASM compatibility, touch targets, viewport and memory behavior.                                            | Deferred to later QA/release validation |
 
