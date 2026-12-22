@@ -158,6 +158,7 @@ def write_overlay(
     overlay.save(output)
 
 
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, required=True)
@@ -303,16 +304,10 @@ def main() -> None:
 
         expected_lines = metrics.normalized_lines(expected)
         recognized_normalized_lines = metrics.normalized_lines(line_text)
-        from difflib import SequenceMatcher
-
-        line_alignment = [
-            {"operation": operation, "expected": expected_lines[a1:a2],
-             "recognized": recognized_normalized_lines[b1:b2]}
-            for operation, a1, a2, b1, b2 in SequenceMatcher(
-                a=expected_lines, b=recognized_normalized_lines, autojunk=False
-            ).get_opcodes()
-            if operation != "equal"
-        ]
+        crop_alignment = metrics.align_lines(expected_lines, recognized_normalized_lines)
+        full_page_alignment = metrics.align_lines(
+            expected_lines, metrics.normalized_lines(full_page_text)
+        )
         results.append(
             {
                 "repeat": repeat,
@@ -320,13 +315,14 @@ def main() -> None:
                     "elapsedMs": full_page_ms,
                     "sha256": sha256(full_page_path),
                     "metrics": metrics.score(expected, full_page_text),
+                    "lineAlignment": full_page_alignment,
                 },
                 "lineCrops": {
                     "elapsedMs": line_recognition_ms,
                     "textSha256": hashlib.sha256(line_text.encode("utf-8")).hexdigest(),
                     "metrics": metrics.score(expected, line_text),
                     "lineCount": len(recognized_lines),
-                    "alignmentDifferences": line_alignment,
+                    "lineAlignment": crop_alignment,
                 },
             }
         )
