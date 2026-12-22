@@ -263,7 +263,7 @@ async function runBaseline({ manifestPath, outputPath }) {
         process.execPath,
         ['--max-old-space-size=512', SCRIPT_PATH, '--pdfjs-worker', pdfPath],
         {},
-        4_194_304
+        8_388_608
       );
       const pdfjs = lastJsonLine(pdfjsProcess.stdout);
       const pdfjsRuntimeFailed =
