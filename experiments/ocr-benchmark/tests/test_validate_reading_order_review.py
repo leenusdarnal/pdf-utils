@@ -95,6 +95,12 @@ class ReviewValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "lineIds does not match"):
             MODULE.validate_and_score(inventory, review)
 
+    def test_rejects_ambiguous_region_order_within_group(self):
+        inventory, review = fixtures()
+        review["regions"][1]["order"] = 1
+        with self.assertRaisesRegex(ValueError, "duplicate region order"):
+            MODULE.validate_and_score(inventory, review)
+
 
 if __name__ == "__main__":
     unittest.main()
