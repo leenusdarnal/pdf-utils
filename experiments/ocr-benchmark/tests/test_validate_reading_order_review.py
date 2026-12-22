@@ -179,5 +179,42 @@ class ReviewValidationTests(unittest.TestCase):
             MODULE.validate_and_score(inventory, review)
 
 
+    def test_rejects_boolean_image_dimensions(self):
+        inventory, review = fixtures()
+        review["source"]["imageWidth"] = True
+        with self.assertRaisesRegex(ValueError, "imageWidth"):
+            MODULE.validate_and_score(inventory, review)
+
+    def test_rejects_boolean_region_order(self):
+        inventory, review = fixtures()
+        review["regions"][0]["order"] = True
+        with self.assertRaisesRegex(ValueError, "positive integer order"):
+            MODULE.validate_and_score(inventory, review)
+
+    def test_rejects_boolean_line_order(self):
+        inventory, review = fixtures()
+        review["lines"][0]["orderWithinRegion"] = True
+        with self.assertRaisesRegex(ValueError, "positive orderWithinRegion"):
+            MODULE.validate_and_score(inventory, review)
+
+    def test_rejects_malformed_region_object(self):
+        inventory, review = fixtures()
+        review["regions"][0] = "body"
+        with self.assertRaisesRegex(ValueError, "every region must be an object"):
+            MODULE.validate_and_score(inventory, review)
+
+    def test_rejects_boolean_polygon_coordinates(self):
+        inventory, review = fixtures()
+        review["lines"][0]["polygon"][0] = [True, 10]
+        with self.assertRaisesRegex(ValueError, "invalid polygon point"):
+            MODULE.validate_and_score(inventory, review)
+
+    def test_rejects_non_string_region_line_ids(self):
+        inventory, review = fixtures()
+        review["regions"][0]["lineIds"] = [["a"], "b"]
+        with self.assertRaisesRegex(ValueError, "contain only line IDs"):
+            MODULE.validate_and_score(inventory, review)
+
+
 if __name__ == "__main__":
     unittest.main()
