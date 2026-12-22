@@ -55,6 +55,20 @@ class ProcessTreeRssTests(unittest.TestCase):
                 256 * 1024,
             )
 
+    def test_child_pid_parser_includes_children_of_all_threads(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            proc_root = Path(directory)
+            self.write_process(proc_root, 100, 256, [])
+            worker_task = proc_root / "100" / "task" / "200"
+            worker_task.mkdir(parents=True)
+            (worker_task / "children").write_text("101", encoding="ascii")
+            self.write_process(proc_root, 101, 512, [])
+
+            self.assertEqual(
+                PROFILER.process_tree_rss_bytes(100, proc_root),
+                768 * 1024,
+            )
+
     def test_child_pid_parser_ignores_invalid_tokens(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             proc_root = Path(directory)
