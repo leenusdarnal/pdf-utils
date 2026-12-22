@@ -36,6 +36,7 @@ jobs:
           python3 -m py_compile experiments/ocr-benchmark/scripts/run-kraken.py
           python3 -m py_compile experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py
           python3 -m py_compile experiments/ocr-benchmark/scripts/evaluate-reading-order.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/validate-reading-order-review.py
           python3 -m unittest discover -s experiments/ocr-benchmark/tests -p 'test_*.py'
           node --check experiments/ocr-benchmark/scripts/prepare-arabic-line-corpus.mjs
           node --check experiments/ocr-benchmark/scripts/run-arabic-line-benchmark.mjs

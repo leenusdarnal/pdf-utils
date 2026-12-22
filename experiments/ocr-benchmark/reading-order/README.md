@@ -98,3 +98,24 @@ A deterministic column-aware baseline is a separate follow-up: implement it only
 After the four-page protocol is locked, add at least four additional pages held out by work/volume, not random pages from the same page sequence. Preserve item-level rights and source attribution. Do not train or tune a reading-order model on the held-out pages.
 
 No production OCR changes, model/default promotion, browser bundle dependencies, or release-quality claims are authorized by this experiment. Report page-level examples, pair coverage, detection errors, repeatability, runtime and peak process RSS. See [issue #190](https://github.com/leenusdarnal/pdf-utils/issues/190) for acceptance criteria and [issue #149](https://github.com/leenusdarnal/pdf-utils/issues/149) for the overall roadmap.
+
+## Validate a completed multi-region review
+
+The inventory evaluator above accepts a single total order only. For a reviewed PAGE/sidecar record with multiple regions or independent labels, validate the richer `review-record.template.json` structure and score only explicitly comparable ordering groups:
+
+```sh
+python experiments/ocr-benchmark/scripts/validate-reading-order-review.py \
+  --inventory path/to/line-inventory.json \
+  --review-record path/to/completed-review-record.json \
+  --image path/to/exact-source.webp \
+  --alto path/to/exact-segmentation.alto.xml \
+  --output path/to/grouped-reading-order-report.json
+```
+
+The validator follows the supplied review-record template and recomputes SHA-256 from the supplied source raster and ALTO bytes before scoring. It requires exact source-image and ALTO hashes, positive raster dimensions, completed reviewer/second-review/adjudication metadata, a final annotation hash, explicit QC sign-off, unique region/line IDs, reviewed polygons and bounds within the source raster, and complete inventory-line accounting. Every detected inventory line must be either reviewed as a confirmed detection or explicitly listed as unresolved; unconfirmed detections cannot enter the order score. It preserves unordered regions and never compares lines across independent ordering groups; ambiguous region-order ties are rejected. The report includes per-group pairwise precedence counts and denominators; it does not turn a score into an OCR quality threshold. An unreviewed template is intentionally rejected.
+
+Run its regression tests with:
+
+```sh
+python -m unittest experiments/ocr-benchmark/tests/test_validate_reading_order_review.py
+```
