@@ -51,7 +51,7 @@ def score(reference: list[str], candidate: list[str]) -> dict[str, Any]:
     }
 
 
-def validate_and_score(inventory: dict[str, Any], review: dict[str, Any]) -> dict[str, Any]:
+def validate_and_score(\n    inventory: dict[str, Any], review: dict[str, Any],\n    image_path: Path | None = None, alto_path: Path | None = None,\n) -> dict[str, Any]:
     require(inventory.get("schemaVersion") == 1, "Unsupported inventory schemaVersion")
     require(review.get("schemaVersion") == 1, "Unsupported review schemaVersion")
     require(review.get("status") == "reviewed", "Review status must be 'reviewed'")
@@ -62,6 +62,14 @@ def validate_and_score(inventory: dict[str, Any], review: dict[str, Any]) -> dic
     require(isinstance(source, dict), "source must be an object")
     for key in ("imageSha256", "altoSha256"):
         require(source.get(key) == inventory.get(key), f"source.{key} does not match inventory")
+    if image_path is not None:
+        require(image_path.is_file(), f"source image does not exist: {image_path}")
+        require(sha256(image_path) == inventory.get("imageSha256"),
+                "source image bytes do not match inventory imageSha256")
+    if alto_path is not None:
+        require(alto_path.is_file(), f"ALTO source does not exist: {alto_path}")
+        require(sha256(alto_path) == inventory.get("altoSha256"),
+                "ALTO source bytes do not match inventory altoSha256")
     width, height = source.get("imageWidth"), source.get("imageHeight")
     require(isinstance(width, int) and width > 0, "source.imageWidth must be a positive integer")
     require(isinstance(height, int) and height > 0, "source.imageHeight must be a positive integer")
@@ -251,12 +259,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inventory", type=Path, required=True)
     parser.add_argument("--review-record", type=Path, required=True)
+    parser.add_argument("--image", type=Path, required=True,
+                        help="exact source raster used to generate the inventory")
+    parser.add_argument("--alto", type=Path, required=True,
+                        help="exact ALTO file used to generate the inventory")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     inventory = json.loads(args.inventory.read_text(encoding="utf-8"))
     review = json.loads(args.review_record.read_text(encoding="utf-8"))
     try:
-        report = validate_and_score(inventory, review)
+        report = validate_and_score(inventory, review, args.image, args.alto)
     except (KeyError, TypeError, ValueError) as error:
         raise SystemExit(f"Review validation failed: {error}") from error
     args.output.parent.mkdir(parents=True, exist_ok=True)
