@@ -195,7 +195,7 @@ def baseline_fixture(
         "popplerText": run_command(["pdftotext", str(input_path), "-"], root),
         "popplerRaster": run_command(
             [
-                "pdftoppm", "-f", "1", "-l", "1", "-singlefile",
+                "pdftoppm", "-png", "-f", "1", "-l", "1", "-singlefile",
                 "-scale-to", "1000", str(input_path), str(raster_prefix),
             ],
             root,
@@ -208,7 +208,7 @@ def baseline_fixture(
         "pdfjs": run_command(
             ["node", "--max-old-space-size=512", str(pdfjs_script.resolve()), str(input_path)],
             root,
-            address_space_bytes=6 * 1024 * 1024 * 1024,
+            address_space_bytes=16 * 1024 * 1024 * 1024,
         ),
     }
     commands["popplerRasterOutput"] = artifact_metadata(Path(f"{raster_prefix}.png"))
@@ -264,7 +264,7 @@ def main() -> None:
             "cpuSeconds": CPU_SECONDS,
             "wallSeconds": WALL_SECONDS,
             "nativeReaderAddressSpaceBytes": MAX_ADDRESS_SPACE_BYTES,
-            "pdfjsAddressSpaceBytes": 6 * 1024 * 1024 * 1024,
+            "pdfjsAddressSpaceBytes": 16 * 1024 * 1024 * 1024,
             "nodeOldSpaceBytes": 512 * 1024 * 1024,
             "outputFileBytes": MAX_OUTPUT_BYTES,
             "openFileLimit": MAX_OPEN_FILES,
