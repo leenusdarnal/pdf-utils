@@ -51,7 +51,10 @@ def score(reference: list[str], candidate: list[str]) -> dict[str, Any]:
     }
 
 
-def validate_and_score(\n    inventory: dict[str, Any], review: dict[str, Any],\n    image_path: Path | None = None, alto_path: Path | None = None,\n) -> dict[str, Any]:
+def validate_and_score(
+    inventory: dict[str, Any], review: dict[str, Any],
+    image_path: Path | None = None, alto_path: Path | None = None,
+) -> dict[str, Any]:
     require(inventory.get("schemaVersion") == 1, "Unsupported inventory schemaVersion")
     require(review.get("schemaVersion") == 1, "Unsupported review schemaVersion")
     require(review.get("status") == "reviewed", "Review status must be 'reviewed'")
