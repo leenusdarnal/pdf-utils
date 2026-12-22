@@ -1,12 +1,12 @@
 # Synthetic damaged-PDF pilot candidates
 
-This directory records a **candidate list only**. None of these files has yet passed the project's independent byte-integrity, parser-baseline, safety, or repair-outcome gates. Do not consume this manifest as a verified fixture list and do not add these inputs to normal Playwright CI yet.
+This directory records seven synthetic candidates. All seven byte streams have now been retrieved from the pinned upstream Git blobs and independently matched to the catalog's exact byte count and SHA-256. They remain **unbaselined**: no qpdf, Poppler, MuPDF or PDF.js parser outcome, safety disposition, or repair acceptance is recorded. Do not add these inputs to normal Playwright CI yet.
 
 ## Source and rights
 
-The source is [mintfax/pdfbin](https://github.com/mintfax/pdfbin), pinned to upstream Git commit `12f80d37bb47e62429d53694afdecdf233972dca`. Its README and LICENSE state that PDF fixture bytes are dedicated under CC0-1.0; the pinned `static/catalog.json` also records `CC0-1.0` on each selected item. The upstream site describes its URLs as immutable. The site/pipeline code has a separate MIT licence; that MIT licence is not the fixture licence.
+The source is [mintfax/pdfbin](https://github.com/mintfax/pdfbin), pinned to upstream Git commit `12f80d37bb47e62429d53694afdecdf233972dca`. The pinned LICENSE explicitly dedicates both the fixture PDFs and `static/catalog.json` content to CC0-1.0. Site and pipeline code use a separate MIT licence.
 
-The manifest preserves the upstream file ID, URL, declared byte count, SHA-256, corruption description and source builder. The pinned catalog's blob SHA is `7faefeaf8f98923be493cec12e3695f4b00807d8`; do not treat the mutable `main` catalog as evidence for the pinned revision. Before acquisition, retrieve the catalog from the exact revision and record its blob SHA, then confirm every selected record still matches this manifest.
+The manifest preserves the upstream file ID, canonical URL, byte count, SHA-256, corruption description, source builder and Git blob SHA. The pinned catalog's blob SHA is `7faefeaf8f98923be493cec12e3695f4b00807d8`. On 22 December 2026, all seven files were retrieved from the exact pinned Git commit's `static/` blobs; their Git blob IDs, file sizes and SHA-256 values match the manifest. This establishes byte integrity against that revision, not independent parser behavior or current availability of the `pdfbin.net` hosting URLs.
 
 ## Candidate selection
 
@@ -14,15 +14,15 @@ Seven small synthetic corruption cases are listed to cover different failure mod
 
 - `xref-truncated`: xref section truncated; xref recovery candidate.
 - `eof-missing`: EOF marker missing; EOF handling candidate.
-- `header-truncated`: header missing; import/refusal control, not necessarily repairable.
+- `header-truncated`: header missing; import/refusal control, not necessarily repairable. The pinned catalog's description says `%PDF-1.7`, but the verified sibling bytes show the generated base begins `%PDF-1.3`; the manifest therefore avoids repeating the unsupported version claim.
 - `trailer-missing`: trailer missing; trailer recovery candidate.
 - `stream-length-mismatch`: stream length incorrect; stream-structure candidate.
 - `object-generation-mismatch`: object/xref generation disagreement; object-reference candidate.
-- `byte-flipped-mid-stream`: content byte altered; content-integrity/refusal control with no known-good parent supplied.
+- `byte-flipped-mid-stream`: content byte altered; content-integrity/refusal control. The upstream builder can regenerate a shared clean base, but a separately hashed parent PDF is not included in this candidate set.
 
 ## Required next gate
 
-For each candidate, download from its recorded URL in an isolated acquisition step and verify exact byte count, PDF signature where applicable, and SHA-256 before invoking any parser. Record the actual downloaded bytes' hash, acquisition timestamp, source revision, and manifest/catalog blob SHA.
+For each parser-baseline run, obtain bytes from the recorded canonical URL or the pinned Git blob source in an isolated acquisition step. Recheck exact byte count and SHA-256 before invoking any parser. Record the source path used, acquisition timestamp, source revision, Git blob SHA and catalog blob SHA.
 
 Then run qpdf, Poppler, MuPDF and PDF.js independently with bounded time and memory. Record tool versions, exit codes, stderr/stdout summaries, whether the document opens, page count, text extraction and representative rendering. Treat parser recovery as a baseline observation, not evidence that the source is valid or repairable.
 
