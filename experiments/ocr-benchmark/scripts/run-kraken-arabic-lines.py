@@ -175,7 +175,8 @@ def build_kraken_command(
             "-m",
             str(model_path),
             "--no-segmentation",
-            "--no-reorder",
+            "--base-dir",
+            "R",
         ]
     )
     return command
