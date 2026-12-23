@@ -12,14 +12,14 @@ This is a reproducible **line-crop recognition** comparison on the publisher-def
 
 ## Engine configuration
 
-| | Tesseract.js | Kraken |
-| --- | --- | --- |
-| Engine | Tesseract.js 7.0.0 | Kraken 7.2.0 |
-| Model | `4.0.0_best_int/ara.traineddata.gz` | PP-OCRv6-medium/multilingual |
-| Model SHA-256 | `f4746c44b02342dd5b3d4f0198000f47d7c49f1a229e63e0f436c0592dcd9639` | `15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9` |
-| Recognition input | Publisher line crops | Same publisher line crops; segmentation disabled |
-| Runtime | Node 22.23.5, Linux x64 | Python 3.12.16, Linux x86_64 |
-| Hardware mode | CPU | CPU, FP32 |
+|                   | Tesseract.js                                                       | Kraken                                                             |
+| ----------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Engine            | Tesseract.js 7.0.0                                                 | Kraken 7.2.0                                                       |
+| Model             | `4.0.0_best_int/ara.traineddata.gz`                                | PP-OCRv6-medium/multilingual                                       |
+| Model SHA-256     | `f4746c44b02342dd5b3d4f0198000f47d7c49f1a229e63e0f436c0592dcd9639` | `15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9` |
+| Recognition input | Publisher line crops                                               | Same publisher line crops; segmentation disabled                   |
+| Runtime           | Node 22.23.5, Linux x64                                            | Python 3.12.16, Linux x86_64                                       |
+| Hardware mode     | CPU                                                                | CPU, FP32                                                          |
 
 The Kraken adapter enables Unicode BiDi reordering with right-to-left base direction to align recognition output with the dataset's documented logical (memory) text order.
 
@@ -28,29 +28,29 @@ The Kraken adapter enables Unicode BiDi reordering with right-to-left base direc
 Error rates are edit errors divided by reference units; rates are not capped at 100%.
 
 | Metric | Tesseract diplomatic | Kraken diplomatic | Tesseract normalized | Kraken normalized |
-| --- | ---: | ---: | ---: | ---: |
-| WER | 12.35% | 22.46% | 12.35% | **7.96%** |
-| CER | 3.99% | 6.57% | 2.62% | **1.63%** |
+| ------ | -------------------: | ----------------: | -------------------: | ----------------: |
+| WER    | 12.35%               | 22.46%            | 12.35%               | **7.96%**         |
+| CER    | 3.99%                | 6.57%             | 2.62%                | **1.63%**         |
 
 The normalized profile applies Unicode NFC and collapses whitespace. It preserves Arabic diacritics, punctuation, tatweel and letter variants; it does not strip marks or punctuation. The diplomatic profile scores raw Unicode code points. The sizeable Kraken diplomatic-to-normalized difference shows that Unicode canonical representation materially affects this dataset's score; both profiles are retained rather than selecting only the more favorable one.
 
 ## Per-line distribution and worst cases
 
-| Metric | Engine | Median | P95 | Worst line |
-| --- | --- | ---: | ---: | --- |
+| Metric         | Engine    | Median | P95    | Worst line                                    |
+| -------------- | --------- | -----: | -----: | --------------------------------------------- |
 | Normalized WER | Tesseract | 10.53% | 40.00% | `1 (118)__page_006__region_009.png` — 133.33% |
-| Normalized WER | Kraken | 0.00% | 33.33% | `1 (118)__page_006__region_009.png` — 100.00% |
-| Normalized CER | Tesseract | 1.98% | 9.09% | `1 (118)__page_006__region_009.png` — 160.00% |
-| Normalized CER | Kraken | 0.00% | 5.61% | `1 (154)__page_005__region_014.png` — 256.25% |
+| Normalized WER | Kraken    | 0.00%  | 33.33% | `1 (118)__page_006__region_009.png` — 100.00% |
+| Normalized CER | Tesseract | 1.98%  | 9.09%  | `1 (118)__page_006__region_009.png` — 160.00% |
+| Normalized CER | Kraken    | 0.00%  | 5.61%  | `1 (154)__page_005__region_014.png` — 256.25% |
 
 The worst CER rates exceed 100% because some short lines contain long spurious punctuation runs; this is possible when insertion errors outnumber reference characters. These outliers must not be hidden by corpus averages. Both engines have severe failures on short publication-date/footer-like lines.
 
 ## Runtime
 
-| Engine | Total batch time | Mean per line | Empty predictions |
-| --- | ---: | ---: | ---: |
-| Tesseract.js | 99.0 s | 81.7 ms (summary latency) | 2 |
-| Kraken | 1,072.5 s | 884.9 ms | 0 |
+| Engine       | Total batch time | Mean per line             | Empty predictions |
+| ------------ | ---------------: | ------------------------: | ----------------: |
+| Tesseract.js | 99.0 s           | 81.7 ms (summary latency) | 2                 |
+| Kraken       | 1,072.5 s        | 884.9 ms                  | 0                 |
 
 On this CPU runner and this configuration, Kraken took about 10.8× as long as Tesseract. This is a line-crop diagnostic, not a target desktop or mobile performance benchmark.
 
