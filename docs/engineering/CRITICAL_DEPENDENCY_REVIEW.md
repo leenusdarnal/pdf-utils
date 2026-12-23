@@ -153,8 +153,15 @@ The upstream repository and the exact `v0.4.0` tag were inspected at
   12.3.2, but when sources are absent it downloads the GitHub release archive
   by version URL and extracts it without a pinned SHA-256/SHA-512 check. It
   requires Emscripten but does not pin an Emscripten SDK/compiler version.
-  zlib and libjpeg are fetched through Emscripten ports. The build script is
-  useful source evidence, but it is not a reproducible build attestation.
+  zlib and libjpeg are fetched through Emscripten ports. The qpdf upstream GitHub release API for `v12.3.2` currently reports
+  `qpdf-12.3.2.tar.gz` SHA-256
+  `6cba2f9f2cd887d905faeb99e0e51a307b217920d1bbf3e9cfbb2e8178a2deda`
+  (19,640,678 bytes) and publishes a detached `.tar.gz.asc` signature asset.
+  The pdfstudio build script does not verify either asset. The reported digest
+  is a useful pin for a future independent build, but this review has not
+  independently downloaded or signature-verified the archive.
+  The build script is useful source evidence, but it is not a reproducible
+  build attestation.
 - The upstream tree contains an Apache-2.0 `LICENSE` and README references
   qpdf, zlib and IJG/libjpeg licensing. The tagged source tree does not contain
   separate zlib or IJG/libjpeg notice/license files. Their exact versions,
