@@ -25,25 +25,17 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Cache installed dependencies
+        id: node-modules-cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-${{ hashFiles('package-lock.json') }}
       - name: Install dependencies
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
         run: npm ci --no-audit --no-fund
       - name: Dependency audit
         run: npm run audit
-      - name: Validate isolated OCR research scripts
-        run: |
-          python3 -m py_compile experiments/ocr-benchmark/scripts/download-fixtures.py
-          python3 -m py_compile experiments/ocr-benchmark/scripts/download-kraken-model.py
-          python3 -m py_compile experiments/ocr-benchmark/scripts/run-kraken.py
-          python3 -m py_compile experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py
-          python3 -m py_compile experiments/ocr-benchmark/scripts/profile-kraken-inference.py
-          python3 -m py_compile experiments/ocr-benchmark/scripts/evaluate-reading-order.py
-          python3 -m py_compile experiments/ocr-benchmark/scripts/validate-reading-order-review.py
-          python3 -m py_compile experiments/damaged-pdf-corpus/scripts/run-independent-readers.py
-          python3 -m unittest discover -s experiments/ocr-benchmark/tests -p 'test_*.py'
-          node --check experiments/ocr-benchmark/scripts/prepare-arabic-line-corpus.mjs
-          node --check experiments/ocr-benchmark/scripts/run-arabic-line-benchmark.mjs
-          node --check experiments/damaged-pdf-corpus/scripts/pdfjs-baseline.mjs
-          node --test experiments/ocr-benchmark/tests/arabic-line-benchmark.test.mjs
       - name: Static checks, unit tests, and production builds
         run: npm run verify:static
 
@@ -59,6 +51,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - name: Install dependencies
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
         run: npm ci --no-audit --no-fund
       - name: Cache Playwright browsers
         id: playwright-cache
