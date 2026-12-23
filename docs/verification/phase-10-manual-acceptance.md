@@ -69,11 +69,12 @@ pinned scans and expert transcriptions; fixture IDs, image hashes and ground-tru
 hashes match across PaddleOCR.js, Tesseract.js and offline Kraken. All 48 records
 are non-empty and have no per-page runtime errors.
 
-| Engine | Weighted normalized WER/CER | Mean page normalized WER/CER |
-| --- | --- | --- |
-| Kraken 7.2 / PP-OCRv6 medium | 2.01% / 1.07% | 2.59% / 1.41% |
-| Tesseract.js 7.0.0 | 7.23% / 2.66% | 8.47% / 3.05% |
-| PaddleOCR.js 0.4.2 | 28.06% / 26.14% | 32.30% / 26.67% |
+- **Kraken 7.2 / PP-OCRv6 medium:** weighted normalized WER/CER 2.01% /
+  1.07%; mean page WER/CER 2.59% / 1.41%.
+- **Tesseract.js 7.0.0:** weighted normalized WER/CER 7.23% / 2.66%;
+  mean page WER/CER 8.47% / 3.05%.
+- **PaddleOCR.js 0.4.2:** weighted normalized WER/CER 28.06% / 26.14%;
+  mean page WER/CER 32.30% / 26.67%.
 
 Worst normalized WER/CER: Kraken 11.51% / 8.74% on Birds page 51; Tesseract
 19.21% on Conchologia page 460 and 11.78% CER on page 80; PaddleOCR 86.04% /
