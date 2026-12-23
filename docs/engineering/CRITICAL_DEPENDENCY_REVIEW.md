@@ -85,3 +85,16 @@ The automated audit policy remains split:
 - Weekly scheduled/manual full audit: `npm audit --audit-level=low`, including development dependencies, so lower-severity advisories are visible in maintenance CI rather than silently ignored.
 
 This strengthens automation for exact pins and lockfile consistency. It is **not** publisher identity/provenance verification, maintainer trust assessment, source-to-WASM reproducibility, cryptographic audit or legal review. The `pdfstudio` qpdf WASM/glue comparison, publisher attestation availability, upstream issue/advisory review, complete bundled notices review and independent external review remain open.
+
+## Automated assurance reconciliation — 23 December 2026
+
+The following automated controls are now present on `main` and have passed in the current verified main CI baseline:
+
+- `npm audit --omit=dev --audit-level=moderate` remains a required core quality job. The weekly/manual full audit still runs `npm audit --audit-level=low` across production and development dependencies.
+- `npm run security:lockfile` checks exact direct critical package pins, matching npm v3 lockfile entries, HTTPS registry tarball URLs and SHA-512 integrity metadata. Clean `npm ci` is used for cache misses and the scheduled full audit.
+- `npm run license:check` validates that lockfile package licence metadata is present; `THIRD_PARTY_NOTICES.md` inventories the 164 package records and bundled Noto font notice. This remains metadata inventory, not legal clearance.
+- `npm run privacy:check` provides a source-level regression guard for unreviewed runtime network, logging and storage APIs. The Phase 6 runtime audit records the reviewed worker/object-URL/password/local-storage/IndexedDB boundaries.
+- Protect/Unlock browser tests exercise AES-256 creation, selected permission flags, separate user/owner passwords, wrong-password rejection, password-state clearing, legacy RC4 unlock, Poppler `pdfinfo`/`pdftotext` interoperability and source-copy behavior.
+- Secure redaction remains explicitly deferred by [REDACTION_SECURITY_DECISION.md](REDACTION_SECURITY_DECISION.md). It is not exposed or represented as available.
+
+These controls complete the **automated audit-policy/lockfile gate**, **automated Protect/Unlock interoperability gate**, and **source-level file-handling/runtime-boundary review**. They do not complete publisher attestation, maintainer/provenance review, qpdf WASM source reproducibility, a cryptographic implementation audit, browser network capture, independent penetration testing or legal review. The unresolved items above remain mandatory before a release security sign-off.

@@ -177,3 +177,12 @@ Release sign-off is permitted only when:
       OCR remains English-only.
 - [ ] Complete manual independent-reader, physical-device, accessibility and release
       sign-off gates; automated browser checks do not replace them.
+
+## Current mainline verification reconciliation — 23 December 2026
+
+- **Current mainline baseline at this update:** `63b8ae4c9366da57ccc8fc153ec93834be9b9e88` (PR #217). The CI run [51248486334](https://github.com/leenusdarnal/pdf-utils/actions/runs/51248486334) passed quality, change detection and browser regression; Pages deployment [51248486407](https://github.com/leenusdarnal/pdf-utils/actions/runs/51248486407) passed build and deployment.
+- CI performance cleanup is merged as PR #216. Dependency and Playwright caching, path-filtered browser regression for PRs, separate Phase 10 research workflows and check-only formatting are in use. A follow-up [PR #220](https://github.com/leenusdarnal/pdf-utils/pull/220) updates cache/artifact actions to Node 24-compatible release tags; it must pass its exact-head browser check before merge.
+- Automated batch/process-memory measurement is recorded in [phase-10-manual-acceptance.md](verification/phase-10-manual-acceptance.md). It covers repeated mixed batches and scan/text Compare/Repair cancellation/repeat with worker termination and RSS/PSS/private-memory/heap checkpoints. The measured post-idle native process-memory increase remains an investigation item; no leak-free or device-budget claim is made.
+- The 16-page English three-engine benchmark has an earlier completed baseline (19 December) and a 23 December two-engine reproduction report. The latest three-engine reproducibility run is tracked by [PR #218](https://github.com/leenusdarnal/pdf-utils/pull/218); no OCR engine has been release-certified and Tesseract remains the production default.
+
+**Release remains blocked** by human desktop-reader acceptance, keyboard-only and screen-reader sign-off, actual Firefox/Safari checks, independently reviewed OCR worst pages and held-out evidence, naturally damaged real-world repair acceptance, provenance/cryptographic/legal review, production network-capture/privacy review, and operation-level release-candidate smoke tests. Physical Android/iOS and printer validation remain deferred to later QA/release validation as separately agreed. No release candidate or final release decision is asserted by this update.
