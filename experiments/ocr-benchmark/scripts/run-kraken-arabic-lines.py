@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import platform
 import shutil
 import subprocess
@@ -88,7 +89,7 @@ def percentile(values: list[float], fraction: float) -> float | None:
     if not values:
         return None
     ordered = sorted(values)
-    index = min(len(ordered) - 1, max(0, int(__import__("math").ceil(fraction * len(ordered))) - 1))
+    index = min(len(ordered) - 1, max(0, int(math.ceil(fraction * len(ordered))) - 1))
     return ordered[index]
 
 
@@ -215,6 +216,7 @@ def main() -> None:
         ["kraken", "--version"], check=True, capture_output=True, text=True, timeout=30
     )
     engine_version = (version_result.stdout or version_result.stderr).strip()
+    model_sha256 = sha256_file(model_path)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     records: list[dict[str, object]] = []
@@ -271,7 +273,7 @@ def main() -> None:
                     "model": "PP-OCRv6-medium/multilingual",
                     "modelSource": "https://doi.org/" + MODEL_DOI,
                     "modelLicense": "Apache-2.0",
-                    "modelSha256": sha256_file(model_path),
+                    "modelSha256": model_sha256,
                     "datasetDoi": DATASET_DOI,
                     "datasetLicense": "CC BY 4.0",
                     "lineIndex": int(record.get("lineIndex", len(records) + 1)),
@@ -308,7 +310,7 @@ def main() -> None:
             "model": "PP-OCRv6-medium/multilingual",
             "modelDoi": MODEL_DOI,
             "modelLicense": "Apache-2.0",
-            "modelSha256": sha256_file(model_path),
+            "modelSha256": model_sha256,
             "modelBytes": model_path.stat().st_size,
             "device": "cpu",
             "precision": "32-true",
