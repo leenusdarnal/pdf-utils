@@ -53,7 +53,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/workflows/phase-10-research.yml experiments/ocr-benchmark/README.md experiments/ocr-benchmark/scripts/compare-arabic-line-results.mjs experiments/ocr-benchmark/tests/arabic-line-benchmark.test.mjs
+          git add experiments/ocr-benchmark/README.md experiments/ocr-benchmark/scripts/compare-arabic-line-results.mjs experiments/ocr-benchmark/tests/arabic-line-benchmark.test.mjs
           git commit -m "style(ocr): format Arabic comparison harness"
           git push
 
