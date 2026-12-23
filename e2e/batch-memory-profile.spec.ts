@@ -70,7 +70,9 @@ test(
       await expect(
         page.getByText('0 file(s) selected. Each output is processed independently.')
       ).toBeVisible();
-      await expect(page.locator('section[aria-labelledby="advanced-results-title"]')).toHaveCount(0);
+      await expect(
+        page.locator('section[aria-labelledby="advanced-results-title"]')
+      ).toHaveCount(0);
 
       const usedHeapBytes = await readUsedHeapBytes(client);
       measurements.push(usedHeapBytes);
@@ -224,7 +226,9 @@ test(
       await expect(
         page.getByText('0 file(s) selected. Each output is processed independently.')
       ).toBeVisible();
-      await expect(page.locator('section[aria-labelledby="advanced-results-title"]')).toHaveCount(0);
+      await expect(
+        page.locator('section[aria-labelledby="advanced-results-title"]')
+      ).toHaveCount(0);
       measurements.push(await readUsedHeapBytes(client));
     }
 
