@@ -240,8 +240,8 @@ representative and held-out evidence, including page-level review.
 
 ## Recorded benchmark results
 
-- [Three-engine 16-page reproduction — 23 December 2026](results/three-engine-reproduction-2026-12-23.md)
-- [Two-engine repeat — 23 December 2026](results/two-engine-pilot-2026-12-23.md)
+- [Three-engine reproduction results](results/three-engine-reproduction-2026-12-23.md)
+- [Two-engine repeat results](results/two-engine-pilot-2026-12-23.md)
 
 Both reports preserve artifact/input hashes and distinguish execution evidence from
 held-out OCR acceptance. The 19 December three-engine baseline remains recorded in
