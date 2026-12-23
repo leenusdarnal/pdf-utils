@@ -113,7 +113,6 @@ async function main() {
   }
   const enginePackage = JSON.parse(await readFile(resolve('node_modules/tesseract.js/package.json'), 'utf8'));
   const workerByLanguage = new Map();
-  const modelByLanguage = new Map();
   const cacheDirectory = join(tmpdir(), 'pdf-utils-crossbook-tesseract-cache');
   await mkdir(cacheDirectory, { recursive: true });
   await mkdir(dirname(options.output), { recursive: true });
@@ -165,7 +164,6 @@ async function main() {
           modelBytes: modelBytes.length
         };
         workerByLanguage.set(fixture.language, workerEntry);
-        modelByLanguage.set(fixture.language, modelPath);
       }
 
       const inferenceStarted = performance.now();
@@ -212,7 +210,7 @@ async function main() {
     corpus: {
       dataset: manifest.dataset,
       datasetRevision: manifest.datasetRevision,
-      datasetDoi: manifest.datasetDoi,
+      datasetUrl: manifest.datasetUrl,
       datasetLicense: manifest.datasetLicense,
       evaluatedPages: outputRecords.length,
       fullHoldoutEvaluated: outputRecords.length === manifest.fixtures.length,
