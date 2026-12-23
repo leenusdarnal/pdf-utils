@@ -19,54 +19,6 @@ permissions:
   contents: read
 
 jobs:
-
-  one-off-format-pr-232:
-    if: github.event_name == 'pull_request' && github.event.pull_request.number == 232
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout PR branch
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.head.ref }}
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
-      - name: Format changed benchmark files
-        run: |
-          npx prettier --write \
-            .github/workflows/phase-10-research.yml \
-            experiments/ocr-benchmark/README.md \
-            experiments/ocr-benchmark/scripts/compare-arabic-line-results.mjs \
-            experiments/ocr-benchmark/tests/arabic-line-benchmark.test.mjs
-      - name: Format workflow file for manual application
-        run: |
-          mkdir -p formatted-workflow
-          npx prettier .github/workflows/phase-10-research.yml > formatted-workflow/phase-10-research.yml
-      - name: Upload formatted workflow file
-        uses: actions/upload-artifact@v7
-        with:
-          name: phase10-formatted-workflow
-          path: formatted-workflow/phase-10-research.yml
-          retention-days: 1
-      - name: Commit formatter output
-        run: |
-          if git diff --quiet; then
-            echo "Formatting is already clean"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add experiments/ocr-benchmark/README.md experiments/ocr-benchmark/scripts/compare-arabic-line-results.mjs experiments/ocr-benchmark/tests/arabic-line-benchmark.test.mjs
-          git commit -m "style(ocr): format Arabic comparison harness"
-          git push
-
   research-validation:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -261,7 +213,6 @@ jobs:
           path: artifacts/ocr-benchmark/diagnostics/
           if-no-files-found: ignore
           retention-days: 30
-
 
   arabic-kraken-comparison:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'Arabic line OCR comparison'))
