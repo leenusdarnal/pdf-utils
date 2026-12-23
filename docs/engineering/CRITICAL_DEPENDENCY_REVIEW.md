@@ -134,7 +134,7 @@ assessment or legal review.
 The upstream repository and the exact `v0.4.0` tag were inspected at
 `fayazara/pdfstudio`:
 
-- The npm registry metadata identifies publisher `fayazahmed`, the upstream
+- The npm registry version metadata identifies publisher `fayazahmed`, the upstream
   Git repository, and `gitHead=c5c1f2d9f378199d1e2d333dbe4ca20e9ff737ad`.
   The registry publishes a signed integrity statement for the package tarball:
   SHA-512
