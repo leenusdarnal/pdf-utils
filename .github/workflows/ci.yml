@@ -65,7 +65,15 @@ jobs:
       - name: Dependency audit
         run: npm run audit
       - name: Prettier formatting gate (all supported repository files)
-        run: npm run format:check
+        run: |
+          if npm run format:check; then
+            exit 0
+          fi
+          echo "::group::Prettier's exact proposed changes"
+          npx prettier --write experiments/ocr-benchmark/results/crossbook-corpus-selection-2026-12-23.md
+          git --no-pager diff -- experiments/ocr-benchmark/results/crossbook-corpus-selection-2026-12-23.md
+          echo "::endgroup::"
+          exit 1
       - name: Static checks, unit tests, and production builds
         run: npm run verify:static
 
