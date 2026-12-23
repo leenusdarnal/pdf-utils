@@ -40,7 +40,7 @@ CI skips installing hooks and remains the authoritative check. If hooks need to 
 
 ## Optional Phase 10 research workflows
 
-The standard `CI` workflow contains only the required quality and browser-regression jobs. Browser regression is path-gated: it runs for application, test, build/configuration, dependency, and workflow changes, and is skipped for documentation-only or isolated research-only PRs. It always runs on pushes to `main` and manual CI runs. Expensive/offline benchmark jobs are kept in `.github/workflows/phase-10-research.yml` and are considered only when the relevant experiment paths change. PR title selectors preserve targeted execution:
+The standard `CI` workflow contains the required quality and browser-regression jobs plus a lightweight change-detection job. Browser regression is path-gated: it runs for application, test, build/configuration, dependency, and workflow changes, and is skipped for documentation-only or isolated research-only PRs. It always runs on pushes to `main` and manual CI runs. Expensive/offline benchmark jobs are kept in `.github/workflows/phase-10-research.yml` and are considered only when the relevant experiment paths change. PR title selectors preserve targeted execution:
 Both CI jobs cache the lockfile-pinned `node_modules` tree; a cache miss falls back to a clean `npm ci`. The Playwright job also reuses its browser cache. Chromium tests use two workers on the standard two-core GitHub-hosted runner; keep memory-intensive regression cases isolated if parallel execution exposes resource contention.
 
 - `PaddleOCR`: isolated PaddleOCR.js and Tesseract.js browser run, followed by offline Kraken comparison.
