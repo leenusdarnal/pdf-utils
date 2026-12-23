@@ -240,6 +240,7 @@ def main() -> None:
             "-m",
             str(model_path),
             "--no-segmentation",
+            "--no-reorder",
         ]
         started = time.perf_counter()
         result = subprocess.run(
