@@ -128,3 +128,55 @@ and
 These checks do not replace checking `pdfstudio`'s embedded qpdf WASM/glue
 against a reproducible source build, maintainer review, independent crypto
 assessment or legal review.
+
+
+## pdfstudio 0.4.0 upstream source and provenance findings — 23 December 2026
+
+The upstream repository and the exact `v0.4.0` tag were inspected at
+`fayazara/pdfstudio`:
+
+- The npm registry metadata identifies publisher `fayazahmed`, the upstream
+  Git repository, and `gitHead=c5c1f2d9f378199d1e2d333dbe4ca20e9ff737ad`.
+  The registry publishes a signed integrity statement for the package tarball:
+  SHA-512
+  `yFHlp/VHxKmrYxYA45ACkh24c4mCBa/Al3EmajnlBnN9FzfynZz63sR2do2kBH34XoTAQSXy+ywijAcq0DUcSQ==`,
+  matching this repository's lockfile. This is the registry artifact signature,
+  not a source-build provenance attestation.
+- The Git tag object is
+  `8839e020e361354e4305990ef7cb8dab2d6fd2db`, pointing to commit
+  `c5c1f2d9f378199d1e2d333dbe4ca20e9ff737ad`. GitHub reports the tag and commit
+  as **unsigned**. The package's registry version metadata exposes no
+  `dist.attestations` field. Treat the source-to-package publisher/build
+  provenance as unverified; do not infer tampering from the absence of an
+  attestation.
+- The tagged source includes `src/wasm/qpdf.wasm` and generated
+  `src/wasm/qpdf.js`, plus `scripts/build-wasm.sh`. The script selects qpdf
+  12.3.2, but when sources are absent it downloads the GitHub release archive
+  by version URL and extracts it without a pinned SHA-256/SHA-512 check. It
+  requires Emscripten but does not pin an Emscripten SDK/compiler version.
+  zlib and libjpeg are fetched through Emscripten ports. The build script is
+  useful source evidence, but it is not a reproducible build attestation.
+- The upstream tree contains an Apache-2.0 `LICENSE` and README references
+  qpdf, zlib and IJG/libjpeg licensing. The tagged source tree does not contain
+  separate zlib or IJG/libjpeg notice/license files. Their exact versions,
+  notice texts and applicability to the distributed WASM artifact have not
+  been established here.
+
+**Disposition:** Keep `pdfstudio@0.4.0` pinned for now; do not treat the npm
+registry signature as proof that the embedded WASM is reproducible or that its
+third-party notices are complete. Before release sign-off, request from the
+maintainer a reproducible build recipe with pinned qpdf source digest and
+Emscripten SDK version, a signed/attested release or equivalent independently
+verified provenance, the exact zlib/libjpeg versions and notice files, and
+source-to-WASM comparison evidence. Independently build the WASM in a controlled
+environment and compare the resulting binary/glue; record toolchain versions,
+source hashes and binary hashes. If the maintainer cannot provide adequate
+evidence, evaluate replacing the wrapper with a locally reproducible qpdf WASM
+build, but only after the existing Protect/Unlock interoperability and
+cryptographic tests pass.
+
+References:
+- [pdfstudio v0.4.0 source tag](https://github.com/fayazara/pdfstudio/tree/v0.4.0)
+- [tag object and signature status](https://api.github.com/repos/fayazara/pdfstudio/git/tags/8839e020e361354e4305990ef7cb8dab2d6fd2db)
+- [upstream WASM build script](https://github.com/fayazara/pdfstudio/blob/v0.4.0/scripts/build-wasm.sh)
+- [npm pdfstudio@0.4.0 metadata and registry signature](https://registry.npmjs.org/pdfstudio/0.4.0)
