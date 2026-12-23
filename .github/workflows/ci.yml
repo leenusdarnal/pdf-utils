@@ -64,6 +64,10 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Dependency audit
         run: npm run audit
+      - name: TEMP inspect Prettier output for OCR report
+        run: |
+          npx prettier --write experiments/ocr-benchmark/results/three-engine-reproduction-2026-12-23.md
+          git diff -- experiments/ocr-benchmark/results/three-engine-reproduction-2026-12-23.md
       - name: Static checks, unit tests, and production builds
         run: npm run verify:static
 
