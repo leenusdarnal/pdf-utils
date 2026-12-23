@@ -176,6 +176,6 @@ cryptographic tests pass.
 
 References:
 - [pdfstudio v0.4.0 source tag](https://github.com/fayazara/pdfstudio/tree/v0.4.0)
-- [tag signature status](https://github.com/fayazara/pdfstudio/commit/c5c1f2d9f378199d1e2d333dbe4ca20e9ff737ad)
+- [tag status](https://github.com/fayazara/pdfstudio/commit/c5c1f2d9f378199d1e2d333dbe4ca20e9ff737ad)
 - [build script](https://github.com/fayazara/pdfstudio/tree/v0.4.0)
 - [npm pdfstudio@0.4.0 metadata and registry signature](https://registry.npmjs.org/pdfstudio/0.4.0)
