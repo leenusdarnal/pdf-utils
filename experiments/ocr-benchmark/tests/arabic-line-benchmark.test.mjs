@@ -101,7 +101,6 @@ test('publisher checksums require both pinned benchmark files', () => {
   );
 });
 
-
 import { createHash } from 'node:crypto';
 import { compareRecords } from '../scripts/compare-arabic-line-results.mjs';
 
@@ -172,47 +171,51 @@ test('Arabic engine comparison rejects mismatched input pixels and inaccurate CE
   const mismatched = comparisonRecords();
   mismatched[12].imageSha256 = comparisonSha256('different-source-image');
   assert.throws(
-    () => compareRecords(
-      comparisonRecords(),
-      mismatched,
-      comparisonSummary('Tesseract.js'),
-      comparisonSummary('Kraken')
-    ),
+    () =>
+      compareRecords(
+        comparisonRecords(),
+        mismatched,
+        comparisonSummary('Tesseract.js'),
+        comparisonSummary('Kraken')
+      ),
     /identical inputs/
   );
 
   const inaccurate = comparisonRecords();
   inaccurate[50].metrics.normalized.characterErrors = 1;
   assert.throws(
-    () => compareRecords(
-      inaccurate,
-      comparisonRecords(),
-      comparisonSummary('Tesseract.js'),
-      comparisonSummary('Kraken')
-    ),
+    () =>
+      compareRecords(
+        inaccurate,
+        comparisonRecords(),
+        comparisonSummary('Tesseract.js'),
+        comparisonSummary('Kraken')
+      ),
     /inconsistent normalized.characterErrors/
   );
 });
 
 test('Arabic engine comparison rejects incomplete or incorrectly pinned holdouts', () => {
   assert.throws(
-    () => compareRecords(
-      comparisonRecords().slice(0, 1211),
-      comparisonRecords(),
-      comparisonSummary('Tesseract.js'),
-      comparisonSummary('Kraken')
-    ),
+    () =>
+      compareRecords(
+        comparisonRecords().slice(0, 1211),
+        comparisonRecords(),
+        comparisonSummary('Tesseract.js'),
+        comparisonSummary('Kraken')
+      ),
     /all 1,212/
   );
   const invalidSummary = comparisonSummary('Tesseract.js');
   invalidSummary.dataset.holdoutSha256 = '0'.repeat(64);
   assert.throws(
-    () => compareRecords(
-      comparisonRecords(),
-      comparisonRecords(),
-      invalidSummary,
-      comparisonSummary('Kraken')
-    ),
+    () =>
+      compareRecords(
+        comparisonRecords(),
+        comparisonRecords(),
+        invalidSummary,
+        comparisonSummary('Kraken')
+      ),
     /holdout SHA-256/
   );
 });

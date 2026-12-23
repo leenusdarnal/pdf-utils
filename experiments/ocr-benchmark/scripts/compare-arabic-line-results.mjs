@@ -60,7 +60,9 @@ function scoreProfile(reference, prediction) {
     referenceCharacters: referenceCharacters.length,
     predictionCharacters: predictionCharacters.length,
     characterErrors,
-    characterErrorRate: referenceCharacters.length ? characterErrors / referenceCharacters.length : null,
+    characterErrorRate: referenceCharacters.length
+      ? characterErrors / referenceCharacters.length
+      : null,
     referenceWords: referenceWords.length,
     predictionWords: predictionWords.length,
     wordErrors,
@@ -89,7 +91,9 @@ function validateRecord(record, engineName) {
     typeof record.reference !== 'string' ||
     typeof record.prediction !== 'string'
   ) {
-    throw new Error(engineName + ' record is missing required image, hash, reference or prediction fields.');
+    throw new Error(
+      engineName + ' record is missing required image, hash, reference or prediction fields.'
+    );
   }
   if (record.datasetDoi !== EXPECTED_DATASET_DOI) {
     throw new Error(engineName + ' record has an unexpected dataset DOI: ' + record.image);
@@ -101,10 +105,13 @@ function validateRecord(record, engineName) {
   for (const profileName of ['diplomatic', 'normalized']) {
     const actualProfile = record.metrics?.[profileName];
     const expectedProfile = expected[profileName];
-    if (!actualProfile) throw new Error(engineName + ' is missing ' + profileName + ' metrics: ' + record.image);
+    if (!actualProfile)
+      throw new Error(engineName + ' is missing ' + profileName + ' metrics: ' + record.image);
     for (const key of Object.keys(expectedProfile)) {
       if (!sameNumber(actualProfile[key], expectedProfile[key])) {
-        throw new Error(engineName + ' has inconsistent ' + profileName + '.' + key + ': ' + record.image);
+        throw new Error(
+          engineName + ' has inconsistent ' + profileName + '.' + key + ': ' + record.image
+        );
       }
     }
   }
@@ -150,30 +157,48 @@ function summarize(records, engineName) {
     if (lineWer !== null) {
       wer.push(lineWer);
       if (!worstWer || lineWer > worstWer.errorRate) {
-        worstWer = { image: record.image, errorRate: lineWer, errors: metrics.normalized.wordErrors,
-          referenceUnits: metrics.normalized.referenceWords };
+        worstWer = {
+          image: record.image,
+          errorRate: lineWer,
+          errors: metrics.normalized.wordErrors,
+          referenceUnits: metrics.normalized.referenceWords
+        };
       }
     }
     if (lineCer !== null) {
       cer.push(lineCer);
       if (!worstCer || lineCer > worstCer.errorRate) {
-        worstCer = { image: record.image, errorRate: lineCer, errors: metrics.normalized.characterErrors,
-          referenceUnits: metrics.normalized.referenceCharacters };
+        worstCer = {
+          image: record.image,
+          errorRate: lineCer,
+          errors: metrics.normalized.characterErrors,
+          referenceUnits: metrics.normalized.referenceCharacters
+        };
       }
     }
   }
 
-  const weighted = Object.fromEntries(Object.entries(totals).map(([key, value]) => [
-    key,
-    { ...value, errorRate: value.referenceCount ? value.errors / value.referenceCount : null }
-  ]));
+  const weighted = Object.fromEntries(
+    Object.entries(totals).map(([key, value]) => [
+      key,
+      { ...value, errorRate: value.referenceCount ? value.errors / value.referenceCount : null }
+    ])
+  );
   return {
     lineCount: records.length,
     failedLines,
     emptyPredictions,
     corpusWeighted: weighted,
-    perLineNormalizedWER: { median: percentile(wer, 0.5), p95: percentile(wer, 0.95), worst: worstWer },
-    perLineNormalizedCER: { median: percentile(cer, 0.5), p95: percentile(cer, 0.95), worst: worstCer }
+    perLineNormalizedWER: {
+      median: percentile(wer, 0.5),
+      p95: percentile(wer, 0.95),
+      worst: worstWer
+    },
+    perLineNormalizedCER: {
+      median: percentile(cer, 0.5),
+      p95: percentile(cer, 0.95),
+      worst: worstCer
+    }
   };
 }
 
@@ -214,7 +239,9 @@ export function compareRecords(tesseractRecords, krakenRecords, tesseractSummary
     }
   }
   if (mismatches.length) {
-    throw new Error('Engines were not evaluated on identical inputs: ' + JSON.stringify(mismatches.slice(0, 10)));
+    throw new Error(
+      'Engines were not evaluated on identical inputs: ' + JSON.stringify(mismatches.slice(0, 10))
+    );
   }
 
   const tesseractMeta = tesseractSummary.engine;
@@ -281,10 +308,19 @@ async function main() {
   await writeFile(target, JSON.stringify(result, null, 2) + '\n', 'utf8');
   const rows = Object.values(result.engines).map((engine) => {
     const summary = engine.summary;
-    return '| ' + engine.name + ' ' + engine.version + ' | ' +
-      (summary.corpusWeighted.normalizedWER.errorRate * 100).toFixed(2) + '% | ' +
-      (summary.corpusWeighted.normalizedCER.errorRate * 100).toFixed(2) + '% | ' +
-      summary.emptyPredictions + ' |';
+    return (
+      '| ' +
+      engine.name +
+      ' ' +
+      engine.version +
+      ' | ' +
+      (summary.corpusWeighted.normalizedWER.errorRate * 100).toFixed(2) +
+      '% | ' +
+      (summary.corpusWeighted.normalizedCER.errorRate * 100).toFixed(2) +
+      '% | ' +
+      summary.emptyPredictions +
+      ' |'
+    );
   });
   const markdown = [
     '# Arabic line OCR engine comparison',
