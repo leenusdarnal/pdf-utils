@@ -60,6 +60,41 @@ Kraken's end-to-end CLI time (including process/model startup) averaged 85.43 se
 
 Outstanding OCR acceptance: independently review the worst-page transcriptions, establish a separately held-out test split, add reading-order/line-order scoring, and measure latency/memory on representative desktop hardware. Physical mobile/device performance acceptance is deferred to later QA/release validation. The 16-page corpus is English-only and drawn from two volumes; it is not statistically representative of the wider dataset.
 
+## Three-engine OCR reproduction — 23 December 2026
+
+The current-head [Phase 10 research run 51251677388](https://github.com/leenusdarnal/pdf-utils/actions/runs/51251677388)
+completed successfully on benchmark commit `6001b2924d10e60abc60837335fc210521cf085c`.
+Artifact `17629802977` contains 16 JSONL records per engine for the same 16
+pinned scans and expert transcriptions; fixture IDs, image hashes and ground-truth
+hashes match across PaddleOCR.js, Tesseract.js and offline Kraken. All 48 records
+are non-empty and have no per-page runtime errors.
+
+| Engine | Weighted normalized WER/CER | Mean page normalized WER/CER |
+| --- | --- | --- |
+| Kraken 7.2 / PP-OCRv6 medium | 2.01% / 1.07% | 2.59% / 1.41% |
+| Tesseract.js 7.0.0 | 7.23% / 2.66% | 8.47% / 3.05% |
+| PaddleOCR.js 0.4.2 | 28.06% / 26.14% | 32.30% / 26.67% |
+
+Worst normalized WER/CER: Kraken 11.51% / 8.74% on Birds page 51; Tesseract
+19.21% on Conchologia page 460 and 11.78% CER on page 80; PaddleOCR 86.04% /
+69.60% on Conchologia page 60. Mean line-sequence error was 14.60% (Kraken),
+30.01% (Tesseract) and 61.32% (PaddleOCR). Line-sequence error is affected by
+segmentation as well as order and is not a pure reading-order score.
+
+Kraken's mean end-to-end CLI time was 60.99 seconds/page (median 56.75 seconds);
+PaddleOCR's recorded initialization value was 20.60 seconds and summed page
+inference 231.06 seconds; Tesseract's initialization value was 0.253 seconds
+and summed inference 45.21 seconds. These are single hosted-CI observations,
+not stable hardware-independent timing guarantees. Full weighted/diplomatic
+metrics, per-engine JSONL SHA-256 values and artifact digest are recorded in
+`experiments/ocr-benchmark/results/three-engine-reproduction-2026-12-23.md`.
+
+**Decision:** The updated 16-page comparison again ranks Kraken highest on this
+narrow corpus, but it is an offline engine; Tesseract remains production default.
+No engine is release-certified. Expert worst-page review, reading-order annotation,
+separately held-out works/volumes, multilingual coverage, and representative desktop
+latency/memory remain open. The corpus is English-only and drawn from two volumes.
+
 ## Exact-main memory and batch profile — 23 December 2026
 
 Main CI [run 51248486334](https://github.com/leenusdarnal/pdf-utils/actions/runs/51248486334) passed all configured browser tests. The run recorded the following additional automation evidence:
