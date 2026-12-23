@@ -111,13 +111,20 @@ link the artifact to a source repository, build workflow and publishing identity
 Absence of a provenance attestation is not, on its own, proof of tampering; it
 remains a provenance review gap for the affected release.
 
-The check is intentionally scheduled/manual, not added to every PR, to avoid
-multiplying supply-chain registry requests on routine changes. Its first run on
-this branch is the validation point; record exact verified signature/attestation
-counts and any failing package names before claiming success. See
-[npm's verification instructions](https://docs.npmjs.com/viewing-package-provenance/#verifying-provenance-attestations)
+The exact-head full audit in workflow run
+[51261922619](https://github.com/leenusdarnal/pdf-utils/actions/runs/51261922619)
+passed: `npm audit --audit-level=low` found zero vulnerabilities, and
+`npm audit signatures` verified registry signatures for all 121 installed
+packages and verified provenance attestations for 60 of those packages. The
+remaining 61 packages have no verified provenance attestation in this run; they
+are not therefore unsigned or tampered, but their publisher/build provenance
+still needs individual review if they are critical to the application. The
+workflow is triggered on changes to the audit workflow, package manifest,
+lockfile and critical-dependency audit script, as well as weekly and manual runs.
+
+See [npm's verification instructions](https://docs.npmjs.com/viewing-package-provenance/#verifying-provenance-attestations)
 and
 [provenance limitations](https://docs.npmjs.com/generating-provenance-statements/#provenance-limitations).
-This does not replace checking `pdfstudio`'s embedded qpdf WASM/glue against a
-reproducible source build, maintainer review, independent crypto assessment or
-legal review.
+These checks do not replace checking `pdfstudio`'s embedded qpdf WASM/glue
+against a reproducible source build, maintainer review, independent crypto
+assessment or legal review.
