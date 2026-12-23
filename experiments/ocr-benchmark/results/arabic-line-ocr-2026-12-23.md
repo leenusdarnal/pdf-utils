@@ -79,3 +79,40 @@ Highest page-level weighted normalized CER:
 | `arabic-tesseract-lines.jsonl`  | `d55aabe8b88fad35bc3baf9a6be51c25d86d0dd089a1188076dddeef7189cdcb` |
 
 Preserve the corpus DOI and CC BY 4.0 attribution when using the dataset. Do not commit the source images or model weights to the application repository.
+
+## Independent exact-input repeat — 23 December 2026
+
+A second complete run was executed on the report-bearing PR head:
+[Phase 10 research run 51342656264](https://github.com/leenusdarnal/pdf-utils/actions/runs/51342656264).
+Artifact ID `17666037790`, SHA-256
+`b792c83935904a51b5d7379987c339d52edfad2f87300aec598322fc7c7a899f`.
+
+The repeat evaluated the same 1,212 lines with the same source-image and
+ground-truth hashes, the same Tesseract.js/model versions and the same
+configuration. A record-by-record comparison found **zero differences** in
+image IDs, image hashes, ground-truth hashes, reference text, prediction text,
+runtime error state or per-line metrics across all 1,212 records. Corpus-weighted
+WER/CER, both diplomatic and normalized, all per-line median/p95/worst metrics,
+the two empty predictions and the worst-line identity were exactly reproduced.
+
+| Repeat-run metric | Value |
+|---|---:|
+| Runtime errors / empty predictions | 0 / 2 |
+| Normalized weighted WER / CER | 12.35% / 2.62% |
+| Diplomatic weighted WER / CER | 12.35% / 3.99% |
+| Initialization | 93.729 ms |
+| Total elapsed | 61,612.169 ms |
+| Per-line latency median / p95 / max | 57.292 / 74.766 / 88.354 ms |
+| Sampled peak RSS | 162,643,968 bytes (~155.1 MiB) |
+
+The output files have different SHA-256 hashes because the JSONL records include
+per-line timing data. The second run's summary and raw JSONL hashes are
+`f645fd5cfc6db28f51cdae3f7fb0269b5eca335bd1708f68f39b221c78d447f2` and
+`650ba4f00e19061a27cc98b5168e48afb71e0b6e6ff171f4e88452a93c6a9ce8`;
+the corpus manifest hash is unchanged at
+`e22540ec88b13dfdd08afc5b453f2236a41e52ec3b4b4b72ba96b0f95c0b34b7`.
+
+This repeat supports deterministic predictions for this pinned runtime/model
+and corpus. Runtime and sampled RSS varied between runs; these measurements
+are not a target-device performance or memory acceptance test. All limitations
+above remain.
