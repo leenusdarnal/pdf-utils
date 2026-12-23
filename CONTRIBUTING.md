@@ -18,6 +18,8 @@ npm run verify
 
 `npm run verify` is the single local command for dependency audits, Prettier, Svelte/type diagnostics, unit tests, Chromium/Firefox/WebKit browser regressions, the production build, and the GitHub Pages base-path build.
 
+Before committing, use `npm run format` to apply Prettier and `npm run lint` to verify formatting. Pull-request CI is check-only: it reports formatting failures but never pushes formatting commits to contributor branches.
+
 The install step configures two repository-local Git hooks:
 
 - `pre-commit` runs `npm run lint`, preventing formatting-only CI failures.
