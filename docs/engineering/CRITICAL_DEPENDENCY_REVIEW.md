@@ -129,7 +129,6 @@ These checks do not replace checking `pdfstudio`'s embedded qpdf WASM/glue
 against a reproducible source build, maintainer review, independent crypto
 assessment or legal review.
 
-
 ## pdfstudio 0.4.0 upstream source and provenance findings — 23 December 2026
 
 The upstream repository and the exact `v0.4.0` tag were inspected at
