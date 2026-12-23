@@ -157,6 +157,30 @@ def summarize(records: list[dict[str, object]]) -> dict[str, object]:
     return summary
 
 
+def build_kraken_command(
+    staged: Path, filenames: list[str], model_path: Path
+) -> list[str]:
+    command = ["kraken"]
+    for filename in filenames:
+        image_path = staged / filename
+        output_path = staged / (filename + ".txt")
+        command.extend(["-i", str(image_path), str(output_path)])
+    command.extend(
+        [
+            "--device",
+            "cpu",
+            "--precision",
+            "32-true",
+            "ocr",
+            "-m",
+            str(model_path),
+            "--no-segmentation",
+            "--no-reorder",
+        ]
+    )
+    return command
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--corpus-dir", type=Path, required=True)
@@ -226,22 +250,7 @@ def main() -> None:
         for filename, source in image_paths.items():
             shutil.copyfile(source, staged / filename)
 
-        command = [
-            "kraken",
-            "-I",
-            str(staged / "*.png"),
-            "-o",
-            ".txt",
-            "--device",
-            "cpu",
-            "--precision",
-            "32-true",
-            "ocr",
-            "-m",
-            str(model_path),
-            "--no-segmentation",
-            "--no-reorder",
-        ]
+        command = build_kraken_command(staged, list(image_paths), model_path)
         started = time.perf_counter()
         result = subprocess.run(
             command,
@@ -263,7 +272,12 @@ def main() -> None:
             filename = str(record["image"])
             output_path = staged / (filename + ".txt")
             if not output_path.is_file():
-                raise SystemExit(f"Kraken did not produce output for {filename}.")
+                produced = sorted(path.name for path in staged.iterdir() if path.is_file())
+                raise SystemExit(
+                    f"Kraken did not produce output for {filename}. "
+                    f"Expected {output_path.name}; produced files: {produced[-20:]}. "
+                    f"stdout: {result.stdout[-4000:]}; stderr: {result.stderr[-4000:]}"
+                )
             prediction = output_path.read_text(encoding="utf-8")
             reference = str(record["text"])
             records.append(
