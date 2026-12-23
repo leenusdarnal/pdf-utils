@@ -3,7 +3,6 @@
   "corpus": "FineBooks BHL IMPACT expert ground truth — held-out cross-book multilingual sample",
   "dataset": "finebooks/bhl-impact-gt",
   "datasetRevision": "b7bda5fac0471d6d2237360abc799c6d13559465",
-  "datasetDoi": "https://doi.org/10.5281/zenodo.21702529",
   "datasetLicense": "CC-BY-3.0",
   "attribution": "IMPACT Centre of Competence & Biodiversity Heritage Library (2012); FineBooks dataset packaging",
   "selection": {
@@ -152,5 +151,6 @@
         "single-column"
       ]
     }
-  ]
+  ],
+  "datasetUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt"
 }
