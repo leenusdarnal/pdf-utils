@@ -35,7 +35,7 @@ Exact-head CI run **50419552457** passed all 170 browser tests. The 40-page prof
 
 The 12-page scanned-PDF profile used a 1,721,352-byte generated PDF copied from the three-page synthetic CC0 scan. It recorded aggregate process RSS of 616,886,272 bytes at baseline, 766,357,504 bytes after Compare cancellation, 1,001,512,960 bytes after successful Compare, 1,024,851,968 bytes after Repair cancellation, and 1,146,191,872 bytes after successful Repair. JS heap ranged from approximately 3.33 MB to 6.07 MB. The instrumentation observed zero active workers at all five checkpoints; both operations completed successfully after cancellation.
 
-**Interpretation:** the increasing aggregate RSS is a release investigation item. It is not proof of a JavaScript leak: the heap remained small and aggregate RSS can include shared pages, native/WASM allocations and allocator-retained memory. The updated test now collects PSS and private-memory samples and adds a three-second post-idle checkpoint. The values from the latest exact-head run are not yet accepted or recorded here; inspect the run artifact/logs before drawing conclusions. Do not describe memory as leak-free or within a device budget. Representative desktop measurements remain part of release readiness. Physical mobile-device measurements are deferred to later QA/release validation; set device budgets only after collecting target-device baselines.
+**Interpretation:** RSS, PSS and private-memory growth after the three-second idle checkpoint is a release investigation item, not proof of a JavaScript leak. JavaScript heap remained below 6.1 MB in the scan-heavy Compare/Repair profile, and all tracked workers were terminated at every checkpoint. Native/WASM allocations, shared pages and allocator-retained memory can increase process memory after the JavaScript heap is collected. These figures are from one hosted Chromium runner and synthetic/limited fixtures; they do not establish a desktop memory budget, a leak-free claim or target-device behavior. Keep a longer desktop soak and real-customer large-document profile in release readiness. Physical mobile-device measurements remain deferred to later QA/release validation.
 
 ## OCR benchmark pilot — three-engine comparison
 
@@ -63,3 +63,14 @@ Outstanding OCR acceptance: independently review the worst-page transcriptions, 
 ## Sign-off
 
 Desktop manual reader acceptance remains pending until a human records the environment, fixture/output, result and evidence. Physical mobile-device and physical-print checks remain explicitly deferred to later QA/release validation; do not infer their completion from CI or raster tests.
+
+### Exact-main memory and batch profile — 23 December 2026
+
+Main CI [run 51248486334](https://github.com/leenusdarnal/pdf-utils/actions/runs/51248486334) passed all configured browser tests. The run recorded the following additional automation evidence:
+
+- Mixed batch: three documents (28-page CC-BY-4.0 text PDF, 3-page CC0 image-only scan and 2-page rotated mixed-geometry PDF), two rounds. Post-clear JavaScript heap grew by 2,340,688 bytes (about 2.23 MiB), below the 64 MiB limit. All outputs reopened with Poppler/pdf-lib, and source input snapshots remained unchanged.
+- Repeated batch: 10 files × 3 rounds. Post-clear heap growth was 2,533,672 bytes (about 2.42 MiB), below the 24 MiB limit.
+- Scan-heavy Compare/Repair: 12 pages, cancellation and successful repeat of both operations. Six checkpoints recorded zero active workers. JavaScript heap ranged from about 3.35 MB to 6.08 MB. Process RSS rose from 1.41 GB baseline to 1.94 GB at the 3-second post-idle sample; PSS rose from 608 MB to 1.12 GB; private bytes rose from 405 MB to 914 MB.
+- 40-page text PDF Compare/Repair repeated twice. Peak aggregate Chromium RSS reached about 2.06 GB; post-cleanup JS heap remained about 3.4 MB. This test does not collect PSS/private bytes for the text-only path.
+
+These measurements close the automated batch/worker/memory instrumentation step for the current fixtures. They do not replace sustained desktop soak testing, testing against larger/more varied customer PDFs, or deferred physical-device memory validation. Increasing native process memory is not, by itself, a proven leak; investigate before setting an absolute memory budget.
