@@ -13,8 +13,8 @@
 - The comparator completed successfully. Fixture IDs, source-image SHA-256
   values and ground-truth SHA-256 values match across all three JSONL files.
   Each engine returned 16 non-empty records with zero per-page runtime errors.
-- The corpus comprises 10 pages from *Birds of Great Britain* (1907) and
-  6 pages from *Conchologia Iconica* (1849). It is the same narrow two-volume
+- The corpus comprises 10 pages from _Birds of Great Britain_ (1907) and
+  6 pages from _Conchologia Iconica_ (1849). It is the same narrow two-volume
   pilot as the 19 December baseline, not a separately held-out corpus.
 
 ## Normalized WER/CER
