@@ -203,6 +203,7 @@ def main() -> None:
             "modelLicense": "Apache-2.0",
             "modelSha256": sha256(args.model),
             "fixtureId": fixture["id"],
+            "language": fixture.get("language"),
             "imageSha256": sha256(image_path),
             "groundTruthSha256": sha256(truth_path),
             "text": recognized,
