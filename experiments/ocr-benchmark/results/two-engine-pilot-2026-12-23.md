@@ -2,7 +2,8 @@
 
 **Execution date:** 23 December 2026  
 **Repository commit:** `d49c38ba3d1302ded7b8f62737e900fbcf6cf5c0`  
-**Workflow:** [Phase 10 research run 51248893924](https://github.com/leenusdarnal/pdf-utils/actions/runs/51248893924)  
+**Workflow:**
+[run 51248893924](https://github.com/leenusdarnal/pdf-utils/actions/runs/51248893924)
 **Artifact:** `phase-10-ocr-benchmark-results` (artifact ID `17627247532`)  
 **Artifact SHA-256:** `d0e2495b9b815301393165d3e84b2add884c11f80af88ce60305d071682e1fbf`
 
@@ -27,10 +28,17 @@ expected words/characters in the 16 pages. Macro means and medians are computed
 across the 16 per-page rates. These summaries must be read with the worst-page
 results; the mean alone hides severe layout-specific failures.
 
-| Engine | Weighted WER | Weighted CER | Mean page WER | Mean page CER | Median page WER | Median page CER |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Tesseract.js 7.0.0 | 7.23% | 2.66% | 8.47% | 3.05% | 5.24% | 1.95% |
-| PaddleOCR.js 0.4.2 | 28.06% | 26.14% | 32.30% | 26.67% | 4.65% | 2.21% |
+**Tesseract.js 7.0.0**
+
+- Weighted WER: 7.23%; weighted CER: 2.66%.
+- Mean page WER: 8.47%; mean page CER: 3.05%.
+- Median page WER: 5.24%; median page CER: 1.95%.
+
+**PaddleOCR.js 0.4.2**
+
+- Weighted WER: 28.06%; weighted CER: 26.14%.
+- Mean page WER: 32.30%; mean page CER: 26.67%.
+- Median page WER: 4.65%; median page CER: 2.21%.
 
 Tesseract's weighted normalized WER was 7.23% and weighted CER 2.66%.
 PaddleOCR's corresponding rates were 28.06% and 26.14%. PaddleOCR's much lower
