@@ -68,4 +68,4 @@ On this CPU runner and this configuration, Kraken took about 10.8× as long as T
 
 ## Reproduction
 
-The exact workflow run above uploads the full raw JSONL outputs and both summaries. Run the workflow from the PR titled `test(phase-10): Arabic line OCR comparison`; it pins the dataset and model hashes, evaluates the complete 1,212-line holdout and independently validates the two engine outputs before writing the comparison JSON and Markdown.
+The exact workflow run above uploads the full raw JSONL outputs and both summaries. To repeat the full benchmark, add the `full-arabic-ocr-benchmark` label to a pull request or manually dispatch the Phase 10 research workflow. The workflow pins the dataset and model hashes, evaluates the complete 1,212-line holdout and independently validates the two engine outputs before writing the comparison JSON and Markdown.
