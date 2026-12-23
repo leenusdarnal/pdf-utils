@@ -26,9 +26,10 @@
       "internetArchiveUrl": "https://archive.org/details/daschitinskelett00prel",
       "internetArchiveItemId": "daschitinskelett00prel",
       "bhlItemId": 37582,
-      "possibleCopyrightStatus": "NOT_IN_COPYRIGHT",
-      "rightsEvidence": "Internet Archive item metadata / page record",
-      "datasetGroundTruthLicense": "CC-BY-3.0"
+      "rightsEvidence": "FineBooks BHL metadata dataset, item config",
+      "datasetGroundTruthLicense": "CC-BY-3.0",
+      "bhlItemUrl": "https://www.biodiversitylibrary.org/item/37582",
+      "bhlCopyrightStatus": "NOT_IN_COPYRIGHT"
     },
     {
       "barcode": "histoirenaturell10cuvi",
@@ -43,9 +44,10 @@
       "internetArchiveUrl": "https://archive.org/details/histoirenaturell10cuvi",
       "internetArchiveItemId": "histoirenaturell10cuvi",
       "bhlItemId": 25923,
-      "possibleCopyrightStatus": "NOT_IN_COPYRIGHT",
-      "rightsEvidence": "Internet Archive metadata API",
-      "datasetGroundTruthLicense": "CC-BY-3.0"
+      "rightsEvidence": "FineBooks BHL metadata dataset, item config",
+      "datasetGroundTruthLicense": "CC-BY-3.0",
+      "bhlItemUrl": "https://www.biodiversitylibrary.org/item/25923",
+      "bhlCopyrightStatus": "Public domain. The BHL considers that this work is no longer under copyright protection."
     }
   ],
   "fixtures": [
