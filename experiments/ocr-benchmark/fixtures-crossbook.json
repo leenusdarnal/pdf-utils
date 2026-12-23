@@ -8,10 +8,7 @@
   "selection": {
     "design": "Six full-page scans from two BHL volumes not included in the existing 16-page English pilot; three pages per volume. Pages selected from interior text, with no U+FFFD unknown-glyph placeholders in the selected ground truth.",
     "heldOutFromExistingPilot": true,
-    "languageCoverage": [
-      "German",
-      "French"
-    ],
+    "languageCoverage": ["German", "French"],
     "pageCount": 6,
     "volumeCount": 2
   },
@@ -34,10 +31,7 @@
     {
       "barcode": "histoirenaturell10cuvi",
       "title": "Histoire naturelle des poissons, tome 10",
-      "authors": [
-        "Cuvier, Georges, baron",
-        "Valenciennes, M."
-      ],
+      "authors": ["Cuvier, Georges, baron", "Valenciennes, M."],
       "year": 1835,
       "language": "French",
       "languageCode": "fra",
@@ -61,12 +55,7 @@
       "width": 2548,
       "height": 3454,
       "groundTruth": "../../e2e/fixtures/crossbook-gt/bhl-german-1913-page-14.txt",
-      "strata": [
-        "historical-print",
-        "german",
-        "1910s",
-        "single-column"
-      ]
+      "strata": ["historical-print", "german", "1910s", "single-column"]
     },
     {
       "id": "bhl-german-1913-page-15",
@@ -78,12 +67,7 @@
       "width": 2548,
       "height": 3454,
       "groundTruth": "../../e2e/fixtures/crossbook-gt/bhl-german-1913-page-15.txt",
-      "strata": [
-        "historical-print",
-        "german",
-        "1910s",
-        "single-column"
-      ]
+      "strata": ["historical-print", "german", "1910s", "single-column"]
     },
     {
       "id": "bhl-german-1913-page-16",
@@ -95,12 +79,7 @@
       "width": 2548,
       "height": 3454,
       "groundTruth": "../../e2e/fixtures/crossbook-gt/bhl-german-1913-page-16.txt",
-      "strata": [
-        "historical-print",
-        "german",
-        "1910s",
-        "single-column"
-      ]
+      "strata": ["historical-print", "german", "1910s", "single-column"]
     },
     {
       "id": "bhl-french-1835-page-35",
@@ -112,12 +91,7 @@
       "width": 1876,
       "height": 3225,
       "groundTruth": "../../e2e/fixtures/crossbook-gt/bhl-french-1835-page-35.txt",
-      "strata": [
-        "historical-print",
-        "french",
-        "1830s",
-        "single-column"
-      ]
+      "strata": ["historical-print", "french", "1830s", "single-column"]
     },
     {
       "id": "bhl-french-1835-page-50",
@@ -129,12 +103,7 @@
       "width": 1876,
       "height": 3225,
       "groundTruth": "../../e2e/fixtures/crossbook-gt/bhl-french-1835-page-50.txt",
-      "strata": [
-        "historical-print",
-        "french",
-        "1830s",
-        "single-column"
-      ]
+      "strata": ["historical-print", "french", "1830s", "single-column"]
     },
     {
       "id": "bhl-french-1835-page-52",
@@ -146,12 +115,7 @@
       "width": 1876,
       "height": 3225,
       "groundTruth": "../../e2e/fixtures/crossbook-gt/bhl-french-1835-page-52.txt",
-      "strata": [
-        "historical-print",
-        "french",
-        "1830s",
-        "single-column"
-      ]
+      "strata": ["historical-print", "french", "1830s", "single-column"]
     }
   ],
   "datasetUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt"

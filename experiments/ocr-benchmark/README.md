@@ -292,7 +292,7 @@ the manual acceptance report. Tesseract remains the production OCR default.
 
 ## Held-out BHL cross-book OCR track (research-only)
 
-`fixtures-crossbook.json` defines six full-page scans from two additional BHL volumes not used in the repository's existing 16-page English pilot: three German pages from *Das Chitinskelett von Eosentomon* (1913) and three French pages from *Histoire naturelle des poissons*, tome 10 (1835). The pages use the FineBooks `bhl-impact-gt` expert transcriptions at pinned dataset revision `b7bda5fac0471d6d2237360abc799c6d13559465`. The selected transcriptions contain no U+FFFD unknown-glyph placeholders.
+`fixtures-crossbook.json` defines six full-page scans from two additional BHL volumes not used in the repository's existing 16-page English pilot: three German pages from _Das Chitinskelett von Eosentomon_ (1913) and three French pages from _Histoire naturelle des poissons_, tome 10 (1835). The pages use the FineBooks `bhl-impact-gt` expert transcriptions at pinned dataset revision `b7bda5fac0471d6d2237360abc799c6d13559465`. The selected transcriptions contain no U+FFFD unknown-glyph placeholders.
 
 The German source volume is marked `NOT_IN_COPYRIGHT` and the French volume is marked public domain in the FineBooks BHL item metadata (`item` config; item IDs 37582 and 25923). The ground-truth dataset declares CC-BY 3.0. Attribution and item-level rights statements are retained in the manifest. Do not generalize these rights statements to other BHL items; verify each item's metadata independently before adding further fixtures.
 

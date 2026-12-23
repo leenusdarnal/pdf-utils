@@ -25,9 +25,9 @@ function editDistance(leftValues, rightValues, unknownGlyph = false) {
     for (let column = 1; column <= left.length; column += 1) {
       const expected = left[column - 1];
       const actual = right[row - 1];
-      const substitution = previous[column - 1] + (
-        expected === actual || (unknownGlyph && expected === '\uFFFD') ? 0 : 1
-      );
+      const substitution =
+        previous[column - 1] +
+        (expected === actual || (unknownGlyph && expected === '\uFFFD') ? 0 : 1);
       current[column] = Math.min(previous[column] + 1, current[column - 1] + 1, substitution);
     }
     previous = current;
@@ -39,9 +39,9 @@ function cleanNormalized(value) {
   const folded = String(value).normalize('NFKC').toUpperCase();
   return folded
     .split('')
-    .map((character) => (
+    .map((character) =>
       character === '\uFFFD' || /[\p{L}\p{N}]/u.test(character) ? character : ' '
-    ))
+    )
     .join('')
     .split(/\s+/u)
     .filter(Boolean)
@@ -57,7 +57,9 @@ function profile(expected, actual, normalized) {
     : String(actual).normalize('NFC').split(/\s+/u).filter(Boolean).join(' ');
   const expectedWords = expectedText ? expectedText.split(/\s+/u) : [];
   const actualWords = actualText ? actualText.split(/\s+/u) : [];
-  const expectedCharacters = Array.from(normalized ? expectedText.replace(/\s+/gu, '') : expectedText);
+  const expectedCharacters = Array.from(
+    normalized ? expectedText.replace(/\s+/gu, '') : expectedText
+  );
   const actualCharacters = Array.from(normalized ? actualText.replace(/\s+/gu, '') : actualText);
   const wordErrors = editDistance(expectedWords, actualWords);
   const characterErrors = editDistance(expectedCharacters, actualCharacters, true);
@@ -74,7 +76,10 @@ function profile(expected, actual, normalized) {
 }
 
 function normalizedLines(value) {
-  return String(value).split(/\r?\n/u).map((line) => cleanNormalized(line)).filter(Boolean);
+  return String(value)
+    .split(/\r?\n/u)
+    .map((line) => cleanNormalized(line))
+    .filter(Boolean);
 }
 
 function score(expected, actual) {
@@ -109,9 +114,13 @@ async function main() {
   const options = parseArgs(process.argv.slice(2));
   const manifest = JSON.parse(await readFile(options.manifest, 'utf8'));
   if (manifest.fixtures?.length !== 6 || manifest.books?.length !== 2) {
-    throw new Error('The held-out cross-book corpus must contain exactly six pages from two books.');
+    throw new Error(
+      'The held-out cross-book corpus must contain exactly six pages from two books.'
+    );
   }
-  const enginePackage = JSON.parse(await readFile(resolve('node_modules/tesseract.js/package.json'), 'utf8'));
+  const enginePackage = JSON.parse(
+    await readFile(resolve('node_modules/tesseract.js/package.json'), 'utf8')
+  );
   const workerByLanguage = new Map();
   const cacheDirectory = join(tmpdir(), 'pdf-utils-crossbook-tesseract-cache');
   await mkdir(cacheDirectory, { recursive: true });
@@ -135,13 +144,17 @@ async function main() {
         throw new Error(fixture.id + ': missing or empty image/transcription');
       }
       if (expected.includes('\uFFFD')) {
-        throw new Error(fixture.id + ': selected transcription contains an unknown-glyph placeholder');
+        throw new Error(
+          fixture.id + ': selected transcription contains an unknown-glyph placeholder'
+        );
       }
 
       let workerEntry = workerByLanguage.get(fixture.language);
       if (!workerEntry) {
         const modelPackagePath = resolve('node_modules', '@tesseract.js-data', fixture.language);
-        const modelPackage = JSON.parse(await readFile(join(modelPackagePath, 'package.json'), 'utf8'));
+        const modelPackage = JSON.parse(
+          await readFile(join(modelPackagePath, 'package.json'), 'utf8')
+        );
         const modelDirectory = join(modelPackagePath, '4.0.0_best_int');
         const modelPath = join(modelDirectory, fixture.language + '.traineddata.gz');
         const modelBytes = await readFile(modelPath);
@@ -204,7 +217,10 @@ async function main() {
     await Promise.all([...workerByLanguage.values()].map(({ worker }) => worker.terminate()));
   }
 
-  await writeFile(options.output, outputRecords.map((record) => JSON.stringify(record)).join('\n') + '\n');
+  await writeFile(
+    options.output,
+    outputRecords.map((record) => JSON.stringify(record)).join('\n') + '\n'
+  );
   const summary = {
     schemaVersion: 1,
     corpus: {
@@ -215,7 +231,12 @@ async function main() {
       evaluatedPages: outputRecords.length,
       fullHoldoutEvaluated: outputRecords.length === manifest.fixtures.length,
       languages: [...new Set(outputRecords.map((record) => record.language))],
-      books: manifest.books.map((book) => ({ barcode: book.barcode, title: book.title, year: book.year, language: book.language }))
+      books: manifest.books.map((book) => ({
+        barcode: book.barcode,
+        title: book.title,
+        year: book.year,
+        language: book.language
+      }))
     },
     engine: {
       name: 'Tesseract.js',
@@ -241,7 +262,10 @@ async function main() {
     resultsFile: basename(options.output),
     records: outputRecords.length
   };
-  await writeFile(options.output.replace(/\.jsonl$/u, '-summary.json'), JSON.stringify(summary, null, 2) + '\n');
+  await writeFile(
+    options.output.replace(/\.jsonl$/u, '-summary.json'),
+    JSON.stringify(summary, null, 2) + '\n'
+  );
   process.stdout.write(JSON.stringify(summary, null, 2) + '\n');
 }
 

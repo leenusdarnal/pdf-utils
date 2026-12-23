@@ -36,11 +36,12 @@ test('cross-book manifest is a six-page holdout from two previously unused books
     manifest.books[1].bhlCopyrightStatus,
     'Public domain. The BHL considers that this work is no longer under copyright protection.'
   );
-  assert.ok(manifest.books.every((book) => book.bhlItemUrl.startsWith('https://www.biodiversitylibrary.org/item/')));
-  assert.deepEqual(
-    manifest.books.map((book) => book.languageCode).sort(),
-    ['deu', 'fra']
+  assert.ok(
+    manifest.books.every((book) =>
+      book.bhlItemUrl.startsWith('https://www.biodiversitylibrary.org/item/')
+    )
   );
+  assert.deepEqual(manifest.books.map((book) => book.languageCode).sort(), ['deu', 'fra']);
   assert.deepEqual(
     manifest.fixtures.reduce((counts, fixture) => {
       counts[fixture.language] = (counts[fixture.language] ?? 0) + 1;
@@ -52,11 +53,21 @@ test('cross-book manifest is a six-page holdout from two previously unused books
   assert.equal(new Set(manifest.fixtures.map((fixture) => fixture.sourcePageId)).size, 6);
 
   for (const fixture of manifest.fixtures) {
-    assert.match(fixture.imageUrl, /^https:\/\/huggingface\.co\/datasets\/finebooks\/bhl-impact-gt\//u);
+    assert.match(
+      fixture.imageUrl,
+      /^https:\/\/huggingface\.co\/datasets\/finebooks\/bhl-impact-gt\//u
+    );
     assert.ok(fixture.width > 0 && fixture.height > 0);
     const groundTruthPath = resolve(dirname(manifestPath), fixture.groundTruth);
     const text = await readFile(groundTruthPath, 'utf8');
-    assert.ok(text.trim().length > 500, fixture.id + ' should contain full-page expert transcription');
-    assert.equal(text.includes('\uFFFD'), false, fixture.id + ' must not contain unknown-glyph placeholders');
+    assert.ok(
+      text.trim().length > 500,
+      fixture.id + ' should contain full-page expert transcription'
+    );
+    assert.equal(
+      text.includes('\uFFFD'),
+      false,
+      fixture.id + ' must not contain unknown-glyph placeholders'
+    );
   }
 });
