@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -6,6 +7,10 @@ import { expect, test } from '@playwright/test';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { createBrokenXrefEntryPdf } from './fixtures/pdf-regression-fixtures';
+
+function sha256(bytes: Buffer): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
 
 async function createRepairFixture(): Promise<Buffer> {
   const document = await PDFDocument.create();
@@ -228,25 +233,39 @@ test('repairs the external CC0 image-only scan and preserves its page images', a
     const renderDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-phase-10-scan-repair-'));
     try {
       for (const pageNumber of [1, 2, 3]) {
-        const prefix = join(renderDirectory, `repaired-page-${pageNumber}`);
-        const render = spawnSync(
-          'pdftoppm',
-          [
-            '-f',
-            String(pageNumber),
-            '-l',
-            String(pageNumber),
-            '-singlefile',
-            '-png',
-            outputPath!,
-            prefix
-          ],
-          { encoding: 'utf8' }
-        );
-        expect(render.status, render.stderr).toBe(0);
-        const png = await readFile(`${prefix}.png`);
-        expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-        expect(png.length).toBeGreaterThan(5_000);
+        const sourcePrefix = join(renderDirectory, `source-page-${pageNumber}`);
+        const outputPrefix = join(renderDirectory, `repaired-page-${pageNumber}`);
+        for (const [pdfPath, prefix] of [
+          [sourcePath, sourcePrefix],
+          [outputPath!, outputPrefix]
+        ]) {
+          const render = spawnSync(
+            'pdftoppm',
+            [
+              '-f',
+              String(pageNumber),
+              '-l',
+              String(pageNumber),
+              '-singlefile',
+              '-png',
+              pdfPath,
+              prefix
+            ],
+            { encoding: 'utf8' }
+          );
+          expect(render.status, render.stderr).toBe(0);
+        }
+
+        const sourcePng = await readFile(`${sourcePrefix}.png`);
+        const outputPng = await readFile(`${outputPrefix}.png`);
+        expect(sourcePng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+        expect(outputPng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+        expect(sourcePng.length).toBeGreaterThan(5_000);
+        expect(outputPng.length).toBeGreaterThan(5_000);
+        expect(
+          sha256(outputPng),
+          `Poppler raster changed on image-only scan page ${pageNumber}`
+        ).toBe(sha256(sourcePng));
       }
     } finally {
       await rm(renderDirectory, { recursive: true, force: true });
