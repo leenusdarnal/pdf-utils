@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "corpus": "FineBooks BHL IMPACT expert ground truth — held-out cross-book multilingual sample",
+  "dataset": "finebooks/bhl-impact-gt",
+  "datasetRevision": "b7bda5fac0471d6d2237360abc799c6d13559465",
+  "datasetDoi": "https://doi.org/10.5281/zenodo.21702529",
+  "datasetLicense": "CC-BY-3.0",
+  "attribution": "IMPACT Centre of Competence & Biodiversity Heritage Library (2012); FineBooks dataset packaging",
+  "selection": {
+    "design": "Six full-page scans from two BHL volumes not included in the existing 16-page English pilot; three pages per volume. Pages selected from interior text, with no U+FFFD unknown-glyph placeholders in the selected ground truth.",
+    "heldOutFromExistingPilot": true,
+    "languageCoverage": [
+      "German",
+      "French"
+    ],
+    "pageCount": 6,
+    "volumeCount": 2
+  },
+  "books": [
+    {
+      "barcode": "daschitinskelett00prel",
+      "title": "Das Chitinskelett von Eosentomon, ein Beitrag zur Morphologie des Insektenkörpers",
+      "author": "Prell, Heinrich",
+      "year": 1913,
+      "language": "German",
+      "languageCode": "deu",
+      "internetArchiveUrl": "https://archive.org/details/daschitinskelett00prel",
+      "internetArchiveItemId": "daschitinskelett00prel",
+      "bhlItemId": 37582,
+      "possibleCopyrightStatus": "NOT_IN_COPYRIGHT",
+      "rightsEvidence": "Internet Archive item metadata / page record",
+      "datasetGroundTruthLicense": "CC-BY-3.0"
+    },
+    {
+      "barcode": "histoirenaturell10cuvi",
+      "title": "Histoire naturelle des poissons, tome 10",
+      "authors": [
+        "Cuvier, Georges, baron",
+        "Valenciennes, M."
+      ],
+      "year": 1835,
+      "language": "French",
+      "languageCode": "fra",
+      "internetArchiveUrl": "https://archive.org/details/histoirenaturell10cuvi",
+      "internetArchiveItemId": "histoirenaturell10cuvi",
+      "bhlItemId": 25923,
+      "possibleCopyrightStatus": "NOT_IN_COPYRIGHT",
+      "rightsEvidence": "Internet Archive metadata API",
+      "datasetGroundTruthLicense": "CC-BY-3.0"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "bhl-german-1913-page-14",
+      "title": "Das Chitinskelett von Eosentomon (1913), access page 14",
+      "barcode": "daschitinskelett00prel",
+      "sourcePageId": 9739715,
+      "language": "deu",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/daschitinskelett00prel/daschitinskelett00prel_0014_full.webp",
+      "width": 2548,
+      "height": 3454,
+      "groundTruth": "../../e2e/fixtures/crossbook-gt/bhl-german-1913-page-14.txt",
+      "strata": [
+        "historical-print",
+        "german",
+        "1910s",
+        "single-column"
+      ]
+    },
+    {
+      "id": "bhl-german-1913-page-15",
+      "title": "Das Chitinskelett von Eosentomon (1913), access page 15",
+      "barcode": "daschitinskelett00prel",
+      "sourcePageId": 9739714,
+      "language": "deu",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/daschitinskelett00prel/daschitinskelett00prel_0015_full.webp",
+      "width": 2548,
+      "height": 3454,
+      "groundTruth": "../../e2e/fixtures/crossbook-gt/bhl-german-1913-page-15.txt",
+      "strata": [
+        "historical-print",
+        "german",
+        "1910s",
+        "single-column"
+      ]
+    },
+    {
+      "id": "bhl-german-1913-page-16",
+      "title": "Das Chitinskelett von Eosentomon (1913), access page 16",
+      "barcode": "daschitinskelett00prel",
+      "sourcePageId": 9739713,
+      "language": "deu",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/daschitinskelett00prel/daschitinskelett00prel_0016_full.webp",
+      "width": 2548,
+      "height": 3454,
+      "groundTruth": "../../e2e/fixtures/crossbook-gt/bhl-german-1913-page-16.txt",
+      "strata": [
+        "historical-print",
+        "german",
+        "1910s",
+        "single-column"
+      ]
+    },
+    {
+      "id": "bhl-french-1835-page-35",
+      "title": "Histoire naturelle des poissons, tome 10 (1835), access page 35",
+      "barcode": "histoirenaturell10cuvi",
+      "sourcePageId": 4443544,
+      "language": "fra",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/histoirenaturell10cuvi/histoirenaturell10cuvi_0035_full.webp",
+      "width": 1876,
+      "height": 3225,
+      "groundTruth": "../../e2e/fixtures/crossbook-gt/bhl-french-1835-page-35.txt",
+      "strata": [
+        "historical-print",
+        "french",
+        "1830s",
+        "single-column"
+      ]
+    },
+    {
+      "id": "bhl-french-1835-page-50",
+      "title": "Histoire naturelle des poissons, tome 10 (1835), access page 50",
+      "barcode": "histoirenaturell10cuvi",
+      "sourcePageId": 4443458,
+      "language": "fra",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/histoirenaturell10cuvi/histoirenaturell10cuvi_0050_full.webp",
+      "width": 1876,
+      "height": 3225,
+      "groundTruth": "../../e2e/fixtures/crossbook-gt/bhl-french-1835-page-50.txt",
+      "strata": [
+        "historical-print",
+        "french",
+        "1830s",
+        "single-column"
+      ]
+    },
+    {
+      "id": "bhl-french-1835-page-52",
+      "title": "Histoire naturelle des poissons, tome 10 (1835), access page 52",
+      "barcode": "histoirenaturell10cuvi",
+      "sourcePageId": 4443460,
+      "language": "fra",
+      "imageUrl": "https://huggingface.co/datasets/finebooks/bhl-impact-gt/resolve/b7bda5fac0471d6d2237360abc799c6d13559465/images/histoirenaturell10cuvi/histoirenaturell10cuvi_0052_full.webp",
+      "width": 1876,
+      "height": 3225,
+      "groundTruth": "../../e2e/fixtures/crossbook-gt/bhl-french-1835-page-52.txt",
+      "strata": [
+        "historical-print",
+        "french",
+        "1830s",
+        "single-column"
+      ]
+    }
+  ]
+}
