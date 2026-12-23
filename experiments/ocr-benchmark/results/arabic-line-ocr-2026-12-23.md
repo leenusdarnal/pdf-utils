@@ -95,15 +95,15 @@ runtime error state or per-line metrics across all 1,212 records. Corpus-weighte
 WER/CER, both diplomatic and normalized, all per-line median/p95/worst metrics,
 the two empty predictions and the worst-line identity were exactly reproduced.
 
-| Repeat-run metric | Value |
-|---|---:|
-| Runtime errors / empty predictions | 0 / 2 |
-| Normalized weighted WER / CER | 12.35% / 2.62% |
-| Diplomatic weighted WER / CER | 12.35% / 3.99% |
-| Initialization | 93.729 ms |
-| Total elapsed | 61,612.169 ms |
-| Per-line latency median / p95 / max | 57.292 / 74.766 / 88.354 ms |
-| Sampled peak RSS | 162,643,968 bytes (~155.1 MiB) |
+| Repeat-run metric                   |                          Value |
+| ----------------------------------- | -----------------------------: |
+| Runtime errors / empty predictions  |                          0 / 2 |
+| Normalized weighted WER / CER       |                 12.35% / 2.62% |
+| Diplomatic weighted WER / CER       |                 12.35% / 3.99% |
+| Initialization                      |                      93.729 ms |
+| Total elapsed                       |                  61,612.169 ms |
+| Per-line latency median / p95 / max |    57.292 / 74.766 / 88.354 ms |
+| Sampled peak RSS                    | 162,643,968 bytes (~155.1 MiB) |
 
 The output files have different SHA-256 hashes because the JSONL records include
 per-line timing data. The second run's summary and raw JSONL hashes are
