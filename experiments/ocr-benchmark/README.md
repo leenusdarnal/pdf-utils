@@ -219,7 +219,6 @@ Use `--limit 20` only for a smoke test; it is not the publisher's full held-out 
 
 The Tesseract.js model is an experimental candidate; the benchmark pins `@tesseract.js-data/ara@1.0.0` and records the installed package/model versions and SHA-256. Verify model/package attribution and license before redistributing weights. No application dependency, production language setting, OCR default or worker behavior changes. A line-crop accuracy score does not establish page-level Arabic OCR quality.
 
-
 ## Reproducible three-engine CI execution
 
 The dedicated **Phase 10 research** workflow has an opt-in end-to-end run for the
