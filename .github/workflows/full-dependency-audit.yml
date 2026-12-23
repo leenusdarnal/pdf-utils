@@ -24,3 +24,5 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Audit production and development dependencies
         run: npm run audit:full
+      - name: Verify npm registry signatures and provenance attestations
+        run: npm audit signatures
