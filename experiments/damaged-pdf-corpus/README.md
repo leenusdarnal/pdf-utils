@@ -58,9 +58,6 @@ These outcomes demonstrate parser tolerance differences, not repair quality. A s
 
 The manifest records `six-reader-observed-unreviewed` and an empty `pending_readers` list because the six parser runs are complete. This does not mean review or acceptance is complete. Cross-reader visual/content comparison, safety disposition and fixture-role acceptance remain open.
 
-
-
-
 ## External paired-corruption datasets reviewed — 23 December 2026
 
 ### REPDF paired corpus — promising, but not cleared for use
