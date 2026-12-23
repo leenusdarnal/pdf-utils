@@ -1,6 +1,12 @@
 name: Full dependency audit
 
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/full-dependency-audit.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/audit-critical-dependencies.mjs'
   schedule:
     - cron: '23 5 * * 1'
   workflow_dispatch:
