@@ -115,7 +115,7 @@ function comparisonSha256(value) {
 function comparisonRecords() {
   return Array.from({ length: 1212 }, (_, index) => {
     const reference = 'سلام';
-    const profile = {
+    const createProfile = () => ({
       referenceCharacters: 4,
       predictionCharacters: 4,
       characterErrors: 0,
@@ -124,7 +124,7 @@ function comparisonRecords() {
       predictionWords: 1,
       wordErrors: 0,
       wordErrorRate: 0
-    };
+    });
     return {
       datasetDoi: COMPARISON_DOI,
       lineIndex: index + 1,
@@ -134,7 +134,7 @@ function comparisonRecords() {
       reference,
       prediction: reference,
       error: null,
-      metrics: { diplomatic: profile, normalized: profile }
+      metrics: { diplomatic: createProfile(), normalized: createProfile() }
     };
   });
 }
