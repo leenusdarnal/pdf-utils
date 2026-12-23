@@ -59,14 +59,16 @@ These outcomes demonstrate parser tolerance differences, not repair quality. A s
 The manifest records `six-reader-observed-unreviewed` and an empty `pending_readers` list because the six parser runs are complete. This does not mean review or acceptance is complete. Cross-reader visual/content comparison, safety disposition and fixture-role acceptance remain open.
 
 
+
+
 ## External paired-corruption datasets reviewed — 23 December 2026
 
 ### REPDF paired corpus — promising, but not cleared for use
 
 The public [dfrc-korea/REPDF repository](https://github.com/dfrc-korea/REPDF)
 describes 100 original PDFs and 1,000 intentionally corrupted variants. The
-originals are 50 generated base documents exported through Microsoft Word
-Save As and Print to PDF (100 outputs); each document has six pages containing
+originals are 50 generated base documents exported through Microsoft Word Save
+As and Print to PDF (100 outputs); each document has six pages containing
 English, French, Spanish, Arabic, Hindi and Chinese. Ten controlled corruption
 operations are applied to each base/export pair: header overwrite, xref removal,
 trailer damage, page-tree breakage, object-header removal, font-map loss,
