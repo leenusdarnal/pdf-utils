@@ -199,6 +199,27 @@ The IDs are tied to the exact ALTO hash; if segmentation changes, regenerate the
 
 ## Arabic line-recognition track (research-only)
 
+The first Tesseract.js full-holdout baseline and an independent repeat are
+recorded in
+[`results/arabic-line-ocr-2026-12-23.md`](results/arabic-line-ocr-2026-12-23.md).
+Both runs covered all 1,212 publisher-defined Arabic line crops and produced
+identical per-line predictions and metrics. This is a Tesseract baseline, not
+an engine ranking or a full-page Arabic OCR acceptance result.
+
+The opt-in **Arabic line OCR comparison** workflow adds Kraken 7.2.0 with the
+pinned PP-OCRv6 medium multilingual model (Apache-2.0) on the exact same
+publisher images and references. The Kraken adapter recognizes supplied line
+crops with segmentation disabled, records per-line source/ground-truth hashes,
+raw predictions, normalized and diplomatic CER/WER, and per-line worst cases.
+The comparator independently recomputes metrics and rejects missing lines,
+duplicate image IDs, altered source-image hashes, altered transcription
+hashes, mismatched publisher holdout pins, or inconsistent reported metrics.
+The comparison artifact preserves both raw engine outputs and a machine-
+readable/Markdown summary. It remains line-crop recognition evidence only:
+no page layout, segmentation, reading order, RTL visual placement or
+searchable-PDF acceptance.
+
+
 A separate opt-in benchmark is available for the Moroccan Official Gazette Arabic line corpus (Zenodo DOI [10.5281/zenodo.21702529](https://doi.org/10.5281/zenodo.21702529), CC BY 4.0). It uses the publisher-defined `real_holdout_test.jsonl` containing 1,212 manually verified Arabic line images. The publisher says the reference text is Unicode logical (memory) order and unnormalized. This is a **line-crop recognition** track; it does not test full-page layout, region segmentation, reading order, or searchable-PDF placement. Do not combine its numbers with the 16-page FineBooks English full-page results.
 
 The scripts download only `images.zip` and `real_holdout_test.jsonl`; they do not download the training/validation JSONL. The downloader first retrieves `checksums.txt`, verifies it against Zenodo's published MD5 metadata, parses its SHA-256 entries, compares them with the reviewed pinned values, then verifies both data files before extraction. The downloader tries the record's official Zenodo API content URL and its official record-page download URL, and does not accept a result unless the pinned hash matches. Extraction is limited to held-out images. The generated manifest records provenance, license, attribution, source order and image paths.
