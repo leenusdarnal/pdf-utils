@@ -10,7 +10,6 @@ multilingual quality certification.
 
 ## Dataset provenance
 
-<!-- prettier-ignore -->
 - Dataset:
   [FineBooks BHL IMPACT Ground Truth](https://huggingface.co/datasets/finebooks/bhl-impact-gt)
 - Pinned revision: `b7bda5fac0471d6d2237360abc799c6d13559465`
@@ -28,8 +27,8 @@ multilingual quality certification.
 
 ## Volume A — German
 
-*Das Chitinskelett von Eosentomon, ein Beitrag zur Morphologie des
-Insektenkörpers*, Heinrich Prell, 1913.
+_Das Chitinskelett von Eosentomon, ein Beitrag zur Morphologie des
+Insektenkörpers_, Heinrich Prell, 1913.
 
 - BHL item: [37582](https://www.biodiversitylibrary.org/item/37582)
 - Internet Archive identifier: `daschitinskelett00prel`
@@ -42,7 +41,7 @@ Insektenkörpers*, Heinrich Prell, 1913.
 
 ## Volume B — French
 
-*Histoire naturelle des poissons*, tome 10, Georges Cuvier and
+_Histoire naturelle des poissons_, tome 10, Georges Cuvier and
 M. Valenciennes, 1835.
 
 - BHL item: [25923](https://www.biodiversitylibrary.org/item/25923)
