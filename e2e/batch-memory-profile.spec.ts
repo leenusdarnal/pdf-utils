@@ -123,136 +123,136 @@ function runPdfUtility(command: string, args: string[]): string {
   return result.stdout;
 }
 
-test('processes mixed real-world, scanned and rotated PDFs across repeated batches @deep', async ({
-  page,
-  browserName
-}) => {
-  test.skip(browserName !== 'chromium', 'Mixed batch profiling uses Chromium CDP metrics.');
-  test.setTimeout(360_000);
+test(
+  'processes mixed real-world, scanned and rotated PDFs across repeated batches @deep',
+  async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Mixed batch profiling uses Chromium CDP metrics.');
+    test.setTimeout(360_000);
 
-  const realWorldBytes = await readFile(realWorldBatchFixturePath);
-  const scanEncoded = await readFile(
-    new URL('./fixtures/external-cc0/sample-scanned.pdf.b64', import.meta.url),
-    'utf8'
-  );
-  const scannedBytes = Buffer.from(scanEncoded.replace(/\s+/gu, ''), 'base64');
-  const mixedGeometryBytes = await makeRotatedMixedBatchPdf();
-
-  const inputs = [
-    {
-      name: 'real-world-selectable-text.pdf',
-      mimeType: 'application/pdf',
-      buffer: realWorldBytes
-    },
-    {
-      name: 'external-image-only-scan.pdf',
-      mimeType: 'application/pdf',
-      buffer: scannedBytes
-    },
-    {
-      name: 'rotated-mixed-geometry.pdf',
-      mimeType: 'application/pdf',
-      buffer: mixedGeometryBytes
-    }
-  ] as const;
-  const sourceSnapshots = inputs.map((input) => Buffer.from(input.buffer));
-  const expected = [
-    { pages: 28, containsText: 'Rational Cherednik' },
-    { pages: 3, containsText: null },
-    { pages: 2, containsText: 'MIXED BATCH PAGE ONE' }
-  ] as const;
-
-  const client = await page.context().newCDPSession(page);
-  await client.send('Performance.enable');
-  await client.send('HeapProfiler.enable');
-
-  await page.goto('/advanced');
-  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
-  await page.getByLabel('Choose a tool').selectOption('batch');
-  await page.getByLabel('Update metadata').check();
-  await page.locator('#batch-meta-title').fill('Mixed real-world batch profile');
-
-  const baselineHeapBytes = await readUsedHeapBytes(client);
-  const measurements: number[] = [];
-
-  for (let round = 1; round <= 2; round += 1) {
-    await page.locator('#batch-files').setInputFiles(
-      inputs.map((input) => ({
-        ...input,
-        name: `round-${round}-${input.name}`
-      }))
+    const realWorldBytes = await readFile(realWorldBatchFixturePath);
+    const scanEncoded = await readFile(
+      new URL('./fixtures/external-cc0/sample-scanned.pdf.b64', import.meta.url),
+      'utf8'
     );
-    await expect(
-      page.getByText('3 file(s) selected. Each output is processed independently.')
-    ).toBeVisible();
+    const scannedBytes = Buffer.from(scanEncoded.replace(/\s+/gu, ''), 'base64');
+    const mixedGeometryBytes = await makeRotatedMixedBatchPdf();
 
-    await page.getByRole('button', { name: 'Run batch workflow' }).click();
-    await expect(page.getByRole('status').last()).toContainText('3 succeeded, 0 failed', {
-      timeout: 150_000
-    });
-
-    const outputs = page
-      .locator('section[aria-labelledby="advanced-results-title"]')
-      .locator('a[download]');
-    await expect(outputs).toHaveCount(3);
-
-    for (let index = 0; index < inputs.length; index += 1) {
-      const [download] = await Promise.all([
-        page.waitForEvent('download'),
-        outputs.nth(index).click()
-      ]);
-      const outputPath = await download.path();
-      if (!outputPath) {
-        throw new Error('A mixed-batch PDF download was not materialized.');
+    const inputs = [
+      {
+        name: 'real-world-selectable-text.pdf',
+        mimeType: 'application/pdf',
+        buffer: realWorldBytes
+      },
+      {
+        name: 'external-image-only-scan.pdf',
+        mimeType: 'application/pdf',
+        buffer: scannedBytes
+      },
+      {
+        name: 'rotated-mixed-geometry.pdf',
+        mimeType: 'application/pdf',
+        buffer: mixedGeometryBytes
       }
-      const info = runPdfUtility('pdfinfo', [outputPath]);
-      expect(info).toMatch(new RegExp(`Pages:\\s+${expected[index].pages}\\b`));
-      const extractedText = runPdfUtility('pdftotext', [outputPath, '-']);
-      if (expected[index].containsText) {
-        expect(extractedText).toContain(expected[index].containsText);
-      } else {
-        expect(extractedText.trim()).toBe('');
+    ] as const;
+    const sourceSnapshots = inputs.map((input) => Buffer.from(input.buffer));
+    const expected = [
+      { pages: 28, containsText: 'Rational Cherednik' },
+      { pages: 3, containsText: null },
+      { pages: 2, containsText: 'MIXED BATCH PAGE ONE' }
+    ] as const;
+
+    const client = await page.context().newCDPSession(page);
+    await client.send('Performance.enable');
+    await client.send('HeapProfiler.enable');
+
+    await page.goto('/advanced');
+    await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+    await page.getByLabel('Choose a tool').selectOption('batch');
+    await page.getByLabel('Update metadata').check();
+    await page.locator('#batch-meta-title').fill('Mixed real-world batch profile');
+
+    const baselineHeapBytes = await readUsedHeapBytes(client);
+    const measurements: number[] = [];
+
+    for (let round = 1; round <= 2; round += 1) {
+      await page.locator('#batch-files').setInputFiles(
+        inputs.map((input) => ({
+          ...input,
+          name: `round-${round}-${input.name}`
+        }))
+      );
+      await expect(
+        page.getByText('3 file(s) selected. Each output is processed independently.')
+      ).toBeVisible();
+
+      await page.getByRole('button', { name: 'Run batch workflow' }).click();
+      await expect(page.getByRole('status').last()).toContainText('3 succeeded, 0 failed', {
+        timeout: 150_000
+      });
+
+      const outputs = page
+        .locator('section[aria-labelledby="advanced-results-title"]')
+        .locator('a[download]');
+      await expect(outputs).toHaveCount(3);
+
+      for (let index = 0; index < inputs.length; index += 1) {
+        const [download] = await Promise.all([
+          page.waitForEvent('download'),
+          outputs.nth(index).click()
+        ]);
+        const outputPath = await download.path();
+        if (!outputPath) {
+          throw new Error('A mixed-batch PDF download was not materialized.');
+        }
+        const info = runPdfUtility('pdfinfo', [outputPath]);
+        expect(info).toMatch(new RegExp(`Pages:\\s+${expected[index].pages}\\b`));
+        const extractedText = runPdfUtility('pdftotext', [outputPath, '-']);
+        if (expected[index].containsText) {
+          expect(extractedText).toContain(expected[index].containsText);
+        } else {
+          expect(extractedText.trim()).toBe('');
+        }
+        const reopened = await PDFDocument.load(new Uint8Array(await readFile(outputPath)));
+        expect(reopened.getPageCount()).toBe(expected[index].pages);
       }
-      const reopened = await PDFDocument.load(new Uint8Array(await readFile(outputPath)));
-      expect(reopened.getPageCount()).toBe(expected[index].pages);
+
+      for (let index = 0; index < inputs.length; index += 1) {
+        expect(inputs[index].buffer).toEqual(sourceSnapshots[index]);
+      }
+
+      await page.getByTestId('clear-batch-files').click();
+      await expect(
+        page.getByText('0 file(s) selected. Each output is processed independently.')
+      ).toBeVisible();
+      await expect(page.locator('section[aria-labelledby="advanced-results-title"]')).toHaveCount(0);
+      measurements.push(await readUsedHeapBytes(client));
     }
 
-    for (let index = 0; index < inputs.length; index += 1) {
-      expect(inputs[index].buffer).toEqual(sourceSnapshots[index]);
+    const finalHeapBytes = measurements.at(-1);
+    if (finalHeapBytes === undefined) {
+      throw new Error('No post-cleanup mixed-batch memory measurements were captured.');
     }
+    const retainedGrowthBytes = finalHeapBytes - baselineHeapBytes;
+    console.info(
+      '[mixed-real-world-batch-profile] ' +
+        JSON.stringify({
+          documents: inputs.map((input, index) => ({
+            name: input.name,
+            inputBytes: input.buffer.byteLength,
+            expectedPages: expected[index].pages
+          })),
+          rounds: 2,
+          baselineHeapBytes,
+          postCleanupHeapBytes: measurements,
+          retainedGrowthBytes,
+          maximumAllowedGrowthBytes: MAX_MIXED_BATCH_RETAINED_HEAP_GROWTH_BYTES
+        })
+    );
 
-    await page.getByTestId('clear-batch-files').click();
-    await expect(
-      page.getByText('0 file(s) selected. Each output is processed independently.')
-    ).toBeVisible();
-    await expect(page.locator('section[aria-labelledby="advanced-results-title"]')).toHaveCount(0);
-    measurements.push(await readUsedHeapBytes(client));
+    expect(
+      retainedGrowthBytes,
+      'Mixed real-world batch should release temporary JavaScript objects after clearing results.'
+    ).toBeLessThanOrEqual(MAX_MIXED_BATCH_RETAINED_HEAP_GROWTH_BYTES);
+    await client.detach();
   }
-
-  const finalHeapBytes = measurements.at(-1);
-  if (finalHeapBytes === undefined) {
-    throw new Error('No post-cleanup mixed-batch memory measurements were captured.');
-  }
-  const retainedGrowthBytes = finalHeapBytes - baselineHeapBytes;
-  console.info(
-    '[mixed-real-world-batch-profile] ' +
-      JSON.stringify({
-        documents: inputs.map((input, index) => ({
-          name: input.name,
-          inputBytes: input.buffer.byteLength,
-          expectedPages: expected[index].pages
-        })),
-        rounds: 2,
-        baselineHeapBytes,
-        postCleanupHeapBytes: measurements,
-        retainedGrowthBytes,
-        maximumAllowedGrowthBytes: MAX_MIXED_BATCH_RETAINED_HEAP_GROWTH_BYTES
-      })
-  );
-
-  expect(
-    retainedGrowthBytes,
-    'Mixed real-world batch should release temporary JavaScript objects after clearing results.'
-  ).toBeLessThanOrEqual(MAX_MIXED_BATCH_RETAINED_HEAP_GROWTH_BYTES);
-  await client.detach();
-});
+);
