@@ -23,6 +23,7 @@ export default defineConfig({
     {
       name: 'firefox',
       testMatch: '**/browser-compatibility.spec.ts',
+      grep: /@cross-browser/,
       use: {
         browserName: 'firefox',
         viewport: { width: 1365, height: 900 }
@@ -31,6 +32,7 @@ export default defineConfig({
     {
       name: 'webkit',
       testMatch: '**/browser-compatibility.spec.ts',
+      grep: /@cross-browser/,
       use: {
         browserName: 'webkit',
         viewport: { width: 1365, height: 900 }

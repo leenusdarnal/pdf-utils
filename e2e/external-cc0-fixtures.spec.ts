@@ -62,7 +62,7 @@ test('opens and independently validates external CC0 multi-page, form and scanne
   }
 });
 
-test('profiles lazy rendering and memory for the external image-only CC0 scan', async ({
+test('profiles lazy rendering and memory for the external image-only CC0 scan @deep', async ({
   page,
   browserName
 }) => {

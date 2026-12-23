@@ -69,7 +69,7 @@ jobs:
       - name: Static checks, unit tests, and production builds
         run: npm run verify:static
 
-  # Always run full browser coverage on main; PRs are gated by runtime-relevant paths.
+  # Keep pull-request and push CI on Chromium; scheduled extended CI owns deep and cross-engine coverage.
   browser:
     needs: changes
     if: needs.changes.outputs.browser == 'true'
@@ -100,10 +100,10 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Playwright browsers and system dependencies
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium firefox webkit
+        run: npx playwright install --with-deps chromium
       - name: Install Playwright system dependencies
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium firefox webkit
+        run: npx playwright install-deps chromium
       - name: Install independent PDF reader utilities
         run: sudo apt-get install --yes poppler-utils mupdf-tools && pdfinfo -v && mutool -v
       - name: Cache verified real-world PDF fixture
@@ -115,7 +115,7 @@ jobs:
       - name: Download and verify pinned real-world PDF fixture
         run: node scripts/download-real-world-pdf-fixture.mjs
       - name: Browser regression tests
-        run: npm run test:e2e
+        run: npm run test:e2e:ci
       - name: Upload Playwright failure diagnostics
         if: always()
         uses: actions/upload-artifact@v7

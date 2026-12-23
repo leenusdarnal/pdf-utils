@@ -2,27 +2,28 @@
 
 ## Automated CI coverage
 
-| Browser project   | Automated scope                                                                               | What it establishes                                                                                                              |
-| ----------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Chromium          | Full Playwright end-to-end suite, including PDF tools and the 120-page performance regression | Main browser regression coverage                                                                                                 |
-| Firefox           | Focused compatibility smoke suite                                                             | Keyboard skip navigation, persistent theme selection, local two-page PDF import, selectable text, and continuous-page navigation |
-| Playwright WebKit | Same focused compatibility smoke suite                                                        | WebKit-engine smoke coverage; this is not actual Safari verification                                                             |
+| Browser project | Automated scope | What it establishes |
+| --- | --- | --- |
+| Chromium | Pull-request CI: full functional E2E suite, excluding tagged deep-performance and OCR experiments | Primary browser regression coverage |
+| Firefox | Daily/manual extended CI: four tagged cross-browser smoke scenarios | Engine-specific PDF rendering, keyboard/theme, download, and viewport smoke coverage |
+| Playwright WebKit | Daily/manual extended CI: same four tagged smoke scenarios | WebKit-engine smoke coverage; this is not actual Safari verification |
 
-The Firefox and WebKit projects are limited to `e2e/browser-compatibility.spec.ts` so that the full PDF-tool suite is not triplicated on every CI run. The Chromium project continues to run every end-to-end spec.
+The normal CI workflow installs only Chromium and runs `npm run test:e2e:ci`. Firefox and WebKit run in the separate scheduled/manual `Extended browser regression` workflow. Only tests tagged `@cross-browser` run in those engines.
+
+The eight tagged `@deep` cases (OCR parameter experiments and memory/performance profiles) are preserved and run in the scheduled/manual deep-regression job. They are omitted from the pull-request fast path because they are diagnostic/research workloads rather than routine functional checks. Run `npm run test:e2e` locally for the complete Playwright matrix, `npm run test:e2e:deep` for the deep Chromium subset, or `npm run test:e2e:cross-browser` for the focused Firefox/WebKit subset.
 
 ## Expanded automated accessibility and responsive coverage
 
 The Chromium accessibility suite runs pinned local axe-core audits against the homepage in both themes, all 13 button-driven tool workspaces, the advanced workspace, Protect PDF, Unlock PDF, and the full PDF preview dialog. The preview-dialog regression also checks initial focus, forward/reverse Tab containment, Escape dismissal, and focus restoration to the invoking control. These checks validate the dialog's keyboard contract; they do not establish screen-reader announcement quality.
 
-The cross-engine smoke suite additionally checks:
+The four cross-engine smoke scenarios cover:
 
 - Skip-link keyboard navigation and persistent theme selection.
 - Local PDF import, selectable text, and continuous-page scrolling.
 - PDF-to-image PNG and ZIP export.
-- Accessible upload labels and tool action names.
-- WCAG AA contrast for the measured text and icon/category surfaces in both themes.
-- Narrow 320 CSS-pixel homepage layout without horizontal overflow.
-- Local PDF viewer usability and horizontal-overflow checks after 390×844 portrait to 844×390 landscape viewport changes.
+- PDF viewer usability after 390×844 portrait to 844×390 landscape viewport changes.
+
+The detailed accessibility, contrast, icon, mobile-width and keyboard-focus assertions remain in the full Chromium suite.
 
 Viewport emulation and Playwright WebKit are automated browser-engine regressions only. They do not replace physical touch/orientation checks or actual Safari testing.
 

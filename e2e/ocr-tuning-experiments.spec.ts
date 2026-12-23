@@ -34,7 +34,7 @@ const EXPERIMENTS: OcrExperiment[] = [
   }
 ];
 
-test('benchmarks Tesseract segmentation and thresholding against pinned BHL ground truth', async ({
+test('benchmarks Tesseract segmentation and thresholding against pinned BHL ground truth @deep', async ({
   page
 }) => {
   test.setTimeout(480_000);
@@ -203,7 +203,7 @@ const MULTI_PAGE_EXPERIMENTS = [
   { name: 'single-column-sauvola', pageSegMode: PSM.SINGLE_COLUMN, thresholdingMethod: 2 }
 ] as const;
 
-test('compares Otsu and Sauvola across six expert-transcribed historical scan pages', async ({
+test('compares Otsu and Sauvola across six expert-transcribed historical scan pages @deep', async ({
   page
 }) => {
   test.setTimeout(480_000);
