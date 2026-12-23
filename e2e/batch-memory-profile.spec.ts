@@ -31,73 +31,74 @@ async function readUsedHeapBytes(client: CdpSession): Promise<number> {
 test(
   'keeps post-cleanup JavaScript heap bounded across repeated batch runs @deep',
   async ({ page }) => {
-  test.setTimeout(240_000);
-  const client = await page.context().newCDPSession(page);
-  await client.send('Performance.enable');
-  await client.send('HeapProfiler.enable');
+    test.setTimeout(240_000);
+    const client = await page.context().newCDPSession(page);
+    await client.send('Performance.enable');
+    await client.send('HeapProfiler.enable');
 
-  const bytes = await makePdf();
-  await page.goto('/advanced');
-  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
-  await page.getByLabel('Choose a tool').selectOption('batch');
-  await page.getByLabel('Update metadata').check();
-  await page.locator('#batch-meta-title').fill('Repeated memory profile');
-  const baselineHeapBytes = await readUsedHeapBytes(client);
-  const measurements: number[] = [];
+    const bytes = await makePdf();
+    await page.goto('/advanced');
+    await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+    await page.getByLabel('Choose a tool').selectOption('batch');
+    await page.getByLabel('Update metadata').check();
+    await page.locator('#batch-meta-title').fill('Repeated memory profile');
+    const baselineHeapBytes = await readUsedHeapBytes(client);
+    const measurements: number[] = [];
 
-  for (let round = 1; round <= BATCH_ROUNDS; round += 1) {
-    await page.locator('#batch-files').setInputFiles(
-      Array.from({ length: BATCH_SIZE }, (_, index) => ({
-        name: `memory-round-${round}-${String(index + 1).padStart(2, '0')}.pdf`,
-        mimeType: 'application/pdf',
-        buffer: bytes
-      }))
+    for (let round = 1; round <= BATCH_ROUNDS; round += 1) {
+      await page.locator('#batch-files').setInputFiles(
+        Array.from({ length: BATCH_SIZE }, (_, index) => ({
+          name: `memory-round-${round}-${String(index + 1).padStart(2, '0')}.pdf`,
+          mimeType: 'application/pdf',
+          buffer: bytes
+        }))
+      );
+      await expect(
+        page.getByText(`${BATCH_SIZE} file(s) selected. Each output is processed independently.`)
+      ).toBeVisible();
+
+      await page.getByRole('button', { name: 'Run batch workflow' }).click();
+      await expect(page.getByRole('status').last()).toContainText(
+        `${BATCH_SIZE} succeeded, 0 failed`,
+        { timeout: 90_000 }
+      );
+      await expect(
+        page.locator('section[aria-labelledby="advanced-results-title"]').locator('a[download]')
+      ).toHaveCount(BATCH_SIZE);
+
+      await page.getByTestId('clear-batch-files').click();
+      await expect(
+        page.getByText('0 file(s) selected. Each output is processed independently.')
+      ).toBeVisible();
+      await expect(page.locator('section[aria-labelledby="advanced-results-title"]')).toHaveCount(0);
+
+      const usedHeapBytes = await readUsedHeapBytes(client);
+      measurements.push(usedHeapBytes);
+    }
+
+    const finalHeapBytes = measurements.at(-1);
+    if (finalHeapBytes === undefined)
+      throw new Error('No post-cleanup heap measurements were captured.');
+    const retainedGrowthBytes = finalHeapBytes - baselineHeapBytes;
+    console.log(
+      '[batch-memory-profile] ' +
+        JSON.stringify({
+          batchSize: BATCH_SIZE,
+          rounds: BATCH_ROUNDS,
+          baselineHeapBytes,
+          postCleanupHeapBytes: measurements,
+          retainedGrowthBytes,
+          maximumAllowedGrowthBytes: MAX_RETAINED_HEAP_GROWTH_BYTES
+        })
     );
-    await expect(
-      page.getByText(`${BATCH_SIZE} file(s) selected. Each output is processed independently.`)
-    ).toBeVisible();
 
-    await page.getByRole('button', { name: 'Run batch workflow' }).click();
-    await expect(page.getByRole('status').last()).toContainText(
-      `${BATCH_SIZE} succeeded, 0 failed`,
-      { timeout: 90_000 }
-    );
-    await expect(
-      page.locator('section[aria-labelledby="advanced-results-title"]').locator('a[download]')
-    ).toHaveCount(BATCH_SIZE);
-
-    await page.getByTestId('clear-batch-files').click();
-    await expect(
-      page.getByText('0 file(s) selected. Each output is processed independently.')
-    ).toBeVisible();
-    await expect(page.locator('section[aria-labelledby="advanced-results-title"]')).toHaveCount(0);
-
-    const usedHeapBytes = await readUsedHeapBytes(client);
-    measurements.push(usedHeapBytes);
+    expect(
+      retainedGrowthBytes,
+      'Post-cleanup JavaScript heap should return near its pre-batch baseline.'
+    ).toBeLessThanOrEqual(MAX_RETAINED_HEAP_GROWTH_BYTES);
+    await client.detach();
   }
-
-  const finalHeapBytes = measurements.at(-1);
-  if (finalHeapBytes === undefined)
-    throw new Error('No post-cleanup heap measurements were captured.');
-  const retainedGrowthBytes = finalHeapBytes - baselineHeapBytes;
-  console.log(
-    '[batch-memory-profile] ' +
-      JSON.stringify({
-        batchSize: BATCH_SIZE,
-        rounds: BATCH_ROUNDS,
-        baselineHeapBytes,
-        postCleanupHeapBytes: measurements,
-        retainedGrowthBytes,
-        maximumAllowedGrowthBytes: MAX_RETAINED_HEAP_GROWTH_BYTES
-      })
-  );
-
-  expect(
-    retainedGrowthBytes,
-    'Post-cleanup JavaScript heap should return near its pre-batch baseline.'
-  ).toBeLessThanOrEqual(MAX_RETAINED_HEAP_GROWTH_BYTES);
-  await client.detach();
-});
+);
 
 const realWorldBatchFixturePath = fileURLToPath(
   new URL('../.cache/real-world-fixtures/arxiv-rational-cherednik-torus-knots.pdf', import.meta.url)
