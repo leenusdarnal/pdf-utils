@@ -31,6 +31,12 @@ test('cross-book manifest is a six-page holdout from two previously unused books
   assert.equal(manifest.datasetLicense, 'CC-BY-3.0');
   assert.equal(manifest.fixtures.length, 6);
   assert.equal(manifest.books.length, 2);
+  assert.equal(manifest.books[0].bhlCopyrightStatus, 'NOT_IN_COPYRIGHT');
+  assert.equal(
+    manifest.books[1].bhlCopyrightStatus,
+    'Public domain. The BHL considers that this work is no longer under copyright protection.'
+  );
+  assert.ok(manifest.books.every((book) => book.bhlItemUrl.startsWith('https://www.biodiversitylibrary.org/item/')));
   assert.deepEqual(
     manifest.books.map((book) => book.languageCode).sort(),
     ['deu', 'fra']
