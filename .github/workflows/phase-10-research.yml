@@ -45,6 +45,16 @@ jobs:
             experiments/ocr-benchmark/README.md \
             experiments/ocr-benchmark/scripts/compare-arabic-line-results.mjs \
             experiments/ocr-benchmark/tests/arabic-line-benchmark.test.mjs
+      - name: Format workflow file for manual application
+        run: |
+          mkdir -p formatted-workflow
+          npx prettier .github/workflows/phase-10-research.yml > formatted-workflow/phase-10-research.yml
+      - name: Upload formatted workflow file
+        uses: actions/upload-artifact@v7
+        with:
+          name: phase10-formatted-workflow
+          path: formatted-workflow/phase-10-research.yml
+          retention-days: 1
       - name: Commit formatter output
         run: |
           if git diff --quiet; then
