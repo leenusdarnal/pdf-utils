@@ -212,7 +212,6 @@ export function compareRecords(tesseractRecords, krakenRecords, tesseractSummary
     for (const field of ['imageSha256', 'groundTruthSha256', 'reference', 'lineIndex']) {
       if (left[field] !== right[field]) mismatches.push({ image, field, reason: 'input-mismatch' });
     }
-    if (left.imageSha256 !== right.imageSha256) continue;
   }
   if (mismatches.length) {
     throw new Error('Engines were not evaluated on identical inputs: ' + JSON.stringify(mismatches.slice(0, 10)));
@@ -235,6 +234,8 @@ export function compareRecords(tesseractRecords, krakenRecords, tesseractSummary
         version: tesseractMeta.version,
         model: tesseractMeta.model,
         modelSha256: tesseractMeta.modelSha256,
+        modelPackageLicense: tesseractMeta.modelPackageLicense,
+        modelDataSourceLicense: tesseractMeta.modelDataSourceLicense,
         summary: summarize(tesseractRecords, 'Tesseract')
       },
       kraken: {
@@ -242,6 +243,7 @@ export function compareRecords(tesseractRecords, krakenRecords, tesseractSummary
         version: krakenMeta.version,
         model: krakenMeta.model,
         modelSha256: krakenMeta.modelSha256,
+        modelLicense: krakenMeta.modelLicense,
         summary: summarize(krakenRecords, 'Kraken')
       }
     },
