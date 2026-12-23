@@ -19,6 +19,36 @@ permissions:
   contents: read
 
 jobs:
+  research-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Validate isolated OCR research scripts
+        run: |
+          python3 -m py_compile experiments/ocr-benchmark/scripts/download-fixtures.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/download-kraken-model.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/run-kraken.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/diagnose-kraken-segmentation.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/profile-kraken-inference.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/evaluate-reading-order.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/validate-reading-order-review.py
+          python3 -m py_compile experiments/damaged-pdf-corpus/scripts/run-independent-readers.py
+          python3 -m unittest discover -s experiments/ocr-benchmark/tests -p 'test_*.py'
+          node --check experiments/ocr-benchmark/scripts/prepare-arabic-line-corpus.mjs
+          node --check experiments/ocr-benchmark/scripts/run-arabic-line-benchmark.mjs
+          node --check experiments/damaged-pdf-corpus/scripts/pdfjs-baseline.mjs
+          node --test experiments/ocr-benchmark/tests/arabic-line-benchmark.test.mjs
+
   ocr-prototype:
     if: (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'PaddleOCR')) || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
