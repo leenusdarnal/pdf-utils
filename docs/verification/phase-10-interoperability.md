@@ -38,7 +38,7 @@ The cross-reader test prints the exact Poppler and MuPDF runtime version strings
 2. Record OCR precision/recall or character/word error against ground-truth text for independently sourced real scans; the generated synthetic fixture's WER/CER threshold is only a calibration regression, not a substitute. Test language coverage only after compatible models are added.
 3. Compare now has authentic unchanged baselines for a licensed text PDF and an image-only scan, plus a controlled one-page visible-change regression on the licensed text PDF. Repair E2E covers a generated valid file, a synthetic recoverable xref defect, an authentic 28-page CC-BY-4.0 text PDF and a three-page CC0 image-only scan. Poppler independently reopens outputs; the scan's three output-page raster SHA-256 hashes are compared with the source pages, and source-byte immutability is asserted. Still add a rights-cleared, naturally damaged real-world repair target and broaden the corpus; the synthetic seven-file parser matrix is not repair acceptance.
 4. Inspect outline/bookmark destinations and form behavior in independent desktop readers, including unsupported or deliberately dropped structures.
-5. Exercise larger mixed-document batch workflows and measure memory/cleanup under repeat and cancellation.
+5. [x] Automate mixed-document batch and repeated Compare/Repair memory/cleanup measurements. Main CI run [51248486334](https://github.com/leenusdarnal/pdf-utils/actions/runs/51248486334) covers a 28-page real-world text PDF, a 3-page image-only scan and a 2-page rotated PDF over two batch rounds; repeated 10-file batches; 40-page text Compare/Repair; and 12-page scan Compare/Repair with cancellation, PSS/private-memory sampling and worker-termination checks. Sustained desktop soak, broader/customer PDFs and target-device budgets remain separate release gates.
 6. Record manual independent-reader review on representative outputs with tool/version, fixture/source, tester, date and result.
 
 Phase 10 is **not declared fully closed** by these automated tests. They convert selected assumptions into reproducible CI gates and make remaining evidence explicit.
@@ -126,3 +126,10 @@ The independently reviewed held-out corpus, expert worst-page review, target-dev
 ## Phase 10 follow-up — independent raster preservation for image-only repair
 
 The image-only repair E2E now renders source and rebuilt pages 1–3 with Poppler `pdftoppm` at the same settings and compares the SHA-256 hash of each PNG. This is an independent-reader, page-by-page raster identity check in addition to PDF.js's in-app bounded visual comparison, Poppler page-count/text-layer checks and source-byte immutability assertion. It does not establish repair quality for naturally damaged PDFs or broaden the corpus beyond this one CC0 scan. The seven synthetic damaged-PDF candidates remain parser-observed/unreviewed and are not repair-success targets.
+
+
+## Exact-main batch and memory evidence — 23 December 2026
+
+The post-merge main CI run [51248486334](https://github.com/leenusdarnal/pdf-utils/actions/runs/51248486334) passed the browser suite. It completed the mixed real-world/scanned/rotated batch profile, repeated 10-file heap profile, 40-page text Compare/Repair profile and scan-heavy 12-page Compare/Repair cancellation/repeat profile. The scan-heavy profile recorded RSS, PSS, private bytes and JS heap at six checkpoints and observed zero active workers after every cancellation/completion point. The manual acceptance record contains the values and interpretation.
+
+Automated fixture-level memory/cleanup coverage is now present. Do not equate this with a long desktop soak or a target-device memory budget. Process RSS/PSS/private growth after idle remains a release investigation item; the evidence does not prove a JavaScript leak or prove leak-free operation.
