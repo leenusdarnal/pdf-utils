@@ -33,7 +33,8 @@ class ArabicKrakenMetricsTests(unittest.TestCase):
                 "-m",
                 "/tmp/model.safetensors",
                 "--no-segmentation",
-                "--no-reorder",
+                "--base-dir",
+                "R",
             ],
         )
 
