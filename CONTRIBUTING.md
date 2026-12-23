@@ -38,6 +38,17 @@ CI skips installing hooks and remains the authoritative check. If hooks need to 
 7. Review the latest CI run for the current PR head SHA. A green run on an older commit does not validate a newer push.
 8. Keep document bytes, extracted text, passwords and sensitive metadata out of logs and reports. Preserve local-only processing and source-file immutability.
 
+## Optional Phase 10 research workflows
+
+The standard `CI` workflow contains only the required quality and browser-regression jobs. Expensive/offline benchmark jobs are kept in `.github/workflows/phase-10-research.yml` and are considered only when the relevant experiment paths change. PR title selectors preserve targeted execution:
+
+- `PaddleOCR`: isolated PaddleOCR.js and Tesseract.js browser run, followed by offline Kraken comparison.
+- `Kraken segmentation`: repeated segmentation/recognition diagnostics and runtime profiling.
+- `damaged PDF baseline`: bounded independent-reader corpus run.
+- `Arabic line OCR`: the pinned Arabic line holdout.
+
+The Phase 10 workflow can also be run manually with `workflow_dispatch`. A manually dispatched run executes the research jobs; do not use it as a routine substitute for the two core CI gates.
+
 ## Browser failure diagnostics
 
 The browser job uploads Playwright screenshots, traces and error context as the `playwright-diagnostics` artifact even when tests fail. Use those artifacts before changing selectors or test timing.
