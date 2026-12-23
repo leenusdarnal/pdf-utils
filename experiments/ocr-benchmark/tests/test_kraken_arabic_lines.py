@@ -9,6 +9,34 @@ SPEC.loader.exec_module(MODULE)
 
 
 class ArabicKrakenMetricsTests(unittest.TestCase):
+    def test_kraken_command_uses_explicit_input_output_pairs(self):
+        command = MODULE.build_kraken_command(
+            Path("/tmp/lines"),
+            ["line one.png", "line-two.png"],
+            Path("/tmp/model.safetensors"),
+        )
+        self.assertEqual(
+            command,
+            [
+                "kraken",
+                "-i",
+                "/tmp/lines/line one.png",
+                "/tmp/lines/line one.png.txt",
+                "-i",
+                "/tmp/lines/line-two.png",
+                "/tmp/lines/line-two.png.txt",
+                "--device",
+                "cpu",
+                "--precision",
+                "32-true",
+                "ocr",
+                "-m",
+                "/tmp/model.safetensors",
+                "--no-segmentation",
+                "--no-reorder",
+            ],
+        )
+
     def test_unicode_code_points_and_arabic_diacritics_are_preserved(self):
         self.assertEqual(MODULE.edit_distance(list("😀"), []), 1)
         scored = MODULE.score_text("السَّلَام عليكم", "السلام عليكم")
