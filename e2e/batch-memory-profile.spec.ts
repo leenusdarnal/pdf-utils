@@ -1,3 +1,30 @@
+import { readFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { expect, test, type BrowserContext } from '@playwright/test';
+import { PDFDocument, StandardFonts, degrees } from 'pdf-lib';
+
+const BATCH_SIZE = 10;
+const BATCH_ROUNDS = 3;
+const MAX_RETAINED_HEAP_GROWTH_BYTES = 24 * 1024 * 1024;
+
+async function makePdf(): Promise<Buffer> {
+  const document = await PDFDocument.create();
+  document.addPage([612, 792]);
+  return Buffer.from(await document.save());
+}
+
+type CdpSession = Awaited<ReturnType<BrowserContext['newCDPSession']>>;
+
+async function readUsedHeapBytes(client: CdpSession): Promise<number> {
+  await client.send('HeapProfiler.collectGarbage');
+  const response = (await client.send('Performance.getMetrics')) as {
+    metrics: Array<{ name: string; value: number }>;
+  };
+  const metric = response.metrics.find((entry) => entry.name === 'JSHeapUsedSize');
+  if (!metric || typeof metric.value !== 'number') {
+    throw new Error('Chromium did not report JSHeapUsedSize.');
+  }
   return metric.value;
 }
 
@@ -74,6 +101,24 @@ test('keeps post-cleanup JavaScript heap bounded across repeated batch runs @dee
 
 const realWorldBatchFixturePath = fileURLToPath(
   new URL('../.cache/real-world-fixtures/arxiv-rational-cherednik-torus-knots.pdf', import.meta.url)
+);
+const MAX_MIXED_BATCH_RETAINED_HEAP_GROWTH_BYTES = 64 * 1024 * 1024;
+
+async function makeRotatedMixedBatchPdf(): Promise<Buffer> {
+  const document = await PDFDocument.create();
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  const firstPage = document.addPage([612, 792]);
+  firstPage.drawText('MIXED BATCH PAGE ONE', { x: 48, y: 720, size: 18, font });
+  const secondPage = document.addPage([420, 300]);
+  secondPage.setCropBox(20, 20, 380, 260);
+  secondPage.setRotation(degrees(90));
+  secondPage.drawText('MIXED BATCH ROTATED PAGE TWO', { x: 48, y: 240, size: 14, font });
+  return Buffer.from(await document.save());
+}
+
+function runPdfUtility(command: string, args: string[]): string {
+  const result = spawnSync(command, args, { encoding: 'utf8' });
+  expect(result.status, `${command} ${args.join(' ')} failed: ${result.stderr}`).toBe(0);
   return result.stdout;
 }
 
