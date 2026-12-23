@@ -57,3 +57,50 @@ qpdf reports structural damage for six candidates, although its page-count comma
 These outcomes demonstrate parser tolerance differences, not repair quality. A successful open, zero exit code or recovered page count is not proof of content preservation. No repaired outputs were generated. The seven candidates are synthetic mutations of one generated base, not a representative real-world corpus.
 
 The manifest records `six-reader-observed-unreviewed` and an empty `pending_readers` list because the six parser runs are complete. This does not mean review or acceptance is complete. Cross-reader visual/content comparison, safety disposition and fixture-role acceptance remain open.
+
+
+## External paired-corruption datasets reviewed — 23 December 2026
+
+### REPDF paired corpus — promising, but not cleared for use
+
+The public [dfrc-korea/REPDF repository](https://github.com/dfrc-korea/REPDF)
+describes 100 original PDFs and 1,000 intentionally corrupted variants. The
+originals are 50 generated base documents exported through Microsoft Word
+Save As and Print to PDF (100 outputs); each document has six pages containing
+English, French, Spanish, Arabic, Hindi and Chinese. Ten controlled corruption
+operations are applied to each base/export pair: header overwrite, xref removal,
+trailer damage, page-tree breakage, object-header removal, font-map loss,
+font-stream deletion, font/Unicode-map deletion, zlib stream tampering and
+partial truncation. The source repository lists only the `original/`,
+`corrupted/` directories and README; no LICENSE file or clear reuse terms were
+visible in the repository reviewed. Do not download, redistribute or add it to
+CI until the authors provide explicit reuse permission or an applicable license.
+
+If rights are confirmed, the paired original/corrupted files would make a useful
+controlled synthetic repair/refusal benchmark with a source-byte oracle and
+multilingual text. They are not naturally damaged real-world documents: the
+content is generated and the corruption is introduced deliberately. They must
+therefore be classified as **synthetic paired-corruption fixtures**, not as
+evidence that repair works on naturally damaged customer PDFs.
+
+### KillerPDF Corpus — candidate for broad compatibility, not automatic repair acceptance
+
+The [KillerPDF-Corpus](https://github.com/SteveTheKiller/KillerPDF-Corpus)
+project describes a curated corpus of 17,248 legally includable PDFs with
+per-file source/size/SHA-256 tracking, plus 80 intentionally damaged files kept
+separate for security/crash testing. Its source inventory preserves individual
+upstream license terms and also identifies external overlays that cannot be
+redistributed. This may help expand general parser/interoperability coverage
+after a small, rights-checked fixture subset is selected. The 80 deliberate
+security/corruption files are not automatically repair-success targets; use
+them only in a bounded, isolated refusal/crash-safety test and preserve their
+source classification. Do not import the full corpus into normal browser CI.
+
+The [PDF Association corpus index](https://github.com/pdf-association/pdf-corpora)
+is a broader discovery index, not itself a license grant for any referenced
+document. Check each underlying dataset and each file's license before use.
+
+**Current disposition:** No external dataset from this review has been copied
+into the project or used as repair acceptance evidence. The open requirement
+for a rights-cleared naturally damaged real-world PDF with a defensible
+preservation oracle remains unresolved.
