@@ -1,7 +1,6 @@
 # Three-engine OCR reproduction — 23 December 2026
 
-**Workflow run:**
-[run 51251677388](https://github.com/leenusdarnal/pdf-utils/actions/runs/51251677388)
+**Workflow run:** [51251677388](https://github.com/leenusdarnal/pdf-utils/actions/runs/51251677388)  
 **Exact benchmark commit:** `6001b2924d10e60abc60837335fc210521cf085c`  
 **Artifact:** `phase-10-ocr-three-engine-results`, ID `17629802977`  
 **Artifact SHA-256:** `5f492ec7e880d1e307e4f2ed958e6e1755a1d2babee68ac9af55b7f7c668a674`
