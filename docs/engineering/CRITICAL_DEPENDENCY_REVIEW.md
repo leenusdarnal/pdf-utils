@@ -99,9 +99,25 @@ The following automated controls are now present on `main` and have passed in th
 
 These controls complete the **automated audit-policy/lockfile gate**, **automated Protect/Unlock interoperability gate**, and **source-level file-handling/runtime-boundary review**. They do not complete publisher attestation, maintainer/provenance review, qpdf WASM source reproducibility, a cryptographic implementation audit, browser network capture, independent penetration testing or legal review. The unresolved items above remain mandatory before a release security sign-off.
 
-
 ## npm registry signature verification — 23 December 2026
 
-The weekly/manual `Full dependency audit` workflow now runs `npm audit signatures` immediately after the clean lockfile install and full low-severity vulnerability audit. This verifies registry signatures for the installed package graph and verifies provenance attestations where publishers provide them. It is distinct from `npm audit`: registry signatures establish that the installed tarball matches the registry-published artifact, while provenance attestations can additionally link the artifact to a source repository, build workflow and publishing identity. Absence of a provenance attestation is not, on its own, proof of tampering; it remains a provenance review gap for the affected release.
+The weekly/manual `Full dependency audit` workflow now runs `npm audit signatures`
+immediately after the clean lockfile install and full low-severity vulnerability
+audit. This verifies registry signatures for the installed package graph and
+provenance attestations where publishers provide them. It is distinct from
+`npm audit`: registry signatures establish that the installed tarball matches
+the registry-published artifact, while provenance attestations can additionally
+link the artifact to a source repository, build workflow and publishing identity.
+Absence of a provenance attestation is not, on its own, proof of tampering; it
+remains a provenance review gap for the affected release.
 
-The check is intentionally scheduled/manual, not added to every PR, to avoid multiplying supply-chain registry requests on routine changes. Its first run on this branch is the validation point; record exact verified signature/attestation counts and any failing package names before claiming success. See [npm's verification instructions](https://docs.npmjs.com/viewing-package-provenance/#verifying-provenance-attestations) and [provenance limitations](https://docs.npmjs.com/generating-provenance-statements/#provenance-limitations). This does not replace checking `pdfstudio`'s embedded qpdf WASM/glue against a reproducible source build, maintainer review, independent crypto assessment or legal review.
+The check is intentionally scheduled/manual, not added to every PR, to avoid
+multiplying supply-chain registry requests on routine changes. Its first run on
+this branch is the validation point; record exact verified signature/attestation
+counts and any failing package names before claiming success. See
+[npm's verification instructions](https://docs.npmjs.com/viewing-package-provenance/#verifying-provenance-attestations)
+and
+[provenance limitations](https://docs.npmjs.com/generating-provenance-statements/#provenance-limitations).
+This does not replace checking `pdfstudio`'s embedded qpdf WASM/glue against a
+reproducible source build, maintainer review, independent crypto assessment or
+legal review.
