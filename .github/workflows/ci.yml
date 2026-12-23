@@ -64,11 +64,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Dependency audit
         run: npm run audit
-      - name: Prettier formatting diagnostic (temporary)
-        run: |
-          npx prettier --write e2e/batch-memory-profile.spec.ts
-          git --no-pager diff -- e2e/batch-memory-profile.spec.ts
-          exit 1
+      - name: Prettier formatting gate (all supported repository files)
+        run: npm run format:check
       - name: Static checks, unit tests, and production builds
         run: npm run verify:static
 
