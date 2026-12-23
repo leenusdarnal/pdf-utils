@@ -52,10 +52,12 @@ jobs:
           python3 -m py_compile experiments/ocr-benchmark/scripts/profile-kraken-inference.py
           python3 -m py_compile experiments/ocr-benchmark/scripts/evaluate-reading-order.py
           python3 -m py_compile experiments/ocr-benchmark/scripts/validate-reading-order-review.py
+          python3 -m py_compile experiments/ocr-benchmark/scripts/run-kraken-arabic-lines.py
           python3 -m py_compile experiments/damaged-pdf-corpus/scripts/run-independent-readers.py
           python3 -m unittest discover -s experiments/ocr-benchmark/tests -p 'test_*.py'
           node --check experiments/ocr-benchmark/scripts/prepare-arabic-line-corpus.mjs
           node --check experiments/ocr-benchmark/scripts/run-arabic-line-benchmark.mjs
+          node --check experiments/ocr-benchmark/scripts/compare-arabic-line-results.mjs
           node --check experiments/damaged-pdf-corpus/scripts/pdfjs-baseline.mjs
           node --test experiments/ocr-benchmark/tests/arabic-line-benchmark.test.mjs
 
@@ -210,6 +212,71 @@ jobs:
           name: phase-10-kraken-segmentation-diagnostic
           path: artifacts/ocr-benchmark/diagnostics/
           if-no-files-found: ignore
+          retention-days: 30
+
+
+  arabic-kraken-comparison:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'Arabic line OCR comparison'))
+    needs: arabic-line-ocr
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install archive utility
+        run: sudo apt-get update && sudo apt-get install --yes unzip
+      - name: Install pinned Kraken runtime
+        run: python -m pip install 'kraken==7.2.0'
+      - name: Download and verify the publisher-defined Arabic holdout
+        run: node experiments/ocr-benchmark/scripts/prepare-arabic-line-corpus.mjs --output-dir artifacts/arabic-line-corpus
+      - name: Download and verify the pinned multilingual PP-OCRv6 model
+        run: python experiments/ocr-benchmark/scripts/download-kraken-model.py --output artifacts/kraken-model/medium.safetensors
+      - name: Download the Tesseract result from the same workflow run
+        uses: actions/download-artifact@v7
+        with:
+          name: phase-10-arabic-line-ocr
+          path: artifacts/tesseract
+      - name: Verify engine and model versions
+        run: |
+          kraken --version
+          python --version
+          node --version
+          sha256sum artifacts/kraken-model/medium.safetensors
+      - name: Run Kraken on all 1,212 identical publisher line crops
+        run: |
+          python experiments/ocr-benchmark/scripts/run-kraken-arabic-lines.py \
+            --corpus-dir artifacts/arabic-line-corpus \
+            --model artifacts/kraken-model/medium.safetensors \
+            --output-dir artifacts/arabic-engine-comparison
+      - name: Verify identical inputs and compare independent CER/WER
+        run: |
+          node experiments/ocr-benchmark/scripts/compare-arabic-line-results.mjs \
+            artifacts/tesseract/arabic-line-ocr/arabic-tesseract-lines.jsonl \
+            artifacts/tesseract/arabic-line-ocr/arabic-tesseract-summary.json \
+            artifacts/arabic-engine-comparison/arabic-kraken-lines.jsonl \
+            artifacts/arabic-engine-comparison/arabic-kraken-summary.json \
+            artifacts/arabic-engine-comparison/arabic-engine-comparison.json
+      - name: Upload full Arabic engine comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: phase-10-arabic-engine-comparison
+          path: |
+            artifacts/tesseract/arabic-line-ocr/arabic-tesseract-lines.jsonl
+            artifacts/tesseract/arabic-line-ocr/arabic-tesseract-summary.json
+            artifacts/arabic-engine-comparison/arabic-kraken-lines.jsonl
+            artifacts/arabic-engine-comparison/arabic-kraken-summary.json
+            artifacts/arabic-engine-comparison/arabic-engine-comparison.json
+            artifacts/arabic-engine-comparison/arabic-engine-comparison.md
+          if-no-files-found: warn
           retention-days: 30
 
   damaged-pdf-independent-readers:
