@@ -60,11 +60,7 @@ Kraken's end-to-end CLI time (including process/model startup) averaged 85.43 se
 
 Outstanding OCR acceptance: independently review the worst-page transcriptions, establish a separately held-out test split, add reading-order/line-order scoring, and measure latency/memory on representative desktop hardware. Physical mobile/device performance acceptance is deferred to later QA/release validation. The 16-page corpus is English-only and drawn from two volumes; it is not statistically representative of the wider dataset.
 
-## Sign-off
-
-Desktop manual reader acceptance remains pending until a human records the environment, fixture/output, result and evidence. Physical mobile-device and physical-print checks remain explicitly deferred to later QA/release validation; do not infer their completion from CI or raster tests.
-
-### Exact-main memory and batch profile — 23 December 2026
+## Exact-main memory and batch profile — 23 December 2026
 
 Main CI [run 51248486334](https://github.com/leenusdarnal/pdf-utils/actions/runs/51248486334) passed all configured browser tests. The run recorded the following additional automation evidence:
 
