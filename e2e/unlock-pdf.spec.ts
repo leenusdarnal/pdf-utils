@@ -64,7 +64,10 @@ async function selectFile(page: import('@playwright/test').Page, bytes: Uint8Arr
   await expect(page.getByTestId('selected-pdf-file-name')).toHaveText(name);
   const unlockForm = page.getByRole('form', { name: 'Unlock PDF' });
   await expect(unlockForm).toBeVisible();
-  await expect(unlockForm.getByLabel('PDF password')).toHaveAttribute('autocomplete', 'current-password');
+  await expect(unlockForm.getByLabel('PDF password')).toHaveAttribute(
+    'autocomplete',
+    'current-password'
+  );
   await expect(unlockForm.getByRole('button', { name: 'Unlock PDF' })).toBeEnabled();
 }
 
