@@ -29,28 +29,28 @@ Error rates are edit errors divided by reference units; rates are not capped at 
 
 | Metric | Tesseract diplomatic | Kraken diplomatic | Tesseract normalized | Kraken normalized |
 | ------ | -------------------: | ----------------: | -------------------: | ----------------: |
-| WER    | 12.35%               | 22.46%            | 12.35%               | **7.96%**         |
-| CER    | 3.99%                | 6.57%             | 2.62%                | **1.63%**         |
+| WER    |               12.35% |            22.46% |               12.35% |         **7.96%** |
+| CER    |                3.99% |             6.57% |                2.62% |         **1.63%** |
 
 The normalized profile applies Unicode NFC and collapses whitespace. It preserves Arabic diacritics, punctuation, tatweel and letter variants; it does not strip marks or punctuation. The diplomatic profile scores raw Unicode code points. The sizeable Kraken diplomatic-to-normalized difference shows that Unicode canonical representation materially affects this dataset's score; both profiles are retained rather than selecting only the more favorable one.
 
 ## Per-line distribution and worst cases
 
-| Metric         | Engine    | Median | P95    | Worst line                                    |
+| Metric         | Engine    | Median |    P95 | Worst line                                    |
 | -------------- | --------- | -----: | -----: | --------------------------------------------- |
 | Normalized WER | Tesseract | 10.53% | 40.00% | `1 (118)__page_006__region_009.png` — 133.33% |
-| Normalized WER | Kraken    | 0.00%  | 33.33% | `1 (118)__page_006__region_009.png` — 100.00% |
-| Normalized CER | Tesseract | 1.98%  | 9.09%  | `1 (118)__page_006__region_009.png` — 160.00% |
-| Normalized CER | Kraken    | 0.00%  | 5.61%  | `1 (154)__page_005__region_014.png` — 256.25% |
+| Normalized WER | Kraken    |  0.00% | 33.33% | `1 (118)__page_006__region_009.png` — 100.00% |
+| Normalized CER | Tesseract |  1.98% |  9.09% | `1 (118)__page_006__region_009.png` — 160.00% |
+| Normalized CER | Kraken    |  0.00% |  5.61% | `1 (154)__page_005__region_014.png` — 256.25% |
 
 The worst CER rates exceed 100% because some short lines contain long spurious punctuation runs; this is possible when insertion errors outnumber reference characters. These outliers must not be hidden by corpus averages. Both engines have severe failures on short publication-date/footer-like lines.
 
 ## Runtime
 
-| Engine       | Total batch time | Mean per line             | Empty predictions |
+| Engine       | Total batch time |             Mean per line | Empty predictions |
 | ------------ | ---------------: | ------------------------: | ----------------: |
-| Tesseract.js | 99.0 s           | 81.7 ms (summary latency) | 2                 |
-| Kraken       | 1,072.5 s        | 884.9 ms                  | 0                 |
+| Tesseract.js |           99.0 s | 81.7 ms (summary latency) |                 2 |
+| Kraken       |        1,072.5 s |                  884.9 ms |                 0 |
 
 On this CPU runner and this configuration, Kraken took about 10.8× as long as Tesseract. This is a line-crop diagnostic, not a target desktop or mobile performance benchmark.
 
