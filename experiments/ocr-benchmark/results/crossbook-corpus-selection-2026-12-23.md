@@ -10,7 +10,8 @@ multilingual quality certification.
 
 ## Dataset provenance
 
-- Dataset: [FineBooks BHL IMPACT Ground Truth](https://huggingface.co/datasets/finebooks/bhl-impact-gt)
+- Dataset:
+  [FineBooks BHL IMPACT Ground Truth](https://huggingface.co/datasets/finebooks/bhl-impact-gt)
 - Pinned revision: `b7bda5fac0471d6d2237360abc799c6d13559465`
 - Ground-truth source: IMPACT-BHL PAGE XML, manually corrected and QA'd by the
   source project; dataset declaration is CC-BY 3.0 with attribution to
