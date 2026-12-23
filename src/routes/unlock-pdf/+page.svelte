@@ -118,31 +118,41 @@
       </div>
     {/if}
 
-    <label class="mt-5 block text-sm font-semibold text-ink" for="unlock-password">
-      PDF password
-    </label>
-    <input
-      id="unlock-password"
-      class="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-3 text-sm text-ink"
-      type="password"
-      autocomplete="current-password"
-      bind:value={password}
-      placeholder="Enter the user or owner password"
-      disabled={busy}
-    />
-    <p class="mt-2 text-xs leading-5 text-muted">
-      Use a password you know or are authorized to use. Some PDFs require the owner password to
-      remove usage restrictions.
-    </p>
-
-    <button
-      class="mt-5 w-full rounded-lg bg-brand-700 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
-      type="button"
-      onclick={unlock}
-      disabled={!sourceFile || busy}
+    <form
+      class="mt-5"
+      aria-label="Unlock PDF"
+      onsubmit={(event) => {
+        event.preventDefault();
+        void unlock();
+      }}
     >
-      {busy ? 'Unlocking…' : 'Unlock PDF'}
-    </button>
+      <label class="block text-sm font-semibold text-ink" for="unlock-password">
+        PDF password
+      </label>
+      <input
+        id="unlock-password"
+        name="password"
+        class="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-3 text-sm text-ink"
+        type="password"
+        autocomplete="current-password"
+        bind:value={password}
+        placeholder="Enter the user or owner password"
+        disabled={busy}
+        required
+      />
+      <p class="mt-2 text-xs leading-5 text-muted">
+        Use a password you know or are authorized to use. Some PDFs require the owner password to
+        remove usage restrictions.
+      </p>
+
+      <button
+        class="mt-5 w-full rounded-lg bg-brand-700 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
+        type="submit"
+        disabled={!sourceFile || busy}
+      >
+        {busy ? 'Unlocking…' : 'Unlock PDF'}
+      </button>
+    </form>
 
     {#if progress}
       <p class="mt-4 rounded-lg bg-brand-50 p-3 text-sm text-brand-800" role="status">{progress}</p>
