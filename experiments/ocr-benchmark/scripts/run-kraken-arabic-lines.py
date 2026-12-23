@@ -260,7 +260,7 @@ def main() -> None:
 
         for record in selected:
             filename = str(record["image"])
-            output_path = staged / (Path(filename).stem + ".txt")
+            output_path = staged / (filename + ".txt")
             if not output_path.is_file():
                 raise SystemExit(f"Kraken did not produce output for {filename}.")
             prediction = output_path.read_text(encoding="utf-8")
