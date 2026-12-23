@@ -5,7 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { cleanNormalized, editDistance, profile } from '../scripts/run-crossbook-tesseract.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const manifestPath = resolve(root, 'experiments/ocr-benchmark/fixtures-crossbook.json');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 
