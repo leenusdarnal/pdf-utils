@@ -178,7 +178,6 @@ Release sign-off is permitted only when:
 - [ ] Complete manual independent-reader, physical-device, accessibility and release
       sign-off gates; automated browser checks do not replace them.
 
-
 ## Current mainline verification reconciliation — 23 December 2026
 
 - **Current mainline baseline at this update:** `63b8ae4c9366da57ccc8fc153ec93834be9b9e88` (PR #217). The CI run [51248486334](https://github.com/leenusdarnal/pdf-utils/actions/runs/51248486334) passed quality, change detection and browser regression; Pages deployment [51248486407](https://github.com/leenusdarnal/pdf-utils/actions/runs/51248486407) passed build and deployment.
