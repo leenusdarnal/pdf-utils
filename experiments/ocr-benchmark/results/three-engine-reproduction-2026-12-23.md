@@ -25,11 +25,12 @@ words or characters; macro mean and median are calculated from the 16 page-level
 rates. Weighted and macro metrics answer different questions and should both be
 reviewed alongside worst-page results.
 
-| Engine | Weighted WER | Weighted CER | Mean page WER | Mean page CER |
-| --- | ---: | ---: | ---: | ---: |
-| Kraken 7.2 | 2.01% | 1.07% | 2.59% | 1.41% |
-| Tesseract.js 7.0.0 | 7.23% | 2.66% | 8.47% | 3.05% |
-| PaddleOCR.js 0.4.2 | 28.06% | 26.14% | 32.30% | 26.67% |
+- **Kraken 7.2:** weighted WER 2.01%, weighted CER 1.07%;
+  mean page WER 2.59%, mean page CER 1.41%.
+- **Tesseract.js 7.0.0:** weighted WER 7.23%, weighted CER 2.66%;
+  mean page WER 8.47%, mean page CER 3.05%.
+- **PaddleOCR.js 0.4.2:** weighted WER 28.06%, weighted CER 26.14%;
+  mean page WER 32.30%, mean page CER 26.67%.
 
 Weighted edit totals (normalized profile):
 
@@ -46,11 +47,10 @@ was 5.23% / 1.86%, 10.93% / 3.87%, and 30.32% / 26.84%, respectively.
 
 ## Worst-page and line-sequence results
 
-| Engine | Worst normalized WER | Worst normalized CER |
-| --- | --- | --- |
-| Kraken | 11.51%, Birds page 51 | 8.74%, Birds page 51 |
-| Tesseract | 19.21%, Conchologia page 460 | 11.78%, Conchologia page 80 |
-| PaddleOCR | 86.04%, Conchologia page 60 | 69.60%, Conchologia page 60 |
+- **Kraken:** worst WER 11.51% and CER 8.74% on Birds page 51.
+- **Tesseract:** worst WER 19.21% on Conchologia page 460; worst CER
+  11.78% on Conchologia page 80.
+- **PaddleOCR:** worst WER 86.04% and CER 69.60% on Conchologia page 60.
 
 Mean normalized line-sequence error was 14.60% for Kraken, 30.01% for
 Tesseract and 61.32% for PaddleOCR. This metric is affected by both line
