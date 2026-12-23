@@ -215,7 +215,7 @@ jobs:
           retention-days: 30
 
   arabic-kraken-comparison:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'Arabic line OCR comparison'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'full-arabic-ocr-benchmark'))
     needs: arabic-line-ocr
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -322,7 +322,7 @@ jobs:
           retention-days: 30
 
   arabic-line-ocr:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'Arabic line OCR'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'full-arabic-ocr-benchmark'))
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
