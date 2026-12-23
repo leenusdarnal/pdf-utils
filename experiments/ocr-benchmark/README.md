@@ -222,6 +222,18 @@ The Tesseract.js model is an experimental candidate; the benchmark pins `@tesser
 
 ## Reproducible three-engine CI execution
 
-The dedicated **Phase 10 research** workflow has an opt-in end-to-end run for the 16-page corpus. To request it, open a pull request whose title contains `PaddleOCR`; the title selector runs the isolated PaddleOCR.js browser prototype and Tesseract.js adapter on the identical pinned scan/transcription inputs, then runs offline Kraken 7.2.0 and compares all three JSONL result sets. The workflow uploads the per-engine records and consolidated three-engine results as research artifacts. This is intentionally not part of routine CI because it downloads model assets and runs full-page OCR across the corpus.
+The dedicated **Phase 10 research** workflow has an opt-in end-to-end run for the
+16-page corpus. To request it, open a pull request whose title contains
+`PaddleOCR`; the title selector runs the isolated PaddleOCR.js browser prototype
+and Tesseract.js adapter on identical pinned scan/transcription inputs. It then
+runs offline Kraken 7.2.0 and compares all three JSONL result sets. The workflow
+uploads per-engine records and consolidated three-engine results as research
+artifacts. This is intentionally outside routine CI because it downloads model
+assets and runs full-page OCR across the corpus.
 
-Treat the output as a reproducible diagnostic, not a production-engine decision. Review model/version/input hashes, per-page WER/CER, line-sequence error, latency and worst-page regressions. A successful workflow only establishes that the benchmark ran; it does not certify OCR quality or authorize changing the production Tesseract default. Any promotion requires expert-reviewed, representative and held-out evidence, including page-level review.
+Treat the output as a reproducible diagnostic, not a production-engine decision.
+Review model, version and input hashes, per-page WER/CER, line-sequence error,
+latency and worst-page regressions. A successful workflow establishes only that
+the benchmark ran; it does not certify OCR quality or authorize changing the
+production Tesseract default. Any promotion requires expert-reviewed,
+representative and held-out evidence, including page-level review.
