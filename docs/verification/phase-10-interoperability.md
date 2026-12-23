@@ -127,7 +127,6 @@ The independently reviewed held-out corpus, expert worst-page review, target-dev
 
 The image-only repair E2E now renders source and rebuilt pages 1–3 with Poppler `pdftoppm` at the same settings and compares the SHA-256 hash of each PNG. This is an independent-reader, page-by-page raster identity check in addition to PDF.js's in-app bounded visual comparison, Poppler page-count/text-layer checks and source-byte immutability assertion. It does not establish repair quality for naturally damaged PDFs or broaden the corpus beyond this one CC0 scan. The seven synthetic damaged-PDF candidates remain parser-observed/unreviewed and are not repair-success targets.
 
-
 ## Exact-main batch and memory evidence — 23 December 2026
 
 The post-merge main CI run [51248486334](https://github.com/leenusdarnal/pdf-utils/actions/runs/51248486334) passed the browser suite. It completed the mixed real-world/scanned/rotated batch profile, repeated 10-file heap profile, 40-page text Compare/Repair profile and scan-heavy 12-page Compare/Repair cancellation/repeat profile. The scan-heavy profile recorded RSS, PSS, private bytes and JS heap at six checkpoints and observed zero active workers after every cancellation/completion point. The manual acceptance record contains the values and interpretation.
