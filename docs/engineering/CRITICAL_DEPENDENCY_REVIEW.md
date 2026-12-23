@@ -98,3 +98,33 @@ The following automated controls are now present on `main` and have passed in th
 - Secure redaction remains explicitly deferred by [REDACTION_SECURITY_DECISION.md](REDACTION_SECURITY_DECISION.md). It is not exposed or represented as available.
 
 These controls complete the **automated audit-policy/lockfile gate**, **automated Protect/Unlock interoperability gate**, and **source-level file-handling/runtime-boundary review**. They do not complete publisher attestation, maintainer/provenance review, qpdf WASM source reproducibility, a cryptographic implementation audit, browser network capture, independent penetration testing or legal review. The unresolved items above remain mandatory before a release security sign-off.
+
+## npm registry signature verification — 23 December 2026
+
+The weekly/manual `Full dependency audit` workflow now runs `npm audit signatures`
+immediately after the clean lockfile install and full low-severity vulnerability
+audit. This verifies registry signatures for the installed package graph and
+provenance attestations where publishers provide them. It is distinct from
+`npm audit`: registry signatures establish that the installed tarball matches
+the registry-published artifact, while provenance attestations can additionally
+link the artifact to a source repository, build workflow and publishing identity.
+Absence of a provenance attestation is not, on its own, proof of tampering; it
+remains a provenance review gap for the affected release.
+
+The exact-head full audit in workflow run
+[51261922619](https://github.com/leenusdarnal/pdf-utils/actions/runs/51261922619)
+passed: `npm audit --audit-level=low` found zero vulnerabilities, and
+`npm audit signatures` verified registry signatures for all 121 installed
+packages and verified provenance attestations for 60 of those packages. The
+remaining 61 packages have no verified provenance attestation in this run; they
+are not therefore unsigned or tampered, but their publisher/build provenance
+still needs individual review if they are critical to the application. The
+workflow is triggered on changes to the audit workflow, package manifest,
+lockfile and critical-dependency audit script, as well as weekly and manual runs.
+
+See [npm's verification instructions](https://docs.npmjs.com/viewing-package-provenance/#verifying-provenance-attestations)
+and
+[provenance limitations](https://docs.npmjs.com/generating-provenance-statements/#provenance-limitations).
+These checks do not replace checking `pdfstudio`'s embedded qpdf WASM/glue
+against a reproducible source build, maintainer review, independent crypto
+assessment or legal review.
