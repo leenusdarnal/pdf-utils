@@ -82,7 +82,7 @@ Preserve the corpus DOI and CC BY 4.0 attribution when using the dataset. Do not
 
 ## Independent exact-input repeat — 23 December 2026
 
-A second complete run was executed on the report-bearing PR head:
+An independent second complete run was executed on the report-bearing PR head:
 [Phase 10 research run 51342656264](https://github.com/leenusdarnal/pdf-utils/actions/runs/51342656264).
 Artifact ID `17666037790`, SHA-256
 `b792c83935904a51b5d7379987c339d52edfad2f87300aec598322fc7c7a899f`.
