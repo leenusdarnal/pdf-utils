@@ -217,6 +217,28 @@ node experiments/ocr-benchmark/scripts/run-arabic-line-benchmark.mjs \
 
 Use `--limit 20` only for a smoke test; it is not the publisher's full held-out evaluation. Results are streamed as immutable JSONL with raw reference and prediction, per-line image/reference hashes, timing and errors. The summary reports diplomatic and NFC/whitespace-normalized CER/WER, corpus-weighted error rates, per-line median/p95/worst results, empty/error counts, startup/latency and sampled Node process RSS. The normalization intentionally preserves Arabic diacritics, punctuation, tatweel and letter variants. Raw prediction text is not bidi-reordered or language-model corrected.
 
+## Full Arabic holdout CI execution
+
+The initial full run is recorded in [`results/arabic-line-ocr-2026-12-23.md`](results/arabic-line-ocr-2026-12-23.md); it is a Tesseract.js baseline only and does not constitute full-page Arabic OCR acceptance.
+
+The full 1,212-line Arabic holdout is an opt-in Phase 10 research job, selected
+by a pull-request title containing `Arabic line OCR` (or manual workflow
+dispatch). The CI job downloads the publisher-pinned archive and reference
+manifest, verifies the publisher checksums and the reviewed SHA-256 pins,
+validates archive paths, installs the isolated Arabic language-data package,
+and runs every held-out line with Tesseract.js in single-line mode. It uploads
+the corpus manifest, immutable JSONL predictions and a machine-readable
+summary as a time-limited workflow artifact. The routine browser suite and
+production bundle are unaffected.
+
+Do not treat the line-crop score as full-page Arabic OCR acceptance. Review
+corpus-weighted and per-line CER/WER, worst-line images, empty/error counts,
+model/package hashes, initialization and latency, and sampled memory. Keep
+Arabic diacritics, punctuation and tatweel in the diplomatic score; the
+normalized score only applies NFC and whitespace normalization. Record the
+exact workflow run, artifact digest and result summary in a dated report
+before making any product-language or default-engine decision.
+
 The Tesseract.js model is an experimental candidate; the benchmark pins `@tesseract.js-data/ara@1.0.0` and records the installed package/model versions and SHA-256. Verify model/package attribution and license before redistributing weights. No application dependency, production language setting, OCR default or worker behavior changes. A line-crop accuracy score does not establish page-level Arabic OCR quality.
 
 ## Reproducible three-engine CI execution
