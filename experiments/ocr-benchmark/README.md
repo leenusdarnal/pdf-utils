@@ -218,8 +218,8 @@ node experiments/ocr-benchmark/scripts/run-arabic-line-benchmark.mjs \
 Use `--limit 20` only for a smoke test; it is not the publisher's full held-out evaluation. Results are streamed as immutable JSONL with raw reference and prediction, per-line image/reference hashes, timing and errors. The summary reports diplomatic and NFC/whitespace-normalized CER/WER, corpus-weighted error rates, per-line median/p95/worst results, empty/error counts, startup/latency and sampled Node process RSS. The normalization intentionally preserves Arabic diacritics, punctuation, tatweel and letter variants. Raw prediction text is not bidi-reordered or language-model corrected.
 
 ## Full Arabic holdout CI execution
-The initial full run is recorded in [`results/arabic-line-ocr-2026-12-23.md`](results/arabic-line-ocr-2026-12-23.md); it is a Tesseract.js baseline only and does not constitute full-page Arabic OCR acceptance.
 
+The initial full run is recorded in [`results/arabic-line-ocr-2026-12-23.md`](results/arabic-line-ocr-2026-12-23.md); it is a Tesseract.js baseline only and does not constitute full-page Arabic OCR acceptance.
 
 The full 1,212-line Arabic holdout is an opt-in Phase 10 research job, selected
 by a pull-request title containing `Arabic line OCR` (or manual workflow

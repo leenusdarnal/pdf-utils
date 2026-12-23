@@ -12,19 +12,19 @@
 
 ## Engine and runtime
 
-| Field | Value |
-|---|---|
-| Engine | Tesseract.js 7.0.0 |
-| Language | Arabic (`ara`) |
-| Model package | `@tesseract.js-data/ara@1.0.0` |
-| Model | `4.0.0_best_int/ara.traineddata.gz` |
-| Model SHA-256 | `f4746c44b02342dd5b3d4f0198000f47d7c49f1a229e63e0f436c0592dcd9639` |
-| OEM / PSM | LSTM only / single line |
-| Runtime | Node.js 22.23.5, Linux x64 |
-| Initialization | 146.334 ms |
-| Total inference time | 97,906.784 ms |
-| Per-line latency | median 91.729 ms; p95 119.004 ms; max 140.390 ms |
-| Sampled process RSS | initial 62,103,552 bytes; peak 142,766,080 bytes; final 139,345,920 bytes |
+| Field                | Value                                                                     |
+| -------------------- | ------------------------------------------------------------------------- |
+| Engine               | Tesseract.js 7.0.0                                                        |
+| Language             | Arabic (`ara`)                                                            |
+| Model package        | `@tesseract.js-data/ara@1.0.0`                                            |
+| Model                | `4.0.0_best_int/ara.traineddata.gz`                                       |
+| Model SHA-256        | `f4746c44b02342dd5b3d4f0198000f47d7c49f1a229e63e0f436c0592dcd9639`        |
+| OEM / PSM            | LSTM only / single line                                                   |
+| Runtime              | Node.js 22.23.5, Linux x64                                                |
+| Initialization       | 146.334 ms                                                                |
+| Total inference time | 97,906.784 ms                                                             |
+| Per-line latency     | median 91.729 ms; p95 119.004 ms; max 140.390 ms                          |
+| Sampled process RSS  | initial 62,103,552 bytes; peak 142,766,080 bytes; final 139,345,920 bytes |
 
 RSS is sampled at 100 ms intervals and is not a peak-memory guarantee or PSS measurement.
 
@@ -32,12 +32,12 @@ RSS is sampled at 100 ms intervals and is not a peak-memory guarantee or PSS mea
 
 All 1,212 records completed without a runtime error. Two predictions were empty.
 
-| Metric | Errors | Reference units | Rate |
-|---|---:|---:|---:|
-| Diplomatic WER | 1,788 | 14,476 words | 12.35% |
-| Diplomatic CER | 3,502 | 87,812 code points | 3.99% |
-| Normalized WER | 1,788 | 14,476 words | 12.35% |
-| Normalized CER | 2,299 | 87,812 code points | 2.62% |
+| Metric         | Errors |    Reference units |   Rate |
+| -------------- | -----: | -----------------: | -----: |
+| Diplomatic WER |  1,788 |       14,476 words | 12.35% |
+| Diplomatic CER |  3,502 | 87,812 code points |  3.99% |
+| Normalized WER |  1,788 |       14,476 words | 12.35% |
+| Normalized CER |  2,299 | 87,812 code points |  2.62% |
 
 Normalization applies NFC and collapses Unicode whitespace only. Arabic diacritics, punctuation, tatweel and letter variants are preserved. The diplomatic score compares raw output and therefore also counts line-ending/whitespace differences.
 
@@ -52,13 +52,14 @@ Error rates can exceed 100% when insertions exceed the reference length.
 - Empty prediction 2: `1 (154)__page_001__region_008_line_0002.png` (53 reference characters, 8 words).
 
 Highest page-level weighted normalized CER:
-| Page | Lines | WER | CER |
-|---|---:|---:|---:|
-| 012 | 18 | 18.98% | 5.47% |
-| 006 | 58 | 18.27% | 4.35% |
-| 009 | 50 | 16.78% | 3.62% |
-| 003 | 77 | 13.18% | 3.52% |
-| 005 | 68 | 17.79% | 3.47% |
+
+| Page | Lines |    WER |   CER |
+| ---- | ----: | -----: | ----: |
+| 012  |    18 | 18.98% | 5.47% |
+| 006  |    58 | 18.27% | 4.35% |
+| 009  |    50 | 16.78% | 3.62% |
+| 003  |    77 | 13.18% | 3.52% |
+| 005  |    68 | 17.79% | 3.47% |
 
 ## Interpretation and limitations
 
@@ -71,10 +72,10 @@ Highest page-level weighted normalized CER:
 
 ## Raw artifact checksums
 
-| File | SHA-256 |
-|---|---|
-| `corpus-manifest.json` | `e22540ec88b13dfdd08afc5b453f2236a41e52ec3b4b4b72ba96b0f95c0b34b7` |
+| File                            | SHA-256                                                            |
+| ------------------------------- | ------------------------------------------------------------------ |
+| `corpus-manifest.json`          | `e22540ec88b13dfdd08afc5b453f2236a41e52ec3b4b4b72ba96b0f95c0b34b7` |
 | `arabic-tesseract-summary.json` | `0836a8256782fc4c25d9b0462300819976d11edf9844a9a592e48ccf350acdfe` |
-| `arabic-tesseract-lines.jsonl` | `d55aabe8b88fad35bc3baf9a6be51c25d86d0dd089a1188076dddeef7189cdcb` |
+| `arabic-tesseract-lines.jsonl`  | `d55aabe8b88fad35bc3baf9a6be51c25d86d0dd089a1188076dddeef7189cdcb` |
 
 Preserve the corpus DOI and CC BY 4.0 attribution when using the dataset. Do not commit the source images or model weights to the application repository.
