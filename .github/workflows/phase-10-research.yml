@@ -32,7 +32,7 @@ jobs:
           cache: npm
       - name: Cache installed dependencies
         id: research-node-modules-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: node_modules
           key: node-modules-${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-${{ hashFiles('package-lock.json') }}
@@ -104,7 +104,7 @@ jobs:
           node experiments/ocr-benchmark/scripts/compare-results.mjs artifacts/ocr-benchmark/paddleocr-js.jsonl artifacts/ocr-benchmark/tesseract-js.jsonl
       - name: Upload reproducible OCR benchmark results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: phase-10-ocr-benchmark-results
           path: artifacts/ocr-benchmark/*.jsonl
@@ -139,7 +139,7 @@ jobs:
       - name: Run offline Kraken benchmark
         run: python experiments/ocr-benchmark/scripts/run-kraken.py --manifest experiments/ocr-benchmark/fixtures.json --output artifacts/ocr-benchmark/kraken.jsonl --image-dir artifacts/ocr-scans --model artifacts/kraken-model/medium.safetensors
       - name: Download browser benchmark results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: phase-10-ocr-benchmark-results
           path: artifacts/ocr-benchmark
@@ -147,7 +147,7 @@ jobs:
         run: node experiments/ocr-benchmark/scripts/compare-results.mjs artifacts/ocr-benchmark/paddleocr-js.jsonl artifacts/ocr-benchmark/tesseract-js.jsonl artifacts/ocr-benchmark/kraken.jsonl
       - name: Upload three-engine benchmark results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: phase-10-ocr-three-engine-results
           path: artifacts/ocr-benchmark/*.jsonl
@@ -205,7 +205,7 @@ jobs:
             --repeats 2
       - name: Upload segmentation diagnostic evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: phase-10-kraken-segmentation-diagnostic
           path: artifacts/ocr-benchmark/diagnostics/
@@ -248,7 +248,7 @@ jobs:
             --output artifacts/damaged-pdf-baselines/summary.json
       - name: Upload parser baseline summary (no source PDFs)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: phase-10-damaged-pdf-independent-readers
           path: artifacts/damaged-pdf-baselines/summary.json
@@ -279,7 +279,7 @@ jobs:
         run: node experiments/ocr-benchmark/scripts/run-arabic-line-benchmark.mjs --corpus-dir artifacts/arabic-line-corpus --output-dir artifacts/arabic-line-ocr
       - name: Upload Arabic line OCR evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: phase-10-arabic-line-ocr
           path: |
