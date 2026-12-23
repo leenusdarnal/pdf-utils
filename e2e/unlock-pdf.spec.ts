@@ -62,7 +62,10 @@ async function selectFile(page: import('@playwright/test').Page, bytes: Uint8Arr
     buffer: Buffer.from(bytes)
   });
   await expect(page.getByTestId('selected-pdf-file-name')).toHaveText(name);
-  await expect(page.getByRole('button', { name: 'Unlock PDF' })).toBeEnabled();
+  const unlockForm = page.getByRole('form', { name: 'Unlock PDF' });
+  await expect(unlockForm).toBeVisible();
+  await expect(unlockForm.getByLabel('PDF password')).toHaveAttribute('autocomplete', 'current-password');
+  await expect(unlockForm.getByRole('button', { name: 'Unlock PDF' })).toBeEnabled();
 }
 
 test('removes AES-256 without flattening text or forms', async ({ page }) => {
@@ -160,7 +163,7 @@ test('rejects a wrong password without an output file', async ({ page }) => {
 
   await selectFile(page, protectedPdf, 'wrong-password.pdf');
   await page.getByLabel('PDF password').fill('incorrect-secret');
-  await page.getByRole('button', { name: 'Unlock PDF' }).click();
+  await page.getByLabel('PDF password').press('Enter');
 
   await expect(page.getByRole('alert')).toContainText('Wrong password or insufficient permission', {
     timeout: 30_000
