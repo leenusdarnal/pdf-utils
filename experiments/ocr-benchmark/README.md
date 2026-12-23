@@ -208,7 +208,7 @@ Both runs covered all 1,212 publisher-defined Arabic line crops and produced
 identical per-line predictions and metrics. This is a Tesseract baseline, not
 an engine ranking or a full-page Arabic OCR acceptance result.
 
-The opt-in **Arabic line OCR comparison** workflow adds Kraken 7.2.0 with the
+Add the `full-arabic-ocr-benchmark` label to a pull request, or manually dispatch the Phase 10 research workflow, to run the opt-in **Arabic line OCR comparison**. It adds Kraken 7.2.0 with the
 pinned PP-OCRv6 medium multilingual model (Apache-2.0) on the exact same
 publisher images and references. The Kraken adapter recognizes supplied line
 crops with segmentation disabled and Kraken's Unicode BiDi output reordering enabled with a right-to-left base direction, matching the publisher references' logical (memory) order. It records per-line source/ground-truth hashes,
