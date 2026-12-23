@@ -64,6 +64,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Dependency audit
         run: npm run audit
+      - name: Prettier formatting gate (all supported repository files)
+        run: npm run format:check
       - name: Static checks, unit tests, and production builds
         run: npm run verify:static
 
