@@ -67,6 +67,7 @@ jobs:
       - name: Static checks, unit tests, and production builds
         run: npm run verify:static
 
+  # Always run full browser coverage on main; PRs are gated by runtime-relevant paths.
   browser:
     needs: changes
     if: needs.changes.outputs.browser == 'true'
