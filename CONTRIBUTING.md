@@ -18,6 +18,8 @@ npm run verify
 
 `npm run verify` is the single local command for dependency audits, Prettier, Svelte/type diagnostics, unit tests, Chromium/Firefox/WebKit browser regressions, the production build, and the GitHub Pages base-path build.
 
+Before committing, use `npm run format` to apply Prettier and `npm run lint` to verify formatting. Pull-request CI is check-only: it reports formatting failures but never pushes formatting commits to contributor branches.
+
 The install step configures two repository-local Git hooks:
 
 - `pre-commit` runs `npm run lint`, preventing formatting-only CI failures.
@@ -35,6 +37,17 @@ CI skips installing hooks and remains the authoritative check. If hooks need to 
 6. Do not weaken a failing assertion, disable a workflow or add retries to hide a product defect. Capture the failure cause, fix the behavior and add a regression assertion.
 7. Review the latest CI run for the current PR head SHA. A green run on an older commit does not validate a newer push.
 8. Keep document bytes, extracted text, passwords and sensitive metadata out of logs and reports. Preserve local-only processing and source-file immutability.
+
+## Optional Phase 10 research workflows
+
+The standard `CI` workflow contains only the required quality and browser-regression jobs. Expensive/offline benchmark jobs are kept in `.github/workflows/phase-10-research.yml` and are considered only when the relevant experiment paths change. PR title selectors preserve targeted execution:
+
+- `PaddleOCR`: isolated PaddleOCR.js and Tesseract.js browser run, followed by offline Kraken comparison.
+- `Kraken segmentation`: repeated segmentation/recognition diagnostics and runtime profiling.
+- `damaged PDF baseline`: bounded independent-reader corpus run.
+- `Arabic line OCR`: the pinned Arabic line holdout.
+
+The Phase 10 workflow can also be run manually with `workflow_dispatch`. A manually dispatched run executes the research jobs; do not use it as a routine substitute for the two core CI gates.
 
 ## Browser failure diagnostics
 
