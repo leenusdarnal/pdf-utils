@@ -56,7 +56,7 @@ Do not force a total order between independent labels or unrelated marginalia. R
 
 Copy `review-record.template.json` to a per-page file after generating the inventory. Replace placeholders only with values observed from the actual files. The reviewer must verify all IDs against the overlay and inventory.
 
-The `lineIds` array is the complete reviewed sequence for the subset that participates in a total reading order. It must be a permutation of the reviewed IDs in that sequence, not a list of guessed IDs. Use explicit region records for independent sequences and unordered groups. The current evaluator accepts one total `lineIds` list; only submit that list when the page has a defensible total order. For multi-region/partially unordered pages, preserve the richer PAGE XML/sidecar as primary annotation and do not flatten it into a misleading total order for scoring.
+The `lineIds` array in the simple `evaluate-reading-order.py` sidecar is a complete reviewed sequence for a page that has one defensible total reading order. It must be a permutation of the reviewed IDs in that sequence, not a list of guessed IDs. This helper cannot represent multiple regions or unordered groups. For multi-region or partially unordered pages, use the richer review-record template and `validate-reading-order-review.py` described below; preserve PAGE XML/sidecar as the primary annotation and do not flatten it into a misleading total order for scoring.
 
 ## 4. Quality control
 
@@ -69,7 +69,7 @@ The `lineIds` array is the complete reviewed sequence for the subset that partic
 
 ## 5. Score only comparable evidence
 
-For pages with a valid total sequence, write a reviewed order JSON with exact hashes:
+For a page with one defensible total sequence only, the lightweight `evaluate-reading-order.py` helper accepts a reviewed-order JSON with exact hashes:
 
 ```json
 {
@@ -89,7 +89,7 @@ python experiments/ocr-benchmark/scripts/evaluate-reading-order.py \
   --reviewed-order path/to/reviewed-order.json
 ```
 
-The evaluator reports pairwise precedence over matched detected lines and lists unmatched IDs. It does not evaluate region assignment, split/merge/missing-line quality, transcription, or unordered groups. Do not interpret its pairwise score as a release threshold.
+This simple evaluator reports pairwise precedence over matched detected lines and lists unmatched IDs. It does not evaluate region assignment, split/merge/missing-line quality, transcription, or unordered groups. For multi-region review, use the grouped validator in the final section below. Do not interpret either pairwise score as a release threshold.
 
 A deterministic column-aware baseline is a separate follow-up: implement it only after the human annotation protocol is frozen, and compare it against expert order on the same stable IDs. If the baseline cannot represent spanning headings or unordered groups faithfully, report that limitation rather than flattening the ground truth.
 
