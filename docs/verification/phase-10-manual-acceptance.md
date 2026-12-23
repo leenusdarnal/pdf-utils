@@ -62,7 +62,7 @@ Outstanding OCR acceptance: independently review the worst-page transcriptions, 
 
 ## Three-engine OCR reproduction — 23 December 2026
 
-The current-head [Phase 10 research run 51251677388](https://github.com/leenusdarnal/pdf-utils/actions/runs/51251677388)
+The current-head Phase 10 research run [51251677388](https://github.com/leenusdarnal/pdf-utils/actions/runs/51251677388)
 completed successfully on benchmark commit `6001b2924d10e60abc60837335fc210521cf085c`.
 Artifact `17629802977` contains 16 JSONL records per engine for the same 16
 pinned scans and expert transcriptions; fixture IDs, image hashes and ground-truth
