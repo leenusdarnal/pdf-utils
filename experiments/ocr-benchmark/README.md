@@ -209,7 +209,7 @@ an engine ranking or a full-page Arabic OCR acceptance result.
 The opt-in **Arabic line OCR comparison** workflow adds Kraken 7.2.0 with the
 pinned PP-OCRv6 medium multilingual model (Apache-2.0) on the exact same
 publisher images and references. The Kraken adapter recognizes supplied line
-crops with segmentation disabled, records per-line source/ground-truth hashes,
+crops with segmentation and Kraken's default Unicode BiDi output reordering disabled, so its output remains in logical (memory) order to match the publisher references. It records per-line source/ground-truth hashes,
 raw predictions, normalized and diplomatic CER/WER, and per-line worst cases.
 The comparator independently recomputes metrics and rejects missing lines,
 duplicate image IDs, altered source-image hashes, altered transcription
