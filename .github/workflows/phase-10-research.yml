@@ -60,6 +60,8 @@ jobs:
           node --check experiments/ocr-benchmark/scripts/compare-arabic-line-results.mjs
           node --check experiments/damaged-pdf-corpus/scripts/pdfjs-baseline.mjs
           node --test experiments/ocr-benchmark/tests/arabic-line-benchmark.test.mjs
+          node --check experiments/ocr-benchmark/scripts/run-crossbook-tesseract.mjs
+          node --test experiments/ocr-benchmark/tests/crossbook-ocr.test.mjs
 
   ocr-prototype:
     if: (github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'PaddleOCR')) || github.event_name == 'workflow_dispatch'
@@ -352,5 +354,57 @@ jobs:
             artifacts/arabic-line-corpus/corpus-manifest.json
             artifacts/arabic-line-ocr/arabic-tesseract-lines.jsonl
             artifacts/arabic-line-ocr/arabic-tesseract-summary.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  crossbook-bhl-ocr:
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, 'BHL cross-book OCR')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install repository dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install pinned German and French Tesseract.js language data
+        run: npm install --no-save --package-lock=false @tesseract.js-data/deu@1.0.0 @tesseract.js-data/fra@1.0.0
+      - name: Install pinned Kraken runtime
+        run: python -m pip install --upgrade pip && python -m pip install 'kraken==7.2.0'
+      - name: Download and verify six held-out BHL scans
+        run: python experiments/ocr-benchmark/scripts/download-fixtures.py --manifest experiments/ocr-benchmark/fixtures-crossbook.json --output-dir artifacts/crossbook-scans
+      - name: Download and verify pinned multilingual PP-OCRv6 model
+        run: python experiments/ocr-benchmark/scripts/download-kraken-model.py --output artifacts/kraken-model/medium.safetensors
+      - name: Record engine and model versions
+        run: |
+          node --version
+          python --version
+          kraken --version
+          sha256sum artifacts/kraken-model/medium.safetensors
+          node -e "for (const language of ['deu', 'fra']) { const p = require('./node_modules/@tesseract.js-data/' + language + '/package.json'); process.stdout.write(language + ' ' + p.version + ' ' + p.license + '\\n'); }"
+      - name: Run Tesseract.js with language-matched models
+        run: node experiments/ocr-benchmark/scripts/run-crossbook-tesseract.mjs --manifest experiments/ocr-benchmark/fixtures-crossbook.json --image-dir artifacts/crossbook-scans --output artifacts/crossbook-ocr/tesseract.jsonl
+      - name: Run offline Kraken on identical full-page images
+        run: python experiments/ocr-benchmark/scripts/run-kraken.py --manifest experiments/ocr-benchmark/fixtures-crossbook.json --image-dir artifacts/crossbook-scans --model artifacts/kraken-model/medium.safetensors --output artifacts/crossbook-ocr/kraken.jsonl
+      - name: Verify identical inputs and compare per-page WER/CER
+        run: node experiments/ocr-benchmark/scripts/compare-results.mjs artifacts/crossbook-ocr/tesseract.jsonl artifacts/crossbook-ocr/kraken.jsonl > artifacts/crossbook-ocr/comparison.json
+      - name: Upload cross-book OCR evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: phase-10-bhl-crossbook-ocr
+          path: |
+            artifacts/crossbook-scans/manifest.json
+            artifacts/crossbook-ocr/*.jsonl
+            artifacts/crossbook-ocr/*summary.json
+            artifacts/crossbook-ocr/comparison.json
           if-no-files-found: warn
           retention-days: 30
