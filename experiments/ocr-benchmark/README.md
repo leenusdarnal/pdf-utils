@@ -218,3 +218,13 @@ node experiments/ocr-benchmark/scripts/run-arabic-line-benchmark.mjs \
 Use `--limit 20` only for a smoke test; it is not the publisher's full held-out evaluation. Results are streamed as immutable JSONL with raw reference and prediction, per-line image/reference hashes, timing and errors. The summary reports diplomatic and NFC/whitespace-normalized CER/WER, corpus-weighted error rates, per-line median/p95/worst results, empty/error counts, startup/latency and sampled Node process RSS. The normalization intentionally preserves Arabic diacritics, punctuation, tatweel and letter variants. Raw prediction text is not bidi-reordered or language-model corrected.
 
 The Tesseract.js model is an experimental candidate; the benchmark pins `@tesseract.js-data/ara@1.0.0` and records the installed package/model versions and SHA-256. Verify model/package attribution and license before redistributing weights. No application dependency, production language setting, OCR default or worker behavior changes. A line-crop accuracy score does not establish page-level Arabic OCR quality.
+
+
+## Recorded benchmark results
+
+- [Three-engine 16-page reproduction — 23 December 2026](results/three-engine-reproduction-2026-12-23.md)
+- [Two-engine repeat — 23 December 2026](results/two-engine-pilot-2026-12-23.md)
+
+Both reports preserve artifact/input hashes and distinguish execution evidence from
+held-out OCR acceptance. The 19 December three-engine baseline remains recorded in
+the manual acceptance report. Tesseract remains the production OCR default.
