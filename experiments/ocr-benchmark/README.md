@@ -198,8 +198,8 @@ The command writes `line-inventory.json` with each line's ID, serialized index, 
 The IDs are tied to the exact ALTO hash; if segmentation changes, regenerate the inventory and review the order again. Score the reviewed order with `--reviewed-order reviewed-order.json`. A candidate order can additionally be scored with `--candidate-order candidate-order.json`. Pairwise precedence scores use only matched detected lines; missing IDs are reported separately and must be reviewed as detection/segmentation issues, not silently counted as order errors. When fewer than two lines match, there are no comparable pairs and `pairwisePrecedenceAccuracy` is `null`, not a misleading perfect score. This evaluator does not infer ground truth, create a column-aware ordering algorithm, or measure OCR accuracy. It is an evidence-collection utility, not a quality gate. Keep all annotation manifests and outputs as research artifacts; do not add them to production OCR.
 
 ## Arabic line-recognition track (research-only)
-The full Kraken/Tesseract line-crop comparison from the 1,212-line publisher holdout is recorded in [`results/arabic-engine-comparison-2026-12-23.md`](results/arabic-engine-comparison-2026-12-23.md). It preserves diplomatic and normalized CER/WER, per-line tails, runtime and the no-promotion decision.
 
+The full Kraken/Tesseract line-crop comparison from the 1,212-line publisher holdout is recorded in [`results/arabic-engine-comparison-2026-12-23.md`](results/arabic-engine-comparison-2026-12-23.md). It preserves diplomatic and normalized CER/WER, per-line tails, runtime and the no-promotion decision.
 
 The first Tesseract.js full-holdout baseline and an independent repeat are
 recorded in
