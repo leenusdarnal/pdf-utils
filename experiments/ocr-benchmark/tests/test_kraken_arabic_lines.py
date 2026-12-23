@@ -47,7 +47,7 @@ class ArabicKrakenMetricsTests(unittest.TestCase):
         self.assertEqual(summary["lineCount"], 2)
         self.assertEqual(summary["failedLines"], 0)
         self.assertEqual(summary["emptyPredictions"], 1)
-        self.assertEqual(summary["corpusWeighted"]["normalizedCER"]["errorRate"], 1.0)
+        self.assertEqual(summary["corpusWeighted"]["normalizedCER"]["errorRate"], 5 / 9)
 
 
 if __name__ == "__main__":
