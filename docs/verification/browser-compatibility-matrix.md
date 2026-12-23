@@ -2,11 +2,9 @@
 
 ## Automated CI coverage
 
-| Browser project | Automated scope | What it establishes |
-| --- | --- | --- |
-| Chromium | Pull-request CI: full functional E2E suite, excluding tagged deep-performance and OCR experiments | Primary browser regression coverage |
-| Firefox | Daily/manual extended CI: four tagged cross-browser smoke scenarios | Engine-specific PDF rendering, keyboard/theme, download, and viewport smoke coverage |
-| Playwright WebKit | Daily/manual extended CI: same four tagged smoke scenarios | WebKit-engine smoke coverage; this is not actual Safari verification |
+- **Chromium:** Pull-request CI runs the full functional E2E suite, excluding tagged deep-performance and OCR experiments.
+- **Firefox:** Daily/manual extended CI runs four tagged cross-browser smoke scenarios covering PDF rendering, keyboard/theme behavior, downloads, and viewport handling.
+- **Playwright WebKit:** Daily/manual extended CI runs the same four smoke scenarios. This is WebKit-engine coverage, not actual Safari verification.
 
 The normal CI workflow installs only Chromium and runs `npm run test:e2e:ci`. Firefox and WebKit run in the separate scheduled/manual `Extended browser regression` workflow. Only tests tagged `@cross-browser` run in those engines.
 
