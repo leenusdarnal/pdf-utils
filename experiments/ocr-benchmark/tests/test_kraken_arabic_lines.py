@@ -12,7 +12,7 @@ class ArabicKrakenMetricsTests(unittest.TestCase):
     def test_unicode_code_points_and_arabic_diacritics_are_preserved(self):
         self.assertEqual(MODULE.edit_distance(list("😀"), []), 1)
         scored = MODULE.score_text("السَّلَام عليكم", "السلام عليكم")
-        self.assertEqual(scored["normalized"]["characterErrors"], 2)
+        self.assertEqual(scored["normalized"]["characterErrors"], 3)
         self.assertGreater(scored["normalized"]["characterErrorRate"], 0)
 
     def test_normalization_only_applies_nfc_and_whitespace(self):
