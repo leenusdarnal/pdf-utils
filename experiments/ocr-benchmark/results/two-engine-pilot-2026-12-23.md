@@ -16,7 +16,10 @@ fixture IDs, source-image SHA-256 values and ground-truth SHA-256 values across
 both JSONL result files. Both runs completed all 16 pages, with zero empty
 outputs and zero per-page runtime errors.
 
-This is an execution-level pilot, not a representative OCR acceptance corpus.
+This is a 23 December repeat of the earlier three-engine pilot recorded in
+[the 19 December manual acceptance report]
+(../../verification/phase-10-manual-acceptance.md#ocr-benchmark-pilot-three-engine-comparison).
+It is an execution-level pilot, not a representative OCR acceptance corpus.
 The corpus covers two works and 16 pages; it does not establish performance on
 other languages, modern documents, handwriting, or the wider range of scanned
 PDF layouts.
@@ -94,9 +97,10 @@ that artifact, not copied into the repository.
    do not promote it as a production replacement from this run.
 3. The dependent Kraken-offline job was cancelled when the PR branch was updated
    while the workflow was running. This artifact therefore contains only the
-   PaddleOCR.js and Tesseract.js records, not the required three-engine result.
-4. A fresh exact-head run must complete PaddleOCR.js, Tesseract.js and Kraken on
-   identical hash-pinned inputs before reporting the three-engine comparison.
+   PaddleOCR.js and Tesseract.js records.
+4. The 19 December baseline already contains a completed three-engine comparison.
+   A fresh exact-head run of all three engines is still required to supersede that
+   baseline with the updated adapter schema and line-sequence metrics.
 5. Add cross-book held-out evaluation and independent review of worst pages.
    Human transcription/reading-order review remains an external acceptance gate.
 
