@@ -86,7 +86,6 @@ The automated audit policy remains split:
 
 This strengthens automation for exact pins and lockfile consistency. It is **not** publisher identity/provenance verification, maintainer trust assessment, source-to-WASM reproducibility, cryptographic audit or legal review. The `pdfstudio` qpdf WASM/glue comparison, publisher attestation availability, upstream issue/advisory review, complete bundled notices review and independent external review remain open.
 
-
 ## Automated assurance reconciliation — 23 December 2026
 
 The following automated controls are now present on `main` and have passed in the current verified main CI baseline:
