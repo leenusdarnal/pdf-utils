@@ -1,9 +1,16 @@
 # Project Plan and Implementation Tracker
-Last updated: 2026-12-18
+Last updated: 2026-12-24
 
 ## Product goal
 
 Build a lightweight, privacy-first PDF workspace that handles everyday viewing, page organization, annotation, conversion, and optimization in the browser. Local processing is the default; remote upload is not part of the MVP.
+
+## Current OCR scope — 24 December 2026
+
+- Product OCR supports **English only** and stays on the existing Tesseract.js 7 browser/WASM implementation with the pinned `eng/4.0.0_best_int` model.
+- Load OCR only on demand; use one LSTM-only worker, sequential page processing, bounded canvases and deterministic cleanup. Keep PDF files local.
+- Do not ship PaddleOCR, Kraken, ONNX Runtime, additional OCR engines or non-English model files. Existing multilingual and engine-comparison reports are historical research archives, not product requirements.
+- Do not trade away the current English model for a marginal model-download reduction without comparable expert-ground-truth quality evidence.
 
 ## Scope and priorities
 
@@ -22,7 +29,7 @@ Build a lightweight, privacy-first PDF workspace that handles everyday viewing, 
 | P2       | Editing tools           | Later                           | Text/image insertion, signatures, stamps, crop, forms, flattening; distinguish overlays from editing existing content                                                                                                                                                                                             |
 | P2       | Watermark/page numbers  | In progress                     | Local visible-text overlays with page ranges, live style preview, margins, and rotation-aware placement                                                                                                                                                                                                           |
 | P2       | N-up layout             | In progress                     | Local vector-page embedding with 2/4/6/9/16-up and custom grids, print-ready paper sizes, page ranges/order, margins, and gutters                                                                                                                                                                                 |
-| P2       | OCR and text extraction | In progress                     | English searchable OCR and local PDF-to-text/Markdown export are implemented; multilingual OCR and wider fidelity verification remain                                                                                                                                                                             |
+| P2       | OCR and text extraction | In progress                     | English-only searchable OCR and local PDF-to-text/Markdown export are implemented; lightweight runtime and representative English-document quality verification remain                                                                                                                                                                             |
 | P2       | Compare and repair      | In progress                     | Local comparison and conservative structure rebuilding are implemented for supported, parseable PDFs; both tools use explicit limits and bounded fidelity checks, with broader real-document verification remaining                                                                                               |
 | P2       | Office conversion       | Research only                   | Assess fidelity, local processing options, licensing, bundle size, and hosting costs before selecting an approach                                                                                                                                                                                                 |
 | P3       | AI document tools       | Research only                   | Summarization, translation, and Chat with PDF; privacy, cost, consent, and remote processing must be explicit                                                                                                                                                                                                     |
@@ -133,7 +140,7 @@ A feature is complete only when:
 6. Add annotation model and editor UI, then export and fidelity tests.
 7. Add PDF-to-images, images-to-PDF, embedded-image extraction, and compression as the next everyday utility set.
 8. Add editing and page-layout tools (text/image overlays, signatures, crop, forms, watermarks, page numbering, N-up); watermark and page-number tools are implemented, with external visual review remaining.
-9. Deliver local English OCR for scanned PDFs; continue evaluating multilingual OCR, comparison, repair, and Office conversion with local-first and fidelity benchmarks.
+9. Deliver reliable, lightweight, local English OCR for scanned PDFs; keep multilingual OCR and additional OCR engines out of product scope.
 10. Gate AI, redaction, password, and batch workflow features on privacy, security, and correctness reviews.
 
 ## Change control
