@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { appUrl } from './helpers/app-url';
+import { monitorExternalRequests } from './helpers/network-guard';
 import {
   calculateNUpCells,
   createNUpPdf,
@@ -40,9 +42,10 @@ async function readTextPositions(
 }
 
 test('creates a vector N-up PDF with a final partially filled sheet', async ({ page }) => {
+  const network = monitorExternalRequests(page);
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open N-up layout tool' }).click();
 
@@ -165,6 +168,9 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
     await loadingTask.destroy();
   }
 });
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
+
 
 test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up grid', async ({
   browserName
