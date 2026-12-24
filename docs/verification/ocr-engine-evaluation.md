@@ -1,7 +1,8 @@
 # Phase 10 OCR engine evaluation plan
 
-**Status:** exact-head 16-page three-engine pilot completed in CI. Expanded worst-page review, a separately held-out test split, human-reviewed reading-order evaluation and target-device memory/latency acceptance remain outstanding. A line-sequence diagnostic is now emitted, but it conflates ordering with line segmentation.  
-**Decision:** Kraken is the strongest accuracy candidate in this 16-page pilot, but remains an offline research comparator. Keep Tesseract.js as the current production baseline; do not promote PaddleOCR.js. No OCR engine is release-certified.
+**Current product decision (24 December 2026):** English-only OCR using the existing Tesseract.js 7 production path. Keep the pinned `eng/4.0.0_best_int` model, one lazy-loaded LSTM-only worker, browser-local processing and one-page-at-a-time rendering. Do not add PaddleOCR, Kraken, ONNX Runtime, another production engine or additional language models. Historical comparison reports below are retained as research evidence only; they do not define supported product languages or justify expanding runtime dependencies.
+
+**Lightweight runtime profile:** worker and language data load only when OCR is actually requested; a single worker is reused for the document and terminated on completion/cancellation; pages are rendered and recognized sequentially; existing selectable-text pages are skipped; temporary canvases are capped at 6,144 px per side and 16 million pixels; the output is a line-positioned invisible text layer. Build assets include only the three Tesseract.js 7 LSTM-compatible WASM bundles required for browser SIMD capability selection.
 
 ## Why this evaluation is needed
 
