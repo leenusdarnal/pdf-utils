@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { appUrl } from './helpers/app-url';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -24,7 +25,7 @@ test('previews each split output with its exact first-page thumbnail before down
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open split tool — Open tool' }).click();
 
