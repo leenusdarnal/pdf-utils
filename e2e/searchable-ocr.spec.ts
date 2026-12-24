@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { measureOcrAccuracy } from '../src/lib/pdf/ocr-accuracy';
+import { appUrl } from './helpers/app-url';
 
 async function createScannedPdf(page: Page): Promise<Buffer> {
   const pngBase64 = await page.evaluate(() => {
@@ -34,7 +35,7 @@ async function createScannedPdf(page: Page): Promise<Buffer> {
 }
 
 test('opens the local searchable OCR workspace and explains its limits', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
 
   await page.getByRole('button', { name: 'Open searchable OCR tool' }).click();
@@ -50,7 +51,7 @@ test('runs the self-hosted English OCR engine and downloads a searchable PDF cop
 }) => {
   test.setTimeout(120_000);
 
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open searchable OCR tool' }).click();
 
@@ -122,7 +123,7 @@ test('creates a searchable copy from the external CC0 multi-page scan', async ({
   const sourceDocument = await PDFDocument.load(sourceBytes);
   expect(sourceDocument.getPageCount()).toBe(3);
 
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open searchable OCR tool' }).click();
   await page.locator('#ocr-file-input').setInputFiles({
@@ -205,7 +206,7 @@ test('benchmarks English OCR against a real public-domain BHL scan with expert g
   pdfPage.drawImage(scan, { x: 0, y: 0, width: pageWidth, height: pageHeight });
   const sourceBytes = Buffer.from(await document.save());
 
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open searchable OCR tool' }).click();
   await page.locator('#ocr-file-input').setInputFiles({

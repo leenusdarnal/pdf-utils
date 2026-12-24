@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { createPdfToolkit, type PdfToolkit } from 'pdfstudio';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { appUrl } from './helpers/app-url';
 
 let toolkit: PdfToolkit;
 
@@ -46,7 +47,7 @@ async function extractText(bytes: Uint8Array): Promise<string> {
 }
 
 async function selectFile(page: import('@playwright/test').Page, bytes: Uint8Array) {
-  await page.goto('/protect-pdf');
+  await page.goto(appUrl('/protect-pdf'));
   await expect(page.getByRole('heading', { name: 'Protect PDF' })).toBeVisible();
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.locator('#protect-file').setInputFiles({
