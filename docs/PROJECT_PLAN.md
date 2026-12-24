@@ -1,5 +1,5 @@
 # Project Plan and Implementation Tracker
-Last updated: 2026-12-24 (specialty smoke expansion)
+Last updated: 2026-12-24 (16-flow production smoke)
 
 ## Product goal
 
@@ -16,10 +16,10 @@ Build a lightweight, privacy-first PDF workspace that handles everyday viewing, 
 
 ## Current implementation and verification snapshot — 24 December 2026
 
-- Mainline: `106b1c56325ebc8469f620633ca04384b6ae2ab0`. Main CI, GitHub Pages deployment and the 13-flow post-deployment production smoke workflow all passed on this exact commit.
+- Mainline: `410350093b28972eb60b20932dde4d9e7f5e42fd`. Main quality CI and GitHub Pages deployment passed; the 16-flow post-deployment production smoke workflow passed on this exact deployed commit. The mainline full Chromium job is tracked independently.
 - OCR remains English-only: Tesseract.js 7, pinned English `best_int` model, lazy-loaded, one worker, one page at a time, bounded canvas and cleanup. Historical Kraken/PaddleOCR/multilingual research is archived and is not a runtime or product requirement.
-- The primary production smoke suite currently covers OCR, compression, AES-256 protect/unlock, page organization, split, image/PDF conversion, merge, Compare, controlled Repair, annotation export and viewer navigation/search/zoom.
-- The next verification increment adds live-site smoke coverage for embedded-image extraction, N-up and watermark/page numbers. These checks verify exported outputs with independent PDF readers where applicable and assert no cross-origin HTTP(S) requests during local processing.
+- The 16-flow production smoke suite covers English OCR, compression, AES-256 protect/unlock, page organization, split, image/PDF conversion, merge, Compare, controlled Repair, annotation export, viewer navigation/search/zoom, embedded-image extraction, N-up and watermark/page numbers. Run [#51598721172](https://github.com/leenusdarnal/pdf-utils/actions/runs/51598721172) passed 16/16 in 26.6 seconds.
+- The specialty flows reuse existing browser tests and add no runtime dependencies. Output checks use pdf-lib/PDF.js/Poppler as applicable. Monitored local operations assert no cross-origin HTTP(S) requests; the guard retains only method/origin, not full URLs or document data.
 - Automated smoke does not replace the separate manual desktop-reader, accessibility, actual Safari, legal/licence and independent cryptographic reviews. Physical Android/iOS and printer checks remain deferred to later QA/release validation.
 
 ## Scope and priorities
@@ -44,7 +44,7 @@ Build a lightweight, privacy-first PDF workspace that handles everyday viewing, 
 | P2       | Office conversion       | Research only                   | Assess fidelity, local processing options, licensing, bundle size, and hosting costs before selecting an approach                                                                                                                                                                                                 |
 | P3       | AI document tools       | Research only                   | Summarization, translation, and Chat with PDF; privacy, cost, consent, and remote processing must be explicit                                                                                                                                                                                                     |
 | P3       | Secure redaction        | Separate security-gated project | Must remove underlying text/image content, sanitize, and independently verify output; no overlay-only redaction                                                                                                                                                                                                   |
-| P3       | Batch workflows         | Later                           | Queue multiple files and save reusable multi-tool workflows with clear per-file status                                                                                                                                                                                                                            |
+| P3       | Batch workflows         | Partial                         | A local batch queue, per-file error isolation, output cleanup, 40-file regression and explicit preset clearing are implemented; richer multi-tool workflow orchestration remains deferred                                                                                                                                                                                                                            |
 
 ## Architecture decisions
 
