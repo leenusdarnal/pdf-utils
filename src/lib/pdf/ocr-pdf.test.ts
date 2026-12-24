@@ -278,5 +278,4 @@ describe('createSearchableOcrPdf export fidelity', () => {
     expect(page.cleanup).toHaveBeenCalledOnce();
     expect(worker.terminate).toHaveBeenCalledOnce();
   });
-
 });
