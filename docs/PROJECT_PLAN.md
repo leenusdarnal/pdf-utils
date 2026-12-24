@@ -11,6 +11,7 @@ Build a lightweight, privacy-first PDF workspace that handles everyday viewing, 
 - Load OCR only on demand; use one LSTM-only worker, sequential page processing, bounded canvases and deterministic cleanup. Keep PDF files local.
 - Do not ship PaddleOCR, Kraken, ONNX Runtime, additional OCR engines or non-English model files. Existing multilingual and engine-comparison reports are historical research archives, not product requirements.
 - Do not trade away the current English model for a marginal model-download reduction without comparable expert-ground-truth quality evidence.
+- **Supersession note:** older dated roadmap entries below may mention multilingual OCR or physical-device validation as open Phase 10/5 work. The current product decision supersedes those entries: OCR is English-only, and physical Android/iOS and printer testing are deferred to later QA/release validation, not current implementation blockers.
 
 
 ## Current implementation and verification snapshot — 24 December 2026
