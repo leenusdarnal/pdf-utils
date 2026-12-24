@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { monitorExternalRequests } from './helpers/network-guard';
+import { appUrl } from './helpers/app-url';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { createBrokenXrefEntryPdf } from './fixtures/pdf-regression-fixtures';
@@ -29,7 +30,7 @@ async function createRepairFixture(): Promise<Buffer> {
 
 test('rebuilds and verifies a PDF without changing page content', async ({ page }) => {
   const network = monitorExternalRequests(page);
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
 
@@ -128,7 +129,7 @@ test('rebuilds and verifies a PDF without changing page content', async ({ page 
 });
 
 test('refuses to rewrite a digitally signed PDF', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
 
@@ -162,7 +163,7 @@ test('cancels a structural repair worker without creating an output', async ({ p
   }
   const source = Buffer.from(await document.save());
 
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
   await page.locator('#repair-pdf-input').setInputFiles({
@@ -205,7 +206,7 @@ test('repairs the external CC0 image-only scan and preserves its page images', a
     expect(sourceText.status, sourceText.stderr).toBe(0);
     expect(sourceText.stdout.trim()).toBe('');
 
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
     await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
     await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
     await page.locator('#repair-pdf-input').setInputFiles({
@@ -298,7 +299,7 @@ test('repairs a recoverable damaged cross-reference entry and preserves page con
   expect(sourceText.status, sourceText.stderr).toBe(0);
   expect(sourceText.stdout).toContain('BROKEN XREF ENTRY RECOVERY FIXTURE');
 
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
   await page.locator('#repair-pdf-input').setInputFiles({
@@ -360,7 +361,7 @@ test('repairs the pinned authentic 28-page CC-BY-4.0 PDF without changing its co
     expect(sourceInfo.status, sourceInfo.stderr).toBe(0);
     expect(sourceInfo.stdout).toMatch(/Pages:\s+28/);
 
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
     await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
     await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
     await expect(page.getByRole('heading', { name: 'Repair PDF' })).toBeVisible();

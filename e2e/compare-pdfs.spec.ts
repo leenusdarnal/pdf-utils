@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { monitorExternalRequests } from './helpers/network-guard';
+import { appUrl } from './helpers/app-url';
 
 async function createComparisonPdfs(): Promise<{ baseline: Buffer; updated: Buffer }> {
   const createDocument = async (version: 'baseline' | 'updated') => {
@@ -34,7 +35,7 @@ async function createComparisonPdfs(): Promise<{ baseline: Buffer; updated: Buff
 
 test('compares local PDF text, rendered appearance, and added pages', async ({ page }) => {
   const network = monitorExternalRequests(page);
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open PDF comparison tool' }).click();
 
@@ -87,7 +88,7 @@ async function createLongComparisonPdf(label: string, pageCount: number): Promis
 }
 
 test('cancels an in-progress PDF comparison and releases its worker', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open PDF comparison tool' }).click();
 
@@ -143,7 +144,7 @@ async function createTextlessComparisonPdfs(): Promise<{ baseline: Buffer; updat
 }
 
 test('detects a localized visual-only change on a later textless page', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open PDF comparison tool' }).click();
 
