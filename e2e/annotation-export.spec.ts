@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { appUrl } from './helpers/app-url';
+import { monitorExternalRequests } from './helpers/network-guard';
 
 async function createAnnotationExportPdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
@@ -104,10 +106,11 @@ async function verifyAnnotationExportWithPoppler(bytes: Uint8Array): Promise<voi
 test('exports UI annotations into a new PDF and preserves selectable content and page geometry', async ({
   page
 }) => {
+  const network = monitorExternalRequests(page);
   const sourceBytes = await createAnnotationExportPdf();
   const originalBytes = Buffer.from(sourceBytes);
 
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await page.locator('#file-input').setInputFiles({
     name: 'annotation-roundtrip.pdf',
     mimeType: 'application/pdf',
@@ -170,6 +173,8 @@ test('exports UI annotations into a new PDF and preserves selectable content and
 
   // Export must not mutate the source bytes supplied to the local file picker.
   expect(sourceBytes).toEqual(originalBytes);
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
 
 test('exports a Devanagari text note as local vector outlines', async ({ page }) => {
