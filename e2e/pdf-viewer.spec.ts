@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { appUrl } from './helpers/app-url';
+import { monitorExternalRequests } from './helpers/network-guard';
 
 function createTwoPagePdf(rotation = 0): Buffer {
   const pageTexts = [
@@ -84,7 +86,7 @@ async function visitHome(page: Page) {
   page.on('console', (message) => {
     if (message.type() === 'error') console.error('[browser console error]', message.text());
   });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('#file-input')).toHaveCount(1);
 }
 
@@ -137,6 +139,7 @@ test('offers a keyboard skip link to the main content landmark', async ({ page }
 });
 
 test('opens a PDF and supports page navigation, local search, and zoom', async ({ page }) => {
+  const network = monitorExternalRequests(page);
   await visitHome(page);
   await openTestPdf(page);
 
@@ -186,6 +189,8 @@ test('opens a PDF and supports page navigation, local search, and zoom', async (
   await page.getByRole('button', { name: 'Close document' }).click();
   await expect(page.locator('[aria-label="PDF viewer"]')).toBeHidden();
   await expect(page.getByRole('heading', { name: /Your documents/ })).toBeVisible();
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
 
 test('keeps rotated-page highlights within the page and stable after zooming', async ({ page }) => {
