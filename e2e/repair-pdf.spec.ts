@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { monitorExternalRequests } from './helpers/network-guard';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { createBrokenXrefEntryPdf } from './fixtures/pdf-regression-fixtures';
@@ -106,6 +107,8 @@ test('rebuilds and verifies a PDF without changing page content', async ({ page 
   expect(output.getPage(1).getCropBox()).toMatchObject(original.getPage(1).getCropBox());
   expect(output.getPage(1).getRotation().angle).toBe(90);
   expect(source).toEqual(originalSource);
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 
   const loadingTask = pdfjs.getDocument({ data: outputBytes.slice() });
   const repaired = await loadingTask.promise;
@@ -280,6 +283,7 @@ test('repairs the external CC0 image-only scan and preserves its page images', a
 test('repairs a recoverable damaged cross-reference entry and preserves page content', async ({
   page
 }) => {
+  const network = monitorExternalRequests(page);
   test.setTimeout(90_000);
 
   const source = await createBrokenXrefEntryPdf();
