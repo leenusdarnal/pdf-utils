@@ -1,6 +1,6 @@
 # Phase 6 — Release readiness checklist
 
-Last reviewed: 7 December 2026
+Last reviewed: 24 December 2026
 
 This checklist prepares the current `main` build for a responsible release. A checked item must have reproducible evidence. The source-level findings are recorded in [the Phase 6 runtime privacy and security audit](verification/phase-6-runtime-audit.md). An automated green build does not waive the manual Phase 5 accessibility and device-verification gates.
 
@@ -136,7 +136,7 @@ Release sign-off is permitted only when:
 - [x] Verify PR #162 post-merge main CI [#50240245257](https://github.com/leenusdarnal/pdf-utils/actions/runs/50240245257) and Pages deployment [#50240245194](https://github.com/leenusdarnal/pdf-utils/actions/runs/50240245194); both passed.
 - [ ] Verify PR #163 post-merge main CI [#50241304230](https://github.com/leenusdarnal/pdf-utils/actions/runs/50241304230) and Pages deployment [#50241304283](https://github.com/leenusdarnal/pdf-utils/actions/runs/50241304283); queued at the time of this update.
 - [ ] Expand meaningful-change detection to diverse authentic/scanned documents and subtle visual changes; this single controlled scan modification is not broad-corpus acceptance.
-- [ ] Complete real-scan OCR ground truth/multilingual validation, representative damaged-file repair, print-device/custom-grid validation, and sustained batch memory/cleanup measurements.
+- [ ] Complete representative English real-scan OCR ground-truth and worst-page acceptance; additional OCR languages are out of product scope. Continue the separately tracked repair, custom-grid and batch-memory work.
 
 ## Phase 10 verification update — 18 December 2026
 
@@ -176,8 +176,7 @@ Release sign-off is permitted only when:
       has worst-page normalized WER 17.57% and CER 9.22%; no broad OCR quality certification
       is claimed.
 - [ ] Validate English OCR and text-layer support on representative scans; additional languages are out of product scope. (Historical checklist entries below are superseded.)
-- [ ] Validate multilingual OCR and script/font/text-layer support independently; current
-      OCR remains English-only.
+- [x] Keep the shipped OCR language scope English-only; historical multilingual experiments do not create a product support commitment.
 - [ ] Complete manual independent-reader, physical-device, accessibility and release
       sign-off gates; automated browser checks do not replace them.
 
