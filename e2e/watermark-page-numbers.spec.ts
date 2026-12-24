@@ -5,6 +5,8 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { appUrl } from './helpers/app-url';
+import { monitorExternalRequests } from './helpers/network-guard';
 
 async function createTwoPagePdf(): Promise<Buffer> {
   const document = await PDFDocument.create();
@@ -19,7 +21,8 @@ async function createTwoPagePdf(): Promise<Buffer> {
 test('adds watermark and page numbers to selected pages and downloads a new PDF', async ({
   page
 }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  const network = monitorExternalRequests(page);
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open watermark and page numbers tool' }).click();
 
@@ -138,4 +141,6 @@ test('adds watermark and page numbers to selected pages and downloads a new PDF'
   } finally {
     await loadingTask.destroy();
   }
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });

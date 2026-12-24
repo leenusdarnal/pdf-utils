@@ -76,8 +76,8 @@ This checklist prepares the current `main` build for a responsible release. A ch
 - [x] Read-only production smoke check after deployment: homepage, `/advanced`, `/protect-pdf` and `/unlock-pdf` rendered expected headings; 219 observed responses returned HTTP 200, with zero failed-request events and zero uncaught runtime exceptions. See [the runtime audit](verification/phase-6-runtime-audit.md). No files or passwords were submitted.
 - [x] Confirm the production GitHub Pages deployment corresponds to exact release commit `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`; deployment run #47844844540 passed build and deployment.
 - [x] Run the first operation-level deployed smoke pass: English OCR, compression, AES-256 protection and AES-256 unlock passed 4/4 on the live GitHub Pages site in [workflow #51518506283](https://github.com/leenusdarnal/pdf-utils/actions/runs/51518506283) after merge commit `06c5a9d2cc110287211274092efd6f1cecc3d89a`.
-- [x] Complete the deployed smoke suite for **13 primary workflows**. After PRs [#239](https://github.com/leenusdarnal/pdf-utils/pull/239), [#241](https://github.com/leenusdarnal/pdf-utils/pull/241), and [#242](https://github.com/leenusdarnal/pdf-utils/pull/242), production smoke [#51528008884](https://github.com/leenusdarnal/pdf-utils/actions/runs/51528008884) passed 13/13 on main commit `98b0229fc437b2c823ecc1f301882d3cffdacb60`: English OCR, compression, AES-256 protection/unlock, page organization, split, image-to-PDF, PDF-to-images ZIP, merge/order, Compare PDFs, controlled recoverable-xref Repair PDF, annotation export, and viewer navigation/search/zoom. Outputs are checked with pdf-lib/PDF.js/Poppler as applicable, and source immutability is verified where the workflow changes or exports a document. The network guard recorded no external HTTP(S) requests in monitored local workflows.
-- [ ] Add targeted deployed smoke coverage for remaining specialty tools where release risk warrants it: embedded-image extraction, watermarking, N-up, and the full advanced forms/metadata surface. Their current unit/E2E and independent-reader checks remain separate from the 13-flow primary production smoke.
+- [x] Complete the deployed smoke suite for **13 primary workflows**. Production smoke [#51528008884](https://github.com/leenusdarnal/pdf-utils/actions/runs/51528008884) passed 13/13 on main commit `98b0229fc437b2c823ecc1f301882d3cffdacb60`: English OCR, compression, AES-256 protection/unlock, page organization, split, image-to-PDF, PDF-to-images ZIP, merge/order, Compare PDFs, controlled recoverable-xref Repair PDF, annotation export, and viewer navigation/search/zoom. Outputs are checked with pdf-lib/PDF.js/Poppler as applicable; monitored local operations recorded no external HTTP(S) requests.
+- [ ] Extend deployed smoke coverage with embedded-image extraction, watermark/page numbers and N-up. PR [#244](https://github.com/leenusdarnal/pdf-utils/pull/244) adds those three focused checks. Advanced crop/resize/forms/metadata/bookmarks and batch controls remain covered by their targeted Chromium CI; independent-reader/manual acceptance remains a separate release gate.
 - [ ] Confirm exports reopen and source files remain unchanged.
 
 ## 5. Phase 5 manual release gates
@@ -87,10 +87,10 @@ These checks remain required. Do not mark them passed based on Playwright, axe-c
 - [ ] Desktop Chrome/Chromium keyboard-only walkthrough.
 - [ ] Desktop Firefox manual workflow and keyboard checks.
 - [ ] macOS Safari and VoiceOver.
-- [ ] iOS Safari, VoiceOver, file picker, touch and orientation.
-- [ ] Android Chrome, TalkBack, file picker, touch and orientation.
-- [ ] Record OS, browser, assistive-technology and device versions, date, tester, fixture, outcomes and issue links in `docs/verification/browser-compatibility-matrix.md`.
+- [ ] Record OS, browser and assistive-technology versions, date, tester, fixture, outcomes and issue links in `docs/verification/browser-compatibility-matrix.md`.
 - [ ] Fix findings or document an explicit, reviewed acceptance with rationale.
+
+**Deferred — not current blockers:** physical iOS Safari/VoiceOver/file-picker/touch/orientation validation, physical Android Chrome/TalkBack/file-picker/touch/orientation validation, and physical printer acceptance are deferred to later QA/release validation as explicitly requested. Keep them tracked, but do not block current implementation or Phase 10 completion on them.
 
 Where a platform/device is genuinely unavailable, retain the item as outstanding and state that limitation in release notes. Do not imply comprehensive compatibility.
 
@@ -104,7 +104,7 @@ Release sign-off is permitted only when:
 4. The exact release commit has green CI and a successful production deployment.
 5. The release notes describe known limitations, unsupported features and any material compatibility gaps.
 
-**Current decision: NOT READY FOR FINAL SIGN-OFF.** Phase 6 source-audit implementation is merged and deployed at `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`; post-merge CI and GitHub Pages deployment passed. Upstream licence/legal clearance, operation-level production network/smoke checks, independent-reader/cryptographic verification and Phase 5 manual keyboard, screen-reader, actual Safari and physical-device checks remain open. This checklist is a preparation tracker, not a declaration that the product is release-ready.
+**Current decision: NOT READY FOR FINAL SIGN-OFF.** Phase 6 source-audit implementation is merged and deployed at `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`; post-merge CI and GitHub Pages deployment passed. Upstream licence/legal clearance, remaining specialty-tool production smoke, independent-reader/cryptographic verification and Phase 5 manual keyboard, screen-reader, actual Firefox/Safari checks remain open. Physical Android/iOS and printer testing are deferred and are not current blockers. This checklist is a preparation tracker, not a declaration that the product is release-ready.
 
 ## Phase 10/11 follow-up — 17 December 2026
 

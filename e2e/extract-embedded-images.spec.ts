@@ -1,11 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
+import { appUrl } from './helpers/app-url';
+import { monitorExternalRequests } from './helpers/network-guard';
 
 test('extracts an embedded image resource rather than a rendered page screenshot', async ({
   page
 }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  const network = monitorExternalRequests(page);
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open extract embedded images tool' }).click();
 
@@ -64,4 +67,6 @@ test('extracts an embedded image resource rather than a rendered page screenshot
     return result;
   }, imageBytes.toString('base64'));
   expect(dimensions).toEqual({ width: 160, height: 120 });
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
