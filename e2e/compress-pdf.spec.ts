@@ -2,12 +2,13 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { appUrl } from './helpers/app-url';
 
 test('previews and compresses an image-heavy PDF without overwriting the original', async ({
   page
 }) => {
   test.setTimeout(120_000);
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open compress PDF tool' }).click();
 
