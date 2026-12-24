@@ -10,8 +10,8 @@ import {
 
 const MAX_FILE_BYTES = 150 * 1024 * 1024;
 const MAX_PAGES = 100;
-const MAX_CANVAS_SIDE = 8192;
-const MAX_CANVAS_PIXELS = 35_000_000;
+const MAX_CANVAS_SIDE = 6144;
+const MAX_CANVAS_PIXELS = 16_000_000;
 const OCR_RENDER_SCALE = 2;
 
 export type SearchableOcrStage =
@@ -191,6 +191,8 @@ export async function createSearchableOcrPdf(
               corePath: assetRoot + '/core',
               langPath: assetRoot + '/lang',
               gzip: true,
+              legacyCore: false,
+              legacyLang: false,
               workerBlobURL: false,
               cacheMethod: 'write',
               logger: (message) => {

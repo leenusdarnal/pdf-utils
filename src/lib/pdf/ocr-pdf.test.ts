@@ -101,8 +101,9 @@ describe('createSearchableOcrPdf export fidelity', () => {
     vi.doMock('./pdfjs-client', () => ({
       createPdfDocumentTask: vi.fn(async () => loadingTask)
     }));
+    const createWorker = vi.fn(async () => worker);
     vi.doMock('tesseract.js', () => ({
-      createWorker: vi.fn(async () => worker),
+      createWorker,
       PSM: { AUTO: '3' }
     }));
     vi.stubGlobal('document', {
@@ -124,6 +125,11 @@ describe('createSearchableOcrPdf export fidelity', () => {
     expect(result.processedPages).toBe(1);
     expect(result.recognizedWords).toBe(3);
     expect(worker.recognize).toHaveBeenCalledTimes(1);
+    expect(createWorker).toHaveBeenCalledWith(
+      'eng',
+      1,
+      expect.objectContaining({ legacyCore: false, legacyLang: false })
+    );
     expect(worker.setParameters).toHaveBeenCalledWith({
       tessedit_pageseg_mode: '3',
       preserve_interword_spaces: '1'
@@ -176,5 +182,100 @@ describe('createSearchableOcrPdf export fidelity', () => {
     } finally {
       await pdfTask.destroy();
     }
+  });
+
+  it('caps oversized OCR canvases and releases page and canvas memory', async () => {
+    const sourceDocument = await PDFDocument.create();
+    sourceDocument.addPage([10000, 10000]);
+    const source = createPdfBlob(await sourceDocument.save());
+
+    const captured: {
+      canvas?: {
+        width: number;
+        height: number;
+        getContext: () => { fillStyle: string; fillRect: ReturnType<typeof vi.fn> };
+      };
+      renderedSize?: [number, number];
+    } = {};
+    const page = {
+      getTextContent: async () => ({ items: [] }),
+      getViewport: ({ scale }: { scale: number }) => ({
+        width: 10000 * scale,
+        height: 10000 * scale,
+        convertToPdfPoint: (x: number, y: number): [number, number] => [
+          x / scale,
+          10000 - y / scale
+        ]
+      }),
+      render: ({ canvas: target }: { canvas: { width: number; height: number } }) => {
+        captured.renderedSize = [target.width, target.height];
+        return { promise: Promise.resolve() };
+      },
+      cleanup: vi.fn()
+    };
+    const loadingTask = {
+      promise: Promise.resolve({
+        numPages: 1,
+        getPage: async () => page
+      }),
+      destroy: vi.fn(async () => undefined)
+    };
+    const worker = {
+      recognize: vi.fn(async () => ({
+        data: {
+          blocks: [
+            {
+              paragraphs: [
+                {
+                  lines: [
+                    {
+                      bbox: { x0: 100, y0: 100, x1: 300, y1: 150 },
+                      words: [{ text: 'TEST', bbox: { x0: 100, y0: 100, x1: 300, y1: 150 } }]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      })),
+      setParameters: vi.fn(async () => undefined),
+      terminate: vi.fn(async () => undefined)
+    };
+
+    vi.doMock('./pdfjs-client', () => ({
+      createPdfDocumentTask: vi.fn(async () => loadingTask)
+    }));
+    vi.doMock('tesseract.js', () => ({
+      createWorker: vi.fn(async () => worker),
+      PSM: { AUTO: '3' }
+    }));
+    vi.stubGlobal('document', {
+      createElement: vi.fn(() => {
+        captured.canvas = {
+          width: 0,
+          height: 0,
+          getContext: () => ({
+            fillStyle: '#ffffff',
+            fillRect: vi.fn()
+          })
+        };
+        return captured.canvas;
+      })
+    });
+
+    const { createSearchableOcrPdf } = await import('./ocr-pdf');
+    const result = await createSearchableOcrPdf(source, { assetBasePath: '' });
+
+    expect(result.processedPages).toBe(1);
+    expect(captured.renderedSize).toBeDefined();
+    const [width, height] = captured.renderedSize as [number, number];
+    expect(width).toBeLessThanOrEqual(6144);
+    expect(height).toBeLessThanOrEqual(6144);
+    expect(width * height).toBeLessThanOrEqual(16_000_000);
+    expect(captured.canvas?.width).toBe(0);
+    expect(captured.canvas?.height).toBe(0);
+    expect(page.cleanup).toHaveBeenCalledOnce();
+    expect(worker.terminate).toHaveBeenCalledOnce();
   });
 });
