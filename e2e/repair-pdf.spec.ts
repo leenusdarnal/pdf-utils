@@ -28,6 +28,7 @@ async function createRepairFixture(): Promise<Buffer> {
 }
 
 test('rebuilds and verifies a PDF without changing page content', async ({ page }) => {
+  const network = monitorExternalRequests(page);
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
@@ -330,6 +331,8 @@ test('repairs a recoverable damaged cross-reference entry and preserves page con
   const reopened = await PDFDocument.load(outputBytes);
   expect(reopened.getPageCount()).toBe(1);
   expect(source).toEqual(originalSource);
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
 
 test('repairs the pinned authentic 28-page CC-BY-4.0 PDF without changing its content', async ({
