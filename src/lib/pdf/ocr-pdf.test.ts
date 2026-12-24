@@ -189,12 +189,14 @@ describe('createSearchableOcrPdf export fidelity', () => {
     sourceDocument.addPage([10000, 10000]);
     const source = createPdfBlob(await sourceDocument.save());
 
-    let canvas: {
-      width: number;
-      height: number;
-      getContext: () => { fillStyle: string; fillRect: ReturnType<typeof vi.fn> };
-    } | null = null;
-    let renderedSize: [number, number] | null = null;
+    const captured: {
+      canvas?: {
+        width: number;
+        height: number;
+        getContext: () => { fillStyle: string; fillRect: ReturnType<typeof vi.fn> };
+      };
+      renderedSize?: [number, number];
+    } = {};
     const page = {
       getTextContent: async () => ({ items: [] }),
       getViewport: ({ scale }: { scale: number }) => ({
@@ -206,7 +208,7 @@ describe('createSearchableOcrPdf export fidelity', () => {
         ]
       }),
       render: ({ canvas: target }: { canvas: { width: number; height: number } }) => {
-        renderedSize = [target.width, target.height];
+        captured.renderedSize = [target.width, target.height];
         return { promise: Promise.resolve() };
       },
       cleanup: vi.fn()
@@ -250,7 +252,7 @@ describe('createSearchableOcrPdf export fidelity', () => {
     }));
     vi.stubGlobal('document', {
       createElement: vi.fn(() => {
-        canvas = {
+        captured.canvas = {
           width: 0,
           height: 0,
           getContext: () => ({
@@ -258,7 +260,7 @@ describe('createSearchableOcrPdf export fidelity', () => {
             fillRect: vi.fn()
           })
         };
-        return canvas;
+        return captured.canvas;
       })
     });
 
@@ -266,14 +268,13 @@ describe('createSearchableOcrPdf export fidelity', () => {
     const result = await createSearchableOcrPdf(source, { assetBasePath: '' });
 
     expect(result.processedPages).toBe(1);
-    expect(renderedSize).not.toBeNull();
-    const [width, height] = renderedSize!;
+    expect(captured.renderedSize).toBeDefined();
+    const [width, height] = captured.renderedSize as [number, number];
     expect(width).toBeLessThanOrEqual(6144);
     expect(height).toBeLessThanOrEqual(6144);
     expect(width * height).toBeLessThanOrEqual(16_000_000);
-    expect(canvas).not.toBeNull();
-    expect(canvas!.width).toBe(0);
-    expect(canvas!.height).toBe(0);
+    expect(captured.canvas?.width).toBe(0);
+    expect(captured.canvas?.height).toBe(0);
     expect(page.cleanup).toHaveBeenCalledOnce();
     expect(worker.terminate).toHaveBeenCalledOnce();
   });
