@@ -167,9 +167,9 @@ test('creates a vector N-up PDF with a final partially filled sheet', async ({ p
   } finally {
     await loadingTask.destroy();
   }
-});
   expect(network.externalRequests()).toEqual([]);
   network.stop();
+});
 
 
 test('verifies mixed-size, cropped and rotated pages in a custom 2-by-3 N-up grid', async ({
