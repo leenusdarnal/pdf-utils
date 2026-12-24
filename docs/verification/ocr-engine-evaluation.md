@@ -6,7 +6,6 @@
 
 **Measured asset footprint (clean CI build):** the pinned `tesseract.js-core@7.0.0` package contains 18 core artifacts totaling 45,244,609 bytes. The production asset script copies only the three LSTM-only browser bundles (11,701,723 bytes total), removing 33,542,886 bytes (74.1%) from the copied core-asset footprint. The complete generated OCR asset set measured 14,765,903 bytes including the worker and English model. This is a deployment-artifact reduction, not a 74.1% reduction in an individual user's first OCR download: Tesseract.js selects and loads only one compatible core bundle for the browser, and OCR stays outside the initial app load.
 
-
 ## Why this evaluation is needed
 
 **Repository baseline pinned for this evaluation:** `tesseract.js` 7.0.0 with the `eng` `4.0.0_best_int` model package. Benchmark reports must distinguish the JS wrapper version from the underlying language-data model version.
