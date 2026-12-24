@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { appUrl } from './helpers/app-url';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 
 async function createTwoPagePdf(): Promise<Buffer> {
@@ -19,7 +20,7 @@ async function createTwoPagePdf(): Promise<Buffer> {
 }
 
 test('exports selected PDF pages as images and creates a ZIP download', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open PDF to images tool' }).click();
 
@@ -84,7 +85,7 @@ test('persists the selected dark theme after reload', async ({ page }) => {
       localStorage.setItem('pdf-utils-theme', 'light');
     }
   });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
@@ -98,7 +99,7 @@ test('persists the selected dark theme after reload', async ({ page }) => {
 
 test('follows the system theme until the user selects a preference', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => localStorage.getItem('pdf-utils-theme'))).toBeNull();
