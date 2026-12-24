@@ -3,7 +3,7 @@ set -eu
 
 echo "Formatting staged files before commit..."
 git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 -r npx prettier --write --ignore-unknown
-git add -u
+git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 -r git add --
 
 echo "Verifying repository formatting..."
 npm run lint

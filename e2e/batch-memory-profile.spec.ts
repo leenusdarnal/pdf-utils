@@ -28,7 +28,9 @@ async function readUsedHeapBytes(client: CdpSession): Promise<number> {
   return metric.value;
 }
 
-test('keeps post-cleanup JavaScript heap bounded across repeated batch runs', async ({ page }) => {
+test('keeps post-cleanup JavaScript heap bounded across repeated batch runs @deep', async ({
+  page
+}) => {
   test.setTimeout(240_000);
   const client = await page.context().newCDPSession(page);
   await client.send('Performance.enable');
@@ -120,7 +122,7 @@ function runPdfUtility(command: string, args: string[]): string {
   return result.stdout;
 }
 
-test('processes mixed real-world, scanned and rotated PDFs across repeated batches', async ({
+test('processes mixed real-world, scanned and rotated PDFs across repeated batches @deep', async ({
   page,
   browserName
 }) => {

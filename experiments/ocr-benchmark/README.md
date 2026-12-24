@@ -289,3 +289,13 @@ representative and held-out evidence, including page-level review.
 Both reports preserve artifact/input hashes and distinguish execution evidence from
 held-out OCR acceptance. The 19 December three-engine baseline remains recorded in
 the manual acceptance report. Tesseract remains the production OCR default.
+
+## Held-out BHL cross-book OCR track (research-only)
+
+`fixtures-crossbook.json` defines six full-page scans from two additional BHL volumes not used in the repository's existing 16-page English pilot: three German pages from _Das Chitinskelett von Eosentomon_ (1913) and three French pages from _Histoire naturelle des poissons_, tome 10 (1835). The pages use the FineBooks `bhl-impact-gt` expert transcriptions at pinned dataset revision `b7bda5fac0471d6d2237360abc799c6d13559465`. The selected transcriptions contain no U+FFFD unknown-glyph placeholders.
+
+The German source volume is marked `NOT_IN_COPYRIGHT` and the French volume is marked public domain in the FineBooks BHL item metadata (`item` config; item IDs 37582 and 25923). The ground-truth dataset declares CC-BY 3.0. Attribution and item-level rights statements are retained in the manifest. Do not generalize these rights statements to other BHL items; verify each item's metadata independently before adding further fixtures.
+
+The opt-in **BHL cross-book OCR** workflow runs Tesseract.js 7.0.0 with language-matched `deu`/`fra` data and Kraken 7.2.0 with the pinned PP-OCRv6 multilingual model on identical full-page images. It verifies image and transcription hashes before producing per-page diplomatic/normalized WER/CER and line-sequence metrics. The full run is triggered by a pull request titled with `BHL cross-book OCR`; it is intentionally separate from routine CI.
+
+This is a six-page held-out-by-volume sample relative to the repository's existing pilot, not proof that either model has never seen the source material during pretraining. It is too small to certify multilingual OCR quality or justify changing the production default. Keep Tesseract as the production default pending broader expert-reviewed, held-out evaluation.

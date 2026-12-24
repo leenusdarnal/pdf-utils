@@ -67,7 +67,7 @@ test('confirms embedded fonts in the authentic real-world fixture with Poppler a
   expect(mupdf.stdout.trim().length).toBeGreaterThan(0);
 });
 
-test('profiles lazy rendering and memory for the pinned real-world PDF', async ({
+test('profiles lazy rendering and memory for the pinned real-world PDF @deep', async ({
   page,
   browserName
 }) => {

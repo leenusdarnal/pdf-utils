@@ -24,7 +24,7 @@ async function visitHome(page: import('@playwright/test').Page) {
   await expect(page.locator('#file-input')).toHaveCount(1);
 }
 
-test('supports keyboard skip navigation and persistent theme selection', async ({
+test('supports keyboard skip navigation and persistent theme selection @cross-browser', async ({
   page,
   browserName
 }) => {
@@ -54,7 +54,7 @@ test('supports keyboard skip navigation and persistent theme selection', async (
   );
 });
 
-test('imports a local two-page PDF and navigates selectable page text', async ({
+test('imports a local two-page PDF and navigates selectable page text @cross-browser', async ({
   page,
   browserName
 }) => {
@@ -87,7 +87,7 @@ test('imports a local two-page PDF and navigates selectable page text', async ({
   console.log(`[browser-compatibility] engine=${browserName} two_page_local_pdf=passed`);
 });
 
-test('exports PDF pages as PNG and ZIP downloads across browser engines', async ({
+test('exports PDF pages as PNG and ZIP downloads across browser engines @cross-browser', async ({
   page,
   browserName
 }) => {
@@ -363,7 +363,7 @@ test('supports Enter and Space activation for the theme control', async ({ page 
   await expect(button).toHaveAttribute('aria-pressed', before);
 });
 
-test('keeps the local PDF viewer usable through mobile portrait and landscape rotation', async ({
+test('keeps the local PDF viewer usable through mobile portrait and landscape rotation @cross-browser', async ({
   page,
   browserName
 }) => {

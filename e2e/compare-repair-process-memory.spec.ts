@@ -90,7 +90,7 @@ async function readJsHeapBytes(client: CdpSession): Promise<number> {
   return value;
 }
 
-test('profiles Chromium process RSS and JS heap across repeated Compare and Repair runs', async ({
+test('profiles Chromium process RSS and JS heap across repeated Compare and Repair runs @deep', async ({
   page,
   browserName
 }) => {
@@ -234,7 +234,7 @@ async function makeScannedPdf(pageCount: number): Promise<Buffer> {
   return Buffer.from(await output.save());
 }
 
-test('profiles scan-heavy Compare and Repair cancellation, worker cleanup, and repeat runs', async ({
+test('profiles scan-heavy Compare and Repair cancellation, worker cleanup, and repeat runs @deep', async ({
   page,
   browserName
 }) => {
