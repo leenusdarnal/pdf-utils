@@ -420,3 +420,20 @@ The repeated-batch Chromium heap regression is carried on the current-main follo
 PR [#182](https://github.com/leenusdarnal/pdf-utils/pull/182) merged as `88c7d582e4ff54d2c65e3be478f5844de706fb0e`. The searchable-PDF exporter now writes one invisible text object per recognized OCR line, preserving the word sequence within each line rather than emitting independently positioned word objects. On the pinned FineBooks BHL page-19 scan (2293 × 3062 pixels), Poppler default extraction reports normalized WER 4.57% and CER 2.40%; diplomatic WER is 6.42% and CER 3.10%. The exact-head formatting and CI workflows passed, including all 168 browser tests across Chromium, Firefox and WebKit.
 
 This closes the measured reading-order regression for the pinned scan only. The six-page OCR parameter corpus still has substantial page-level outliers (baseline worst-page normalized WER 17.57%, CER 9.22%); multilingual OCR, broader expert-ground-truth coverage, and representative difficult scans remain open. Do not promote a parameter preset or claim OCR release certification from this single-page export result.
+
+## Phase 10 — BHL cross-book OCR holdout results (24 December 2026)
+
+PR [#234](https://github.com/leenusdarnal/pdf-utils/pull/234) merged to `main` as `ff1b194c9431b00421a278847f15a83bbe0f9ca1`. It adds six pages from two volumes not used in the repository's existing 16-page English pilot: German `daschitinskelett00prel` (1913), pages 14–16; French `histoirenaturell10cuvi` (1835), pages 35, 50 and 52. The exact FineBooks dataset revision is `b7bda5fac0471d6d2237360abc799c6d13559465`; all six expert transcription files are committed and contain no U+FFFD unknown-glyph placeholders. Item-specific public-domain / `NOT_IN_COPYRIGHT` metadata and the dataset's CC-BY-3.0 attribution are recorded in the manifest. This is held out by source volume relative to the existing repo pilot, not a claim that model pretraining has never seen these works.
+
+The workflow ran language-matched Tesseract.js and offline Kraken on identical full-page image bytes and transcriptions. All six image and ground-truth hashes matched across engines. Exact-head formatting, dependency audit, quality CI, browser CI, research validation and the six-page OCR comparison passed before merge. Post-merge quality CI and GitHub Pages deployment passed; post-merge browser CI was still running when this plan update was prepared.
+
+**Six-page normalized aggregate results:**
+
+| Engine | Mean WER | Mean CER | Worst page |
+| --- | ---: | ---: | --- |
+| Tesseract.js 7.0.0 | 2.83% | 0.56% | French page 35: WER 8.33%, CER 1.75% |
+| Kraken 7.2 | 0.78% | 0.18% | French page 35: WER 3.07%, CER 0.82% |
+
+Kraken had lower mean normalized WER/CER on this diagnostic sample. Both engines had the same worst page; the sample contains only six pages from two books. Diplomatic/raw scores and line-sequence error rates are preserved in artifact `phase-10-bhl-crossbook-ocr` (workflow run [#51409749244](https://github.com/leenusdarnal/pdf-utils/actions/runs/51409749244), artifact ID `17694329501`). This is not broad multilingual quality certification, proof of pretraining exclusion, or full layout/reading-order acceptance. Do not promote Kraken or change the production OCR default based on this sample; Tesseract remains the production default.
+
+**Archive disposition (24 December 2026):** this cross-book comparison is retained solely as historical diagnostic evidence. It does not create a multilingual product requirement. Product OCR remains English-only on the pinned Tesseract.js path; do not extend supported languages, ship the comparison engines, or expand the OCR research pipeline. Any future English-quality acceptance must use representative English documents, expert-reviewed worst pages, and searchable-PDF interoperability checks.
