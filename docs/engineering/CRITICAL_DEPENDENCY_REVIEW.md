@@ -47,47 +47,6 @@ Sources: [official npm package page](https://www.npmjs.com/package/@cantoo/pdf-l
 
 **Disposition:** Candidate for a separate compatibility spike only. Do not switch dependencies in this hardening PR.
 
-
-## Security update — qpdf WASM version in pdfstudio (24 December 2026)
-
-**Release blocker identified:** the application pins `pdfstudio@0.4.0`, whose upstream package metadata
-and source build script identify the embedded engine as **qpdf 12.3.2**. The upstream
-[`scripts/build-wasm.sh`](https://github.com/fayazara/pdfstudio/blob/main/scripts/build-wasm.sh)
-hardcodes `QPDF_VERSION="12.3.2"` and compiles that source into `src/wasm/qpdf.js` and
-`qpdf.wasm`. The wrapper API version alone therefore does not describe the actual parser/security
-version.
-
-The official [qpdf 12.4.4 release notes](https://qpdf.readthedocs.io/en/latest/release-notes.html)
-and [signed release](https://github.com/qpdf/qpdf/releases/tag/v12.4.4) identify multiple security
-fixes in 12.4.3/12.4.4, including crafted-PDF use-after-free and stack-overflow cases, malformed
-object-stream handling, excessive CPU/memory use in linearization and name/number trees, and an
-empty-RC4-key crash. Some issues were introduced in qpdf 12.3.0. The 12.4.4 release was published
-20 December 2026.
-
-The current WASM binary is therefore a pre-fix qpdf build and must be treated as potentially affected
-until the exact vulnerable code paths are assessed. This matters because Protect/Unlock accepts
-user-supplied PDFs and qpdf parses those inputs in the browser. Do not claim the Protect/Unlock path
-is fully security-cleared on the basis of AES-256 interoperability tests or `npm audit`.
-
-### Required remediation
-
-- [ ] Build qpdf **12.4.4 or later** to WebAssembly from the official signed source release. Pin the
-  exact source digest and Emscripten SDK/compiler version.
-- [ ] Preserve the existing small `pdfstudio` TypeScript wrapper API where possible, but replace the
-  qpdf JS glue and WASM as a matched build pair; do not pair new WASM with old generated glue.
-- [ ] Include qpdf, zlib, libjpeg and Emscripten-port notices for the exact built artifacts and
-  distribution model.
-- [ ] Record source, toolchain, build flags, artifact SHA-256 hashes and the build workflow.
-- [ ] Run the full Protect/Unlock suite, wrong-password/permissions tests, malformed-PDF safety tests,
-  independent Poppler reopening and browser cancellation/cleanup checks against the new binary.
-- [ ] Verify the resulting WASM is actually the version reported by the binary/build metadata; do
-  not infer it from the wrapper package version.
-- [ ] Obtain independent security review before final release sign-off.
-
-**Disposition:** do not silently upgrade or hand-edit the binary. The current qpdf 12.3.2 WASM
-remains a release blocker until a source-built, hash-pinned qpdf 12.4.4+ pair passes the compatibility
-and security gates above. Keep the production wrapper pinned until the replacement is verified.
-
 ## Lockfile integrity anchors
 
 The committed npm v3 lockfile pins exact registry tarballs and SHA-512 integrity values for the critical dependencies:
