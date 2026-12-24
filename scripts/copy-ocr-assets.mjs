@@ -25,9 +25,7 @@ async function copyOcrAssets() {
 
   await copyFile(workerSource, join(staticRoot, 'worker.min.js'));
 
-  const copiedAssets = [
-    join(staticRoot, 'worker.min.js')
-  ];
+  const copiedAssets = [join(staticRoot, 'worker.min.js')];
 
   for (const fileName of coreFiles) {
     const source = join(coreSource, fileName);
