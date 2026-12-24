@@ -17,10 +17,7 @@ export function monitorExternalRequests(page: Page): ExternalRequestMonitor {
   const onRequest = (request: Request) => {
     try {
       const url = new URL(request.url());
-      if (
-        (url.protocol === 'http:' || url.protocol === 'https:') &&
-        url.origin !== allowedOrigin
-      ) {
+      if ((url.protocol === 'http:' || url.protocol === 'https:') && url.origin !== allowedOrigin) {
         external.add(request.method() + ' ' + url.origin);
       }
     } catch {
