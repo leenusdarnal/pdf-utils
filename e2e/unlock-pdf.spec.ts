@@ -5,6 +5,7 @@ import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { createPdfToolkit, type PdfToolkit } from 'pdfstudio';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { createPasswordProtectedPdf } from './fixtures/pdf-regression-fixtures';
+import { appUrl } from './helpers/app-url';
 
 let pdf: PdfToolkit;
 
@@ -53,7 +54,7 @@ async function extractFirstPageText(bytes: Uint8Array): Promise<string> {
 }
 
 async function selectFile(page: import('@playwright/test').Page, bytes: Uint8Array, name: string) {
-  await page.goto('/unlock-pdf');
+  await page.goto(appUrl('/unlock-pdf'));
   await expect(page.getByRole('heading', { name: 'Unlock PDF' })).toBeVisible();
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.locator('#unlock-file').setInputFiles({
