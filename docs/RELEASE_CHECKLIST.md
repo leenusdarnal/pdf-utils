@@ -88,9 +88,9 @@ These checks remain required. Do not mark them passed based on Playwright, axe-c
 - [ ] Desktop Firefox manual workflow and keyboard checks.
 - [ ] macOS Safari and VoiceOver.
 - [ ] Record OS, browser and assistive-technology versions, date, tester, fixture, outcomes and issue links in `docs/verification/browser-compatibility-matrix.md`.
+- [ ] Fix findings or document an explicit, reviewed acceptance with rationale.
 
 **Deferred — not current blockers:** physical iOS Safari/VoiceOver/file-picker/touch/orientation validation, physical Android Chrome/TalkBack/file-picker/touch/orientation validation, and physical printer acceptance are deferred to later QA/release validation as explicitly requested. Keep them tracked, but do not block current implementation or Phase 10 completion on them.
-- [ ] Fix findings or document an explicit, reviewed acceptance with rationale.
 
 Where a platform/device is genuinely unavailable, retain the item as outstanding and state that limitation in release notes. Do not imply comprehensive compatibility.
 
