@@ -87,9 +87,9 @@ These checks remain required. Do not mark them passed based on Playwright, axe-c
 - [ ] Desktop Chrome/Chromium keyboard-only walkthrough.
 - [ ] Desktop Firefox manual workflow and keyboard checks.
 - [ ] macOS Safari and VoiceOver.
-- [ ] iOS Safari, VoiceOver, file picker, touch and orientation.
-- [ ] Android Chrome, TalkBack, file picker, touch and orientation.
-- [ ] Record OS, browser, assistive-technology and device versions, date, tester, fixture, outcomes and issue links in `docs/verification/browser-compatibility-matrix.md`.
+- [ ] Record OS, browser and assistive-technology versions, date, tester, fixture, outcomes and issue links in `docs/verification/browser-compatibility-matrix.md`.
+
+**Deferred — not current blockers:** physical iOS Safari/VoiceOver/file-picker/touch/orientation validation, physical Android Chrome/TalkBack/file-picker/touch/orientation validation, and physical printer acceptance are deferred to later QA/release validation as explicitly requested. Keep them tracked, but do not block current implementation or Phase 10 completion on them.
 - [ ] Fix findings or document an explicit, reviewed acceptance with rationale.
 
 Where a platform/device is genuinely unavailable, retain the item as outstanding and state that limitation in release notes. Do not imply comprehensive compatibility.
@@ -104,7 +104,7 @@ Release sign-off is permitted only when:
 4. The exact release commit has green CI and a successful production deployment.
 5. The release notes describe known limitations, unsupported features and any material compatibility gaps.
 
-**Current decision: NOT READY FOR FINAL SIGN-OFF.** Phase 6 source-audit implementation is merged and deployed at `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`; post-merge CI and GitHub Pages deployment passed. Upstream licence/legal clearance, operation-level production network/smoke checks, independent-reader/cryptographic verification and Phase 5 manual keyboard, screen-reader, actual Safari and physical-device checks remain open. This checklist is a preparation tracker, not a declaration that the product is release-ready.
+**Current decision: NOT READY FOR FINAL SIGN-OFF.** Phase 6 source-audit implementation is merged and deployed at `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`; post-merge CI and GitHub Pages deployment passed. Upstream licence/legal clearance, remaining specialty-tool production smoke, independent-reader/cryptographic verification and Phase 5 manual keyboard, screen-reader, actual Firefox/Safari checks remain open. Physical Android/iOS and printer testing are deferred and are not current blockers. This checklist is a preparation tracker, not a declaration that the product is release-ready.
 
 ## Phase 10/11 follow-up — 17 December 2026
 
