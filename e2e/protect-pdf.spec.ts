@@ -5,6 +5,7 @@ import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { createPdfToolkit, type PdfToolkit } from 'pdfstudio';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { appUrl } from './helpers/app-url';
+import { monitorExternalRequests } from './helpers/network-guard';
 
 let toolkit: PdfToolkit;
 
@@ -59,6 +60,7 @@ async function selectFile(page: import('@playwright/test').Page, bytes: Uint8Arr
 }
 
 test('creates and verifies AES-256 output while preserving selectable text', async ({ page }) => {
+  const network = monitorExternalRequests(page);
   const original = await createSourcePdf();
   const originalSnapshot = original.slice();
 
@@ -130,6 +132,8 @@ test('creates and verifies AES-256 output while preserving selectable text', asy
   );
 
   expect(original).toEqual(originalSnapshot);
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
 
 test('uses the open password as the owner password when no separate owner password is supplied', async ({

@@ -75,7 +75,8 @@ This checklist prepares the current `main` build for a responsible release. A ch
 - [x] Review browser diagnostics: all 149 configured Playwright tests passed on the post-merge run; no failed test was reported.
 - [x] Read-only production smoke check after deployment: homepage, `/advanced`, `/protect-pdf` and `/unlock-pdf` rendered expected headings; 219 observed responses returned HTTP 200, with zero failed-request events and zero uncaught runtime exceptions. See [the runtime audit](verification/phase-6-runtime-audit.md). No files or passwords were submitted.
 - [x] Confirm the production GitHub Pages deployment corresponds to exact release commit `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`; deployment run #47844844540 passed build and deployment.
-- [ ] Smoke-test representative import, view, split, merge, conversion, annotation, compression, OCR and password-protection workflows on the deployed site; no PDFs or passwords were submitted during the read-only route check.
+- [x] Run the first operation-level deployed smoke pass: English OCR, compression, AES-256 protection and AES-256 unlock passed 4/4 on the live GitHub Pages site in [workflow #51518506283](https://github.com/leenusdarnal/pdf-utils/actions/runs/51518506283) after merge commit `06c5a9d2cc110287211274092efd6f1cecc3d89a`.
+- [ ] Complete broader deployed smoke coverage for all core workflows. PR [#239](https://github.com/leenusdarnal/pdf-utils/pull/239) adds merge, page organization, split, image-to-PDF, PDF-to-images, Compare PDFs and the controlled recoverable-xref Repair PDF case. It also asserts no cross-origin HTTP(S) requests during OCR, compression, password protection, unlock, comparison and repair. Keep the overall gate open until its exact-head CI and post-deployment run pass; annotation/export and dedicated viewer routes still need a documented smoke disposition.
 - [ ] Confirm exports reopen and source files remain unchanged.
 
 ## 5. Phase 5 manual release gates

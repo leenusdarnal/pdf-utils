@@ -6,6 +6,7 @@ import { PDFDocument } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { measureOcrAccuracy } from '../src/lib/pdf/ocr-accuracy';
 import { appUrl } from './helpers/app-url';
+import { monitorExternalRequests } from './helpers/network-guard';
 
 async function createScannedPdf(page: Page): Promise<Buffer> {
   const pngBase64 = await page.evaluate(() => {
@@ -50,6 +51,7 @@ test('runs the self-hosted English OCR engine and downloads a searchable PDF cop
   page
 }) => {
   test.setTimeout(120_000);
+  const network = monitorExternalRequests(page);
 
   await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
@@ -110,6 +112,8 @@ test('runs the self-hosted English OCR engine and downloads a searchable PDF cop
   const extractedWords = extractedText.stdout.toUpperCase().match(/[A-Z0-9]+/g) ?? [];
   expect(extractedWords).toContain('PDF');
   expect(extractedWords).toContain('42');
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
 
 test('creates a searchable copy from the external CC0 multi-page scan', async ({ page }) => {

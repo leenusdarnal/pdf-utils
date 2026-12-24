@@ -6,6 +6,7 @@ import { createPdfToolkit, type PdfToolkit } from 'pdfstudio';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { createPasswordProtectedPdf } from './fixtures/pdf-regression-fixtures';
 import { appUrl } from './helpers/app-url';
+import { monitorExternalRequests } from './helpers/network-guard';
 
 let pdf: PdfToolkit;
 
@@ -73,6 +74,7 @@ async function selectFile(page: import('@playwright/test').Page, bytes: Uint8Arr
 }
 
 test('removes AES-256 without flattening text or forms', async ({ page }) => {
+  const network = monitorExternalRequests(page);
   const source = await makePdfWithDocumentFeatures();
   const protectedPdf = await pdf.lock(source, {
     userPassword: 'reader-secret',
@@ -114,6 +116,8 @@ test('removes AES-256 without flattening text or forms', async ({ page }) => {
   expect(output.getTitle()).toBe('Password removal structure regression');
   expect(output.getForm().getTextField('application.reference').getText()).toBe('REF-2026-11');
   expect(await extractFirstPageText(outputBytes)).toContain('UNLOCKED TEXT REMAINS SELECTABLE');
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
 
 test('removes legacy 40-bit RC4 encryption', async ({ page }) => {

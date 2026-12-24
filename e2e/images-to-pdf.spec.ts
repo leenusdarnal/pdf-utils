@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { appUrl } from './helpers/app-url';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
 import { spawnSync } from 'node:child_process';
@@ -44,7 +45,7 @@ async function makeImageFixtures(page: import('@playwright/test').Page) {
 }
 
 test('converts and reorders PNG, JPEG, and WebP images into a multi-page PDF', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open images to PDF tool' }).click();
 

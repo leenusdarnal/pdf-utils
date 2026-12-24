@@ -1,10 +1,16 @@
 # Phase 10 — PDF interoperability and feature verification
 
-**Updated:** 18 December 2026  
+**Updated:** 24 December 2026  
 **Status:** Automated verification expanded; manual and broader-corpus acceptance remains open.  
 **Independent readers in CI:** Poppler utilities (`pdfinfo`, `pdftotext`, `pdffonts`, `pdftoppm`) and MuPDF (`mutool`), installed by `.github/workflows/ci.yml`.
 
 The cross-reader test prints the exact Poppler and MuPDF runtime version strings under the `[independent-pdf-readers]` log prefix so results can be tied to the reader versions used in that run.
+
+## Current OCR product scope
+
+PDF Utils ships **English-only** browser-local OCR using Tesseract.js 7 and the pinned English `best_int` model. OCR is lazy-loaded and runs in one LSTM-only worker, sequentially, with bounded canvases and explicit cleanup. No additional languages, OCR engines, ONNX Runtime, remote OCR services or multilingual acceptance gates belong to the product release scope.
+
+The 16-page English three-engine pilot and six-page French/German cross-book BHL run are retained as diagnostic research artifacts only. They do not certify general OCR quality, justify another production engine, or expand supported languages. The remaining product acceptance is representative English scan quality, worst-page review, searchable-text extraction/order and desktop performance/memory evidence. Physical mobile testing remains deferred to later QA/release validation.
 
 ## Evidence added in this increment
 
@@ -35,7 +41,7 @@ The cross-reader test prints the exact Poppler and MuPDF runtime version strings
 ## Still required before Phase 10 can be closed
 
 1. Add and license more independently sourced PDFs spanning scanned/image-only, object-stream, form-heavy, bookmark-heavy, rotated and mixed-page-size documents.
-2. Record OCR precision/recall or character/word error against ground-truth text for independently sourced real scans; the generated synthetic fixture's WER/CER threshold is only a calibration regression, not a substitute. Test language coverage only after compatible models are added.
+2. Complete English-only OCR acceptance with representative real scanned documents, independent review of worst pages, and WER/CER plus searchable-PDF extraction/order checks. The generated synthetic fixture is calibration only, and the current small BHL pilot is not broad acceptance. Additional OCR languages are out of product scope.
 3. Compare now has authentic unchanged baselines for a licensed text PDF and an image-only scan, plus a controlled one-page visible-change regression on the licensed text PDF. Repair E2E covers a generated valid file, a synthetic recoverable xref defect, an authentic 28-page CC-BY-4.0 text PDF and a three-page CC0 image-only scan. Poppler independently reopens outputs; the scan's three output-page raster SHA-256 hashes are compared with the source pages, and source-byte immutability is asserted. Still add a rights-cleared, naturally damaged real-world repair target and broaden the corpus; the synthetic seven-file parser matrix is not repair acceptance.
 4. Inspect outline/bookmark destinations and form behavior in independent desktop readers, including unsupported or deliberately dropped structures.
 5. [x] Automate mixed-document batch and repeated Compare/Repair memory/cleanup measurements. Main CI run [51248486334](https://github.com/leenusdarnal/pdf-utils/actions/runs/51248486334) covers a 28-page real-world text PDF, a 3-page image-only scan and a 2-page rotated PDF over two batch rounds; repeated 10-file batches; 40-page text Compare/Repair; and 12-page scan Compare/Repair with cancellation, PSS/private-memory sampling and worker-termination checks. Sustained desktop soak, broader/customer PDFs and target-device budgets remain separate release gates.

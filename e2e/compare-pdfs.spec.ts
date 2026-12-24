@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { monitorExternalRequests } from './helpers/network-guard';
 
 async function createComparisonPdfs(): Promise<{ baseline: Buffer; updated: Buffer }> {
   const createDocument = async (version: 'baseline' | 'updated') => {
@@ -32,6 +33,7 @@ async function createComparisonPdfs(): Promise<{ baseline: Buffer; updated: Buff
 }
 
 test('compares local PDF text, rendered appearance, and added pages', async ({ page }) => {
+  const network = monitorExternalRequests(page);
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open PDF comparison tool' }).click();
@@ -65,6 +67,8 @@ test('compares local PDF text, rendered appearance, and added pages', async ({ p
   await expect(results.getByText('OLD CONTRACT TEXT')).toBeVisible();
   await expect(results.getByText('UPDATED CONTRACT TEXT')).toBeVisible();
   await expect(results.getByText('2 baseline pages · 3 updated pages')).toBeVisible();
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
 
 async function createLongComparisonPdf(label: string, pageCount: number): Promise<Buffer> {
