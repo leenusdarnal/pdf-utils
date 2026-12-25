@@ -4,13 +4,17 @@ on:
   pull_request:
     paths:
       - 'scripts/qpdf-wasm/**'
+      - 'scripts/copy-qpdf-wasm.mjs'
+      - 'vendor/qpdf-wasm/**'
+      - 'package.json'
+      - 'THIRD_PARTY_NOTICES.md'
       - '.github/workflows/qpdf-wasm-rebuild.yml'
       - 'e2e/protect-pdf.spec.ts'
       - 'e2e/unlock-pdf.spec.ts'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: qpdf-wasm-rebuild-${{ github.event.pull_request.number || github.ref }}
@@ -59,6 +63,8 @@ jobs:
         with:
           name: qpdf-wasm-12.4.4
           path: .cache/qpdf-wasm-12.4.4
+      - name: Verify downloaded qpdf artifact hashes
+        run: cd .cache/qpdf-wasm-12.4.4 && sha256sum --check SHA256SUMS
       - name: Replace pdfstudio WASM pair for isolated compatibility test
         run: |
           test -f node_modules/pdfstudio/dist/wasm/qpdf.js
@@ -72,6 +78,24 @@ jobs:
           sudo apt-get install --yes poppler-utils mupdf-tools
       - name: Run Protect and Unlock compatibility regressions
         run: npx playwright test e2e/protect-pdf.spec.ts e2e/unlock-pdf.spec.ts --project=chromium
+      - name: Commit verified qpdf build pair to the dedicated PR branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'security/build-qpdf-12-4-4-wasm'
+        env:
+          GITHUB_HEAD_REF: ${{ github.head_ref }}
+        run: |
+          git fetch origin "$GITHUB_HEAD_REF"
+          git checkout -B "$GITHUB_HEAD_REF" "origin/$GITHUB_HEAD_REF"
+          mkdir -p vendor/qpdf-wasm/12.4.4
+          cp -R .cache/qpdf-wasm-12.4.4/. vendor/qpdf-wasm/12.4.4/
+          git add vendor/qpdf-wasm/12.4.4
+          if git diff --cached --quiet; then
+            echo "The verified qpdf build is already committed."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "build(security): vendor verified qpdf 12.4.4 WASM"
+            git push origin "HEAD:$GITHUB_HEAD_REF"
+          fi
       - name: Upload Protect/Unlock diagnostics
         if: always()
         uses: actions/upload-artifact@v7
