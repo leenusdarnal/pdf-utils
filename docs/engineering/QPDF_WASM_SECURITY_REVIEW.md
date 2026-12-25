@@ -94,3 +94,4 @@ qpdf 12.4.4 pair. That closes the version-specific remediation and compatibility
 It does **not** certify the PDF parser or cryptographic implementation as secure, nor does
 it provide legal clearance. Keep final release sign-off blocked until the remaining independent
 security, provenance and legal reviews are completed.
+
