@@ -111,11 +111,17 @@ printf '%s  %s\n' "$JPEG_SHA512" "$JPEG_ARCHIVE" | sha512sum --check
 tar -xzf "$ZLIB_ARCHIVE" --strip-components=1 -C "$LICENSE_SOURCE_DIR/zlib"
 tar -xzf "$JPEG_ARCHIVE" --strip-components=1 -C "$LICENSE_SOURCE_DIR/jpeg"
 
-test -f "$SOURCE_DIR/LICENSE.txt"
-test -f "$SOURCE_DIR/NOTICE.md"
-test -f "$EMSCRIPTEN_ROOT/LICENSE"
-test -f "$LICENSE_SOURCE_DIR/zlib/LICENSE"
-test -f "$LICENSE_SOURCE_DIR/jpeg/README.ijg"
+require_file() {
+  if [ ! -f "$1" ]; then
+    echo "Missing required qpdf WASM licence/build file: $1" >&2
+    exit 1
+  fi
+}
+require_file "$SOURCE_DIR/LICENSE.txt"
+require_file "$SOURCE_DIR/NOTICE.md"
+require_file "$EMSCRIPTEN_ROOT/LICENSE"
+require_file "$LICENSE_SOURCE_DIR/zlib/LICENSE"
+require_file "$LICENSE_SOURCE_DIR/jpeg/README.ijg"
 mkdir -p "$OUTPUT_DIR/licenses"
 cp "$SOURCE_DIR/LICENSE.txt" "$OUTPUT_DIR/licenses/QPDF-LICENSE.txt"
 cp "$SOURCE_DIR/NOTICE.md" "$OUTPUT_DIR/licenses/QPDF-NOTICE.md"
