@@ -92,21 +92,36 @@ cp "$BUILD_DIR/qpdf/qpdf.js" "$BUILD_DIR/qpdf/qpdf.wasm" "$OUTPUT_DIR/"
 
 # Preserve the exact notices for the compiled qpdf, Emscripten JS glue and
 # the Emscripten zlib/libjpeg ports shipped in this binary.
-EM_CACHE="$(em-config CACHE)"
 EMSCRIPTEN_ROOT="$(dirname "$(command -v emcc)")"
-ZLIB_LICENSE="$(find "$EM_CACHE/ports/zlib" -type f -path '*/zlib-1.3.1/LICENSE' -print -quit)"
-JPEG_LICENSE="$(find "$EM_CACHE/ports/libjpeg" -type f -path '*/jpeg-9f/README.ijg' -print -quit)"
+LICENSE_SOURCE_DIR="$WORK_DIR/license-sources"
+mkdir -p "$LICENSE_SOURCE_DIR/zlib" "$LICENSE_SOURCE_DIR/jpeg"
+
+ZLIB_SHA512="8c9642495bafd6fad4ab9fb67f09b268c69ff9af0f4f20cf15dfc18852ff1f312bd8ca41de761b3f8d8e90e77d79f2ccacd3d4c5b19e475ecf09d021fdfe9088"
+JPEG_SHA512="7f733d79cf176c690dcf127352f9aa7ec48000455944f286faae606cdeada6f6865b4a3f9f01bda8947b5b1089bb3e52d2b56879b6e871279ec5cbd1829304dc"
+ZLIB_ARCHIVE="$LICENSE_SOURCE_DIR/zlib-1.3.1.tar.gz"
+JPEG_ARCHIVE="$LICENSE_SOURCE_DIR/jpegsrc.v9f.tar.gz"
+curl --fail --location --silent --show-error --retry 3 \
+  "https://github.com/madler/zlib/archive/refs/tags/v1.3.1.tar.gz" \
+  -o "$ZLIB_ARCHIVE"
+printf '%s  %s\\n' "$ZLIB_SHA512" "$ZLIB_ARCHIVE" | sha512sum --check
+curl --fail --location --silent --show-error --retry 3 \
+  "https://storage.googleapis.com/webassembly/emscripten-ports/jpegsrc.v9f.tar.gz" \
+  -o "$JPEG_ARCHIVE"
+printf '%s  %s\\n' "$JPEG_SHA512" "$JPEG_ARCHIVE" | sha512sum --check
+tar -xzf "$ZLIB_ARCHIVE" --strip-components=1 -C "$LICENSE_SOURCE_DIR/zlib"
+tar -xzf "$JPEG_ARCHIVE" --strip-components=1 -C "$LICENSE_SOURCE_DIR/jpeg"
+
 test -f "$SOURCE_DIR/LICENSE.txt"
 test -f "$SOURCE_DIR/NOTICE.md"
 test -f "$EMSCRIPTEN_ROOT/LICENSE"
-test -n "$ZLIB_LICENSE"
-test -n "$JPEG_LICENSE"
+test -f "$LICENSE_SOURCE_DIR/zlib/LICENSE"
+test -f "$LICENSE_SOURCE_DIR/jpeg/README.ijg"
 mkdir -p "$OUTPUT_DIR/licenses"
 cp "$SOURCE_DIR/LICENSE.txt" "$OUTPUT_DIR/licenses/QPDF-LICENSE.txt"
 cp "$SOURCE_DIR/NOTICE.md" "$OUTPUT_DIR/licenses/QPDF-NOTICE.md"
 cp "$EMSCRIPTEN_ROOT/LICENSE" "$OUTPUT_DIR/licenses/EMSCRIPTEN-LICENSE.txt"
-cp "$ZLIB_LICENSE" "$OUTPUT_DIR/licenses/ZLIB-LICENSE.txt"
-cp "$JPEG_LICENSE" "$OUTPUT_DIR/licenses/IJG-README.txt"
+cp "$LICENSE_SOURCE_DIR/zlib/LICENSE" "$OUTPUT_DIR/licenses/ZLIB-LICENSE.txt"
+cp "$LICENSE_SOURCE_DIR/jpeg/README.ijg" "$OUTPUT_DIR/licenses/IJG-README.txt"
 cat > "$OUTPUT_DIR/THIRD_PARTY_NOTICES.md" <<'EOF'
 # qpdf WebAssembly build notices
 
@@ -138,7 +153,9 @@ emscripten_version=$EMSDK_VERSION
 emscripten_compiler=$EMCC_VERSION
 source_date_epoch=$SOURCE_DATE_EPOCH
 zlib_port=1.3.1
+zlib_source_sha512=$ZLIB_SHA512
 libjpeg_port=9f
+libjpeg_source_sha512=$JPEG_SHA512
 build_flags=wasm-exceptions,O3,modularize,ES6,web-worker-node,allow-memory-growth,2MiB-stack,FS-callMain
 EOF
 (
