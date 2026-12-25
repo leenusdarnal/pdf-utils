@@ -103,11 +103,11 @@ JPEG_ARCHIVE="$LICENSE_SOURCE_DIR/jpegsrc.v9f.tar.gz"
 curl --fail --location --silent --show-error --retry 3 \
   "https://github.com/madler/zlib/archive/refs/tags/v1.3.1.tar.gz" \
   -o "$ZLIB_ARCHIVE"
-printf '%s  %s\\n' "$ZLIB_SHA512" "$ZLIB_ARCHIVE" | sha512sum --check
+printf '%s  %s\n' "$ZLIB_SHA512" "$ZLIB_ARCHIVE" | sha512sum --check
 curl --fail --location --silent --show-error --retry 3 \
   "https://storage.googleapis.com/webassembly/emscripten-ports/jpegsrc.v9f.tar.gz" \
   -o "$JPEG_ARCHIVE"
-printf '%s  %s\\n' "$JPEG_SHA512" "$JPEG_ARCHIVE" | sha512sum --check
+printf '%s  %s\n' "$JPEG_SHA512" "$JPEG_ARCHIVE" | sha512sum --check
 tar -xzf "$ZLIB_ARCHIVE" --strip-components=1 -C "$LICENSE_SOURCE_DIR/zlib"
 tar -xzf "$JPEG_ARCHIVE" --strip-components=1 -C "$LICENSE_SOURCE_DIR/jpeg"
 
