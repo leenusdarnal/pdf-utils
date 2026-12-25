@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { appUrl } from './helpers/app-url';
+import { monitorExternalRequests } from './helpers/network-guard';
 import { readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
@@ -17,6 +18,7 @@ async function createThreePagePdf(): Promise<Buffer> {
 test('organizes, rotates, duplicates, deletes and exports pages in the requested order', async ({
   page
 }) => {
+  const network = monitorExternalRequests(page);
   await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page
@@ -127,4 +129,6 @@ test('organizes, rotates, duplicates, deletes and exports pages in the requested
   } finally {
     await loadingTask.destroy();
   }
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
