@@ -1,6 +1,6 @@
 # Phase 6 — Release readiness checklist
 
-Last reviewed: 24 December 2026
+Last reviewed: 25 December 2026
 
 This checklist prepares the current `main` build for a responsible release. A checked item must have reproducible evidence. The source-level findings are recorded in [the Phase 6 runtime privacy and security audit](verification/phase-6-runtime-audit.md). An automated green build does not waive the manual Phase 5 accessibility and device-verification gates.
 
@@ -60,8 +60,9 @@ This checklist prepares the current `main` build for a responsible release. A ch
 
 - [x] Record exact npm tarball URLs and SHA-512 integrity values for `pdf-lib` and `pdfstudio` in the [critical dependency review](engineering/CRITICAL_DEPENDENCY_REVIEW.md).
 - [ ] Verify package publisher/provenance attestations where available; record when absent or unverifiable.
-- [ ] Compare the published `pdfstudio@0.4.0` WASM/glue artifacts against source build outputs or independently verified release checksums.
-- [ ] Review embedded qpdf, zlib and libjpeg licence/notice files against delivered artifacts and the distribution model.
+- [x] Build and verify a matched qpdf 12.4.4 JavaScript/WASM pair from the GitHub-verified source commit with pinned Emscripten 4.0.15 and port archives. Record source/toolchain and artifact hashes in `vendor/qpdf-wasm/12.4.4/` (PR [#248](https://github.com/leenusdarnal/pdf-utils/pull/248)).
+- [x] Include qpdf, Emscripten, zlib 1.3.1 and IJG libjpeg 9f licence/notice texts alongside the vendored artifacts and in `THIRD_PARTY_NOTICES.md`.
+- [ ] Complete independent security/cryptographic review of the new qpdf WASM, including malformed PDF parser inputs; verify publisher provenance for the separate `pdfstudio` wrapper and complete legal clearance.
 - [ ] Review upstream security advisories, issue activity and release practices before critical dependency updates.
 - [ ] Run the complete PDF operation matrix, external-reader suite, password/permission tests and bundle-size checks for any candidate engine upgrade.
 - [ ] Run a compatibility spike for `@cantoo/pdf-lib`; do not treat it as a drop-in replacement.
@@ -104,7 +105,7 @@ Release sign-off is permitted only when:
 4. The exact release commit has green CI and a successful production deployment.
 5. The release notes describe known limitations, unsupported features and any material compatibility gaps.
 
-**Current decision: NOT READY FOR FINAL SIGN-OFF.** Phase 6 source-audit implementation is merged and deployed at `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`; post-merge CI and GitHub Pages deployment passed. Upstream licence/legal clearance, broader independent-reader/cryptographic verification and Phase 5 manual keyboard, screen-reader, actual Firefox/Safari checks remain open. English real-scan OCR quality and naturally damaged-PDF repair acceptance also remain evidence gates. Physical Android/iOS and printer testing are deferred and are not current blockers. This checklist is a preparation tracker, not a declaration that the product is release-ready.
+**Current decision: NOT READY FOR FINAL SIGN-OFF.** Phase 6 source-audit implementation is merged and deployed at `094d2f76974d3e285d8e1ae22eca88ae4d99d50d`; post-merge CI and GitHub Pages deployment passed. Upstream licence/legal clearance, independent security/cryptographic verification of qpdf 12.4.4, wrapper publisher provenance, broader independent-reader verification and Phase 5 manual keyboard, screen-reader, actual Firefox/Safari checks remain open. English real-scan OCR quality and naturally damaged-PDF repair acceptance also remain evidence gates. Physical Android/iOS and printer testing are deferred and are not current blockers. This checklist is a preparation tracker, not a declaration that the product is release-ready.
 
 ## Phase 10/11 follow-up — 17 December 2026
 
@@ -114,7 +115,7 @@ Release sign-off is permitted only when:
 - [x] Enforce exact critical direct dependency pins and SHA-512 lockfile integrity anchors in static CI.
 - [x] Keep production audit at moderate severity and the scheduled/manual full dependency audit at low severity.
 - [x] Record a separate decision to defer secure redaction and prohibit overlay-only redaction claims.
-- [ ] Verify publisher provenance/attestations and compare `pdfstudio` qpdf WASM/glue with reproducible source builds.
+- [ ] Verify publisher provenance/attestations for the `pdfstudio` wrapper package itself. The qpdf 12.4.4 WASM engine is now source-built and hash-pinned on `main` by PR [#248](https://github.com/leenusdarnal/pdf-utils/pull/248); it is no longer sourced from the wrapper's prebuilt qpdf 12.3.2 binary.
 - [ ] Complete upstream and bundled-component licence review, independent security/cryptographic review and legal clearance.
 - [ ] Complete remaining Phase 10 broader-corpus, OCR accuracy, mixed-grid, large-batch and independent-reader manual acceptance items (see [Phase 10 interoperability report](verification/phase-10-interoperability.md)).
 
