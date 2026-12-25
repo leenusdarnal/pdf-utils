@@ -193,6 +193,28 @@ The table below records the package name, locked version, declared licence metad
 
 - **Noto Sans Devanagari** (`src/lib/pdf/fonts/NotoSansDevanagari.ttf`): SIL Open Font License 1.1; accompanying text is in [src/lib/pdf/fonts/OFL.txt](src/lib/pdf/fonts/OFL.txt).
 
+## qpdf WebAssembly engine
+
+PDF Utils includes a source-built qpdf 12.4.4 WebAssembly pair under
+`vendor/qpdf-wasm/12.4.4/`. The exact build source commit, Emscripten version,
+build flags and JavaScript/WASM SHA-256 values are recorded in
+`BUILDINFO.txt` and `SHA256SUMS` in that directory.
+
+- **qpdf 12.4.4**: Apache License 2.0. Preserve
+  `vendor/qpdf-wasm/12.4.4/licenses/QPDF-LICENSE.txt` and the upstream
+  `QPDF-NOTICE.md`.
+- **Emscripten-generated JavaScript glue**: the Emscripten MIT and University
+  of Illinois/NCSA licenses are reproduced in
+  `licenses/EMSCRIPTEN-LICENSE.txt`.
+- **zlib 1.3.1**: zlib license, reproduced in `licenses/ZLIB-LICENSE.txt`.
+- **Independent JPEG Group libjpeg 9f port**: preserve
+  `licenses/IJG-README.txt`, including its copyright and terms.
+
+The PDF Utils documentation and release materials must include this notice:
+**This software is based in part on the work of the Independent JPEG Group.**
+The full source-build notices are shipped alongside the generated pair. The
+project's MIT license does not relicense any of these components.
+
 ## Test fixtures and external assets
 
 - Three synthetic external PDF samples are sourced from [tinytoolkit-org/pdf-sample-files](https://github.com/tinytoolkit-org/pdf-sample-files), pinned to commit `4fd733c47ead5446b06372ab910cb78d1c7da55e`. The upstream project dedicates them to CC0 1.0 Universal. The exact source paths, Git blob IDs and test purpose are recorded in [e2e/fixtures/external-cc0/README.md](e2e/fixtures/external-cc0/README.md). Preserve that attribution/provenance note when updating the samples.
