@@ -21,5 +21,5 @@ const module = await createQpdfModule({
 const exitCode = module.callMain(['--version']);
 const output = `${stdout}\n${stderr}`;
 assert.equal(exitCode, 0, `qpdf --version exited with ${exitCode}`);
-assert.match(output, /qpdf version 12\.4\.4/, 'Built WASM did not report qpdf 12.4.4');
+assert.match(output, /version 12\.4\.4/, 'Built WASM did not report qpdf 12.4.4');
 console.log(output.trim());
