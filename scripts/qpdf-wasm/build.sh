@@ -118,7 +118,7 @@ SHA256SUMS.
   licenses/QPDF-NOTICE.md.
 - Emscripten-generated glue is covered by the MIT and University of
   Illinois/NCSA licenses. See licenses/EMSCRIPTEN-LICENSE.txt.
-- The zlib 1.4 port is covered by the zlib license. See
+- The zlib 1.3.1 port is covered by the zlib license. See
   licenses/ZLIB-LICENSE.txt.
 - The libjpeg 9f port is covered by the Independent JPEG Group license.
   See licenses/IJG-README.txt.
