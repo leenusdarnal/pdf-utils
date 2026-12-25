@@ -206,7 +206,7 @@ build flags and JavaScript/WASM SHA-256 values are recorded in
 - **Emscripten-generated JavaScript glue**: the Emscripten MIT and University
   of Illinois/NCSA licenses are reproduced in
   `licenses/EMSCRIPTEN-LICENSE.txt`.
-- **zlib 1.4**: zlib license, reproduced in `licenses/ZLIB-LICENSE.txt`.
+- **zlib 1.3.1**: zlib license, reproduced in `licenses/ZLIB-LICENSE.txt`.
 - **Independent JPEG Group libjpeg 9f port**: preserve
   `licenses/IJG-README.txt`, including its copyright and terms.
 
