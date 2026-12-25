@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 
 const jsPath = resolve(process.argv[2] ?? '');
 const wasmPath = resolve(process.argv[3] ?? '');
 assert.ok(jsPath.endsWith('qpdf.js'), 'Expected qpdf.js path');
 assert.ok(wasmPath.endsWith('qpdf.wasm'), 'Expected qpdf.wasm path');
+assert.equal(wasmPath, resolve(dirname(jsPath), 'qpdf.wasm'), 'qpdf.js and qpdf.wasm must be a matched pair');
 
 let stdout = '';
 let stderr = '';
