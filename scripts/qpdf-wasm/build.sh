@@ -94,7 +94,7 @@ cp "$BUILD_DIR/qpdf/qpdf.js" "$BUILD_DIR/qpdf/qpdf.wasm" "$OUTPUT_DIR/"
 # the Emscripten zlib/libjpeg ports shipped in this binary.
 EM_CACHE="$(em-config CACHE)"
 EMSCRIPTEN_ROOT="$(dirname "$(command -v emcc)")"
-ZLIB_LICENSE="$(find "$EM_CACHE/ports/zlib" -type f -path '*/zlib-1.4/LICENSE' -print -quit)"
+ZLIB_LICENSE="$(find "$EM_CACHE/ports/zlib" -type f -path '*/zlib-1.3.1/LICENSE' -print -quit)"
 JPEG_LICENSE="$(find "$EM_CACHE/ports/libjpeg" -type f -path '*/jpeg-9f/README.ijg' -print -quit)"
 test -f "$SOURCE_DIR/LICENSE.txt"
 test -f "$SOURCE_DIR/NOTICE.md"
@@ -137,7 +137,7 @@ qpdf_source_archive_sha256=$SOURCE_SHA256
 emscripten_version=$EMSDK_VERSION
 emscripten_compiler=$EMCC_VERSION
 source_date_epoch=$SOURCE_DATE_EPOCH
-zlib_port=1.4
+zlib_port=1.3.1
 libjpeg_port=9f
 build_flags=wasm-exceptions,O3,modularize,ES6,web-worker-node,allow-memory-growth,2MiB-stack,FS-callMain
 EOF
