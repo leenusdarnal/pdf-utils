@@ -121,8 +121,11 @@ async function openToolWorkspace(page: Page, buttonName: string) {
   await page.goto('/');
   await expect(page.locator('#main-content')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: buttonName, exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Loading tool' })).toBeHidden({
+    timeout: 45_000
+  });
   await expect(page.getByRole('button', { name: /Back to tools/ })).toBeVisible({
-    timeout: 20_000
+    timeout: 5_000
   });
 }
 
