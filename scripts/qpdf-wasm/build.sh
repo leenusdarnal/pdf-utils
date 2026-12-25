@@ -121,13 +121,13 @@ require_file "$SOURCE_DIR/LICENSE.txt"
 require_file "$SOURCE_DIR/NOTICE.md"
 require_file "$EMSCRIPTEN_ROOT/LICENSE"
 require_file "$LICENSE_SOURCE_DIR/zlib/LICENSE"
-require_file "$LICENSE_SOURCE_DIR/jpeg/README.ijg"
+require_file "$LICENSE_SOURCE_DIR/jpeg/README"
 mkdir -p "$OUTPUT_DIR/licenses"
 cp "$SOURCE_DIR/LICENSE.txt" "$OUTPUT_DIR/licenses/QPDF-LICENSE.txt"
 cp "$SOURCE_DIR/NOTICE.md" "$OUTPUT_DIR/licenses/QPDF-NOTICE.md"
 cp "$EMSCRIPTEN_ROOT/LICENSE" "$OUTPUT_DIR/licenses/EMSCRIPTEN-LICENSE.txt"
 cp "$LICENSE_SOURCE_DIR/zlib/LICENSE" "$OUTPUT_DIR/licenses/ZLIB-LICENSE.txt"
-cp "$LICENSE_SOURCE_DIR/jpeg/README.ijg" "$OUTPUT_DIR/licenses/IJG-README.txt"
+cp "$LICENSE_SOURCE_DIR/jpeg/README" "$OUTPUT_DIR/licenses/IJG-README.txt"
 cat > "$OUTPUT_DIR/THIRD_PARTY_NOTICES.md" <<'EOF'
 # qpdf WebAssembly build notices
 
