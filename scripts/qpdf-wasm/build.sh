@@ -90,6 +90,42 @@ emcmake cmake -S "$SOURCE_DIR" -B "$BUILD_DIR" \
 cmake --build "$BUILD_DIR" --target qpdf --parallel "$(nproc)"
 cp "$BUILD_DIR/qpdf/qpdf.js" "$BUILD_DIR/qpdf/qpdf.wasm" "$OUTPUT_DIR/"
 
+# Preserve the exact notices for the compiled qpdf, Emscripten JS glue and
+# the Emscripten zlib/libjpeg ports shipped in this binary.
+EM_CACHE="$(em-config CACHE)"
+EMSCRIPTEN_ROOT="$(dirname "$(command -v emcc)")"
+ZLIB_LICENSE="$(find "$EM_CACHE/ports/zlib" -type f -path '*/zlib-1.4/LICENSE' -print -quit)"
+JPEG_LICENSE="$(find "$EM_CACHE/ports/libjpeg" -type f -path '*/jpeg-9f/README.ijg' -print -quit)"
+test -f "$SOURCE_DIR/LICENSE.txt"
+test -f "$SOURCE_DIR/NOTICE.md"
+test -f "$EMSCRIPTEN_ROOT/LICENSE"
+test -n "$ZLIB_LICENSE"
+test -n "$JPEG_LICENSE"
+mkdir -p "$OUTPUT_DIR/licenses"
+cp "$SOURCE_DIR/LICENSE.txt" "$OUTPUT_DIR/licenses/QPDF-LICENSE.txt"
+cp "$SOURCE_DIR/NOTICE.md" "$OUTPUT_DIR/licenses/QPDF-NOTICE.md"
+cp "$EMSCRIPTEN_ROOT/LICENSE" "$OUTPUT_DIR/licenses/EMSCRIPTEN-LICENSE.txt"
+cp "$ZLIB_LICENSE" "$OUTPUT_DIR/licenses/ZLIB-LICENSE.txt"
+cp "$JPEG_LICENSE" "$OUTPUT_DIR/licenses/IJG-README.txt"
+cat > "$OUTPUT_DIR/THIRD_PARTY_NOTICES.md" <<'EOF'
+# qpdf WebAssembly build notices
+
+This artifact contains qpdf 12.4.4 and generated Emscripten JavaScript/WASM.
+The source, toolchain and artifact hashes are recorded in BUILDINFO.txt and
+SHA256SUMS.
+
+- qpdf is licensed under Apache-2.0. See licenses/QPDF-LICENSE.txt and
+  licenses/QPDF-NOTICE.md.
+- Emscripten-generated glue is covered by the MIT and University of
+  Illinois/NCSA licenses. See licenses/EMSCRIPTEN-LICENSE.txt.
+- The zlib 1.4 port is covered by the zlib license. See
+  licenses/ZLIB-LICENSE.txt.
+- The libjpeg 9f port is covered by the Independent JPEG Group license.
+  See licenses/IJG-README.txt.
+
+This software is based in part on the work of the Independent JPEG Group.
+EOF
+
 node "$ROOT/scripts/qpdf-wasm/verify.mjs" \
   "$OUTPUT_DIR/qpdf.js" "$OUTPUT_DIR/qpdf.wasm"
 
@@ -101,6 +137,8 @@ qpdf_source_archive_sha256=$SOURCE_SHA256
 emscripten_version=$EMSDK_VERSION
 emscripten_compiler=$EMCC_VERSION
 source_date_epoch=$SOURCE_DATE_EPOCH
+zlib_port=1.4
+libjpeg_port=9f
 build_flags=wasm-exceptions,O3,modularize,ES6,web-worker-node,allow-memory-growth,2MiB-stack,FS-callMain
 EOF
 (
