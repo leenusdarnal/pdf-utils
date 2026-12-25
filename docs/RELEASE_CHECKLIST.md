@@ -60,8 +60,9 @@ This checklist prepares the current `main` build for a responsible release. A ch
 
 - [x] Record exact npm tarball URLs and SHA-512 integrity values for `pdf-lib` and `pdfstudio` in the [critical dependency review](engineering/CRITICAL_DEPENDENCY_REVIEW.md).
 - [ ] Verify package publisher/provenance attestations where available; record when absent or unverifiable.
-- [ ] Compare the published `pdfstudio@0.4.0` WASM/glue artifacts against source build outputs or independently verified release checksums.
-- [ ] Review embedded qpdf, zlib and libjpeg licence/notice files against delivered artifacts and the distribution model.
+- [x] Build and verify a matched qpdf 12.4.4 JavaScript/WASM pair from the GitHub-verified source commit with pinned Emscripten 4.0.15 and port archives. Record source/toolchain and artifact hashes in `vendor/qpdf-wasm/12.4.4/` (PR [#248](https://github.com/leenusdarnal/pdf-utils/pull/248)).
+- [x] Include qpdf, Emscripten, zlib 1.3.1 and IJG libjpeg 9f licence/notice texts alongside the vendored artifacts and in `THIRD_PARTY_NOTICES.md`.
+- [ ] Complete independent security/cryptographic review of the new qpdf WASM, including malformed PDF parser inputs; verify publisher provenance for the separate `pdfstudio` wrapper and complete legal clearance.
 - [ ] Review upstream security advisories, issue activity and release practices before critical dependency updates.
 - [ ] Run the complete PDF operation matrix, external-reader suite, password/permission tests and bundle-size checks for any candidate engine upgrade.
 - [ ] Run a compatibility spike for `@cantoo/pdf-lib`; do not treat it as a drop-in replacement.
@@ -114,7 +115,7 @@ Release sign-off is permitted only when:
 - [x] Enforce exact critical direct dependency pins and SHA-512 lockfile integrity anchors in static CI.
 - [x] Keep production audit at moderate severity and the scheduled/manual full dependency audit at low severity.
 - [x] Record a separate decision to defer secure redaction and prohibit overlay-only redaction claims.
-- [ ] Verify publisher provenance/attestations and compare `pdfstudio` qpdf WASM/glue with reproducible source builds.
+- [ ] Verify publisher provenance/attestations for the `pdfstudio` wrapper package itself. The qpdf 12.4.4 WASM engine is now source-built and hash-pinned in PR [#248](https://github.com/leenusdarnal/pdf-utils/pull/248); it is no longer sourced from the wrapper's prebuilt qpdf 12.3.2 binary.
 - [ ] Complete upstream and bundled-component licence review, independent security/cryptographic review and legal clearance.
 - [ ] Complete remaining Phase 10 broader-corpus, OCR accuracy, mixed-grid, large-batch and independent-reader manual acceptance items (see [Phase 10 interoperability report](verification/phase-10-interoperability.md)).
 
