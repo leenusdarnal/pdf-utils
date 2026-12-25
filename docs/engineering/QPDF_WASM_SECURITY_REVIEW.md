@@ -80,11 +80,11 @@ fuzzing campaign or independent cryptographic assessment.
 - [x] Run Protect/Unlock and independent-reader compatibility regressions.
 - [x] Verify main CI, GitHub Pages deployment and 16-flow production smoke on the merge commit.
 - [ ] Obtain independent security/cryptographic review of qpdf parsing and encryption,
-  including malformed-input/resource-exhaustion behavior.
+      including malformed-input/resource-exhaustion behavior.
 - [ ] Verify publisher provenance/attestation for the separate `pdfstudio` wrapper and
-  review its remaining TypeScript/API boundary.
+      review its remaining TypeScript/API boundary.
 - [ ] Complete legal review of qpdf, Emscripten, zlib and IJG licence obligations for the
-  intended distribution model.
+      intended distribution model.
 - [ ] Record release-owner acceptance and rollback plan.
 
 ## Decision
@@ -94,4 +94,3 @@ qpdf 12.4.4 pair. That closes the version-specific remediation and compatibility
 It does **not** certify the PDF parser or cryptographic implementation as secure, nor does
 it provide legal clearance. Keep final release sign-off blocked until the remaining independent
 security, provenance and legal reviews are completed.
-
