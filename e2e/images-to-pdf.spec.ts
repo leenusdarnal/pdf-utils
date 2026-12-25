@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { appUrl } from './helpers/app-url';
+import { monitorExternalRequests } from './helpers/network-guard';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
 import { spawnSync } from 'node:child_process';
@@ -45,6 +46,7 @@ async function makeImageFixtures(page: import('@playwright/test').Page) {
 }
 
 test('converts and reorders PNG, JPEG, and WebP images into a multi-page PDF', async ({ page }) => {
+  const network = monitorExternalRequests(page);
   await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open images to PDF tool' }).click();
@@ -167,4 +169,6 @@ test('converts and reorders PNG, JPEG, and WebP images into a multi-page PDF', a
   } finally {
     await loadingTask.destroy();
   }
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
