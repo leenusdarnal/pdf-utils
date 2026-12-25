@@ -24,19 +24,19 @@ PR [#248](https://github.com/leenusdarnal/pdf-utils/pull/248) built and integrat
 production npm dependency. The replacement is stored in
 `vendor/qpdf-wasm/12.4.4/`.
 
-| Build input/output | Verified value |
-| --- | --- |
-| qpdf version | 12.4.4 |
-| qpdf source commit | `007cd91a12f33407b403da68f8610afaf9eefca5` |
-| Source commit signature | GitHub verified |
-| Source archive SHA-256 | `bbd6ac6ebb7be40e1a2c608f7b57f30ef5fb170fd575bae0b1ee7a81f6e19c7f` |
-| Emscripten image | `emscripten/emsdk:4.0.15` |
+| Build input/output      | Verified value                                                            |
+| ----------------------- | ------------------------------------------------------------------------- |
+| qpdf version            | 12.4.4                                                                    |
+| qpdf source commit      | `007cd91a12f33407b403da68f8610afaf9eefca5`                                |
+| Source commit signature | GitHub verified                                                           |
+| Source archive SHA-256  | `bbd6ac6ebb7be40e1a2c608f7b57f30ef5fb170fd575bae0b1ee7a81f6e19c7f`        |
+| Emscripten image        | `emscripten/emsdk:4.0.15`                                                 |
 | Emscripten image digest | `sha256:27bc6267cb285223b8aebb7627bfebae7cb3ad2aaa0d5923b8aa5321793033e8` |
-| Emscripten compiler | 4.0.15 |
-| zlib port | 1.3.1; SHA-512 pinned |
-| IJG libjpeg port | 9f; SHA-512 pinned |
-| qpdf.js SHA-256 | `1b95a4767f51c67cb9ddddb4f860d621ed6479b71896cdbd6160d9fd4172cde2` |
-| qpdf.wasm SHA-256 | `17a129b000ef4d27d29f71964e32e61c9a0875e051e1e0630f87b07dffec547e` |
+| Emscripten compiler     | 4.0.15                                                                    |
+| zlib port               | 1.3.1; SHA-512 pinned                                                     |
+| IJG libjpeg port        | 9f; SHA-512 pinned                                                        |
+| qpdf.js SHA-256         | `1b95a4767f51c67cb9ddddb4f860d621ed6479b71896cdbd6160d9fd4172cde2`        |
+| qpdf.wasm SHA-256       | `17a129b000ef4d27d29f71964e32e61c9a0875e051e1e0630f87b07dffec547e`        |
 
 The build workflow validates the GitHub-verified qpdf commit, pins the Emscripten container,
 verifies the zlib and IJG source archives with SHA-512, builds qpdf JS/WASM as one pair,
