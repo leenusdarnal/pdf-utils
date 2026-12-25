@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { appUrl } from './helpers/app-url';
+import { monitorExternalRequests } from './helpers/network-guard';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -22,6 +23,7 @@ async function createFourPagePdf(): Promise<Buffer> {
 test('previews each split output with its exact first-page thumbnail before download', async ({
   page
 }) => {
+  const network = monitorExternalRequests(page);
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
@@ -105,4 +107,6 @@ test('previews each split output with its exact first-page thumbnail before down
   }
 
   expect(pageErrors, 'Previewing split output should not produce browser errors').toEqual([]);
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
