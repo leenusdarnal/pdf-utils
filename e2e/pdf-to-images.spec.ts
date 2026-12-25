@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { appUrl } from './helpers/app-url';
+import { monitorExternalRequests } from './helpers/network-guard';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 
 async function createTwoPagePdf(): Promise<Buffer> {
@@ -20,6 +21,7 @@ async function createTwoPagePdf(): Promise<Buffer> {
 }
 
 test('exports selected PDF pages as images and creates a ZIP download', async ({ page }) => {
+  const network = monitorExternalRequests(page);
   await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
   await page.getByRole('button', { name: 'Open PDF to images tool' }).click();
@@ -77,6 +79,8 @@ test('exports selected PDF pages as images and creates a ZIP download', async ({
   const zipBytes = await readFile(zipPath!);
   expect(zipBytes.subarray(0, 4)).toEqual(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
   expect(zipBytes.length).toBeGreaterThan(imageBytes.length);
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
 
 test('persists the selected dark theme after reload', async ({ page }) => {
