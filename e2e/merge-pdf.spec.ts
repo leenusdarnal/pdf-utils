@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { appUrl } from './helpers/app-url';
+import { monitorExternalRequests } from './helpers/network-guard';
 
 async function createSentinelPdf(label: string): Promise<Buffer> {
   const document = await PDFDocument.create();
@@ -16,6 +17,7 @@ test('merges local PDFs in the requested order and verifies the exported documen
   page
 }) => {
   test.setTimeout(90_000);
+  const network = monitorExternalRequests(page);
 
   const firstSource = await createSentinelPdf('FIRST SOURCE SENTINEL');
   const secondSource = await createSentinelPdf('SECOND SOURCE SENTINEL');
@@ -71,4 +73,6 @@ test('merges local PDFs in the requested order and verifies the exported documen
   );
   expect(firstSource).toEqual(sourceSnapshots[0]);
   expect(secondSource).toEqual(sourceSnapshots[1]);
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
