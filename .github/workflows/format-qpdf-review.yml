@@ -1,0 +1,44 @@
+name: Format qpdf security review
+
+on:
+  push:
+    branches:
+      - docs/qpdf-mainline-and-accessibility-fix
+    paths:
+      - docs/engineering/QPDF_WASM_SECURITY_REVIEW.md
+
+permissions:
+  contents: write
+
+concurrency:
+  group: format-qpdf-review
+  cancel-in-progress: true
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: docs/qpdf-mainline-and-accessibility-fix
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install pinned dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Format the review using repository Prettier
+        run: npx prettier --write docs/engineering/QPDF_WASM_SECURITY_REVIEW.md
+      - name: Commit formatter output if changed
+        run: |
+          if git diff --quiet -- docs/engineering/QPDF_WASM_SECURITY_REVIEW.md; then
+            echo "The security review already matches Prettier."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/engineering/QPDF_WASM_SECURITY_REVIEW.md
+          git commit -m "style(docs): format qpdf security review"
+          git push origin HEAD:docs/qpdf-mainline-and-accessibility-fix
