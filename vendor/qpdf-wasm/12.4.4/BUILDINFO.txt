@@ -1,0 +1,12 @@
+qpdf_version=12.4.4
+qpdf_commit=007cd91a12f33407b403da68f8610afaf9eefca5
+qpdf_commit_signature=github_verified
+qpdf_source_archive_sha256=bbd6ac6ebb7be40e1a2c608f7b57f30ef5fb170fd575bae0b1ee7a81f6e19c7f
+emscripten_version=4.0.15
+emscripten_compiler=emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.15 (09f52557f0d48b65b8c724853ed8f4e8bf80e669)
+source_date_epoch=1797805551
+zlib_port=1.3.1
+zlib_source_sha512=8c9642495bafd6fad4ab9fb67f09b268c69ff9af0f4f20cf15dfc18852ff1f312bd8ca41de761b3f8d8e90e77d79f2ccacd3d4c5b19e475ecf09d021fdfe9088
+libjpeg_port=9f
+libjpeg_source_sha512=7f733d79cf176c690dcf127352f9aa7ec48000455944f286faae606cdeada6f6865b4a3f9f01bda8947b5b1089bb3e52d2b56879b6e871279ec5cbd1829304dc
+build_flags=wasm-exceptions,O3,modularize,ES6,web-worker-node,allow-memory-growth,2MiB-stack,FS-callMain
