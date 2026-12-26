@@ -10,10 +10,25 @@
   export let onClose: () => void;
 
   type ToolId =
-    | 'viewer' | 'annotate' | 'organize' | 'merge' | 'split' | 'overlay'
-    | 'pdf-images' | 'images-pdf' | 'extract-images' | 'text-export' | 'ocr'
-    | 'compress' | 'watermark' | 'nup' | 'compare' | 'repair'
-    | 'protect' | 'unlock' | 'advanced';
+    | 'viewer'
+    | 'annotate'
+    | 'organize'
+    | 'merge'
+    | 'split'
+    | 'overlay'
+    | 'pdf-images'
+    | 'images-pdf'
+    | 'extract-images'
+    | 'text-export'
+    | 'ocr'
+    | 'compress'
+    | 'watermark'
+    | 'nup'
+    | 'compare'
+    | 'repair'
+    | 'protect'
+    | 'unlock'
+    | 'advanced';
 
   type ToolItem = { id: ToolId; label: string; description: string; icon: string };
 
@@ -21,45 +36,140 @@
     {
       title: 'Document',
       items: [
-        { id: 'viewer', label: 'View & read', description: 'Navigate, search and print the PDF.', icon: 'view' },
-        { id: 'annotate', label: 'Annotate', description: 'Highlight, add notes, draw and export annotations.', icon: 'annotate' },
-        { id: 'organize', label: 'Organize pages', description: 'Reorder, rotate, duplicate, delete and extract pages.', icon: 'reorder' },
-        { id: 'overlay', label: 'Add text & images', description: 'Place text, images, signatures and stamps.', icon: 'text-image' }
+        {
+          id: 'viewer',
+          label: 'View & read',
+          description: 'Navigate, search and print the PDF.',
+          icon: 'view'
+        },
+        {
+          id: 'annotate',
+          label: 'Annotate',
+          description: 'Highlight, add notes, draw and export annotations.',
+          icon: 'annotate'
+        },
+        {
+          id: 'organize',
+          label: 'Organize pages',
+          description: 'Reorder, rotate, duplicate, delete and extract pages.',
+          icon: 'reorder'
+        },
+        {
+          id: 'overlay',
+          label: 'Add text & images',
+          description: 'Place text, images, signatures and stamps.',
+          icon: 'text-image'
+        }
       ]
     },
     {
       title: 'Organize',
       items: [
-        { id: 'merge', label: 'Merge PDFs', description: 'Add this PDF to a new merged document.', icon: 'merge' },
-        { id: 'split', label: 'Split PDF', description: 'Create separate files from page ranges.', icon: 'split' }
+        {
+          id: 'merge',
+          label: 'Merge PDFs',
+          description: 'Add this PDF to a new merged document.',
+          icon: 'merge'
+        },
+        {
+          id: 'split',
+          label: 'Split PDF',
+          description: 'Create separate files from page ranges.',
+          icon: 'split'
+        }
       ]
     },
     {
       title: 'Convert & extract',
       items: [
-        { id: 'pdf-images', label: 'PDF to images', description: 'Export pages as PNG or JPEG.', icon: 'file-image' },
-        { id: 'images-pdf', label: 'Images to PDF', description: 'Create a PDF from JPG, PNG or WebP images.', icon: 'image-stack' },
-        { id: 'extract-images', label: 'Extract embedded images', description: 'Recover image objects from the PDF.', icon: 'file-image' },
-        { id: 'text-export', label: 'PDF to text & Markdown', description: 'Export selectable text with page boundaries.', icon: 'view' },
-        { id: 'ocr', label: 'Searchable OCR', description: 'Recognize English text in scanned pages.', icon: 'view' }
+        {
+          id: 'pdf-images',
+          label: 'PDF to images',
+          description: 'Export pages as PNG or JPEG.',
+          icon: 'file-image'
+        },
+        {
+          id: 'images-pdf',
+          label: 'Images to PDF',
+          description: 'Create a PDF from JPG, PNG or WebP images.',
+          icon: 'image-stack'
+        },
+        {
+          id: 'extract-images',
+          label: 'Extract embedded images',
+          description: 'Recover image objects from the PDF.',
+          icon: 'file-image'
+        },
+        {
+          id: 'text-export',
+          label: 'PDF to text & Markdown',
+          description: 'Export selectable text with page boundaries.',
+          icon: 'view'
+        },
+        {
+          id: 'ocr',
+          label: 'Searchable OCR',
+          description: 'Recognize English text in scanned pages.',
+          icon: 'view'
+        }
       ]
     },
     {
       title: 'Optimize & transform',
       items: [
-        { id: 'compress', label: 'Compress PDF', description: 'Create a smaller, image-based copy.', icon: 'compress' },
-        { id: 'watermark', label: 'Watermark & page numbers', description: 'Add visible text overlays to a new copy.', icon: 'text-image' },
-        { id: 'nup', label: 'N-up page layout', description: 'Place multiple pages on each sheet.', icon: 'organize' }
+        {
+          id: 'compress',
+          label: 'Compress PDF',
+          description: 'Create a smaller, image-based copy.',
+          icon: 'compress'
+        },
+        {
+          id: 'watermark',
+          label: 'Watermark & page numbers',
+          description: 'Add visible text overlays to a new copy.',
+          icon: 'text-image'
+        },
+        {
+          id: 'nup',
+          label: 'N-up page layout',
+          description: 'Place multiple pages on each sheet.',
+          icon: 'organize'
+        }
       ]
     },
     {
       title: 'Inspect & secure',
       items: [
-        { id: 'compare', label: 'Compare PDFs', description: 'Compare this PDF with an updated copy.', icon: 'view' },
-        { id: 'repair', label: 'Repair PDF', description: 'Attempt conservative structural repair.', icon: 'organize' },
-        { id: 'protect', label: 'Protect PDF', description: 'Encrypt a copy with AES-256.', icon: 'shield' },
-        { id: 'unlock', label: 'Unlock PDF', description: 'Remove a known password locally.', icon: 'unlock' },
-        { id: 'advanced', label: 'Advanced PDF workspace', description: 'Crop, resize, forms, metadata, bookmarks and batch.', icon: 'organize' }
+        {
+          id: 'compare',
+          label: 'Compare PDFs',
+          description: 'Compare this PDF with an updated copy.',
+          icon: 'view'
+        },
+        {
+          id: 'repair',
+          label: 'Repair PDF',
+          description: 'Attempt conservative structural repair.',
+          icon: 'organize'
+        },
+        {
+          id: 'protect',
+          label: 'Protect PDF',
+          description: 'Encrypt a copy with AES-256.',
+          icon: 'shield'
+        },
+        {
+          id: 'unlock',
+          label: 'Unlock PDF',
+          description: 'Remove a known password locally.',
+          icon: 'unlock'
+        },
+        {
+          id: 'advanced',
+          label: 'Advanced PDF workspace',
+          description: 'Crop, resize, forms, metadata, bookmarks and batch.',
+          icon: 'organize'
+        }
       ]
     }
   ];
@@ -92,7 +202,8 @@
 
     setStudioFile(file);
     if (id === 'advanced' || id === 'protect' || id === 'unlock') {
-      const route = id === 'advanced' ? '/advanced' : id === 'protect' ? '/protect-pdf' : '/unlock-pdf';
+      const route =
+        id === 'advanced' ? '/advanced' : id === 'protect' ? '/protect-pdf' : '/unlock-pdf';
       await goto(resolve(route));
       return;
     }
@@ -111,22 +222,46 @@
           loaded = await import('#lib/components/PageOrganizer.svelte');
           props = { file, onClose: returnToViewer };
           break;
-        case 'merge': loaded = await import('#lib/components/MergePdf.svelte'); break;
-        case 'split': loaded = await import('#lib/components/SplitPdf.svelte'); break;
-        case 'overlay': loaded = await import('#lib/components/TextImageOverlay.svelte'); break;
-        case 'pdf-images': loaded = await import('#lib/components/PdfToImages.svelte'); break;
+        case 'merge':
+          loaded = await import('#lib/components/MergePdf.svelte');
+          break;
+        case 'split':
+          loaded = await import('#lib/components/SplitPdf.svelte');
+          break;
+        case 'overlay':
+          loaded = await import('#lib/components/TextImageOverlay.svelte');
+          break;
+        case 'pdf-images':
+          loaded = await import('#lib/components/PdfToImages.svelte');
+          break;
         case 'images-pdf':
           loaded = await import('#lib/components/ImagesToPdf.svelte');
           props = { onClose: returnToViewer };
           break;
-        case 'extract-images': loaded = await import('#lib/components/ExtractImages.svelte'); break;
-        case 'text-export': loaded = await import('#lib/components/PdfTextExport.svelte'); break;
-        case 'ocr': loaded = await import('#lib/components/SearchableOcr.svelte'); break;
-        case 'compress': loaded = await import('#lib/components/CompressPdf.svelte'); break;
-        case 'watermark': loaded = await import('#lib/components/WatermarkPageNumbers.svelte'); break;
-        case 'nup': loaded = await import('#lib/components/NUpPdf.svelte'); break;
-        case 'compare': loaded = await import('#lib/components/ComparePdfs.svelte'); break;
-        case 'repair': loaded = await import('#lib/components/RepairPdf.svelte'); break;
+        case 'extract-images':
+          loaded = await import('#lib/components/ExtractImages.svelte');
+          break;
+        case 'text-export':
+          loaded = await import('#lib/components/PdfTextExport.svelte');
+          break;
+        case 'ocr':
+          loaded = await import('#lib/components/SearchableOcr.svelte');
+          break;
+        case 'compress':
+          loaded = await import('#lib/components/CompressPdf.svelte');
+          break;
+        case 'watermark':
+          loaded = await import('#lib/components/WatermarkPageNumbers.svelte');
+          break;
+        case 'nup':
+          loaded = await import('#lib/components/NUpPdf.svelte');
+          break;
+        case 'compare':
+          loaded = await import('#lib/components/ComparePdfs.svelte');
+          break;
+        case 'repair':
+          loaded = await import('#lib/components/RepairPdf.svelte');
+          break;
         default:
           returnToViewer();
           return;
@@ -180,7 +315,9 @@
       class="border-r border-line bg-surface-muted p-3 max-[760px]:border-r-0 max-[760px]:border-b max-[760px]:p-2"
       aria-label="PDF Studio tools"
     >
-      <div class="space-y-4 max-[760px]:flex max-[760px]:gap-4 max-[760px]:space-y-0 max-[760px]:overflow-x-auto">
+      <div
+        class="space-y-4 max-[760px]:flex max-[760px]:gap-4 max-[760px]:space-y-0 max-[760px]:overflow-x-auto"
+      >
         {#each sections as section}
           <div class="min-w-0 max-[760px]:w-max max-[760px]:shrink-0">
             <h2 class="mb-1.5 px-2 text-[9px] font-bold uppercase tracking-[1.2px] text-subtle">
