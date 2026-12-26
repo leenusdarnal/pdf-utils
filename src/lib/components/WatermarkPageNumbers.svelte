@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import Icon from '#lib/components/Icon.svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
@@ -17,6 +18,11 @@
   } from '#lib/pdf/watermark-page-numbers.ts';
 
   export let onClose: () => void;
+  export let initialFile: File | null = null;
+
+  onMount(() => {
+    if (initialFile) void loadFile(initialFile);
+  });
 
   const MAX_FILE_BYTES = 150 * 1024 * 1024;
   let sourceFile: File | null = null;
