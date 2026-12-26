@@ -15,7 +15,9 @@ async function createStudioPdf(): Promise<Buffer> {
   return Buffer.from(await document.save());
 }
 
-test('opens PDF Studio after upload and keeps the selected PDF loaded across tools', async ({ page }) => {
+test(
+  'opens PDF Studio after upload and keeps the selected PDF loaded across tools',
+  async ({ page }) => {
   await page.goto(appUrl('/'));
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
 
@@ -38,4 +40,5 @@ test('opens PDF Studio after upload and keeps the selected PDF loaded across too
   await page.getByRole('button', { name: '← Back to tools' }).click();
   await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
   await expect(page.getByTestId('pdf-studio')).toBeVisible();
-});
+  }
+);
