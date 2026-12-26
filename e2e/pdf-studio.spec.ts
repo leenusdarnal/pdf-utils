@@ -41,3 +41,36 @@ test('opens PDF Studio after upload and keeps the selected PDF loaded across too
   await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
   await expect(page.getByTestId('pdf-studio')).toBeVisible();
 });
+
+test('supports keyboard navigation and mobile tool access with the uploaded PDF', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(appUrl('/'));
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+
+  await page.locator('#file-input').setInputFiles({
+    name: 'studio-mobile-sample.pdf',
+    mimeType: 'application/pdf',
+    buffer: await createStudioPdf()
+  });
+
+  const studio = page.getByTestId('pdf-studio');
+  const navigation = page.getByRole('navigation', { name: 'PDF Studio tools' });
+  await expect(studio).toBeVisible();
+  await expect(navigation).toBeVisible();
+
+  const ocrTool = page.getByTestId('studio-tool-ocr');
+  await ocrTool.focus();
+  await page.keyboard.press('Enter');
+
+  const ocrWorkspace = page.getByRole('region', { name: 'Searchable OCR workspace' });
+  await expect(ocrWorkspace).toBeVisible();
+  await expect(ocrWorkspace.getByText('studio-mobile-sample.pdf', { exact: true })).toBeVisible();
+
+  const viewerTool = page.getByTestId('studio-tool-viewer');
+  await viewerTool.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
+  await expect(studio).toBeVisible();
+});

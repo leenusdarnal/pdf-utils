@@ -34,7 +34,6 @@ After selecting a valid PDF, users enter a unified Studio workspace with the doc
 
 Physical-device and physical-printer testing remain deferred under the existing project decision.
 
-
 ## Merge and verification
 
 - PR [#251](https://github.com/leenusdarnal/pdf-utils/pull/251) merged into `main` on 27 December 2026 as `bc31367a0b36be52c8666e239627064e029af513`.
