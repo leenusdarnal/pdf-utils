@@ -10,6 +10,10 @@ PDF Utils is built with SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4 and V
 - `TextImageOverlayHeader.svelte` presents the text/image overlay workspace identity and file controls; PDF parsing, PDF.js preview lifecycle, gesture state and export remain in `TextImageOverlay.svelte`.
 - `src/lib/pdf/content-overlay-interactions.ts` owns pure pointer/keyboard geometry and immutable draft-patching helpers. `TextImageOverlay.svelte` retains DOM events, pointer capture, selected-control state, preview rendering, resource cleanup and export orchestration. The pure helpers are unit-tested independently so coordinate and bounds behavior can be verified without a browser.
 
+## PDF Studio workspace
+
+The homepage validates a selected PDF and lazily opens `PdfStudio.svelte`. Studio owns the grouped tool navigator and the active viewer/tool panel. File-taking tools receive the selected browser `File` through an optional `initialFile` prop while keeping their existing validation, operation and cleanup boundaries. Merge receives the current PDF as its first item; Compare receives it as the baseline. Advanced, Protect and Unlock use a small in-memory `studio-session.ts` handoff so their dedicated routes can prefill the same File and return to Studio. The handoff is not persistent storage.
+
 ## Runtime boundaries
 
 - **UI:** SvelteKit routes and components coordinate user workflows, file selection, progress, errors and downloads.
