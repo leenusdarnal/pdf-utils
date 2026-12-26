@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icon from '#lib/components/Icon.svelte';
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import { getPdfPageCount, parsePageRange } from '#lib/pdf/split-pdf.ts';
@@ -13,6 +13,11 @@
   import { createStoredZip } from '#lib/pdf/zip.ts';
 
   export let onClose: () => void;
+  export let initialFile: File | null = null;
+
+  onMount(() => {
+    if (initialFile) void loadFile(initialFile);
+  });
 
   let sourceFile: File | null = null;
   let pageCount = 0;
