@@ -6,6 +6,7 @@
   import Icon from '#lib/components/Icon.svelte';
   import PdfViewer from '#lib/components/PdfViewer.svelte';
   import { setStudioFile } from '#lib/studio-session.ts';
+  import { createLatestRequestGuard } from '#lib/studio/latest-request.ts';
 
   export let file: File;
   export let onClose: () => void;
@@ -197,10 +198,10 @@
   let activeToolProps: Record<string, any> = {};
   let isToolLoading = false;
   let loadError = '';
-  let toolLoadVersion = 0;
+  const toolLoadGuard = createLatestRequestGuard();
 
   onDestroy(() => {
-    toolLoadVersion += 1;
+    toolLoadGuard.invalidate();
   });
 
   function formatFileSize(bytes: number): string {
@@ -209,7 +210,7 @@
   }
 
   function returnToViewer() {
-    toolLoadVersion += 1;
+    toolLoadGuard.invalidate();
     activeToolId = 'viewer';
     ActiveTool = null;
     activeToolProps = {};
@@ -218,7 +219,7 @@
   }
 
   async function openTool(id: ToolId) {
-    const requestVersion = ++toolLoadVersion;
+    const requestId = toolLoadGuard.begin();
     if (id === 'viewer' || id === 'annotate') {
       returnToViewer();
       activeToolId = id;
@@ -291,15 +292,15 @@
           returnToViewer();
           return;
       }
-      if (requestVersion !== toolLoadVersion) return;
+      if (!toolLoadGuard.isCurrent(requestId)) return;
       activeToolProps = props;
       ActiveTool = loaded.default;
     } catch {
-      if (requestVersion !== toolLoadVersion) return;
+      if (!toolLoadGuard.isCurrent(requestId)) return;
       returnToViewer();
       loadError = 'This tool could not be opened. Please try again.';
     } finally {
-      if (requestVersion === toolLoadVersion) isToolLoading = false;
+      if (toolLoadGuard.isCurrent(requestId)) isToolLoading = false;
     }
   }
 </script>
