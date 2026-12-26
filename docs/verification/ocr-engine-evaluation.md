@@ -176,3 +176,7 @@ Use eScriptorium/Kraken or another PAGE-compatible editor for expert correction 
 - [ ] Complete independent-reader searchable-PDF validation across the expanded corpus.
 
 The dataset survey is research, not a completed benchmark run or OCR quality claim. No production language, model, OCR default or bundle dependency is changed by this work.
+
+## Latest English calibration — 26 December 2026
+
+Scheduled run [#51930374987](https://github.com/leenusdarnal/pdf-utils/actions/runs/51930374987) compared automatic and single-column segmentation with Otsu and Sauvola thresholding on six expert-transcribed historical English pages. AUTO + Otsu had the best unweighted mean (6.90% normalized WER and 2.99% CER), while worst-page results were 17.57% WER and 9.22% CER. The diagnostic supports retaining the existing lightweight Tesseract.js configuration, but it is not broad modern-English OCR acceptance. See [the dated calibration report](english-ocr-calibration-2026-12-26.md) for per-page results, hashes and limitations.

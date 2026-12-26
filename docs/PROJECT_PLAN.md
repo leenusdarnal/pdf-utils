@@ -458,3 +458,8 @@ Kraken had lower mean normalized WER/CER on this diagnostic sample. Both engines
 - [x] Merge PR [#251](https://github.com/leenusdarnal/pdf-utils/pull/251) as `bc31367a0b36be52c8666e239627064e029af513`; exact-head CI run [#51991695372](https://github.com/leenusdarnal/pdf-utils/actions/runs/51991695372) passed quality and browser jobs. Post-merge quality CI passed; GitHub Pages build/deployment passed. The post-merge browser job was still running when this entry was recorded.
 
 Studio exposes shipped capabilities only. AI chat/summarisation/translation, Office conversion and secure redaction remain deferred or separately gated; Studio does not imply those features are implemented.
+
+
+## English OCR calibration evidence — 26 December 2026
+
+The scheduled extended browser regression [#51930374987](https://github.com/leenusdarnal/pdf-utils/actions/runs/51930374987) completed successfully. Its six-page expert-transcribed historical English diagnostic compared Tesseract.js 7.0.0 / `eng/4.0.0_best_int` with AUTO/PSM 3 and SINGLE_COLUMN/PSM 4 under Otsu and Sauvola thresholding. AUTO + Otsu had the lowest unweighted mean normalized WER/CER (6.90% / 2.99%); worst-page WER/CER were 17.57% / 9.22%. This supports retaining the shipped automatic segmentation/default Otsu-style configuration; no runtime configuration, dependency, OCR engine or language scope changed. The report records six source-image and ground-truth hashes plus per-page metrics in [English OCR calibration](verification/english-ocr-calibration-2026-12-26.md). **Acceptance remains open:** this is a small historical sample, not broad modern-English or held-out document certification, and does not validate searchable-PDF extraction order or target-device latency/memory.
