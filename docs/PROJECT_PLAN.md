@@ -447,3 +447,14 @@ The workflow ran language-matched Tesseract.js and offline Kraken on identical f
 Kraken had lower mean normalized WER/CER on this diagnostic sample. Both engines had the same worst page; the sample contains only six pages from two books. Diplomatic/raw scores and line-sequence error rates are preserved in artifact `phase-10-bhl-crossbook-ocr` (workflow run [#51409749244](https://github.com/leenusdarnal/pdf-utils/actions/runs/51409749244), artifact ID `17694329501`). This is not broad multilingual quality certification, proof of pretraining exclusion, or full layout/reading-order acceptance. Do not promote Kraken or change the production OCR default based on this sample; Tesseract remains the production default.
 
 **Archive disposition (24 December 2026):** this cross-book comparison is retained solely as historical diagnostic evidence. It does not create a multilingual product requirement. Product OCR remains English-only on the pinned Tesseract.js path; do not extend supported languages, ship the comparison engines, or expand the OCR research pipeline. Any future English-quality acceptance must use representative English documents, expert-reviewed worst pages, and searchable-PDF interoperability checks.
+
+
+## PDF Studio workspace — 27 December 2026
+
+- [x] Add a unified Studio workspace that opens after a valid PDF upload, retains the selected browser `File` in memory, and exposes the existing PDF tools through a grouped navigator.
+- [x] Preload the selected PDF into compatible single-document tools; use it as the first merge input and the Compare baseline; preserve the in-memory handoff across Advanced, Protect and Unlock routes.
+- [x] Add a Playwright regression for upload, Studio entry, tool navigation, preloaded Split input and return to the viewer.
+- [x] Keep document bytes local and avoid new runtime dependencies or persistent PDF storage.
+- [x] Merge PR [#251](https://github.com/leenusdarnal/pdf-utils/pull/251) as `bc31367a0b36be52c8666e239627064e029af513`; exact-head CI run [#51991695372](https://github.com/leenusdarnal/pdf-utils/actions/runs/51991695372) passed quality and browser jobs. Post-merge quality CI passed; GitHub Pages build/deployment passed. The post-merge browser job was still running when this entry was recorded.
+
+Studio exposes shipped capabilities only. AI chat/summarisation/translation, Office conversion and secure redaction remain deferred or separately gated; Studio does not imply those features are implemented.
