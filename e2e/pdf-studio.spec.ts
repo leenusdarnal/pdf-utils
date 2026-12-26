@@ -42,7 +42,6 @@ test('opens PDF Studio after upload and keeps the selected PDF loaded across too
   await expect(page.getByTestId('pdf-studio')).toBeVisible();
 });
 
-
 test('supports keyboard navigation and mobile tool access with the uploaded PDF', async ({
   page
 }) => {
