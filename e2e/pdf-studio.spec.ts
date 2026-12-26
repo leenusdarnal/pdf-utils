@@ -42,9 +42,7 @@ test('opens PDF Studio after upload and keeps the selected PDF loaded across too
   await expect(page.getByTestId('pdf-studio')).toBeVisible();
 });
 
-test(
-  'supports keyboard navigation and mobile tool access with the uploaded PDF @cross-browser',
-  async ({ page }) => {
+test('supports keyboard access to Studio tools on mobile @cross-browser', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(appUrl('/'));
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
@@ -75,9 +73,7 @@ test(
   await expect(studio).toBeVisible();
 });
 
-test('keeps the latest tool selected when an older lazy import resolves later', async ({
-  page
-}) => {
+test('ignores stale tool imports after switching back to the viewer', async ({ page }) => {
   await page.goto(appUrl('/'));
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
 
@@ -116,7 +112,7 @@ test('keeps the latest tool selected when an older lazy import resolves later', 
   await expect(page.getByTestId('studio-tool-viewer')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('preserves the uploaded PDF across Advanced, Protect, and Unlock routes', async ({ page }) => {
+test('retains the document across Advanced, Protect, and Unlock', async ({ page }) => {
   await page.goto(appUrl('/'));
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
 
@@ -142,7 +138,7 @@ test('preserves the uploaded PDF across Advanced, Protect, and Unlock routes', a
         'studio-route-sample.pdf'
       );
     } else {
-      await expect(page.getByText(/studio-route-sample\\.pdf/)).toBeVisible();
+      await expect(page.getByText(/studio-route-sample\.pdf/)).toBeVisible();
     }
 
     await page.getByRole('link', { name: '← Back to PDF Studio' }).click();
