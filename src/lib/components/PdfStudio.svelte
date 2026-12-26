@@ -1,6 +1,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
+  import { onDestroy } from 'svelte';
   import type { Component } from 'svelte';
   import Icon from '#lib/components/Icon.svelte';
   import PdfViewer from '#lib/components/PdfViewer.svelte';
@@ -196,6 +197,11 @@
   let activeToolProps: Record<string, any> = {};
   let isToolLoading = false;
   let loadError = '';
+  let toolLoadVersion = 0;
+
+  onDestroy(() => {
+    toolLoadVersion += 1;
+  });
 
   function formatFileSize(bytes: number): string {
     if (bytes < 1_048_576) return Math.max(1, Math.round(bytes / 1_024)) + ' KB';
@@ -203,6 +209,7 @@
   }
 
   function returnToViewer() {
+    toolLoadVersion += 1;
     activeToolId = 'viewer';
     ActiveTool = null;
     activeToolProps = {};
@@ -211,6 +218,7 @@
   }
 
   async function openTool(id: ToolId) {
+    const requestVersion = ++toolLoadVersion;
     if (id === 'viewer' || id === 'annotate') {
       returnToViewer();
       activeToolId = id;
@@ -283,13 +291,15 @@
           returnToViewer();
           return;
       }
+      if (requestVersion !== toolLoadVersion) return;
       activeToolProps = props;
       ActiveTool = loaded.default;
     } catch {
+      if (requestVersion !== toolLoadVersion) return;
       returnToViewer();
       loadError = 'This tool could not be opened. Please try again.';
     } finally {
-      isToolLoading = false;
+      if (requestVersion === toolLoadVersion) isToolLoading = false;
     }
   }
 </script>
