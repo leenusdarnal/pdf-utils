@@ -97,16 +97,16 @@ The 16-page exact-head run completed successfully in CI run **50419552457**, art
 
 | Metric (unweighted mean of 16 page scores) | Kraken 7.2 / PP-OCRv6 medium multilingual | Tesseract.js 7.0.0 / eng best_int | PaddleOCR.js 0.4.2 / PP-OCRv5 en |
 | ------------------------------------------ | ----------------------------------------: | --------------------------------: | -------------------------------: |
-| Normalized WER                             | 2.59%                                     | 8.47%                             | 32.30%                           |
-| Normalized CER                             | 1.41%                                     | 3.05%                             | 26.67%                           |
-| Diplomatic WER                             | 5.77%                                     | 12.48%                            | 34.94%                           |
-| Diplomatic CER                             | 2.21%                                     | 4.32%                             | 27.48%                           |
+| Normalized WER                             |                                     2.59% |                             8.47% |                           32.30% |
+| Normalized CER                             |                                     1.41% |                             3.05% |                           26.67% |
+| Diplomatic WER                             |                                     5.77% |                            12.48% |                           34.94% |
+| Diplomatic CER                             |                                     2.21% |                             4.32% |                           27.48% |
 
 | Engine       | Worst normalized WER / CER | Worst page                     |
 | ------------ | -------------------------: | ------------------------------ |
-| Kraken       | 11.51% / 8.74%             | Birds of Great Britain page 51 |
-| Tesseract.js | 19.21% / 4.97%             | Conchologia Iconica page 460   |
-| PaddleOCR.js | 86.04% / 69.60%            | Conchologia Iconica page 60    |
+| Kraken       |             11.51% / 8.74% | Birds of Great Britain page 51 |
+| Tesseract.js |             19.21% / 4.97% | Conchologia Iconica page 460   |
+| PaddleOCR.js |            86.04% / 69.60% | Conchologia Iconica page 60    |
 
 PaddleOCR.js has a median normalized WER/CER of 4.65% / 2.21%, but its mean and worst-page scores are dominated by severe failures on illustrated Conchologia pages. This is why median or mean alone is insufficient. Kraken remains best on this small sample, but its offline Python/PyTorch runtime is not a browser replacement. Kraken end-to-end command timing (including process/model startup) averages 85.43 seconds per page (median 79.15 seconds); initialization and pure inference timings are not separately measured. These timings are not directly comparable to browser-engine inference timings.
 
@@ -180,4 +180,4 @@ The dataset survey is research, not a completed benchmark run or OCR quality cla
 
 ## Latest English calibration — 26 December 2026
 
-The scheduled extended browser run [#51930374987](https://github.com/leenusdarnal/pdf-utils/actions/runs/51930374987) compared AUTO/PSM 3 and SINGLE_COLUMN/PSM 4 with Otsu and Sauvola on six expert-transcribed historical English pages. AUTO + Otsu had the best unweighted mean (6.90% normalized WER / 2.99% CER); the worst pages still reached 17.57% WER and 9.22% CER. The experiment supports retaining automatic segmentation and the existing lightweight production stack, but it is not broad English OCR acceptance. Full page-level hashes, results and limitations are in [the dated calibration report](english-ocr-calibration-2026-12-26.md).
+Scheduled run [#51930374987](https://github.com/leenusdarnal/pdf-utils/actions/runs/51930374987) compared automatic and single-column segmentation with Otsu and Sauvola thresholding on six expert-transcribed historical English pages. AUTO + Otsu had the best unweighted mean (6.90% normalized WER and 2.99% CER), while worst-page results were 17.57% WER and 9.22% CER. The diagnostic supports retaining the existing lightweight Tesseract.js configuration, but it is not broad modern-English OCR acceptance. See [the dated calibration report](english-ocr-calibration-2026-12-26.md) for per-page results, hashes and limitations.
