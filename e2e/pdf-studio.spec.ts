@@ -95,7 +95,7 @@ test('keeps the latest tool selected when an older lazy import resolves later', 
     signalImportStarted = resolve;
   });
 
-  await page.route(/\\.js(?:\\?|$)/, async (route) => {
+  await page.route(/\.js(?:\?|$)/, async (route) => {
     if (!releaseImport) {
       await new Promise<void>((resolve) => {
         releaseImport = resolve;
