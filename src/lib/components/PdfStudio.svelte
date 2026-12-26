@@ -296,7 +296,9 @@
       </div>
     </div>
     <div class="flex items-center gap-3">
-      <span class="hidden items-center gap-1.5 rounded-full border border-line bg-surface-muted px-3 py-2 text-[10px] font-medium text-muted sm:inline-flex">
+      <span
+        class="hidden items-center gap-1.5 rounded-full border border-line bg-surface-muted px-3 py-2 text-[10px] font-medium text-muted sm:inline-flex"
+      >
         <span class="size-1.5 rounded-full bg-success-500"></span>
         File stays on this device
       </span>
@@ -366,8 +368,9 @@
       {:else if ActiveTool}
         <ActiveTool {...activeToolProps} />
       {:else}
-        <PdfViewer {file} onClose={onClose} />
+        <PdfViewer {file} {onClose} />
       {/if}
     </div>
   </div>
 </section>
+
