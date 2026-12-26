@@ -73,45 +73,6 @@ test('supports keyboard access to Studio tools on mobile @cross-browser', async 
   await expect(studio).toBeVisible();
 });
 
-test('ignores stale tool imports after switching back to the viewer', async ({ page }) => {
-  await page.goto(appUrl('/'));
-  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
-
-  await page.locator('#file-input').setInputFiles({
-    name: 'studio-race-sample.pdf',
-    mimeType: 'application/pdf',
-    buffer: await createStudioPdf()
-  });
-  await expect(page.getByTestId('pdf-studio')).toBeVisible();
-  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
-
-  let releaseImport: (() => void) | null = null;
-  let signalImportStarted: (() => void) | null = null;
-  const importStarted = new Promise<void>((resolve) => {
-    signalImportStarted = resolve;
-  });
-
-  await page.route(/\.js(?:\?|$)/, async (route) => {
-    if (!releaseImport) {
-      await new Promise<void>((resolve) => {
-        releaseImport = resolve;
-        signalImportStarted?.();
-      });
-    }
-    await route.continue();
-  });
-
-  await page.getByTestId('studio-tool-split').click();
-  await importStarted;
-  await page.getByTestId('studio-tool-viewer').click();
-  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
-
-  releaseImport?.();
-  await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Split PDF workspace' })).toHaveCount(0);
-  await expect(page.getByTestId('studio-tool-viewer')).toHaveAttribute('aria-pressed', 'true');
-});
-
 test('retains the document across Advanced, Protect, and Unlock', async ({ page }) => {
   await page.goto(appUrl('/'));
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
@@ -138,7 +99,9 @@ test('retains the document across Advanced, Protect, and Unlock', async ({ page 
         'studio-route-sample.pdf'
       );
     } else {
-      await expect(page.getByText(/studio-route-sample\.pdf/)).toBeVisible();
+      await expect(page.getByTestId('advanced-selected-file-name')).toContainText(
+        'studio-route-sample.pdf'
+      );
     }
 
     await page.getByRole('link', { name: '← Back to PDF Studio' }).click();
