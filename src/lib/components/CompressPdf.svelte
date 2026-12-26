@@ -2,7 +2,7 @@
   import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import Icon from '#lib/components/Icon.svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import {
     COMPRESSION_PRESETS,
@@ -14,6 +14,11 @@
   import { compressPdfInWorker } from '#lib/pdf/compress-pdf-client.ts';
 
   export let onClose: () => void;
+  export let initialFile: File | null = null;
+
+  onMount(() => {
+    if (initialFile) void acceptFile(initialFile);
+  });
 
   let sourceFile: File | null = null;
   let fileInput: HTMLInputElement;
