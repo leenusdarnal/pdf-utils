@@ -38,5 +38,11 @@ Physical-device and physical-printer testing remain deferred under the existing 
 
 - PR [#251](https://github.com/leenusdarnal/pdf-utils/pull/251) merged into `main` on 27 December 2026 as `bc31367a0b36be52c8666e239627064e029af513`.
 - Exact-head CI run [#51991695372](https://github.com/leenusdarnal/pdf-utils/actions/runs/51991695372) passed its quality, change-detection and browser jobs.
-- Post-merge quality CI passed in run [#51992309274](https://github.com/leenusdarnal/pdf-utils/actions/runs/51992309274); the GitHub Pages build and deployment passed in run [#51992309287](https://github.com/leenusdarnal/pdf-utils/actions/runs/51992309287). The post-merge browser job was still running at the time this record was written.
+- Post-merge main CI [#51994685607](https://github.com/leenusdarnal/pdf-utils/actions/runs/51994685607) passed its quality and browser jobs; GitHub Pages deployment [#51994685593](https://github.com/leenusdarnal/pdf-utils/actions/runs/51994685593) passed.
 - Studio is a browser-local workspace integration, not a separate editor engine. It reuses the existing tools and their individual capabilities/limitations. AI document features, Office conversion and secure redaction remain unavailable.
+
+## Navigation reliability — 27 December 2026
+
+- Studio tool imports now use a small latest-request guard. Selecting another tool, returning to the viewer or destroying the workspace invalidates older pending imports, so a late resolution cannot replace the newest selection.
+- Unit tests verify superseded requests and explicit invalidation. Browser regressions verify document retention across the Advanced, Protect and Unlock routes.
+- PR [#262](https://github.com/leenusdarnal/pdf-utils/pull/262) merged as `f9a846669b8dc50a29329bbec329296a21a173fd`. Exact-head CI [#51997320852](https://github.com/leenusdarnal/pdf-utils/actions/runs/51997320852) passed change detection, quality and the full Chromium browser suite.
