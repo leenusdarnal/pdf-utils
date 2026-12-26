@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import {
     createNUpPdf,
@@ -14,6 +15,11 @@
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
 
   export let onClose: () => void;
+  export let initialFile: File | null = null;
+
+  onMount(() => {
+    if (initialFile) void loadFile(initialFile);
+  });
 
   const MAX_FILE_BYTES = 150 * 1024 * 1024;
   const MAX_PAGES = 500;
