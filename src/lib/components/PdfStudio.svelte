@@ -328,7 +328,10 @@
                 <button
                   type="button"
                   class={[
-                    'flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[11px] font-medium transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-1 max-[760px]:min-w-[155px]',
+                    'flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 py-2',
+                    'text-left text-[11px] font-medium transition-colors',
+                    'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200',
+                    'focus-visible:outline-offset-1 max-[760px]:min-w-[155px]',
                     activeToolId === item.id
                       ? 'bg-brand-100 text-brand-800'
                       : 'text-muted hover:bg-surface hover:text-ink'
@@ -354,7 +357,10 @@
           <span class="text-sm text-muted">Opening tool…</span>
         </div>
       {:else if loadError}
-        <p class="rounded-lg border border-line bg-surface p-3 text-sm text-danger-600" role="alert">
+        <p
+          class="rounded-lg border border-line bg-surface p-3 text-sm text-danger-600"
+          role="alert"
+        >
           {loadError}
         </p>
       {:else if ActiveTool}
