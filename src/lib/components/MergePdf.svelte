@@ -1,12 +1,17 @@
 <script lang="ts">
   import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import { downloadBlob } from '#lib/pdf/download-file.ts';
   import Icon from '#lib/components/Icon.svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
 
   export let onClose: () => void;
+  export let initialFile: File | null = null;
+
+  onMount(() => {
+    if (initialFile) void validateAndAdd([initialFile]);
+  });
 
   interface MergeItem {
     id: string;
