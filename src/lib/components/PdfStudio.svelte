@@ -329,7 +329,9 @@
                   type="button"
                   class={[
                     'flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[11px] font-medium transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-1 max-[760px]:min-w-[155px]',
-                    activeToolId === item.id ? 'bg-brand-100 text-brand-800' : 'text-muted hover:bg-surface hover:text-ink'
+                    activeToolId === item.id
+                      ? 'bg-brand-100 text-brand-800'
+                      : 'text-muted hover:bg-surface hover:text-ink'
                   ]}
                   aria-pressed={activeToolId === item.id}
                   data-testid={'studio-tool-' + item.id}
