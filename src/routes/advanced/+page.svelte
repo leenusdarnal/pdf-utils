@@ -893,7 +893,7 @@
           onchange={chooseSingle}
         />
         {#if file}
-          <p class="mt-2 text-xs text-muted">
+          <p class="mt-2 text-xs text-muted" data-testid="advanced-selected-file-name">
             {file.name} · {pageCount} page(s) · {(file.size / 1024 / 1024).toFixed(2)} MB
           </p>
           <div class="mt-3">

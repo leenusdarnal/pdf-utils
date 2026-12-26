@@ -1,10 +1,12 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
+  import { onDestroy } from 'svelte';
   import type { Component } from 'svelte';
   import Icon from '#lib/components/Icon.svelte';
   import PdfViewer from '#lib/components/PdfViewer.svelte';
   import { setStudioFile } from '#lib/studio-session.ts';
+  import { createLatestRequestGuard } from '#lib/studio/latest-request.ts';
 
   export let file: File;
   export let onClose: () => void;
@@ -196,6 +198,11 @@
   let activeToolProps: Record<string, any> = {};
   let isToolLoading = false;
   let loadError = '';
+  const toolLoadGuard = createLatestRequestGuard();
+
+  onDestroy(() => {
+    toolLoadGuard.invalidate();
+  });
 
   function formatFileSize(bytes: number): string {
     if (bytes < 1_048_576) return Math.max(1, Math.round(bytes / 1_024)) + ' KB';
@@ -203,6 +210,7 @@
   }
 
   function returnToViewer() {
+    toolLoadGuard.invalidate();
     activeToolId = 'viewer';
     ActiveTool = null;
     activeToolProps = {};
@@ -211,6 +219,7 @@
   }
 
   async function openTool(id: ToolId) {
+    const requestId = toolLoadGuard.begin();
     if (id === 'viewer' || id === 'annotate') {
       returnToViewer();
       activeToolId = id;
@@ -283,13 +292,15 @@
           returnToViewer();
           return;
       }
+      if (!toolLoadGuard.isCurrent(requestId)) return;
       activeToolProps = props;
       ActiveTool = loaded.default;
     } catch {
+      if (!toolLoadGuard.isCurrent(requestId)) return;
       returnToViewer();
       loadError = 'This tool could not be opened. Please try again.';
     } finally {
-      isToolLoading = false;
+      if (toolLoadGuard.isCurrent(requestId)) isToolLoading = false;
     }
   }
 </script>

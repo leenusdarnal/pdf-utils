@@ -42,9 +42,7 @@ test('opens PDF Studio after upload and keeps the selected PDF loaded across too
   await expect(page.getByTestId('pdf-studio')).toBeVisible();
 });
 
-test('supports keyboard navigation and mobile tool access with the uploaded PDF @cross-browser', async ({
-  page
-}) => {
+test('supports keyboard access to Studio tools on mobile @cross-browser', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(appUrl('/'));
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
@@ -73,4 +71,41 @@ test('supports keyboard navigation and mobile tool access with the uploaded PDF 
   await page.keyboard.press('Enter');
   await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
   await expect(studio).toBeVisible();
+});
+
+test('retains the document across Advanced, Protect, and Unlock', async ({ page }) => {
+  await page.goto(appUrl('/'));
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+
+  await page.locator('#file-input').setInputFiles({
+    name: 'studio-route-sample.pdf',
+    mimeType: 'application/pdf',
+    buffer: await createStudioPdf()
+  });
+  await expect(page.getByTestId('pdf-studio')).toBeVisible();
+
+  const routes = [
+    { tool: 'advanced', path: '/advanced', check: 'advanced' },
+    { tool: 'protect', path: '/protect-pdf', check: 'selected' },
+    { tool: 'unlock', path: '/unlock-pdf', check: 'selected' }
+  ] as const;
+
+  for (const route of routes) {
+    await page.getByTestId('studio-tool-' + route.tool).click();
+    await page.waitForURL((url) => url.pathname.endsWith(route.path));
+
+    if (route.check === 'selected') {
+      await expect(page.getByTestId('selected-pdf-file-name')).toHaveText(
+        'studio-route-sample.pdf'
+      );
+    } else {
+      await expect(page.getByTestId('advanced-selected-file-name')).toContainText(
+        'studio-route-sample.pdf'
+      );
+    }
+
+    await page.getByRole('link', { name: '← Back to PDF Studio' }).click();
+    await expect(page.getByTestId('pdf-studio')).toBeVisible();
+    await expect(page.getByText('studio-route-sample.pdf', { exact: true })).toBeVisible();
+  }
 });
