@@ -97,16 +97,16 @@ The 16-page exact-head run completed successfully in CI run **50419552457**, art
 
 | Metric (unweighted mean of 16 page scores) | Kraken 7.2 / PP-OCRv6 medium multilingual | Tesseract.js 7.0.0 / eng best_int | PaddleOCR.js 0.4.2 / PP-OCRv5 en |
 | ------------------------------------------ | ----------------------------------------: | --------------------------------: | -------------------------------: |
-| Normalized WER                             |                                     2.59% |                             8.47% |                           32.30% |
-| Normalized CER                             |                                     1.41% |                             3.05% |                           26.67% |
-| Diplomatic WER                             |                                     5.77% |                            12.48% |                           34.94% |
-| Diplomatic CER                             |                                     2.21% |                             4.32% |                           27.48% |
+| Normalized WER                             | 2.59%                                     | 8.47%                             | 32.30%                           |
+| Normalized CER                             | 1.41%                                     | 3.05%                             | 26.67%                           |
+| Diplomatic WER                             | 5.77%                                     | 12.48%                            | 34.94%                           |
+| Diplomatic CER                             | 2.21%                                     | 4.32%                             | 27.48%                           |
 
 | Engine       | Worst normalized WER / CER | Worst page                     |
 | ------------ | -------------------------: | ------------------------------ |
-| Kraken       |             11.51% / 8.74% | Birds of Great Britain page 51 |
-| Tesseract.js |             19.21% / 4.97% | Conchologia Iconica page 460   |
-| PaddleOCR.js |            86.04% / 69.60% | Conchologia Iconica page 60    |
+| Kraken       | 11.51% / 8.74%             | Birds of Great Britain page 51 |
+| Tesseract.js | 19.21% / 4.97%             | Conchologia Iconica page 460   |
+| PaddleOCR.js | 86.04% / 69.60%            | Conchologia Iconica page 60    |
 
 PaddleOCR.js has a median normalized WER/CER of 4.65% / 2.21%, but its mean and worst-page scores are dominated by severe failures on illustrated Conchologia pages. This is why median or mean alone is insufficient. Kraken remains best on this small sample, but its offline Python/PyTorch runtime is not a browser replacement. Kraken end-to-end command timing (including process/model startup) averages 85.43 seconds per page (median 79.15 seconds); initialization and pure inference timings are not separately measured. These timings are not directly comparable to browser-engine inference timings.
 
