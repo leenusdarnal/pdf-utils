@@ -2,7 +2,7 @@
   import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import Icon from '#lib/components/Icon.svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import { resolve } from '$app/paths';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import { getPdfPageCount } from '#lib/pdf/split-pdf.ts';
@@ -10,6 +10,11 @@
   import { getSearchableOcrFileName } from '#lib/pdf/ocr-helpers.ts';
 
   export let onClose: () => void;
+  export let initialFile: File | null = null;
+
+  onMount(() => {
+    if (initialFile) void loadFile(initialFile);
+  });
 
   const MAX_FILE_BYTES = 150 * 1024 * 1024;
   const MAX_PAGES = 100;
