@@ -1,7 +1,7 @@
 <script lang="ts">
   import Icon from '#lib/components/Icon.svelte';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import {
     extractEmbeddedImages,
@@ -11,6 +11,11 @@
   import { createStoredZip } from '#lib/pdf/zip.ts';
 
   export let onClose: () => void;
+  export let initialFile: File | null = null;
+
+  onMount(() => {
+    if (initialFile) void loadFile(initialFile);
+  });
 
   interface ImagePreview extends ExtractedPdfImage {
     previewUrl: string;

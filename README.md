@@ -6,6 +6,7 @@ Open the [live application](https://leenusdarnal.github.io/pdf-utils/). Core PDF
 
 ## What it can do
 
+- **Studio:** upload once, then move between the viewer and existing PDF tools from one grouped workspace.
 - **View:** continuous PDF viewing, virtualized thumbnails, local text search, zoom, document information and text export.
 - **Organize:** merge, split, reorder, rotate, duplicate, delete and extract pages.
 - **Annotate:** highlights, notes, freehand and shape tools, undo/redo, optional local draft recovery and vector/text export.
@@ -31,6 +32,8 @@ See [Features and limitations](docs/FEATURES.md) for details, constraints and cu
 - Redaction is not available. It will not be implemented as a black rectangle, crop or other visual overlay.
 
 ## Documentation
+
+- [PDF Studio workspace](docs/implementation/PDF_STUDIO.md)
 
 - [Feature catalogue and limitations](docs/FEATURES.md)
 - [Architecture and engineering constraints](docs/ARCHITECTURE.md)

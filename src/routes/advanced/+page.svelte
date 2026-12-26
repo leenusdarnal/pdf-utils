@@ -2,6 +2,7 @@
   import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import { resolve } from '$app/paths';
   import { onDestroy, onMount, tick } from 'svelte';
+  import { getStudioFile } from '#lib/studio-session.ts';
   import { createPdfDocumentTask } from '#lib/pdf/pdfjs-client.ts';
   import PdfPreviewControl from '#lib/components/PdfPreviewControl.svelte';
   import {
@@ -65,6 +66,7 @@
   const MAX_BATCH_OUTPUT_BYTES = ADVANCED_PDF_LIMITS.maxBatchOutputBytes;
   let hasSavedWorkflow = false;
   let appReady = false;
+  let fromStudio = false;
   let previewBusy = false;
   let previewReady = false;
   let previewRendered = false;
@@ -78,6 +80,11 @@
       hasSavedWorkflow = Boolean(localStorage.getItem('pdf-utils-batch-workflow'));
     } catch {
       hasSavedWorkflow = false;
+    }
+    const studioFile = getStudioFile();
+    if (studioFile) {
+      fromStudio = true;
+      void inspectFile(studioFile);
     }
     appReady = true;
   });
@@ -587,7 +594,7 @@
         class="text-sm font-semibold text-brand-700 no-underline hover:underline"
         href={resolve('/')}
       >
-        ← All PDF tools
+        {fromStudio ? '← Back to PDF Studio' : '← All PDF tools'}
       </a>
       <h1 class="mb-1 mt-3 text-3xl font-bold tracking-tight text-ink">Advanced PDF workspace</h1>
       <p class="mb-0 max-w-2xl text-sm leading-6 text-muted">

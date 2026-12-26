@@ -1,6 +1,6 @@
 <script lang="ts">
   import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
-  import { onDestroy, tick } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
   import {
     clampNumber,
     clampPercent,
@@ -26,6 +26,11 @@
   } from '#lib/pdf/content-overlays.ts';
 
   export let onClose: () => void;
+  export let initialFile: File | null = null;
+
+  onMount(() => {
+    if (initialFile) void loadFile(initialFile);
+  });
 
   interface PageInfo {
     width: number;

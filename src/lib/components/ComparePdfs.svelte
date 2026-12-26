@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import {
     comparePdfFiles,
     type PdfComparisonProgress,
@@ -12,6 +12,18 @@
   import PdfWorkspaceHeader from '#lib/components/PdfWorkspaceHeader.svelte';
 
   export let onClose: () => void;
+  export let initialFile: File | null = null;
+
+  onMount(() => {
+    if (!initialFile) return;
+    if (initialFile.size > MAX_FILE_BYTES) {
+      errorMessage = 'Each PDF must be 150 MB or smaller.';
+      statusMessage = 'The uploaded PDF exceeds the comparison limit.';
+      return;
+    }
+    baselineFile = initialFile;
+    statusMessage = 'Baseline PDF ready. Choose the updated PDF to compare.';
+  });
 
   const MAX_FILE_BYTES = 150 * 1024 * 1024;
   let baselineInput: HTMLInputElement;

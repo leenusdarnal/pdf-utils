@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
+  import { getStudioFile } from '#lib/studio-session.ts';
   import SelectedPdfFile from '#lib/components/SelectedPdfFile.svelte';
   import PdfOutputPreview from '#lib/components/PdfOutputPreview.svelte';
   import {
@@ -10,9 +11,15 @@
   } from '../../lib/pdf/unlock-pdf';
 
   let appReady = false;
+  let fromStudio = false;
   let sourceFile: File | null = null;
 
   onMount(() => {
+    const studioFile = getStudioFile();
+    if (studioFile) {
+      sourceFile = studioFile;
+      fromStudio = true;
+    }
     appReady = true;
   });
   let password = '';
@@ -88,7 +95,7 @@
 
 <main class="mx-auto w-full max-w-3xl px-5 py-12" data-app-ready={appReady}>
   <a class="text-sm font-semibold text-brand-700 hover:underline" href={resolve('/')}>
-    ← All PDF tools
+    {fromStudio ? '← Back to PDF Studio' : '← All PDF tools'}
   </a>
   <section
     class="mt-6 rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-9"
