@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import SelectedPdfFile from '#lib/components/SelectedPdfFile.svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
   import { createPdfDocumentTask } from '#lib/pdf/pdfjs-client.ts';
@@ -11,6 +11,11 @@
   } from '#lib/pdf/pdf-text-export.ts';
 
   export let onClose: () => void;
+  export let initialFile: File | null = null;
+
+  onMount(() => {
+    if (initialFile) void loadFile(initialFile);
+  });
 
   const MAX_FILE_BYTES = 150 * 1024 * 1024;
   const MAX_PAGES = 500;
