@@ -6,6 +6,7 @@
   import type { Component } from 'svelte';
   import { onMount } from 'svelte';
   import { hasPdfHeader } from '#lib/pdf/viewer-utils.ts';
+  import { clearStudioFile, getStudioFile, setStudioFile } from '#lib/studio-session.ts';
 
   let isDragging = false;
   let isValidating = false;
@@ -63,6 +64,14 @@
       }
     }
     appReady = true;
+    const studioFile = getStudioFile();
+    if (studioFile) {
+      selectedFile = studioFile;
+      void loadTool(() => import('#lib/components/PdfStudio.svelte'), {
+        file: studioFile,
+        onClose: closeDocument
+      });
+    }
 
     return () => {
       systemThemeQuery?.removeEventListener('change', syncSystemTheme);
@@ -88,7 +97,8 @@
         return;
       }
       selectedFile = file;
-      void loadTool(() => import('#lib/components/PdfViewer.svelte'), {
+      setStudioFile(file);
+      void loadTool(() => import('#lib/components/PdfStudio.svelte'), {
         file,
         onClose: closeDocument
       });
@@ -180,6 +190,7 @@
 
   function closeDocument() {
     selectedFile = null;
+    clearStudioFile();
     fileError = '';
     closeActiveTool();
   }
