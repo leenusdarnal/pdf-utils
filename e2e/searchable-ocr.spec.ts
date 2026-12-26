@@ -8,7 +8,6 @@ import { measureOcrAccuracy } from '../src/lib/pdf/ocr-accuracy';
 import { appUrl } from './helpers/app-url';
 import { monitorExternalRequests } from './helpers/network-guard';
 
-
 interface SyntheticOcrPage {
   lines: string[];
   layout: 'single' | 'table' | 'small';
@@ -57,7 +56,7 @@ async function createSyntheticLayoutScanPdf(
   ];
 
   const encodedPages = await browserPage.evaluate((sourcePages) => {
-    return sourcePages.map((sourcePage, pageIndex) => {
+    return sourcePages.map((sourcePage) => {
       const canvas = document.createElement('canvas');
       canvas.width = 1200;
       canvas.height = 1600;
@@ -94,7 +93,7 @@ async function createSyntheticLayoutScanPdf(
         });
       } else {
         const isSmall = sourcePage.layout === 'small';
-        context.font = (isSmall ? '36px Arial' : 'bold 58px Arial');
+        context.font = isSmall ? '36px Arial' : 'bold 58px Arial';
         let y = isSmall ? 260 : 240;
         const lineHeight = isSmall ? 155 : 165;
         sourcePage.lines.forEach((line, index) => {
@@ -229,7 +228,6 @@ test('runs the self-hosted English OCR engine and downloads a searchable PDF cop
   expect(network.externalRequests()).toEqual([]);
   network.stop();
 });
-
 
 test('recognizes multi-page synthetic English layouts and verifies searchable output', async ({
   page
