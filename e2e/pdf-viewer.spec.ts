@@ -328,6 +328,7 @@ test('scrolls through PDF pages and keeps quick navigation in sync', async ({ pa
   await openTestPdf(page, 0, 'scroll');
 
   const viewport = page.getByRole('region', { name: 'Document page area' });
+  await viewport.scrollIntoViewIfNeeded();
   const firstPage = page.locator('[data-pdf-continuous-page="1"]');
   const secondPage = page.locator('[data-pdf-continuous-page="2"]');
   await expect(firstPage.locator('canvas[aria-label^="Page "]')).toBeVisible();
@@ -743,6 +744,7 @@ test('creates, moves, edits, and deletes page-relative text notes', async ({ pag
 
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect(page.locator('[role="status"]').last()).toContainText('Page 1 of 2');
+  await note.scrollIntoViewIfNeeded();
   const noteAfterZoom = await note.boundingBox();
   const pageAfterZoom = await page.locator('canvas[aria-label^="Page "]').boundingBox();
   expect(noteAfterZoom).not.toBeNull();
@@ -782,6 +784,7 @@ test('draws rectangle and arrow annotations and supports undo/redo', async ({ pa
   await openTestPdf(page);
 
   const pageSurface = page.locator('[data-page-surface]');
+  await pageSurface.evaluate((element) => element.scrollIntoView({ block: 'center' }));
   const surfaceBounds = await pageSurface.boundingBox();
   expect(surfaceBounds).not.toBeNull();
   const draw = async (x1: number, y1: number, x2: number, y2: number) => {
