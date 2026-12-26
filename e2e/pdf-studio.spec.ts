@@ -75,7 +75,9 @@ test(
   await expect(studio).toBeVisible();
 });
 
-test('keeps the latest tool selected when an older lazy import resolves later', async ({ page }) => {
+test('keeps the latest tool selected when an older lazy import resolves later', async ({
+  page
+}) => {
   await page.goto(appUrl('/'));
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
 
