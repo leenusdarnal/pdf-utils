@@ -30,7 +30,24 @@
     | 'unlock'
     | 'advanced';
 
-  type ToolItem = { id: ToolId; label: string; description: string; icon: string };
+  type ToolItem = {
+    id: ToolId;
+    label: string;
+    description: string;
+    icon:
+      | 'view'
+      | 'annotate'
+      | 'reorder'
+      | 'text-image'
+      | 'merge'
+      | 'split'
+      | 'file-image'
+      | 'image-stack'
+      | 'compress'
+      | 'organize'
+      | 'shield'
+      | 'unlock';
+  };
 
   const sections: { title: string; items: ToolItem[] }[] = [
     {
