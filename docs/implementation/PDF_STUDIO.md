@@ -1,6 +1,6 @@
 # PDF Studio
 
-**Status:** implementation in progress — 26 December 2026
+**Status:** implemented and merged — 27 December 2026 (PR #251)
 
 ## User outcome
 
@@ -30,6 +30,14 @@ After selecting a valid PDF, users enter a unified Studio workspace with the doc
 5. Advanced, Protect and Unlock open with the same File and return to Studio without a second upload.
 6. Invalid uploads still display the existing accessible home-page validation error.
 7. File handoff is memory-only and does not cause document network requests or persistent storage.
-8. Browser regression tests cover upload-to-Studio and navigation with a preloaded document.
+8. Browser regression tests cover upload-to-Studio and navigation with a preloaded document. **Passed** in exact-head CI run [#51991695372](https://github.com/leenusdarnal/pdf-utils/actions/runs/51991695372); the quality and browser jobs passed before merge.
 
 Physical-device and physical-printer testing remain deferred under the existing project decision.
+
+
+## Merge and verification
+
+- PR [#251](https://github.com/leenusdarnal/pdf-utils/pull/251) merged into `main` on 27 December 2026 as `bc31367a0b36be52c8666e239627064e029af513`.
+- Exact-head CI run [#51991695372](https://github.com/leenusdarnal/pdf-utils/actions/runs/51991695372) passed its quality, change-detection and browser jobs.
+- Post-merge quality CI passed in run [#51992309274](https://github.com/leenusdarnal/pdf-utils/actions/runs/51992309274); the GitHub Pages build and deployment passed in run [#51992309287](https://github.com/leenusdarnal/pdf-utils/actions/runs/51992309287). The post-merge browser job was still running at the time this record was written.
+- Studio is a browser-local workspace integration, not a separate editor engine. It reuses the existing tools and their individual capabilities/limitations. AI document features, Office conversion and secure redaction remain unavailable.
