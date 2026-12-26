@@ -18,7 +18,7 @@ async function createStudioPdf(): Promise<Buffer> {
 test(
   'opens PDF Studio after upload and keeps the selected PDF loaded across tools',
   async ({ page }) => {
-      await page.goto(appUrl('/'));
+    await page.goto(appUrl('/'));
     await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
 
     await page.locator('#file-input').setInputFiles({
