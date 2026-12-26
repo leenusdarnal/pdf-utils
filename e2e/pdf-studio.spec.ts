@@ -41,4 +41,3 @@ test('opens PDF Studio after upload and keeps the selected PDF loaded across too
   await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
   await expect(page.getByTestId('pdf-studio')).toBeVisible();
 });
-
