@@ -176,3 +176,8 @@ Use eScriptorium/Kraken or another PAGE-compatible editor for expert correction 
 - [ ] Complete independent-reader searchable-PDF validation across the expanded corpus.
 
 The dataset survey is research, not a completed benchmark run or OCR quality claim. No production language, model, OCR default or bundle dependency is changed by this work.
+
+
+## Latest English calibration — 26 December 2026
+
+The scheduled extended browser run [#51930374987](https://github.com/leenusdarnal/pdf-utils/actions/runs/51930374987) compared AUTO/PSM 3 and SINGLE_COLUMN/PSM 4 with Otsu and Sauvola on six expert-transcribed historical English pages. AUTO + Otsu had the best unweighted mean (6.90% normalized WER / 2.99% CER); the worst pages still reached 17.57% WER and 9.22% CER. The experiment supports retaining automatic segmentation and the existing lightweight production stack, but it is not broad English OCR acceptance. Full page-level hashes, results and limitations are in [the dated calibration report](english-ocr-calibration-2026-12-26.md).
