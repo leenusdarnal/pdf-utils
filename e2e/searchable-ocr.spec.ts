@@ -15,7 +15,7 @@ interface SyntheticOcrPage {
 
 async function createSyntheticLayoutScanPdf(
   browserPage: Page
-): Promise<{ buffer: Buffer; expectedText: string }> {
+): Promise<{ buffer: Buffer; expectedText: string; expectedPages: string[] }> {
   const pages: SyntheticOcrPage[] = [
     {
       layout: 'single',
@@ -117,7 +117,8 @@ async function createSyntheticLayoutScanPdf(
 
   return {
     buffer: Buffer.from(await document.save()),
-    expectedText: pages.map((sourcePage) => sourcePage.lines.join('\n')).join('\n')
+    expectedText: pages.map((sourcePage) => sourcePage.lines.join('\n')).join('\n'),
+    expectedPages: pages.map((sourcePage) => sourcePage.lines.join('\n'))
   };
 }
 
@@ -268,6 +269,19 @@ test('recognizes multi-page synthetic English layouts and verifies searchable ou
   const extracted = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
   expect(extracted.status, extracted.stderr).toBe(0);
   const accuracy = measureOcrAccuracy(source.expectedText, extracted.stdout);
+  const pageTexts = extracted.stdout
+    .split('\f')
+    .map((text) => text.trim())
+    .filter(Boolean);
+  expect(pageTexts).toHaveLength(3);
+  const pageAccuracies = pageTexts.map((text, index) =>
+    measureOcrAccuracy(source.expectedPages[index], text)
+  );
+  const singleColumnLineSequenceError = Math.max(
+    pageAccuracies[0].lineSequenceErrorRate,
+    pageAccuracies[2].lineSequenceErrorRate
+  );
+
   console.log(
     '[synthetic-layout-ocr-accuracy] ' +
       JSON.stringify({
@@ -276,14 +290,18 @@ test('recognizes multi-page synthetic English layouts and verifies searchable ou
         recognizedWords: accuracy.normalized.recognizedWords,
         normalizedWer: accuracy.normalized.wordErrorRate,
         normalizedCer: accuracy.normalized.characterErrorRate,
-        lineSequenceErrorRate: accuracy.lineSequenceErrorRate
+        singleColumnLineSequenceError,
+        pageMetrics: pageAccuracies.map((pageAccuracy) => ({
+          normalizedWer: pageAccuracy.normalized.wordErrorRate,
+          normalizedCer: pageAccuracy.normalized.characterErrorRate
+        }))
       })
   );
 
   expect(accuracy.normalized.expectedWords).toBeGreaterThanOrEqual(30);
-  expect(accuracy.normalized.wordErrorRate).toBeLessThanOrEqual(0.15);
-  expect(accuracy.normalized.characterErrorRate).toBeLessThanOrEqual(0.08);
-  expect(accuracy.lineSequenceErrorRate).toBeLessThanOrEqual(0.2);
+  expect(accuracy.normalized.wordErrorRate).toBeLessThanOrEqual(0.1);
+  expect(accuracy.normalized.characterErrorRate).toBeLessThanOrEqual(0.05);
+  expect(singleColumnLineSequenceError).toBeLessThanOrEqual(0.2);
   expect(network.externalRequests()).toEqual([]);
   network.stop();
 });
