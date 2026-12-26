@@ -263,7 +263,7 @@ test('recognizes multi-page synthetic English layouts and verifies searchable ou
 
   const pdfInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
   expect(pdfInfo.status, pdfInfo.stderr).toBe(0);
-  expect(pdfInfo.stdout).toMatch(/Pages:\\s+3/);
+  expect(pdfInfo.stdout).toMatch(/Pages:\s+3/);
 
   const extracted = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
   expect(extracted.status, extracted.stderr).toBe(0);
