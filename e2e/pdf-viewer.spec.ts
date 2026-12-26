@@ -328,6 +328,7 @@ test('scrolls through PDF pages and keeps quick navigation in sync', async ({ pa
   await openTestPdf(page, 0, 'scroll');
 
   const viewport = page.getByRole('region', { name: 'Document page area' });
+  await viewport.scrollIntoViewIfNeeded();
   const firstPage = page.locator('[data-pdf-continuous-page="1"]');
   const secondPage = page.locator('[data-pdf-continuous-page="2"]');
   await expect(firstPage.locator('canvas[aria-label^="Page "]')).toBeVisible();
