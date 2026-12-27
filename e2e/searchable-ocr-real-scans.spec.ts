@@ -160,9 +160,9 @@ function average(values: number[]): number {
   return values.reduce((total, value) => total + value, 0) / values.length;
 }
 
-test('runs production English OCR on six pinned real scans and measures accuracy, order and performance @deep', async ({
-  page
-}) => {
+test(
+  'runs production English OCR on six pinned real scans and measures accuracy, order and performance @deep',
+  async ({ page }) => {
   test.setTimeout(600_000);
 
   const source = await createRepresentativeScanPdf(page);
@@ -192,21 +192,31 @@ test('runs production English OCR on six pinned real scans and measures accuracy
 
     let sampling = true;
     const runnerRssSamples = [process.memoryUsage().rss];
-    const rssSampler = (async () => {
+    const chromiumHeapSamples: number[] = [];
+    const memorySampler = (async () => {
       while (sampling) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
-        if (sampling) runnerRssSamples.push(process.memoryUsage().rss);
+        if (sampling) {
+          runnerRssSamples.push(process.memoryUsage().rss);
+          const metrics = await cdp.send('Performance.getMetrics');
+          const heapBytes = metrics.metrics.find(
+            (metric: { name: string }) => metric.name === 'JSHeapUsedSize'
+          )?.value;
+          if (typeof heapBytes === 'number') chromiumHeapSamples.push(heapBytes);
+        }
       }
     })();
 
     await page.getByRole('button', { name: 'Make searchable' }).click();
     try {
-      await expect(page.getByRole('heading', { name: 'Your searchable PDF is ready' })).toBeVisible({
+      await expect(
+        page.getByRole('heading', { name: 'Your searchable PDF is ready' })
+      ).toBeVisible({
         timeout: 540_000
       });
     } finally {
       sampling = false;
-      await rssSampler;
+      await memorySampler;
     }
 
     const elapsedMs = await page.evaluate((start) => performance.now() - start, operationStartedAt);
@@ -292,6 +302,9 @@ test('runs production English OCR on six pinned real scans and measures accuracy
       current.pdfJs.normalizedCer > worst.pdfJs.normalizedCer ? current : worst
     );
     const runnerRssPeakBytes = Math.max(...runnerRssSamples);
+    const chromiumHeapPeakBytes = chromiumHeapSamples.length
+      ? Math.max(...chromiumHeapSamples)
+      : null;
     const benchmark = {
       corpus: {
         pages: source.scans.length,
@@ -308,6 +321,10 @@ test('runs production English OCR on six pinned real scans and measures accuracy
       runnerRssGrowthMiB: Number(
         ((runnerRssPeakBytes - runnerRssSamples[0]) / 1024 / 1024).toFixed(1)
       ),
+      chromiumMainThreadHeapPeakMiB:
+        chromiumHeapPeakBytes === null
+          ? null
+          : Number((chromiumHeapPeakBytes / 1024 / 1024).toFixed(1)),
       chromiumMainThreadHeapBeforeMiB:
         beforeHeapBytes === null ? null : Number((beforeHeapBytes / 1024 / 1024).toFixed(1)),
       chromiumMainThreadHeapAfterMiB:
@@ -344,6 +361,9 @@ test('runs production English OCR on six pinned real scans and measures accuracy
     expect(worstPdfJsWer.pdfJs.normalizedWer).toBeLessThanOrEqual(0.25);
     expect(worstPdfJsCer.pdfJs.normalizedCer).toBeLessThanOrEqual(0.15);
     expect(elapsedMs).toBeLessThanOrEqual(240_000);
+    if (chromiumHeapPeakBytes !== null) {
+      expect(chromiumHeapPeakBytes).toBeLessThanOrEqual(768 * 1024 * 1024);
+    }
     expect(network.externalRequests()).toEqual([]);
   } finally {
     await cdp.detach();
