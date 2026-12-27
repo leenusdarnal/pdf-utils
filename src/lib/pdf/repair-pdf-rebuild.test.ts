@@ -1,4 +1,15 @@
-import { PDFDocument, PDFName, PDFRawStream, PDFStream, PDFString, degrees } from 'pdf-lib';
+import { inflateSync } from 'node:zlib';
+import {
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFHexString,
+  PDFName,
+  PDFRawStream,
+  PDFStream,
+  PDFString,
+  degrees
+} from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { rebuildPdfBytes } from './repair-pdf-rebuild';
 import { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
@@ -171,6 +182,84 @@ describe('rebuildPdfBytes', () => {
     const annotation = reopened.context.lookup(annotationRef);
     expect(annotation?.toString()).toContain('/Subtype /Link');
     expect(annotation?.toString()).toContain('https://example.com/repair-preservation');
+  });
+
+  it('preserves embedded file attachments and their bytes during rebuild', async () => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    const attachmentBytes = new TextEncoder().encode('Repair attachment preservation fixture');
+    await source.attach(attachmentBytes, 'notes.txt', {
+      mimeType: 'text/plain',
+      description: 'Repair preservation fixture'
+    });
+    const sourceBytes = await source.save();
+
+    const result = await rebuildPdfBytes(sourceBytes);
+    const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
+    const names = reopened.catalog.lookup(PDFName.of('Names'), PDFDict);
+    const embeddedFiles = names.lookup(PDFName.of('EmbeddedFiles'), PDFDict);
+    const nameEntries = embeddedFiles.lookup(PDFName.of('Names'), PDFArray);
+    const fileName = nameEntries.lookup(0, PDFHexString);
+    const fileSpec = reopened.context.lookup(nameEntries.get(1), PDFDict);
+    const embeddedFileDictionary = fileSpec.lookup(PDFName.of('EF'), PDFDict);
+    const embeddedFileStream = embeddedFileDictionary.lookup(PDFName.of('F'), PDFStream);
+
+    expect(fileName.decodeText()).toBe('notes.txt');
+    expect(Array.from(inflateSync(embeddedFileStream.getContents()))).toEqual(
+      Array.from(attachmentBytes)
+    );
+  });
+
+  it('preserves named destinations during rebuild', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    const destination = source.context.obj([page.ref, PDFName.of('Fit')]);
+    const destinationTree = source.context.obj({
+      Names: [PDFString.of('chapter-one'), destination]
+    });
+    const namesDictionary = source.context.obj({ Dests: destinationTree });
+    source.catalog.set(PDFName.of('Names'), source.context.register(namesDictionary));
+    const sourceBytes = await source.save();
+
+    const result = await rebuildPdfBytes(sourceBytes);
+    const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
+    const rebuiltNames = reopened.catalog.lookup(PDFName.of('Names'), PDFDict);
+    const rebuiltDestinationTree = rebuiltNames.lookup(PDFName.of('Dests'), PDFDict);
+    const destinationEntries = rebuiltDestinationTree.lookup(PDFName.of('Names'), PDFArray);
+    const destinationName = destinationEntries.lookup(0, PDFString);
+    const rebuiltDestination = reopened.context.lookup(destinationEntries.get(1), PDFArray);
+
+    expect(destinationName.decodeText()).toBe('chapter-one');
+    expect(rebuiltDestination.get(0).toString()).toBe(reopened.getPage(0).ref.toString());
+    expect(rebuiltDestination.get(1).toString()).toBe('/Fit');
+  });
+
+  it('preserves a basic outline entry during rebuild', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    const outlineRoot = source.context.obj({ Type: 'Outlines', Count: 1 });
+    const outlineRootRef = source.context.register(outlineRoot);
+    const destination = source.context.obj([page.ref, PDFName.of('Fit')]);
+    const outlineItem = source.context.obj({
+      Title: PDFString.of('Chapter One'),
+      Parent: outlineRootRef,
+      Dest: destination
+    });
+    const outlineItemRef = source.context.register(outlineItem);
+    outlineRoot.set(PDFName.of('First'), outlineItemRef);
+    outlineRoot.set(PDFName.of('Last'), outlineItemRef);
+    source.catalog.set(PDFName.of('Outlines'), outlineRootRef);
+    const sourceBytes = await source.save();
+
+    const result = await rebuildPdfBytes(sourceBytes);
+    const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
+    const rebuiltOutlineRoot = reopened.catalog.lookup(PDFName.of('Outlines'), PDFDict);
+    const firstItem = reopened.context.lookup(rebuiltOutlineRoot.get(PDFName.of('First')), PDFDict);
+    const rebuiltDestination = reopened.context.lookup(firstItem.get(PDFName.of('Dest')), PDFArray);
+
+    expect(firstItem.lookup(PDFName.of('Title'), PDFString).decodeText()).toBe('Chapter One');
+    expect(rebuiltDestination.get(0).toString()).toBe(reopened.getPage(0).ref.toString());
+    expect(rebuiltDestination.get(1).toString()).toBe('/Fit');
   });
 
   it('emits rebuild progress and refuses page counts above the safety limit', async () => {
