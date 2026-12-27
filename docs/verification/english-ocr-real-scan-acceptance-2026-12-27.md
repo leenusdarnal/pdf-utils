@@ -113,3 +113,13 @@ The current privacy-safe regression coverage is:
 The controlled fixtures establish reproducible regressions, not statistical coverage of modern receipts, handwriting, all scan qualities or all document layouts.
 
 **Close-out record:** the six-page historical production-path acceptance passed on PR #265 exact head `93b99d40d4b81929c1f7367a794ba2ebaf6f17c0` (extended run [#52045875475](https://github.com/leenusdarnal/pdf-utils/actions/runs/52045875475); standard CI [#52045875468](https://github.com/leenusdarnal/pdf-utils/actions/runs/52045875468)). PR #265 merged to main as `41372e716d68909064386ef642640afe98105e4f`. This closes the automated historical-scan regression for the current English-only product scope; it does not certify broad modern-document accuracy.
+
+## Expanded sixteen-page historical English acceptance
+
+The expanded regression in PR #268 carries the production searchable-PDF OCR path across sixteen SHA-256-pinned full-page scans from two FineBooks/BHL works: twelve pages from *Birds of Great Britain and Ireland* (1907) and four illustrated pages from *Conchologia Iconica* (1849). It reuses existing ground-truth text already present in the repository; no OCR images or receipt data are added to the product bundle.
+
+The test compares extraction independently through Poppler and PDF.js. It records per-page normalized WER/CER, worst-page identities, line-sequence diagnostics, elapsed time, throughput, sampled runner RSS and Chromium main-thread heap, and asserts that the monitored processing path makes no external requests. Its guardrails are mean WER ≤15%, mean CER ≤8%, worst-page WER ≤25%, worst-page CER ≤15% for each reader, and OCR elapsed time ≤240 seconds. The Playwright test timeout is 360 seconds and the extended workflow job timeout is 15 minutes.
+
+**Status:** pending exact-head extended browser CI. Do not treat the earlier direct-engine 16-page research pilot as the production searchable-PDF result. Once this exact test passes, record the actual Poppler/PDF.js aggregate and worst-page metrics, line-order diagnostics, elapsed time, memory values, and workflow run link here. If it fails, fix the real failure or reduce the corpus only with evidence and an explicitly revised acceptance scope; do not relax thresholds simply to obtain a green run.
+
+The expanded corpus remains historical print from two books. It improves coverage of running text and illustrated pages but does not establish general accuracy for modern office scans, thermal receipts, handwriting, low-resolution mobile captures or all English document layouts.
