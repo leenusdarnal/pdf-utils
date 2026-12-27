@@ -8,7 +8,10 @@ import { monitorExternalRequests } from './helpers/network-guard';
 import { appUrl } from './helpers/app-url';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { createBrokenXrefEntryPdf } from './fixtures/pdf-regression-fixtures';
+import {
+  createBrokenXrefEntryPdf,
+  createBrokenXrefPointerPdf
+} from './fixtures/pdf-regression-fixtures';
 
 function sha256(bytes: Buffer): string {
   return createHash('sha256').update(bytes).digest('hex');
@@ -421,6 +424,90 @@ test('repairs a recoverable damaged cross-reference entry and preserves page con
   expect(source).toEqual(originalSource);
   expect(network.externalRequests()).toEqual([]);
   network.stop();
+});
+
+
+test('repairs a recoverable incorrect startxref pointer and preserves rendered content', async ({
+  page
+}) => {
+  const network = monitorExternalRequests(page);
+  test.setTimeout(120_000);
+
+  const source = await createBrokenXrefPointerPdf();
+  const originalSource = Buffer.from(source);
+  const sourceDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-broken-startxref-'));
+  const sourcePath = join(sourceDirectory, 'broken-startxref.pdf');
+  await writeFile(sourcePath, source);
+
+  try {
+    const sourceText = spawnSync('pdftotext', ['-', '-'], {
+      input: source,
+      encoding: 'utf8'
+    });
+    expect(sourceText.status, sourceText.stderr).toBe(0);
+    expect(sourceText.stdout).toContain('BROKEN XREF RECOVERY FIXTURE');
+
+    const sourcePrefix = join(sourceDirectory, 'source-page');
+    const sourceRender = spawnSync(
+      'pdftoppm',
+      ['-f', '1', '-l', '1', '-singlefile', '-r', '72', sourcePath, sourcePrefix],
+      { encoding: 'utf8' }
+    );
+    expect(sourceRender.status, sourceRender.stderr).toBe(0);
+
+    await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
+    await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+    await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
+    await page.locator('#repair-pdf-input').setInputFiles({
+      name: 'broken-startxref-repair.pdf',
+      mimeType: 'application/pdf',
+      buffer: source
+    });
+    await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Repair & verify' }).click();
+    await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toBeVisible({
+      timeout: 60_000
+    });
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download repaired PDF' }).click()
+    ]);
+    expect(download.suggestedFilename()).toBe('broken-startxref-repair-repaired.pdf');
+    const outputPath = await download.path();
+    expect(outputPath).toBeTruthy();
+
+    const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
+    expect(info.status, info.stderr).toBe(0);
+    expect(info.stdout).toMatch(/Pages:\\s+1/);
+    const outputText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
+    expect(outputText.status, outputText.stderr).toBe(0);
+    expect(outputText.stdout).toContain('BROKEN XREF RECOVERY FIXTURE');
+
+    const outputPrefix = join(sourceDirectory, 'repaired-page');
+    const outputRender = spawnSync(
+      'pdftoppm',
+      ['-f', '1', '-l', '1', '-singlefile', '-r', '72', outputPath!, outputPrefix],
+      { encoding: 'utf8' }
+    );
+    expect(outputRender.status, outputRender.stderr).toBe(0);
+
+    const sourceRaster = parsePpmRaster(await readFile(`${sourcePrefix}.ppm`));
+    const outputRaster = parsePpmRaster(await readFile(`${outputPrefix}.ppm`));
+    expect(outputRaster.width).toBe(sourceRaster.width);
+    expect(outputRaster.height).toBe(sourceRaster.height);
+    expect(outputRaster.maxValue).toBe(sourceRaster.maxValue);
+    expect(sha256(outputRaster.pixels)).toBe(sha256(sourceRaster.pixels));
+
+    const outputBytes = new Uint8Array(await readFile(outputPath!));
+    const reopened = await PDFDocument.load(outputBytes);
+    expect(reopened.getPageCount()).toBe(1);
+    expect(source).toEqual(originalSource);
+    expect(network.externalRequests()).toEqual([]);
+  } finally {
+    await rm(sourceDirectory, { recursive: true, force: true });
+    network.stop();
+  }
 });
 
 test('repairs the pinned authentic 28-page CC-BY-4.0 PDF without changing its content', async ({
