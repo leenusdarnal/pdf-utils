@@ -1,10 +1,13 @@
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      approve_production_deployment:
+        description: 'I explicitly approve deploying the current main commit to the production GitHub Pages site.'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -16,6 +19,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ github.ref == 'refs/heads/main' && inputs.approve_production_deployment == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -46,6 +50,7 @@ jobs:
           path: build/
 
   deploy:
+    if: ${{ github.ref == 'refs/heads/main' && inputs.approve_production_deployment == true }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
