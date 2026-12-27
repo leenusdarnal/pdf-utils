@@ -327,7 +327,6 @@ describe('rebuildPdfBytes', () => {
     expect(rebuiltDestination.get(1).toString()).toBe('/Fit');
   });
 
-
   it('preserves common non-link annotation subtypes and payloads during rebuild', async () => {
     const source = await PDFDocument.create();
     const page = source.addPage([612, 792]);
