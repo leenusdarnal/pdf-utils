@@ -195,7 +195,7 @@ test('detects a localized visual-only change on a later textless page', async ({
   expect(documents.updated).toEqual(originalUpdated);
 });
 
-test('compares an authentic 28-page PDF and isolates a controlled single-page revision @deep', async ({
+test('compares an authentic 28-page PDF and isolates a controlled single-page revision', async ({
   page
 }) => {
   test.setTimeout(180_000);
