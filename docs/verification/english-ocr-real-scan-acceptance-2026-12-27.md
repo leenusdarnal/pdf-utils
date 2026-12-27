@@ -92,7 +92,7 @@ These figures satisfy the current six-page historical-corpus thresholds, but the
 
 ## Expanded sixteen-page English corpus
 
-PR [#266](https://github.com/leenusdarnal/pdf-utils/pull/266) expands the same production-path test to all sixteen expert-transcribed English pages in the existing FineBooks/BHL pilot: twelve pages from *Birds of Great Britain and Ireland* (1907) and four illustrated pages from *Conchologia Iconica* (1849). This is not an independent held-out corpus, but it increases page coverage, includes long running text and illustrated layouts, and preserves exact source-image and transcription SHA-256 checks.
+PR [#266](https://github.com/leenusdarnal/pdf-utils/pull/266) expands the same production-path test to all sixteen expert-transcribed English pages in the existing FineBooks/BHL pilot: twelve pages from _Birds of Great Britain and Ireland_ (1907) and four illustrated pages from _Conchologia Iconica_ (1849). This is not an independent held-out corpus, but it increases page coverage, includes long running text and illustrated layouts, and preserves exact source-image and transcription SHA-256 checks.
 
 The 16-page direct-recognition pilot (separate from the searchable-PDF product path) recorded Tesseract.js 7.0.0 weighted normalized WER 7.23%, weighted CER 2.66%, macro mean page WER 8.47%, macro mean page CER 3.05%, worst page WER 19.21% on Conchologia page 460, and worst page CER 11.78% on Conchologia page 80. Its mean line-sequence diagnostic was 30.01%. These research results justify retaining the current English Tesseract configuration for this limited corpus, but must not be substituted for the PR #266 production-path Poppler/PDF.js results.
 
