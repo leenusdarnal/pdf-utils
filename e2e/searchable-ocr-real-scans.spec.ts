@@ -253,7 +253,7 @@ function average(values: number[]): number {
 test('runs production English OCR on sixteen pinned real scans and measures accuracy, order and performance @deep', async ({
   page
 }) => {
-  // Sixteen full-resolution pages exercise the sequential worker path without a second OCR engine.
+  // Sixteen full-resolution pages exercise sequential processing without remote OCR or extra engines.
   test.setTimeout(360_000);
 
   const source = await createRepresentativeScanPdf(page);
