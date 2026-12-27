@@ -7,7 +7,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 const repositoryRoot = process.cwd();
 const validatorPath = resolve(repositoryRoot, 'scripts/validate-damaged-pdf-manifest.mjs');
 const manifestSource = resolve(repositoryRoot, 'experiments/damaged-pdf-corpus/candidates.json');
-const schemaSource = resolve(repositoryRoot, 'experiments/damaged-pdf-corpus/candidates.schema.json');
+const schemaSource = resolve(
+  repositoryRoot,
+  'experiments/damaged-pdf-corpus/candidates.schema.json'
+);
 const reportPaths = [
   'baselines/poppler-25.06.0.md',
   'baselines/mupdf-1.26.7.md',
