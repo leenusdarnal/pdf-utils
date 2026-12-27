@@ -424,7 +424,6 @@ test('repairs the external CC0 image-only scan and preserves its page images', a
   }
 });
 
-
 test('repairs the externally generated CC0 damaged PDF and preserves all pages', async ({
   page
 }) => {
