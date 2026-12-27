@@ -504,7 +504,16 @@ test('repairs the externally generated CC0 damaged PDF and preserves all pages',
       ]) {
         const render = spawnSync(
           'pdftoppm',
-          ['-f', String(pageNumber), '-l', String(pageNumber), '-singlefile', '-png', pdfPath, prefix],
+          [
+            '-f',
+            String(pageNumber),
+            '-l',
+            String(pageNumber),
+            '-singlefile',
+            '-png',
+            pdfPath,
+            prefix
+          ],
           { encoding: 'utf8' }
         );
         expect(render.status, render.stderr).toBe(0);
