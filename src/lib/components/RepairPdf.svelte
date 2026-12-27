@@ -230,10 +230,7 @@
           Conservatively refuse files containing a signature byte-range marker. This check is not
           cryptographic signature validation.
         </li>
-        <li>
-          These checks do not verify links, bookmarks, forms, attachments, metadata, or
-          accessibility structure.
-        </li>
+        <li>Info and XMP metadata are checked; other features are not yet verified.</li>
       </ul>
     </div>
 
@@ -324,7 +321,7 @@
         </div>
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
           <p class="mb-0 text-[10px] text-muted">
-            Page text, geometry, and rendered appearance matched within the verification threshold.
+            Page text, geometry, rendered appearance, and supported metadata checks passed.
           </p>
           <button
             type="button"
