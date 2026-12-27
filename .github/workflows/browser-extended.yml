@@ -10,6 +10,8 @@ on:
       - 'e2e/searchable-ocr-real-scans.spec.ts'
       - 'e2e/fixtures/bhl-1907-page-*.txt'
       - 'e2e/fixtures/conchologia-1849-page-60.txt'
+      - 'e2e/fixtures/conchologia-1849-page-260.txt'
+      - 'e2e/fixtures/finebooks-gt/*.txt'
 
 concurrency:
   group: extended-browser-regression-${{ github.ref }}
