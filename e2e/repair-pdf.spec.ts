@@ -280,7 +280,9 @@ test('refuses an unsupported page stream filter without creating an output', asy
   await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
   await page.getByRole('button', { name: 'Repair & verify' }).click();
 
-  await expect(page.getByRole('alert')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('alert')).toContainText('unsupported stream filter', {
+    timeout: 30_000
+  });
   await expect(
     page.getByText('No repaired file was created. Your original PDF remains unchanged.')
   ).toBeVisible();
