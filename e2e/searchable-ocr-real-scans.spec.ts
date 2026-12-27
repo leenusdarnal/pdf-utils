@@ -373,12 +373,16 @@ test('runs production English OCR on sixteen pinned real scans and measures accu
           normalizedWer: poppler.normalized.wordErrorRate,
           normalizedCer: poppler.normalized.characterErrorRate,
           lineSequenceError: poppler.lineSequenceErrorRate,
+          wordOrderError: poppler.wordOrderErrorRate,
+          wordOrderComparedWords: poppler.wordOrderComparedWords,
           recognizedWords: poppler.normalized.recognizedWords
         },
         pdfJs: {
           normalizedWer: pdfJs.normalized.wordErrorRate,
           normalizedCer: pdfJs.normalized.characterErrorRate,
           lineSequenceError: pdfJs.lineSequenceErrorRate,
+          wordOrderError: pdfJs.wordOrderErrorRate,
+          wordOrderComparedWords: pdfJs.wordOrderComparedWords,
           recognizedWords: pdfJs.normalized.recognizedWords
         }
       };
@@ -400,6 +404,12 @@ test('runs production English OCR on sixteen pinned real scans and measures accu
     const worstPdfJsCer = pageMetrics.reduce((worst, current) =>
       current.pdfJs.normalizedCer > worst.pdfJs.normalizedCer ? current : worst
     );
+    const popplerWordOrderErrors = pageMetrics
+      .map((result) => result.poppler.wordOrderError)
+      .filter((value): value is number => value !== null);
+    const pdfJsWordOrderErrors = pageMetrics
+      .map((result) => result.pdfJs.wordOrderError)
+      .filter((value): value is number => value !== null);
     const runnerRssPeakBytes = Math.max(...runnerRssSamples);
     const chromiumHeapPeakBytes = chromiumHeapSamples.length
       ? Math.max(...chromiumHeapSamples)
@@ -447,7 +457,9 @@ test('runs production English OCR on sixteen pinned real scans and measures accu
         ),
         pdfJsWorstLineSequenceError: Math.max(
           ...pageMetrics.map((result) => result.pdfJs.lineSequenceError)
-        )
+        ),
+        popplerWorstWordOrderError: Math.max(...popplerWordOrderErrors),
+        pdfJsWorstWordOrderError: Math.max(...pdfJsWordOrderErrors)
       }
     };
     console.log('[english-ocr-real-scan-acceptance] ' + JSON.stringify(benchmark));
