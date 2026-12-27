@@ -226,6 +226,7 @@
           Reopen the rebuilt file and compare page count, dimensions, rotation, selectable text, and
           rendered appearance.
         </li>
+        <li>Refuse stream filters the supported PDF parsers cannot verify.</li>
         <li>
           Conservatively refuse files containing a signature byte-range marker. This check is not
           cryptographic signature validation.
