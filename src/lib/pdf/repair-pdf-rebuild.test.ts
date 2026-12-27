@@ -310,14 +310,8 @@ describe('rebuildPdfBytes', () => {
     const result = await rebuildPdfBytes(sourceBytes);
     const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
     const rebuiltRoot = reopened.catalog.lookup(PDFName.of('Outlines'), PDFDict);
-    const rebuiltParent = reopened.context.lookup(
-      rebuiltRoot.get(PDFName.of('First')),
-      PDFDict
-    );
-    const rebuiltChild = reopened.context.lookup(
-      rebuiltParent.get(PDFName.of('First')),
-      PDFDict
-    );
+    const rebuiltParent = reopened.context.lookup(rebuiltRoot.get(PDFName.of('First')), PDFDict);
+    const rebuiltChild = reopened.context.lookup(rebuiltParent.get(PDFName.of('First')), PDFDict);
     const rebuiltDestination = reopened.context.lookup(
       rebuiltChild.get(PDFName.of('Dest')),
       PDFArray
