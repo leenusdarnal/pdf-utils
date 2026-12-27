@@ -229,6 +229,46 @@ describe('rebuildPdfBytes', () => {
     );
   });
 
+  it('allows a direct destination array in the catalog OpenAction entry', async () => {
+    const source = await PDFDocument.create();
+    const firstPage = source.addPage([612, 792]);
+    source.addPage([612, 792]);
+    const destination = PDFArray.withContext(source.context);
+    destination.push(firstPage.ref);
+    destination.push(PDFName.of('Fit'));
+    source.catalog.set(PDFName.of('OpenAction'), destination);
+
+    const result = await rebuildPdfBytes(await source.save());
+
+    expect(result.pageCount).toBe(2);
+  });
+
+  it('checks every action in a chained Next action sequence', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    const destination = PDFArray.withContext(source.context);
+    destination.push(page.ref);
+    destination.push(PDFName.of('Fit'));
+    const launchAction = source.context.register(
+      source.context.obj({
+        S: PDFName.of('Launch'),
+        F: PDFString.of('external-program')
+      })
+    );
+    const goToAction = source.context.register(
+      source.context.obj({
+        S: PDFName.of('GoTo'),
+        D: destination,
+        Next: launchAction
+      })
+    );
+    source.catalog.set(PDFName.of('OpenAction'), goToAction);
+
+    await expect(rebuildPdfBytes(await source.save())).rejects.toThrow(
+      'unsupported or unsafe active action (Launch)'
+    );
+  });
+
   it('refuses malformed action dictionaries without an action type', async () => {
     const source = await PDFDocument.create();
     source.addPage([612, 792]);
