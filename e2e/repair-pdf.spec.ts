@@ -414,6 +414,9 @@ test('repairs the pinned authentic 28-page CC-BY-4.0 PDF without changing its co
 
     const renderDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-real-world-repair-render-'));
     try {
+      // Poppler independently renders the source and rebuilt PDFs. PPM is
+      // uncompressed pixel data, so this compares pixels rather than PNG
+      // container metadata or compression differences.
       for (const pageNumber of [1, 14, 28]) {
         const sourcePrefix = join(renderDirectory, `source-page-${pageNumber}`);
         const outputPrefix = join(renderDirectory, `repaired-page-${pageNumber}`);
@@ -429,7 +432,8 @@ test('repairs the pinned authentic 28-page CC-BY-4.0 PDF without changing its co
               '-l',
               String(pageNumber),
               '-singlefile',
-              '-png',
+              '-r',
+              '72',
               pdfPath,
               prefix
             ],
@@ -438,12 +442,15 @@ test('repairs the pinned authentic 28-page CC-BY-4.0 PDF without changing its co
           expect(render.status, render.stderr).toBe(0);
         }
 
-        const sourcePng = await readFile(`${sourcePrefix}.png`);
-        const outputPng = await readFile(`${outputPrefix}.png`);
-        expect(sourcePng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-        expect(outputPng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-        expect(outputPng.readUInt32BE(16)).toBe(sourcePng.readUInt32BE(16));
-        expect(outputPng.readUInt32BE(20)).toBe(sourcePng.readUInt32BE(20));
+        const sourcePixels = await readFile(`${sourcePrefix}.ppm`);
+        const outputPixels = await readFile(`${outputPrefix}.ppm`);
+        expect(sourcePixels.subarray(0, 2).toString('ascii')).toBe('P6');
+        expect(outputPixels.subarray(0, 2).toString('ascii')).toBe('P6');
+        expect(outputPixels.length).toBeGreaterThan(1_000);
+        expect(
+          sha256(outputPixels),
+          `Independent Poppler raster changed on authentic PDF page ${pageNumber}`
+        ).toBe(sha256(sourcePixels));
       }
     } finally {
       await rm(renderDirectory, { recursive: true, force: true });
