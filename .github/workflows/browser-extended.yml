@@ -56,7 +56,7 @@ jobs:
         run: npx playwright install-deps chromium
       - name: Install Poppler
         run: sudo apt-get install --yes poppler-utils
-      - name: Run six-page production OCR acceptance
+      - name: Run sixteen-page production OCR acceptance
         run: npx playwright test --project=chromium e2e/searchable-ocr-real-scans.spec.ts
       - name: Upload OCR acceptance diagnostics
         if: always()
