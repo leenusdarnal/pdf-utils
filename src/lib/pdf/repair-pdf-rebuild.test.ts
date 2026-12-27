@@ -496,5 +496,5 @@ describe('rebuildPdfBytes', () => {
     const rebuiltXfa = reopened.context.lookup(rebuiltAcroForm.get(PDFName.of('XFA')), PDFStream);
 
     expect(Array.from(rebuiltXfa.getContents())).toEqual(Array.from(xfaBytes));
-    });
+  });
 });
