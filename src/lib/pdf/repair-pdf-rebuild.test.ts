@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName, PDFRawStream, PDFStream, degrees } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFRawStream, PDFStream, PDFString, degrees } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { rebuildPdfBytes } from './repair-pdf-rebuild';
 import { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
@@ -72,6 +72,53 @@ describe('rebuildPdfBytes', () => {
 
     expect(Array.from(rebuiltMetadata.getContents())).toEqual(Array.from(xmp));
     expect(rebuiltMetadata.dict.toString()).toContain('/Subtype /XML');
+  });
+
+  it('preserves AcroForm field values and widgets during rebuild', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    const form = source.getForm();
+    const field = form.createTextField('Customer.Name');
+    field.setText('Ada Lovelace');
+    field.addToPage(page, { x: 72, y: 640, width: 220, height: 28 });
+    const sourceBytes = await source.save();
+
+    const result = await rebuildPdfBytes(sourceBytes);
+    const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
+    const rebuiltForm = reopened.getForm();
+    const rebuiltField = rebuiltForm.getTextField('Customer.Name');
+
+    expect(rebuiltForm.getFields().map((item) => item.getName())).toEqual(['Customer.Name']);
+    expect(rebuiltField.getText()).toBe('Ada Lovelace');
+    expect(reopened.getPage(0).node.Annots()?.size()).toBe(1);
+  });
+
+  it('preserves a page hyperlink annotation and its URI action during rebuild', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    const link = source.context.obj({
+      Type: 'Annot',
+      Subtype: 'Link',
+      Rect: [24, 24, 220, 48],
+      Border: [0, 0, 0],
+      A: {
+        Type: 'Action',
+        S: 'URI',
+        URI: PDFString.of('https://example.com/repair-preservation')
+      }
+    });
+    page.node.addAnnot(source.context.register(link));
+    const sourceBytes = await source.save();
+
+    const result = await rebuildPdfBytes(sourceBytes);
+    const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
+    const annotations = reopened.getPage(0).node.Annots();
+
+    expect(annotations?.size()).toBe(1);
+    const annotationRef = annotations?.get(0);
+    const annotation = reopened.context.lookup(annotationRef);
+    expect(annotation?.toString()).toContain('/Subtype /Link');
+    expect(annotation?.toString()).toContain('https://example.com/repair-preservation');
   });
 
   it('emits rebuild progress and refuses page counts above the safety limit', async () => {
