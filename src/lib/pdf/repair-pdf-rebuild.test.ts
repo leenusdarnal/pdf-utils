@@ -1,4 +1,4 @@
-import { PDFDocument, degrees } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFRawStream, PDFStream, degrees } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { rebuildPdfBytes } from './repair-pdf-rebuild';
 import { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
@@ -47,6 +47,31 @@ describe('rebuildPdfBytes', () => {
     const modificationDate = reopened.getModificationDate();
     expect(creationDate?.toISOString()).toBe('2020-02-03T04:05:06.000Z');
     expect(modificationDate?.toISOString()).toBe('2021-03-04T05:06:07.000Z');
+  });
+
+  it('preserves the XMP metadata stream byte-for-byte', async () => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    const xmp = new TextEncoder().encode(
+      '<?xpacket begin="﻿"?>' +
+        '<x:xmpmeta xmlns:x="adobe:ns:meta/">' +
+        '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
+        '<rdf:Description rdf:about=""><dc:title xmlns:dc="http://purl.org/dc/elements/1.1/">Original XMP title</dc:title></rdf:Description>' +
+        '</rdf:RDF></x:xmpmeta><?xpacket end="w"?>'
+    );
+    const metadataStream = PDFRawStream.of(
+      source.context.obj({ Type: 'Metadata', Subtype: 'XML' }),
+      xmp
+    );
+    source.catalog.set(PDFName.of('Metadata'), source.context.register(metadataStream));
+    const sourceBytes = await source.save();
+
+    const result = await rebuildPdfBytes(sourceBytes);
+    const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
+    const rebuiltMetadata = reopened.catalog.lookup(PDFName.of('Metadata'), PDFStream);
+
+    expect(Array.from(rebuiltMetadata.getContents())).toEqual(Array.from(xmp));
+    expect(rebuiltMetadata.dict.toString()).toContain('/Subtype /XML');
   });
 
   it('emits rebuild progress and refuses page counts above the safety limit', async () => {
