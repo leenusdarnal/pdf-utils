@@ -35,6 +35,8 @@ jobs:
           DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
             ca-certificates curl git jq build-essential cmake pkg-config python3
       - name: Build and verify qpdf 12.4.4 WASM
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: bash scripts/qpdf-wasm/build.sh
       - name: Upload matched qpdf JS/WASM pair and build evidence
         uses: actions/upload-artifact@v7

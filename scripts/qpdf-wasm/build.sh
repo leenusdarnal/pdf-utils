@@ -22,7 +22,12 @@ grep -F "$EMSDK_VERSION" <<< "$EMCC_VERSION" >/dev/null || {
 
 mkdir -p "$WORK_DIR" "$OUTPUT_DIR"
 VERIFY_JSON="$WORK_DIR/qpdf-commit-verification.json"
+GITHUB_API_AUTH=()
+if [ -n "${GITHUB_TOKEN:-}" ]; then
+  GITHUB_API_AUTH=(-H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json")
+fi
 curl --fail --location --silent --show-error --retry 3 \
+  "${GITHUB_API_AUTH[@]}" \
   "https://api.github.com/repos/qpdf/qpdf/commits/$QPDF_COMMIT" \
   -o "$VERIFY_JSON"
 python3 - "$VERIFY_JSON" "$QPDF_COMMIT" <<'PY'

@@ -424,6 +424,52 @@ test('repairs the external CC0 image-only scan and preserves its page images', a
   }
 });
 
+test('refuses an unrecoverable externally generated CC0 damaged PDF without output', async ({
+  page
+}) => {
+  const network = monitorExternalRequests(page);
+  const encoded = await readFile(
+    new URL('./fixtures/external-cc0/sample-corrupted.pdf.b64', import.meta.url),
+    'utf8'
+  );
+  const source = Buffer.from(encoded.trim(), 'base64');
+  const originalSource = Buffer.from(source);
+  expect(source).toHaveLength(7_062);
+  expect(sha256(source)).toBe('ce46a4623725ac4497ded46604283789e193719e934656d00ff219725a21954a');
+
+  const sourceDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-cc0-damaged-repair-'));
+  const sourcePath = join(sourceDirectory, 'sample-corrupted.pdf');
+  await writeFile(sourcePath, source);
+
+  try {
+    const sourceCheck = spawnSync('qpdf', ['--check', sourcePath], { encoding: 'utf8' });
+    expect(sourceCheck.status, sourceCheck.stdout + sourceCheck.stderr).not.toBe(0);
+
+    await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
+    await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+    await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
+    await page.locator('#repair-pdf-input').setInputFiles({
+      name: 'sample-corrupted.pdf',
+      mimeType: 'application/pdf',
+      buffer: source
+    });
+    await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Repair & verify' }).click();
+
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 30_000 });
+    await expect(
+      page.getByText('No repaired file was created. Your original PDF remains unchanged.')
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Download repaired PDF' })).toHaveCount(0);
+    expect(source).toEqual(originalSource);
+    expect(network.externalRequests()).toEqual([]);
+  } finally {
+    await rm(sourceDirectory, { recursive: true, force: true });
+    network.stop();
+  }
+});
+
 test('repairs a recoverable damaged cross-reference entry and preserves page content', async ({
   page
 }) => {
