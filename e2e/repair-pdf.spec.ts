@@ -453,9 +453,7 @@ test('repairs the externally generated CC0 damaged PDF and preserves all pages',
     const sourceInfo = spawnSync('pdfinfo', [sourcePath], { encoding: 'utf8' });
     expect(sourceInfo.status, sourceInfo.stderr).toBe(0);
     expect(sourceInfo.stdout).toMatch(/Pages:\s+6/);
-    const sourceText = spawnSync('pdftotext', ['-layout', sourcePath, '-'], {
-      encoding: 'utf8'
-    });
+    const sourceText = spawnSync('pdftotext', ['-layout', sourcePath, '-'], { encoding: 'utf8' });
     expect(sourceText.status, sourceText.stderr).toBe(0);
     expect(sourceText.stdout.trim().length).toBeGreaterThan(0);
 
@@ -486,9 +484,7 @@ test('repairs the externally generated CC0 damaged PDF and preserves all pages',
     const outputInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
     expect(outputInfo.status, outputInfo.stderr).toBe(0);
     expect(outputInfo.stdout).toMatch(/Pages:\s+6/);
-    const outputText = spawnSync('pdftotext', ['-layout', outputPath!, '-'], {
-      encoding: 'utf8'
-    });
+    const outputText = spawnSync('pdftotext', ['-layout', outputPath!, '-'], { encoding: 'utf8' });
     expect(outputText.status, outputText.stderr).toBe(0);
     expect(outputText.stdout.trim()).toBe(sourceText.stdout.trim());
 
