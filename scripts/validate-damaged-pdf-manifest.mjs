@@ -11,7 +11,10 @@ const ID = /^[a-z0-9-]+$/;
 const DATE = /^\\d{4}-\\d{2}-\\d{2}$/;
 
 function parseArgs(argv) {
-  const options = { root: DEFAULT_ROOT, manifest: 'experiments/damaged-pdf-corpus/candidates.json' };
+  const options = {
+    root: DEFAULT_ROOT,
+    manifest: 'experiments/damaged-pdf-corpus/candidates.json'
+  };
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     if (argument === '--root' || argument === '--manifest') {
@@ -41,7 +44,9 @@ function hasExactKeys(value, allowed, label, errors) {
     return;
   }
   const unexpected = Object.keys(value).filter((key) => !allowed.includes(key));
-  for (const key of unexpected) errors.push(`${label} contains unsupported property "${key}".`);
+  for (const key of unexpected) {
+    errors.push(`${label} contains unsupported property "${key}".`);
+  }
 }
 
 function requireKeys(value, required, label, errors) {
@@ -52,6 +57,10 @@ function requireKeys(value, required, label, errors) {
 
 function validateManifest(manifest, root, schema) {
   const errors = [];
+  if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
+    return ['Manifest must be an object.'];
+  }
+
   const schemaProperties = Object.keys(schema.properties ?? {});
   const schemaRequired = schema.required ?? [];
   hasExactKeys(manifest, schemaProperties, 'Manifest', errors);
@@ -64,7 +73,9 @@ function validateManifest(manifest, root, schema) {
     baseline_status: 'six-reader-observed-unreviewed'
   };
   for (const [key, expected] of Object.entries(constants)) {
-    if (manifest[key] !== expected) errors.push(`Manifest ${key} must be "${expected}".`);
+    if (manifest[key] !== expected) {
+      errors.push(`Manifest ${key} must be "${expected}".`);
+    }
   }
   if (typeof manifest.corpus_id !== 'string' || !manifest.corpus_id.trim()) {
     errors.push('Manifest corpus_id must be a non-empty string.');
@@ -77,16 +88,34 @@ function validateManifest(manifest, root, schema) {
   } else {
     hasExactKeys(source, Object.keys(sourceSchema?.properties ?? {}), 'Manifest source', errors);
     requireKeys(source, sourceSchema?.required ?? [], 'Manifest source', errors);
-    if (!isHttpsUrl(source.repository)) errors.push('Source repository must be an HTTPS URL.');
-    if (typeof source.revision !== 'string' || !HASH_40.test(source.revision)) errors.push('Source revision must be a 40-character lowercase Git commit SHA.');
-    if (typeof source.catalog_blob_sha !== 'string' || !HASH_40.test(source.catalog_blob_sha)) errors.push('Source catalog_blob_sha must be a 40-character lowercase Git blob SHA.');
+    if (!isHttpsUrl(source.repository)) {
+      errors.push('Source repository must be an HTTPS URL.');
+    }
+    if (typeof source.revision !== 'string' || !HASH_40.test(source.revision)) {
+      errors.push('Source revision must be a 40-character lowercase Git commit SHA.');
+    }
+    if (typeof source.catalog_blob_sha !== 'string' || !HASH_40.test(source.catalog_blob_sha)) {
+      errors.push('Source catalog_blob_sha must be a 40-character lowercase Git blob SHA.');
+    }
     if (source.catalog_license !== 'CC0-1.0' || source.fixture_license_default !== 'CC0-1.0') {
       errors.push('This pilot accepts only explicitly recorded CC0-1.0 catalog and fixture rights.');
     }
-    if (source.acquisition_method !== 'pinned-git-blob-api') errors.push('Source acquisition_method must be pinned-git-blob-api.');
-    if (typeof source.catalog_path !== 'string' || !source.catalog_path.trim()) errors.push('Source catalog_path must be non-empty.');
-    if (typeof source.rights_note !== 'string' || !source.rights_note.trim()) errors.push('Source rights_note must document the file-level rights basis.');
-    if (typeof source.acquisition_verified_at !== 'string' || !DATE.test(source.acquisition_verified_at) || Number.isNaN(Date.parse(source.acquisition_verified_at)) || new Date(source.acquisition_verified_at).toISOString().slice(0, 10) !== source.acquisition_verified_at) {
+    if (source.acquisition_method !== 'pinned-git-blob-api') {
+      errors.push('Source acquisition_method must be pinned-git-blob-api.');
+    }
+    if (typeof source.catalog_path !== 'string' || !source.catalog_path.trim()) {
+      errors.push('Source catalog_path must be non-empty.');
+    }
+    if (typeof source.rights_note !== 'string' || !source.rights_note.trim()) {
+      errors.push('Source rights_note must document the file-level rights basis.');
+    }
+    const dateIsValid =
+      typeof source.acquisition_verified_at === 'string' &&
+      DATE.test(source.acquisition_verified_at) &&
+      !Number.isNaN(Date.parse(source.acquisition_verified_at)) &&
+      new Date(source.acquisition_verified_at).toISOString().slice(0, 10) ===
+        source.acquisition_verified_at;
+    if (!dateIsValid) {
       errors.push('Source acquisition_verified_at must be an ISO calendar date.');
     }
   }
@@ -95,22 +124,41 @@ function validateManifest(manifest, root, schema) {
     errors.push('Manifest fixtures must be a non-empty array.');
   } else {
     const fixtureIds = new Set();
-    const required = schema.properties?.fixtures?.items?.required ?? [];
-    const allowed = Object.keys(schema.properties?.fixtures?.items?.properties ?? {});
+    const fixtureSchema = schema.properties?.fixtures?.items;
+    const required = fixtureSchema?.required ?? [];
+    const allowed = Object.keys(fixtureSchema?.properties ?? {});
     for (const [index, fixture] of manifest.fixtures.entries()) {
       const label = `Fixture[${index}]`;
+      if (!fixture || typeof fixture !== 'object' || Array.isArray(fixture)) {
+        errors.push(`${label} must be an object.`);
+        continue;
+      }
       hasExactKeys(fixture, allowed, label, errors);
       requireKeys(fixture, required, label, errors);
-      if (typeof fixture.id !== 'string' || !ID.test(fixture.id)) errors.push(`${label} id must contain lowercase letters, digits and hyphens only.`);
-      if (fixtureIds.has(fixture.id)) errors.push(`Duplicate fixture id "${fixture.id}".`);
+      if (typeof fixture.id !== 'string' || !ID.test(fixture.id)) {
+        errors.push(`${label} id must contain lowercase letters, digits and hyphens only.`);
+      }
+      if (fixtureIds.has(fixture.id)) {
+        errors.push(`Duplicate fixture id "${fixture.id}".`);
+      }
       fixtureIds.add(fixture.id);
       if (!isHttpsUrl(fixture.url)) errors.push(`${label} url must be HTTPS.`);
-      if (fixture.license !== 'CC0-1.0' || fixture.status !== 'integrity-verified') errors.push(`${label} must have verified CC0-1.0 rights and integrity status.`);
-      if (!Number.isSafeInteger(fixture.size_bytes) || fixture.size_bytes < 1) errors.push(`${label} size_bytes must be a positive safe integer.`);
-      if (typeof fixture.sha256 !== 'string' || !HASH_64.test(fixture.sha256)) errors.push(`${label} sha256 must be a 64-character lowercase SHA-256 digest.`);
-      if (typeof fixture.source_blob_sha !== 'string' || !HASH_40.test(fixture.source_blob_sha)) errors.push(`${label} source_blob_sha must be a 40-character lowercase Git blob SHA.`);
+      if (fixture.license !== 'CC0-1.0' || fixture.status !== 'integrity-verified') {
+        errors.push(`${label} must have verified CC0-1.0 rights and integrity status.`);
+      }
+      if (!Number.isSafeInteger(fixture.size_bytes) || fixture.size_bytes < 1) {
+        errors.push(`${label} size_bytes must be a positive safe integer.`);
+      }
+      if (typeof fixture.sha256 !== 'string' || !HASH_64.test(fixture.sha256)) {
+        errors.push(`${label} sha256 must be a 64-character lowercase SHA-256 digest.`);
+      }
+      if (typeof fixture.source_blob_sha !== 'string' || !HASH_40.test(fixture.source_blob_sha)) {
+        errors.push(`${label} source_blob_sha must be a 40-character lowercase Git blob SHA.`);
+      }
       for (const key of ['corruption_class', 'description', 'source_script']) {
-        if (typeof fixture[key] !== 'string' || !fixture[key].trim()) errors.push(`${label} ${key} must be non-empty.`);
+        if (typeof fixture[key] !== 'string' || !fixture[key].trim()) {
+          errors.push(`${label} ${key} must be non-empty.`);
+        }
       }
     }
   }
@@ -120,26 +168,40 @@ function validateManifest(manifest, root, schema) {
   if (!Array.isArray(reports) || reports.length < 4) {
     errors.push('Manifest baseline_reports must contain at least four reader reports.');
   } else {
-    if (new Set(reports).size !== reports.length) errors.push('Manifest baseline_reports must not contain duplicates.');
+    if (new Set(reports).size !== reports.length) {
+      errors.push('Manifest baseline_reports must not contain duplicates.');
+    }
     for (const report of reports) {
       if (!allowedReports.includes(report)) {
         errors.push(`Unsupported baseline report path "${report}".`);
         continue;
       }
-      const reportPath = resolve(root, 'experiments/damaged-pdf-corpus', report);
-      const relativePath = relative(resolve(root, 'experiments/damaged-pdf-corpus'), reportPath);
+      const corpusRoot = resolve(root, 'experiments/damaged-pdf-corpus');
+      const reportPath = resolve(corpusRoot, report);
+      const relativePath = relative(corpusRoot, reportPath);
       if (relativePath.startsWith('..') || isAbsolute(relativePath) || !existsSync(reportPath)) {
         errors.push(`Baseline report "${report}" does not exist inside the corpus directory.`);
       }
     }
   }
-  if (manifest.baseline_report !== undefined && (!allowedReports.includes(manifest.baseline_report) || !reports?.includes(manifest.baseline_report))) {
+  if (
+    manifest.baseline_report !== undefined &&
+    (!allowedReports.includes(manifest.baseline_report) ||
+      !reports?.includes(manifest.baseline_report))
+  ) {
     errors.push('Legacy baseline_report must be an allowed path included in baseline_reports.');
   }
 
   const readers = manifest.reader_families;
-  if (!Array.isArray(readers) || readers.length !== ALLOWED_READERS.length || new Set(readers).size !== ALLOWED_READERS.length || ALLOWED_READERS.some((reader) => !readers.includes(reader))) {
-    errors.push(`Manifest reader_families must list each supported reader exactly once: ${ALLOWED_READERS.join(', ')}.`);
+  const readersAreComplete =
+    Array.isArray(readers) &&
+    readers.length === ALLOWED_READERS.length &&
+    new Set(readers).size === ALLOWED_READERS.length &&
+    ALLOWED_READERS.every((reader) => readers.includes(reader));
+  if (!readersAreComplete) {
+    errors.push(
+      `Manifest reader_families must list each supported reader exactly once: ${ALLOWED_READERS.join(', ')}.`
+    );
   }
   if (!Array.isArray(manifest.pending_readers) || manifest.pending_readers.length !== 0) {
     errors.push('Manifest pending_readers must be empty when baseline_status says six-reader-observed.');
@@ -164,9 +226,15 @@ function main() {
     return;
   }
 
-  console.log(`Validated ${manifest.fixtures.length} checksum-pinned CC0 fixtures and ${manifest.baseline_reports.length} independent-reader reports.`);
-  console.log('Manifest validation checks provenance fields, rights declarations, SHA formats, unique fixture IDs, reader coverage and local report references.');
-  console.log('It does not verify upstream rights independently, download fixtures, rerun parsers or certify repair quality.');
+  console.log(
+    `Validated ${manifest.fixtures.length} checksum-pinned CC0 fixtures and ${manifest.baseline_reports.length} independent-reader reports.`
+  );
+  console.log(
+    'Manifest validation checks provenance fields, rights declarations, SHA formats, unique fixture IDs, reader coverage and local report references.'
+  );
+  console.log(
+    'It does not verify upstream rights independently, download fixtures, rerun parsers or certify repair quality.'
+  );
 }
 
 main();
