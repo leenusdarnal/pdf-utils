@@ -281,7 +281,6 @@ describe('rebuildPdfBytes', () => {
       'could not be parsed by the supported recovery engine'
     );
   });
-});
 
   it('preserves nested outline hierarchy and collapsed state during rebuild', async () => {
     const source = await PDFDocument.create();
@@ -311,12 +310,21 @@ describe('rebuildPdfBytes', () => {
     const result = await rebuildPdfBytes(sourceBytes);
     const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
     const rebuiltRoot = reopened.catalog.lookup(PDFName.of('Outlines'), PDFDict);
-    const rebuiltParent = reopened.context.lookup(rebuiltRoot.get(PDFName.of('First')), PDFDict);
-    const rebuiltChild = reopened.context.lookup(rebuiltParent.get(PDFName.of('First')), PDFDict);
-    const rebuiltDestination = reopened.context.lookup(rebuiltChild.get(PDFName.of('Dest')), PDFArray);
+    const rebuiltParent = reopened.context.lookup(
+      rebuiltRoot.get(PDFName.of('First')),
+      PDFDict
+    );
+    const rebuiltChild = reopened.context.lookup(
+      rebuiltParent.get(PDFName.of('First')),
+      PDFDict
+    );
+    const rebuiltDestination = reopened.context.lookup(
+      rebuiltChild.get(PDFName.of('Dest')),
+      PDFArray
+    );
 
     expect(rebuiltParent.lookup(PDFName.of('Title'), PDFString).decodeText()).toBe('Part One');
-    expect(rebuiltParent.lookup(PDFName.of('Count')).toString()).toBe('-1');
+    expect(rebuiltParent.get(PDFName.of('Count'))?.toString()).toBe('-1');
     expect(rebuiltChild.lookup(PDFName.of('Title'), PDFString).decodeText()).toBe('Section One');
     expect(rebuiltChild.get(PDFName.of('Parent'))?.toString()).toBe(
       rebuiltRoot.get(PDFName.of('First'))?.toString()
@@ -324,3 +332,4 @@ describe('rebuildPdfBytes', () => {
     expect(rebuiltDestination.get(0).toString()).toBe(reopened.getPage(0).ref.toString());
     expect(rebuiltDestination.get(1).toString()).toBe('/Fit');
   });
+});
