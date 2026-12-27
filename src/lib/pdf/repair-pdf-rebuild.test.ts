@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName, PDFRawStream, PDFStream, PDFString, degrees } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFStream, PDFString, degrees } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { rebuildPdfBytes } from './repair-pdf-rebuild';
 import { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
@@ -171,6 +171,30 @@ describe('rebuildPdfBytes', () => {
     const annotation = reopened.context.lookup(annotationRef);
     expect(annotation?.toString()).toContain('/Subtype /Link');
     expect(annotation?.toString()).toContain('https://example.com/repair-preservation');
+  });
+
+  it('preserves embedded file attachments and their bytes during rebuild', async () => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    const attachmentBytes = new TextEncoder().encode('Repair attachment preservation fixture');
+    await source.attach(attachmentBytes, 'notes.txt', {
+      mimeType: 'text/plain',
+      description: 'Repair preservation fixture'
+    });
+    const sourceBytes = await source.save();
+
+    const result = await rebuildPdfBytes(sourceBytes);
+    const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
+    const names = reopened.catalog.lookup(PDFName.of('Names'), PDFDict);
+    const embeddedFiles = names.lookup(PDFName.of('EmbeddedFiles'), PDFDict);
+    const nameEntries = embeddedFiles.lookup(PDFName.of('Names'), PDFArray);
+    const fileName = nameEntries.lookup(0, PDFString);
+    const fileSpec = reopened.context.lookup(nameEntries.get(1), PDFDict);
+    const embeddedFileDictionary = fileSpec.lookup(PDFName.of('EF'), PDFDict);
+    const embeddedFileStream = embeddedFileDictionary.lookup(PDFName.of('F'), PDFStream);
+
+    expect(fileName.decodeText()).toBe('notes.txt');
+    expect(Array.from(embeddedFileStream.getContents())).toEqual(Array.from(attachmentBytes));
   });
 
   it('emits rebuild progress and refuses page counts above the safety limit', async () => {
