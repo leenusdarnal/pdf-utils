@@ -219,7 +219,10 @@ test(
         await memorySampler;
       }
 
-      const elapsedMs = await page.evaluate((start) => performance.now() - start, operationStartedAt);
+      const elapsedMs = await page.evaluate(
+        (start) => performance.now() - start,
+        operationStartedAt
+      );
       const afterMetrics = await cdp.send('Performance.getMetrics');
       const afterHeapBytes =
         afterMetrics.metrics.find((metric: { name: string }) => metric.name === 'JSHeapUsedSize')
