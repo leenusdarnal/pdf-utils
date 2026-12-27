@@ -10,7 +10,9 @@ import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {
   createBrokenXrefEntryPdf,
-  createBrokenXrefPointerPdf
+  createBrokenXrefPointerPdf,
+  createTruncatedPdf,
+  createUnsupportedFilterPdf
 } from './fixtures/pdf-regression-fixtures';
 
 function sha256(bytes: Buffer): string {
