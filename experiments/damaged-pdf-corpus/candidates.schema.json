@@ -157,28 +157,12 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "enum": [
-          "Poppler",
-          "MuPDF",
-          "pypdf",
-          "pdfminer.six",
-          "qpdf",
-          "PDF.js"
-        ]
+        "enum": ["Poppler", "MuPDF", "pypdf", "pdfminer.six", "qpdf", "PDF.js"]
       }
     },
     "pending_readers": {
       "type": "array",
       "maxItems": 0
-    },
-    "baseline_report": {
-      "type": "string",
-      "enum": [
-        "baselines/poppler-25.06.0.md",
-        "baselines/mupdf-1.26.7.md",
-        "baselines/qpdf-pdfjs-2026-12-22.md",
-        "baselines/reader-compatibility-2026-12-22.md"
-      ]
     }
   },
   "additionalProperties": false
