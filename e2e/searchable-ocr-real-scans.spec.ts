@@ -163,6 +163,7 @@ function average(values: number[]): number {
 test('runs production English OCR on six pinned real scans and measures accuracy, order and performance @deep', async ({
   page
 }) => {
+  // Keep the deep OCR regression bounded; the observed successful run is ~21 seconds.
   test.setTimeout(240_000);
 
   const source = await createRepresentativeScanPdf(page);
