@@ -407,7 +407,6 @@ describe('rebuildPdfBytes', () => {
     );
   });
 
-
   it('preserves popup relationships and annotation appearance streams during rebuild', async () => {
     const source = await PDFDocument.create();
     const page = source.addPage([612, 792]);
