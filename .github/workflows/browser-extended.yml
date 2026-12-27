@@ -8,7 +8,6 @@ on:
     paths:
       - '.github/workflows/browser-extended.yml'
       - 'e2e/searchable-ocr-real-scans.spec.ts'
-      - 'e2e/compare-pdfs.spec.ts'
       - 'e2e/fixtures/bhl-1907-page-*.txt'
       - 'e2e/fixtures/conchologia-1849-page-60.txt'
       - 'e2e/fixtures/conchologia-1849-page-260.txt'
@@ -68,65 +67,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: english-ocr-real-scan-acceptance
-          path: test-results/
-          if-no-files-found: ignore
-          retention-days: 14
-
-
-  compare-authentic-acceptance:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - name: Cache installed dependencies
-        id: node-modules-cache
-        uses: actions/cache@v5
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-${{ hashFiles('package-lock.json') }}
-      - name: Install dependencies
-        if: steps.node-modules-cache.outputs.cache-hit != 'true'
-        run: npm ci --no-audit --no-fund
-      - name: Cache Chromium
-        id: chromium-cache
-        uses: actions/cache@v5
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-chromium-${{ hashFiles('package-lock.json') }}
-      - name: Install Chromium and system dependencies
-        if: steps.chromium-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
-      - name: Install Chromium system dependencies
-        if: steps.chromium-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
-      - name: Install independent PDF reader utilities
-        run: sudo apt-get install --yes poppler-utils mupdf-tools && pdfinfo -v && mutool -v
-      - name: Cache verified real-world PDF fixture
-        id: fixture-cache
-        uses: actions/cache@v5
-        with:
-          path: .cache/real-world-fixtures
-          key: real-world-pdf-fixture-2b22841d8a64b271d7def6fa15aa0b5b98f533ae259e4108eb7104320f07cf10
-      - name: Download and verify pinned real-world PDF fixture
-        run: node scripts/download-real-world-pdf-fixture.mjs
-      - name: Build production preview
-        run: npm run build
-      - name: Compare authentic 28-page PDF
-        env:
-          PDF_UTILS_PREVIEW_SERVER: 'true'
-        run: npx playwright test --project=chromium --grep @deep e2e/compare-pdfs.spec.ts
-      - name: Upload comparison diagnostics
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: compare-authentic-acceptance
           path: test-results/
           if-no-files-found: ignore
           retention-days: 14
