@@ -347,7 +347,7 @@ test('repairs form fields and nested outlines verified by MuPDF', async ({ page 
 
   const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
   expect(info.status, info.stderr).toBe(0);
-  expect(info.stdout).toMatch(/Pages:\\s+3/);
+  expect(info.stdout).toMatch(/Pages:\s+3/);
   const text = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
   expect(text.status, text.stderr).toBe(0);
   expect(text.stdout).toContain('REPAIR STRUCTURE OVERVIEW');
