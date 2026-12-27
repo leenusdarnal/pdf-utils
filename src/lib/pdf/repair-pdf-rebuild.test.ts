@@ -2,6 +2,7 @@ import {
   PDFArray,
   PDFDict,
   PDFDocument,
+  PDFHexString,
   PDFName,
   PDFRawStream,
   PDFStream,
@@ -197,7 +198,7 @@ describe('rebuildPdfBytes', () => {
     const names = reopened.catalog.lookup(PDFName.of('Names'), PDFDict);
     const embeddedFiles = names.lookup(PDFName.of('EmbeddedFiles'), PDFDict);
     const nameEntries = embeddedFiles.lookup(PDFName.of('Names'), PDFArray);
-    const fileName = nameEntries.lookup(0, PDFString);
+    const fileName = nameEntries.lookup(0, PDFHexString);
     const fileSpec = reopened.context.lookup(nameEntries.get(1), PDFDict);
     const embeddedFileDictionary = fileSpec.lookup(PDFName.of('EF'), PDFDict);
     const embeddedFileStream = embeddedFileDictionary.lookup(PDFName.of('F'), PDFStream);
