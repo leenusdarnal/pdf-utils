@@ -426,7 +426,6 @@ test('repairs a recoverable damaged cross-reference entry and preserves page con
   network.stop();
 });
 
-
 test('repairs a recoverable incorrect startxref pointer and preserves rendered content', async ({
   page
 }) => {
