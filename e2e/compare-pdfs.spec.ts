@@ -196,7 +196,7 @@ test('detects a localized visual-only change on a later textless page', async ({
 });
 
 
-test('compares an authentic 28-page PDF and isolates a controlled single-page revision', async ({
+test('compares an authentic 28-page PDF and isolates a controlled single-page revision @deep', async ({
   page
 }) => {
   test.setTimeout(180_000);
@@ -267,8 +267,9 @@ test('compares an authentic 28-page PDF and isolates a controlled single-page re
   await expect(results.getByRole('heading', { name: 'Page-by-page results' })).toBeVisible();
   await expect(results.getByText('Changed', { exact: true })).toHaveCount(1);
   await expect(results.getByText('No detected change', { exact: true })).toHaveCount(27);
-  const changedPage = results.locator('article').filter({ has: page.getByRole('heading', { name: 'Page 14' }) });
-  await expect(changedPage).toHaveCount(1);
+  await results.getByText('Show text excerpts').click();
+  const changedPage = results.locator('article').nth(13);
+  await expect(changedPage.getByRole('heading', { name: 'Page 14' })).toBeVisible();
   await expect(changedPage.getByText('CONTROLLED COMPARISON REVISION')).toBeVisible();
   expect(source).toEqual(baseline);
   expect(network.externalRequests()).toEqual([]);
