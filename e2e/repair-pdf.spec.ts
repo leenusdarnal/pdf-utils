@@ -443,7 +443,7 @@ test('repairs a recoverable incorrect startxref pointer and preserves rendered c
   const referenceSource = Buffer.from(
     source
       .toString('latin1')
-      .replace(/startxref\\s+0/, `startxref\n${xrefOffset}`),
+      .replace(/startxref\s+0/, `startxref\n${xrefOffset}`),
     'latin1'
   );
   expect(referenceSource).not.toEqual(source);
