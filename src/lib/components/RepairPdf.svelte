@@ -231,8 +231,8 @@
           cryptographic signature validation.
         </li>
         <li>
-          These checks do not verify links, bookmarks, forms, attachments, metadata, or
-          accessibility structure.
+          Standard Info fields and the XMP metadata stream are compared. Links, bookmarks,
+          forms, embedded files, and accessibility structure are not yet verified.
         </li>
       </ul>
     </div>
