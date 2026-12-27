@@ -1,0 +1,34 @@
+name: Format OCR worker cleanup
+
+on:
+  push:
+    branches:
+      - test/english-ocr-sixteen-page-acceptance
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Format OCR worker source and remove temporary workflow
+        run: |
+          npx prettier --write src/lib/pdf/ocr-pdf.ts
+          git rm .github/workflows/format-ocr-worker.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/pdf/ocr-pdf.ts
+          git commit -m "style: format OCR worker cleanup"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
