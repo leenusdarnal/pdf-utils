@@ -436,14 +436,14 @@ test('repairs a recoverable incorrect startxref pointer and preserves rendered c
   const originalSource = Buffer.from(source);
   const sourceDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-broken-startxref-'));
   const referencePath = join(sourceDirectory, 'startxref-reference.pdf');
-  const xrefMarker = Buffer.from('\\nxref\\n', 'ascii');
+  const xrefMarker = Buffer.from('\nxref\n', 'ascii');
   const xrefMarkerOffset = source.indexOf(xrefMarker);
   expect(xrefMarkerOffset).toBeGreaterThanOrEqual(0);
   const xrefOffset = xrefMarkerOffset + 1;
   const referenceSource = Buffer.from(
     source
       .toString('latin1')
-      .replace(/startxref\\s+0/, `startxref\\n${xrefOffset}`),
+      .replace(/startxref\\s+0/, `startxref\n${xrefOffset}`),
     'latin1'
   );
   expect(referenceSource).not.toEqual(source);
