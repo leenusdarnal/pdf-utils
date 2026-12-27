@@ -477,7 +477,7 @@ describe('rebuildPdfBytes', () => {
     expect(Array.from(rebuiltAppearance.getContents())).toEqual(Array.from(appearanceBytes));
   });
 
-it('preserves a basic XFA packet stream byte-for-byte during rebuild', async () => {
+  it('preserves a basic XFA packet stream byte-for-byte during rebuild', async () => {
     const source = await PDFDocument.create();
     source.addPage([612, 792]);
     const xfaBytes = new TextEncoder().encode(
@@ -496,5 +496,5 @@ it('preserves a basic XFA packet stream byte-for-byte during rebuild', async () 
     const rebuiltXfa = reopened.context.lookup(rebuiltAcroForm.get(PDFName.of('XFA')), PDFStream);
 
     expect(Array.from(rebuiltXfa.getContents())).toEqual(Array.from(xfaBytes));
-  });
+    });
 });
