@@ -385,9 +385,10 @@ describe('rebuildPdfBytes', () => {
     const rebuilt = Array.from({ length: 5 }, (_, index) =>
       reopened.context.lookup(annotations!.get(index), PDFDict)
     );
-    expect(
-      rebuilt.map((annotation) => annotation.lookup(PDFName.of('Subtype'), PDFName).toString())
-    ).toEqual(['/Text', '/Highlight', '/FreeText', '/Ink', '/Stamp']);
+    const rebuiltSubtypes = rebuilt.map((annotation) =>
+      annotation.get(PDFName.of('Subtype'))?.toString()
+    );
+    expect(rebuiltSubtypes).toEqual(['/Text', '/Highlight', '/FreeText', '/Ink', '/Stamp']);
 
     expect(rebuilt[0].lookup(PDFName.of('Contents'), PDFString).decodeText()).toBe('Review note');
     expect(rebuilt[0].lookup(PDFName.of('Name'), PDFName).toString()).toBe('/Comment');
