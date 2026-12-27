@@ -38,7 +38,7 @@ export async function rebuildPdfBytes(
 ): Promise<PdfRebuildResult> {
   let originalPdf: PDFDocument;
   try {
-    originalPdf = await PDFDocument.load(sourceBytes);
+    originalPdf = await PDFDocument.load(sourceBytes, { updateMetadata: false });
   } catch {
     throw new Error(
       'The PDF could not be parsed by the supported recovery engine. Password-protected files and damaged page-content streams cannot be repaired by this tool.'
