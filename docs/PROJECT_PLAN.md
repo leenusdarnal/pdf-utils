@@ -16,7 +16,7 @@ Build a lightweight, privacy-first PDF workspace that handles everyday viewing, 
 
 ## Current implementation and verification snapshot — 27 December 2026
 
-- Mainline: `1a59d4056b906d861da688b6b1f7c232883f1787` after OCR reliability PR #267. PR #267 exact-head quality and full Chromium checks passed; the merge-triggered mainline CI and Pages deployment were started and require their own result verification.
+- Mainline: `1a59d4056b906d861da688b6b1f7c232883f1787` after OCR reliability PR #267. Exact-main CI [#52048676638](https://github.com/leenusdarnal/pdf-utils/actions/runs/52048676638), GitHub Pages deployment [#52048676601](https://github.com/leenusdarnal/pdf-utils/actions/runs/52048676601), and production smoke [#52048767671](https://github.com/leenusdarnal/pdf-utils/actions/runs/52048767671) all passed.
 - OCR remains English-only: Tesseract.js 7, pinned English `best_int` model, lazy-loaded, one worker, one page at a time, bounded canvas and cleanup. Historical Kraken/PaddleOCR/multilingual research is archived and is not a runtime or product requirement.
 - The 16-flow production smoke suite covers English OCR, compression, AES-256 protect/unlock, page organization, split, image/PDF conversion, merge, Compare, controlled Repair, annotation export, viewer navigation/search/zoom, embedded-image extraction, N-up and watermark/page numbers. Run [#51598721172](https://github.com/leenusdarnal/pdf-utils/actions/runs/51598721172) passed 16/16 in 26.6 seconds.
 - The specialty flows reuse existing browser tests and add no runtime dependencies. Output checks use pdf-lib/PDF.js/Poppler as applicable. Monitored local operations assert no cross-origin HTTP(S) requests; the guard retains only method/origin, not full URLs or document data.
