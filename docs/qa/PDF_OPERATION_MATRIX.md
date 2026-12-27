@@ -130,3 +130,14 @@ The advanced-tools UI adds a clear-selection/output action for batch mode. Its n
 
 - `e2e/batch-memory-profile.spec.ts` runs three consecutive 10-file metadata batches in Chromium, clears each batch, collects V8 garbage through the DevTools Protocol, and records post-cleanup `JSHeapUsedSize` measurements. The final heap must remain within 24 MiB of the pre-batch baseline.
 - The original exact-head CI run measured 4,414,480 bytes baseline and 6,817,400 bytes after the third cleanup (2,402,920 bytes retained growth; 24 MiB ceiling passed). All 164 browser tests passed. This is a controlled JavaScript-heap regression, not process RSS/GPU measurement or a benchmark for large real-world PDFs. The rebased branch must pass its own exact-head CI before merge.
+
+
+## Repair active-content guard
+
+The Repair rebuild path accepts only internal `GoTo` destinations and absolute HTTP(S) `URI` links
+without embedded credentials. It refuses all other action types, including JavaScript, Launch,
+remote-file, form, media, rendition, optional-content, named and unknown actions. Malformed action
+dictionaries and nested page additional actions also fail closed. Unit tests cover action classes
+and URI schemes; the browser test verifies refusal through the Repair UI, original-byte immutability,
+absence of a download and zero external requests. This is a targeted allowlist, not a complete
+active-content sanitizer or a general PDF security certification.
