@@ -147,7 +147,6 @@ This improves authentic-document comparison coverage across a 28-page academic P
 
 The test runs in the standard Chromium pull-request browser suite, which already downloads and verifies this pinned fixture. It therefore exercises the authentic comparison regression on every relevant browser CI run without adding a separate expensive workflow job. Repair acceptance remains open pending a rights-cleared naturally damaged real-world PDF, broader fixture diversity and dated manual visual acceptance.
 
-
 ## English OCR real-scan acceptance — 27 December 2026
 
 The production-path 16-page acceptance run passed on the PR head. The measured report, page-level worst cases, extraction agreement, runtime/memory figures and scope limitations are recorded in `docs/verification/english-ocr-real-scan-acceptance-2026-12-27.md`. Mean normalized WER was 8.47% and CER 3.05%; worst-page WER was 19.21% (Conchologia page 460) and worst-page CER 11.78% (Conchologia page 80). Processing took 61.2 seconds (15.7 pages/minute); Chromium heap peaked at 249.3 MiB and fell to 50.6 MiB after the run.
