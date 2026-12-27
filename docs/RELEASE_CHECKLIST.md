@@ -56,6 +56,8 @@ This checklist prepares the current `main` build for a responsible release. A ch
 - [x] Re-run dependency and static security audits against the final release commit: post-merge quality CI passed on `094d2f76`, including npm audit, licence metadata audit and the runtime privacy check.
 - [x] Review password handling and disclosures: protection requests AES-256 and verifies output/password/permission flags; unlock checks that output is no longer encrypted; both clear password state after processing. Documentation now notes that permission flags are reader-enforced and encryption/decryption invalidates digital signatures on the output. The source review is not an independent cryptographic audit.
 
+- [x] Add a conservative Repair action allowlist: allow internal `GoTo` destinations and absolute HTTP(S) URI links without embedded credentials; refuse JavaScript, Launch, remote-file, form, media, other non-allowlisted and malformed action dictionaries. Unit and UI regressions verify safe refusal and source immutability. See [Repair active-content policy](engineering/REPAIR_ACTIVE_CONTENT_POLICY.md). This is a targeted parser-level guard, not a full PDF sanitizer or external security review.
+
 ## 3A. Critical dependency assurance
 
 - [x] Record exact npm tarball URLs and SHA-512 integrity values for `pdf-lib` and `pdfstudio` in the [critical dependency review](engineering/CRITICAL_DEPENDENCY_REVIEW.md).
