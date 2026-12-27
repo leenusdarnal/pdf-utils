@@ -215,8 +215,10 @@ test('compares an authentic 28-page PDF and isolates a controlled single-page re
   });
   const updated = Buffer.from(await updatedDocument.save());
 
-  const sourceDocument = await pdfjs.getDocument({ data: new Uint8Array(baseline) }).promise;
-  const updatedBytesDocument = await pdfjs.getDocument({ data: new Uint8Array(updated) }).promise;
+  const sourceLoadingTask = pdfjs.getDocument({ data: new Uint8Array(baseline) });
+  const updatedLoadingTask = pdfjs.getDocument({ data: new Uint8Array(updated) });
+  const sourceDocument = await sourceLoadingTask.promise;
+  const updatedBytesDocument = await updatedLoadingTask.promise;
   try {
     expect(sourceDocument.numPages).toBe(28);
     expect(updatedBytesDocument.numPages).toBe(28);
@@ -233,8 +235,7 @@ test('compares an authentic 28-page PDF and isolates a controlled single-page re
       revisedPageText.items.map((item) => ('str' in item ? item.str : '')).join(' ')
     ).toContain('CONTROLLED COMPARISON REVISION');
   } finally {
-    await sourceDocument.destroy();
-    await updatedBytesDocument.destroy();
+    await Promise.all([sourceLoadingTask.destroy(), updatedLoadingTask.destroy()]);
   }
 
   await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
