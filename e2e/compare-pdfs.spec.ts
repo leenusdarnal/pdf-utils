@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -191,4 +193,80 @@ test('detects a localized visual-only change on a later textless page', async ({
   await expect(changedPage.getByText(/\d+\.\d{2}% pixels differ/)).toBeVisible();
   expect(documents.baseline).toEqual(originalBaseline);
   expect(documents.updated).toEqual(originalUpdated);
+});
+
+test('compares an authentic 28-page PDF and isolates a controlled single-page revision', async ({
+  page
+}) => {
+  test.setTimeout(180_000);
+  const network = monitorExternalRequests(page);
+  const source = await readFile(
+    join(process.cwd(), '.cache', 'real-world-fixtures', 'arxiv-rational-cherednik-torus-knots.pdf')
+  );
+  const baseline = Buffer.from(source);
+  const updatedDocument = await PDFDocument.load(source);
+  expect(updatedDocument.getPageCount()).toBe(28);
+  const revisionFont = await updatedDocument.embedFont(StandardFonts.Helvetica);
+  updatedDocument.getPage(13).drawText('CONTROLLED COMPARISON REVISION — PAGE 14', {
+    x: 48,
+    y: 42,
+    size: 11,
+    font: revisionFont
+  });
+  const updated = Buffer.from(await updatedDocument.save());
+
+  const sourceLoadingTask = pdfjs.getDocument({ data: new Uint8Array(baseline) });
+  const updatedLoadingTask = pdfjs.getDocument({ data: new Uint8Array(updated) });
+  const sourceDocument = await sourceLoadingTask.promise;
+  const updatedBytesDocument = await updatedLoadingTask.promise;
+  try {
+    expect(sourceDocument.numPages).toBe(28);
+    expect(updatedBytesDocument.numPages).toBe(28);
+    const originalPageText = await sourceDocument
+      .getPage(14)
+      .then((pdfPage) => pdfPage.getTextContent());
+    const revisedPageText = await updatedBytesDocument
+      .getPage(14)
+      .then((pdfPage) => pdfPage.getTextContent());
+    expect(
+      originalPageText.items.map((item) => ('str' in item ? item.str : '')).join(' ')
+    ).not.toContain('CONTROLLED COMPARISON REVISION');
+    expect(
+      revisedPageText.items.map((item) => ('str' in item ? item.str : '')).join(' ')
+    ).toContain('CONTROLLED COMPARISON REVISION');
+  } finally {
+    await Promise.all([sourceLoadingTask.destroy(), updatedLoadingTask.destroy()]);
+  }
+
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open PDF comparison tool' }).click();
+  await expect(page.getByRole('heading', { name: 'Compare PDFs' })).toBeVisible();
+  await page.locator('#compare-baseline-input').setInputFiles({
+    name: 'authentic-28-page-baseline.pdf',
+    mimeType: 'application/pdf',
+    buffer: baseline
+  });
+  await page.locator('#compare-updated-input').setInputFiles({
+    name: 'authentic-28-page-revision.pdf',
+    mimeType: 'application/pdf',
+    buffer: updated
+  });
+  await page.getByRole('button', { name: 'Compare PDFs' }).click();
+
+  await expect(page.getByRole('status')).toContainText(
+    'Comparison complete. 1 changed, 27 unchanged, 0 added, and 0 removed pages.',
+    { timeout: 150_000 }
+  );
+  const results = page.locator('[aria-label="PDF comparison results"]');
+  await expect(results.getByRole('heading', { name: 'Page-by-page results' })).toBeVisible();
+  await expect(results.getByText('Changed', { exact: true })).toHaveCount(1);
+  await expect(results.getByText('No detected change', { exact: true })).toHaveCount(27);
+  await results.getByText('Show text excerpts').click();
+  const changedPage = results.locator('article').nth(13);
+  await expect(changedPage.getByRole('heading', { name: 'Page 14' })).toBeVisible();
+  await expect(changedPage.getByText('CONTROLLED COMPARISON REVISION')).toBeVisible();
+  expect(source).toEqual(baseline);
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
