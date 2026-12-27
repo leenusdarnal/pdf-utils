@@ -1,4 +1,4 @@
-import { PDFArray, PDFDocument, PDFName, PDFStream, type PDFPage } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFStream, type PDFPage } from 'pdf-lib';
 import { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
 
 const SUPPORTED_STREAM_FILTERS = new Set([
@@ -59,6 +59,72 @@ function assertSupportedStreamFilters(pdf: PDFDocument): void {
       'The PDF contains an unsupported stream filter: ' +
         Array.from(unsupportedFilters).sort().join(', ') +
         '. No repaired file was created.'
+    );
+  }
+}
+
+/**
+ * Rebuilding a PDF invalidates cryptographic signatures. Active JavaScript and
+ * Launch actions can execute code or start external applications, so fail
+ * closed instead of silently retaining or dropping them during reconstruction.
+ */
+function assertSafeForRebuild(pdf: PDFDocument): void {
+  const visited = new Set<object>();
+  let hasSignature = false;
+  const unsafeActions = new Set<string>();
+
+  function inspect(value: unknown): void {
+    if (!value || typeof value !== 'object' || visited.has(value)) return;
+    visited.add(value);
+
+    if (value instanceof PDFStream) {
+      inspect(value.dict);
+      return;
+    }
+
+    if (value instanceof PDFArray) {
+      for (let index = 0; index < value.size(); index += 1) {
+        inspect(value.get(index));
+      }
+      return;
+    }
+
+    if (!(value instanceof PDFDict)) return;
+
+    const action = value.get(PDFName.of('S'));
+    if (action instanceof PDFName) {
+      const actionName = action.toString().slice(1);
+      if (actionName === 'JavaScript' || actionName === 'Launch') {
+        unsafeActions.add(actionName);
+      }
+    }
+
+    const fieldType = value.get(PDFName.of('FT'));
+    const objectType = value.get(PDFName.of('Type'));
+    if (
+      (fieldType instanceof PDFName && fieldType.toString() === '/Sig') ||
+      (objectType instanceof PDFName && objectType.toString() === '/Sig') ||
+      value.get(PDFName.of('ByteRange')) !== undefined
+    ) {
+      hasSignature = true;
+    }
+
+    for (const [, child] of value.entries()) inspect(child);
+  }
+
+  for (const [, object] of pdf.context.enumerateIndirectObjects()) inspect(object);
+
+  if (hasSignature) {
+    throw new Error(
+      'This PDF contains a digital signature that rebuilding would invalidate. No repaired file was created.'
+    );
+  }
+
+  if (unsafeActions.size > 0) {
+    throw new Error(
+      'This PDF contains an unsafe active action (' +
+        Array.from(unsafeActions).sort().join(', ') +
+        '). No repaired file was created.'
     );
   }
 }
@@ -152,6 +218,7 @@ export async function rebuildPdfBytes(
     );
   }
 
+  assertSafeForRebuild(originalPdf);
   assertSupportedStreamFilters(originalPdf);
 
   const originalPages = originalPdf.getPages();
