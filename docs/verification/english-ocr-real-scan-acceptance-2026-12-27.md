@@ -45,18 +45,18 @@ The benchmark also records end-to-end OCR time, milliseconds per page, pages per
 
 The initial acceptance bounds intentionally allow historical-print variation and are not a product-wide accuracy promise:
 
-| Measure | Required bound |
-| --- | ---: |
-| Mean Poppler normalized WER | ≤ 15% |
-| Mean Poppler normalized CER | ≤ 8% |
-| Worst-page Poppler normalized WER | ≤ 25% |
-| Worst-page Poppler normalized CER | ≤ 15% |
-| Mean PDF.js normalized WER | ≤ 15% |
-| Mean PDF.js normalized CER | ≤ 8% |
-| Worst-page PDF.js normalized WER | ≤ 25% |
-| Worst-page PDF.js normalized CER | ≤ 15% |
-| Six-page end-to-end OCR time on the CI Chromium runner | ≤ 240 seconds |
-| Sampled Chromium main-thread JS heap, when reported | ≤ 768 MiB |
+| Measure                                                 | Required bound |
+| ------------------------------------------------------- | --------------: |
+| Mean Poppler normalized WER                             | ≤ 15%           |
+| Mean Poppler normalized CER                             | ≤ 8%            |
+| Worst-page Poppler normalized WER                       | ≤ 25%           |
+| Worst-page Poppler normalized CER                       | ≤ 15%           |
+| Mean PDF.js normalized WER                              | ≤ 15%           |
+| Mean PDF.js normalized CER                              | ≤ 8%            |
+| Worst-page PDF.js normalized WER                        | ≤ 25%           |
+| Worst-page PDF.js normalized CER                        | ≤ 15%           |
+| Six-page end-to-end OCR time on the CI Chromium runner  | ≤ 240 seconds   |
+| Sampled Chromium main-thread JS heap, when reported     | ≤ 768 MiB       |
 
 Line-sequence error is reported but not used as a hard gate yet because the manually transcribed source preserves typographic line breaks while OCR paragraph segmentation may merge or split lines. Word-sequence WER remains a strict reading-order gate.
 
