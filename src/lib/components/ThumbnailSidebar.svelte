@@ -83,7 +83,7 @@
         >
           <button
             type="button"
-            class={`flex h-[118px] w-full flex-col items-center justify-center gap-1 rounded-lg border border-transparent bg-transparent px-[7px] py-[5px] text-[#727987] transition-colors hover:border-[#e0def3] hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-1 max-[760px]:px-1 max-[420px]:p-[3px] ${pageNumber === currentPage ? 'border-brand-200 bg-brand-100 text-brand-600' : ''}`}
+            class={`flex h-[118px] w-full flex-col items-center justify-center gap-1 rounded-lg border border-transparent bg-transparent px-[7px] py-[5px] text-[#686f7c] transition-colors hover:border-[#e0def3] hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-200 focus-visible:outline-offset-1 max-[760px]:px-1 max-[420px]:p-[3px] ${pageNumber === currentPage ? 'border-brand-200 bg-brand-100 text-brand-600' : ''}`}
             aria-label={`Go to page ${pageNumber}`}
             aria-current={pageNumber === currentPage ? 'page' : undefined}
             onclick={() => onSelectPage(pageNumber)}

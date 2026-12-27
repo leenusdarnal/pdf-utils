@@ -280,6 +280,8 @@ test('axe scans the full PDF preview dialog in light and dark themes', async ({ 
   await expect(previewDialog).toBeVisible();
   await expect(page.locator('[aria-label="PDF viewer"]')).toBeVisible();
   await expect(previewDialog).toBeFocused();
+  const documentPageArea = previewDialog.getByRole('region', { name: 'Document page area' });
+  await expect(documentPageArea).toHaveAttribute('tabindex', '0');
 
   const dialogControls = previewDialog.locator(
     'a[href]:visible, button:not([disabled]):visible, input:not([disabled]):visible, select:not([disabled]):visible, textarea:not([disabled]):visible, [tabindex]:not([tabindex="-1"]):visible'

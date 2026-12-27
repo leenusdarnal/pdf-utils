@@ -1660,10 +1660,11 @@
         </div>
       {/if}
       <div
-        class="flex min-h-[520px] min-w-0 w-full flex-1 flex-col items-center overflow-auto overscroll-contain bg-[#eef0f4] p-[26px] max-h-[78vh] max-[760px]:min-h-[460px] max-[760px]:max-h-[70vh] max-[760px]:items-start max-[760px]:p-3 max-[420px]:min-h-[390px] max-[420px]:p-[8px]"
+        class="flex min-h-[520px] min-w-0 w-full flex-1 flex-col items-center overflow-auto overscroll-contain bg-[#eef0f4] p-[26px] max-h-[78vh] max-[760px]:min-h-[460px] max-[760px]:max-h-[70vh] max-[760px]:items-start max-[760px]:p-3 max-[420px]:min-h-[390px] max-[420px]:p-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700 focus-visible:outline-offset-[-2px]"
         bind:this={viewerViewport}
         role="region"
         aria-label="Document page area"
+        tabindex="0"
       >
         {#if continuousMode && pdfDocument && totalPages > 0}
           <PdfContinuousViewer
