@@ -164,8 +164,8 @@ export function measureOcrAccuracy(expectedText: string, actualText: string): Oc
       return expectedLines.length
         ? editDistance(expectedLines, actualLines) / expectedLines.length
         : 0;
-    })()
-    ,wordOrderErrorRate: wordOrder.errorRate,
+    })(),
+    wordOrderErrorRate: wordOrder.errorRate,
     wordOrderComparedWords: wordOrder.comparedWords
   };
 }
