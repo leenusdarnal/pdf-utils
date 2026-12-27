@@ -385,8 +385,9 @@ describe('rebuildPdfBytes', () => {
     const rebuilt = Array.from({ length: 5 }, (_, index) =>
       reopened.context.lookup(annotations!.get(index), PDFDict)
     );
-    expect(rebuilt.map((annotation) => annotation.lookup(PDFName.of('Subtype'), PDFName).toString()))
-      .toEqual(['/Text', '/Highlight', '/FreeText', '/Ink', '/Stamp']);
+    expect(
+      rebuilt.map((annotation) => annotation.lookup(PDFName.of('Subtype'), PDFName).toString())
+    ).toEqual(['/Text', '/Highlight', '/FreeText', '/Ink', '/Stamp']);
 
     expect(rebuilt[0].lookup(PDFName.of('Contents'), PDFString).decodeText()).toBe('Review note');
     expect(rebuilt[0].lookup(PDFName.of('Name'), PDFName).toString()).toBe('/Comment');
@@ -401,6 +402,8 @@ describe('rebuildPdfBytes', () => {
     expect(rebuilt[3].lookup(PDFName.of('Contents'), PDFString).decodeText()).toBe('Ink strokes');
     expect(rebuilt[3].get(PDFName.of('InkList'))?.toString()).toContain('20 180 45 205 70 190');
     expect(rebuilt[4].lookup(PDFName.of('Name'), PDFName).toString()).toBe('/Approved');
-    expect(rebuilt[4].lookup(PDFName.of('Contents'), PDFString).decodeText()).toBe('Approved stamp');
+    expect(rebuilt[4].lookup(PDFName.of('Contents'), PDFString).decodeText()).toBe(
+      'Approved stamp'
+    );
   });
 });
