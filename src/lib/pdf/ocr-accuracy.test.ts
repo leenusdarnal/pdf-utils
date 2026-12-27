@@ -43,4 +43,19 @@ describe('OCR accuracy metrics', () => {
     expect(reversed.lineSequenceErrorRate).toBeGreaterThan(0);
     expect(merged.lineSequenceErrorRate).toBeGreaterThan(0);
   });
+  it('isolates reading-order errors from OCR recognition errors', () => {
+    const ordered = measureOcrAccuracy('one two three four', 'one two three four');
+    const reordered = measureOcrAccuracy('one two three four', 'two one three four');
+    const withRecognitionError = measureOcrAccuracy('one two three four', 'one typo three four');
+    const noSharedWords = measureOcrAccuracy('one two', 'three four');
+
+    expect(ordered.wordOrderErrorRate).toBe(0);
+    expect(ordered.wordOrderComparedWords).toBe(4);
+    expect(reordered.wordOrderErrorRate).toBe(0.25);
+    expect(reordered.wordOrderComparedWords).toBe(4);
+    expect(withRecognitionError.wordOrderErrorRate).toBe(0);
+    expect(withRecognitionError.wordOrderComparedWords).toBe(3);
+    expect(noSharedWords.wordOrderErrorRate).toBeNull();
+    expect(noSharedWords.wordOrderComparedWords).toBe(0);
+  });
 });
