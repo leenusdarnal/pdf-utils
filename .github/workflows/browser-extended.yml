@@ -116,6 +116,8 @@ jobs:
         run: node scripts/download-real-world-pdf-fixture.mjs
       - name: Deep browser regression and OCR experiments
         run: npm run test:e2e:deep
+      - name: Build production preview for final OCR acceptance
+        run: npm run build
       - name: Run sixteen-page production OCR acceptance
         env:
           PDF_UTILS_PREVIEW_SERVER: 'true'
