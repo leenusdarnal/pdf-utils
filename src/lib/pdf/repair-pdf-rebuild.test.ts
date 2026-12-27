@@ -131,6 +131,41 @@ describe('rebuildPdfBytes', () => {
     );
   });
 
+  it.each([
+    'http://user:password@example.com/document',
+    'https://example.com:443@attacker.example/document'
+  ])('refuses HTTP(S) URI targets with embedded credentials: %s', async (target) => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    const action = source.context.register(
+      source.context.obj({
+        S: PDFName.of('URI'),
+        URI: PDFString.of(target)
+      })
+    );
+    source.catalog.set(PDFName.of('OpenAction'), action);
+
+    await expect(rebuildPdfBytes(await source.save())).rejects.toThrow(
+      'URI (only absolute HTTP(S) links are supported)'
+    );
+  });
+
+  it('refuses URI actions with missing or non-string targets', async () => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    const action = source.context.register(
+      source.context.obj({
+        S: PDFName.of('URI'),
+        URI: PDFName.of('NotAString')
+      })
+    );
+    source.catalog.set(PDFName.of('OpenAction'), action);
+
+    await expect(rebuildPdfBytes(await source.save())).rejects.toThrow(
+      'URI (only absolute HTTP(S) links are supported)'
+    );
+  });
+
   it('allows internal GoTo and absolute HTTP(S) link actions', async () => {
     const source = await PDFDocument.create();
     const firstPage = source.addPage([612, 792]);
