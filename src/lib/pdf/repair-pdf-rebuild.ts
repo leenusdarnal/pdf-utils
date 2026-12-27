@@ -1,4 +1,4 @@
-import { PDFDocument, type PDFPage } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFStream, type PDFPage } from 'pdf-lib';
 import { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
 
 function boxesMatch(
@@ -20,6 +20,51 @@ function pageGeometryMatches(original: PDFPage, rebuilt: PDFPage): boolean {
     boxesMatch(original.getCropBox(), rebuilt.getCropBox()) &&
     original.getRotation().angle === rebuilt.getRotation().angle
   );
+}
+
+function infoMetadataMatches(original: PDFDocument, rebuilt: PDFDocument): boolean {
+  try {
+    return (
+      original.getTitle() === rebuilt.getTitle() &&
+      original.getAuthor() === rebuilt.getAuthor() &&
+      original.getSubject() === rebuilt.getSubject() &&
+      original.getKeywords() === rebuilt.getKeywords() &&
+      original.getCreator() === rebuilt.getCreator() &&
+      original.getProducer() === rebuilt.getProducer() &&
+      original.getCreationDate()?.getTime() === rebuilt.getCreationDate()?.getTime() &&
+      original.getModificationDate()?.getTime() === rebuilt.getModificationDate()?.getTime()
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Compare the XMP metadata stream without attempting to interpret or rewrite
+ * its XML. Unsupported or malformed metadata objects fail closed.
+ */
+function xmpMetadataStreamMatches(original: PDFDocument, rebuilt: PDFDocument): boolean {
+  try {
+    const metadataKey = PDFName.of('Metadata');
+    const originalStream = original.catalog.lookupMaybe(metadataKey, PDFStream);
+    const rebuiltStream = rebuilt.catalog.lookupMaybe(metadataKey, PDFStream);
+
+    if (Boolean(originalStream) !== Boolean(rebuiltStream)) return false;
+    if (!originalStream || !rebuiltStream) return true;
+    if (originalStream.dict.toString() !== rebuiltStream.dict.toString()) return false;
+
+    const originalContents = originalStream.getContents();
+    const rebuiltContents = rebuiltStream.getContents();
+    if (originalContents.length !== rebuiltContents.length) return false;
+
+    for (let index = 0; index < originalContents.length; index += 1) {
+      if (originalContents[index] !== rebuiltContents[index]) return false;
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export interface PdfRebuildResult {
@@ -67,9 +112,18 @@ export async function rebuildPdfBytes(
 
   let rebuiltPdf: PDFDocument;
   try {
-    rebuiltPdf = await PDFDocument.load(rebuiltBytes);
+    rebuiltPdf = await PDFDocument.load(rebuiltBytes, { updateMetadata: false });
   } catch {
     throw new Error('The rebuilt PDF failed structural validation and was discarded.');
+  }
+
+  if (!infoMetadataMatches(originalPdf, rebuiltPdf)) {
+    throw new Error(
+      'The document information metadata changed during rebuilding. The output was discarded.'
+    );
+  }
+  if (!xmpMetadataStreamMatches(originalPdf, rebuiltPdf)) {
+    throw new Error('The XMP metadata stream changed or could not be verified. The output was discarded.');
   }
 
   const rebuiltPages = rebuiltPdf.getPages();
