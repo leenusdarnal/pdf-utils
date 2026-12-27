@@ -230,7 +230,11 @@
           Conservatively refuse files containing a signature byte-range marker. This check is not
           cryptographic signature validation.
         </li>
-        <li>Targeted round-trip tests cover selected metadata, basic forms, links, attachments, outlines, and common annotations. These fixture-specific checks do not guarantee preservation of every PDF feature.</li>
+        <li>
+  Targeted round-trip tests cover selected metadata, basic forms, links, attachments, outlines, and
+  common annotations. These fixture-specific checks do not guarantee preservation of every PDF
+  feature.
+</li>
       </ul>
     </div>
 
