@@ -58,5 +58,4 @@ describe('OCR accuracy metrics', () => {
     expect(noSharedWords.wordOrderErrorRate).toBeNull();
     expect(noSharedWords.wordOrderComparedWords).toBe(0);
   });
-
 });
