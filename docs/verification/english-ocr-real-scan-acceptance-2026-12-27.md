@@ -105,6 +105,7 @@ The ICDAR 2019 SROIE dataset was investigated as a candidate for modern receipt 
 **Decision:** do not copy raw SROIE images or their unredacted annotations into this public repository or CI. A safe future use would require a dedicated privacy-preserving fixture-preparation process: redact identifying regions in the image, remove the corresponding annotation tokens, validate remaining word boxes and reading order against the redacted image, and pin the exact dataset revision and file hashes. Until that work exists, SROIE is not acceptance evidence and must not be treated as a release gate.
 
 The current privacy-safe regression coverage is:
+
 - synthetic English single-column, table and small-text layouts with exact generated ground truth;
 - a three-page external CC0 scanned PDF fixture;
 - six full-resolution historical scans with pinned expert transcriptions and item-level public-domain metadata.

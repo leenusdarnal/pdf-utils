@@ -280,7 +280,6 @@ describe('createSearchableOcrPdf export fidelity', () => {
   });
 });
 
-
 describe('createSearchableOcrPdf cancellation cleanup', () => {
   it('awaits worker termination before destroying the PDF loading task', async () => {
     const sourceDocument = await PDFDocument.create();
@@ -331,10 +330,10 @@ describe('createSearchableOcrPdf cancellation cleanup', () => {
     });
 
     const { createSearchableOcrPdf } = await import('./ocr-pdf');
-    const operation = createSearchableOcrPdf(
-      source,
-      { assetBasePath: '', signal: controller.signal }
-    );
+    const operation = createSearchableOcrPdf(source, {
+      assetBasePath: '',
+      signal: controller.signal
+    });
 
     await vi.waitFor(() => expect(worker.terminate).toHaveBeenCalledOnce());
     expect(loadingTask.destroy).not.toHaveBeenCalled();
