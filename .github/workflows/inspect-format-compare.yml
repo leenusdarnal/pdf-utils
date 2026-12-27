@@ -22,3 +22,7 @@ jobs:
         run: |
           npx prettier --write .github/workflows/browser-extended.yml
           cat .github/workflows/browser-extended.yml
+      - uses: actions/upload-artifact@v7
+        with:
+          name: formatted-compare-workflow
+          path: .github/workflows/browser-extended.yml
