@@ -21,6 +21,33 @@ describe('rebuildPdfBytes', () => {
     expect(outputPage.getRotation().angle).toBe(90);
   });
 
+
+  it('preserves standard document information metadata during rebuild', async () => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    source.setTitle('Original title');
+    source.setAuthor('Original author');
+    source.setSubject('Original subject');
+    source.setKeywords(['original', 'metadata']);
+    source.setCreator('Original creator');
+    source.setProducer('Original producer');
+    source.setCreationDate(new Date('2020-02-03T04:05:06.000Z'));
+    source.setModificationDate(new Date('2021-03-04T05:06:07.000Z'));
+    const sourceBytes = await source.save();
+
+    const result = await rebuildPdfBytes(sourceBytes);
+    const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
+
+    expect(reopened.getTitle()).toBe('Original title');
+    expect(reopened.getAuthor()).toBe('Original author');
+    expect(reopened.getSubject()).toBe('Original subject');
+    expect(reopened.getKeywords()).toBe('original metadata');
+    expect(reopened.getCreator()).toBe('Original creator');
+    expect(reopened.getProducer()).toBe('Original producer');
+    expect(reopened.getCreationDate()?.toISOString()).toBe('2020-02-03T04:05:06.000Z');
+    expect(reopened.getModificationDate()?.toISOString()).toBe('2021-03-04T05:06:07.000Z');
+  });
+
   it('emits rebuild progress and refuses page counts above the safety limit', async () => {
     const source = await PDFDocument.create();
     for (let index = 0; index < PDF_REPAIR_LIMITS.maxPages + 1; index += 1) {
