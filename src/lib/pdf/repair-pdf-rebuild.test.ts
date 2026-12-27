@@ -78,6 +78,138 @@ describe('rebuildPdfBytes', () => {
     );
   });
 
+  it.each([
+    'GoToR',
+    'GoToE',
+    'SubmitForm',
+    'ResetForm',
+    'ImportData',
+    'SetOCGState',
+    'Rendition',
+    'Movie',
+    'Sound',
+    'Hide',
+    'Thread',
+    'Trans',
+    'GoTo3DView',
+    'RichMediaExecute',
+    'Named',
+    'CustomVendorAction'
+  ])('refuses unsupported active action type %s', async (actionName) => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    const action = source.context.register(
+      source.context.obj({
+        S: PDFName.of(actionName)
+      })
+    );
+    source.catalog.set(PDFName.of('OpenAction'), action);
+
+    await expect(rebuildPdfBytes(await source.save())).rejects.toThrow(
+      `unsupported or unsafe active action (${actionName})`
+    );
+  });
+
+  it.each([
+    'javascript:alert(1)',
+    'file:///etc/passwd',
+    'data:text/html,not-safe',
+    '../relative-target.pdf'
+  ])('refuses URI action target %s', async (target) => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    const action = source.context.register(
+      source.context.obj({
+        S: PDFName.of('URI'),
+        URI: PDFString.of(target)
+      })
+    );
+    source.catalog.set(PDFName.of('OpenAction'), action);
+
+    await expect(rebuildPdfBytes(await source.save())).rejects.toThrow(
+      'URI (only absolute HTTP(S) links are supported)'
+    );
+  });
+
+  it('allows internal GoTo and absolute HTTP(S) link actions', async () => {
+    const source = await PDFDocument.create();
+    const firstPage = source.addPage([612, 792]);
+    const secondPage = source.addPage([612, 792]);
+    const context = source.context;
+
+    const destination = PDFArray.withContext(context);
+    destination.push(secondPage.ref);
+    destination.push(PDFName.of('Fit'));
+    const goToAction = context.register(
+      context.obj({
+        S: PDFName.of('GoTo'),
+        D: destination
+      })
+    );
+    source.catalog.set(PDFName.of('OpenAction'), goToAction);
+
+    const uriAction = context.register(
+      context.obj({
+        S: PDFName.of('URI'),
+        URI: PDFHexString.fromText('https://example.com/document')
+      })
+    );
+    const linkAnnotation = context.register(
+      context.obj({
+        Type: PDFName.of('Annot'),
+        Subtype: PDFName.of('Link'),
+        Rect: context.obj([0, 0, 100, 20]),
+        A: uriAction
+      })
+    );
+    const annotations = PDFArray.withContext(context);
+    annotations.push(linkAnnotation);
+    firstPage.node.set(PDFName.of('Annots'), annotations);
+
+    const result = await rebuildPdfBytes(await source.save());
+
+    expect(result.pageCount).toBe(2);
+    const reopened = await PDFDocument.load(result.bytes);
+    expect(reopened.getPageCount()).toBe(2);
+  });
+
+  it('finds unsafe actions nested in a page additional-action dictionary', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    const action = source.context.register(
+      source.context.obj({
+        S: PDFName.of('SubmitForm'),
+        F: PDFString.of('https://example.com/submit')
+      })
+    );
+    const additionalActions = source.context.register(
+      source.context.obj({
+        E: action
+      })
+    );
+    page.node.set(PDFName.of('AA'), additionalActions);
+
+    await expect(rebuildPdfBytes(await source.save())).rejects.toThrow(
+      'unsupported or unsafe active action (SubmitForm)'
+    );
+  });
+
+  it('refuses malformed action dictionaries without an action type', async () => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    const malformedAction = source.context.register(
+      source.context.obj({
+        Type: PDFName.of('Action'),
+        URI: PDFString.of('https://example.com')
+      })
+    );
+    source.catalog.set(PDFName.of('OpenAction'), malformedAction);
+
+    await expect(rebuildPdfBytes(await source.save())).rejects.toThrow(
+      'malformed action dictionary'
+    );
+  });
+
   it('refuses signed PDFs because rebuilding invalidates their signature byte ranges', async () => {
     const source = await PDFDocument.create();
     source.addPage([612, 792]);
