@@ -13,6 +13,9 @@ export interface OcrAccuracyReport {
   diplomatic: OcrAccuracyProfile;
   normalized: OcrAccuracyProfile;
   lineSequenceErrorRate: number;
+  /** Reordering among correctly recognized words; null when no words can be aligned. */
+  wordOrderErrorRate: number | null;
+  wordOrderComparedWords: number;
 }
 
 function editDistance(
@@ -65,6 +68,46 @@ function measureProfile(
   };
 }
 
+
+function measureWordOrder(expectedWords: string[], actualWords: string[]) {
+  const expectedFrequency = new Map<string, number>();
+  const actualFrequency = new Map<string, number>();
+  for (const word of expectedWords) {
+    expectedFrequency.set(word, (expectedFrequency.get(word) ?? 0) + 1);
+  }
+  for (const word of actualWords) {
+    actualFrequency.set(word, (actualFrequency.get(word) ?? 0) + 1);
+  }
+
+  let comparedWords = 0;
+  for (const [word, count] of expectedFrequency) {
+    comparedWords += Math.min(count, actualFrequency.get(word) ?? 0);
+  }
+  if (comparedWords === 0) {
+    return { errorRate: null, comparedWords: 0 };
+  }
+
+  // LCS isolates relative ordering among words recognized correctly on both sides.
+  // Substitutions, insertions and omissions remain the responsibility of WER.
+  const previousRows = new Array<number>(actualWords.length + 1).fill(0);
+  for (const expectedWord of expectedWords) {
+    let previousDiagonal = 0;
+    for (let column = 1; column <= actualWords.length; column += 1) {
+      const previousValue = previousRows[column];
+      previousRows[column] =
+        expectedWord === actualWords[column - 1]
+          ? previousDiagonal + 1
+          : Math.max(previousRows[column], previousRows[column - 1]);
+      previousDiagonal = previousValue;
+    }
+  }
+
+  return {
+    errorRate: Number((1 - previousRows[actualWords.length] / comparedWords).toFixed(6)),
+    comparedWords
+  };
+}
+
 function normalizedLines(value: string): string[] {
   return value
     .split(/\r?\n/u)
@@ -97,6 +140,10 @@ export function measureOcrAccuracy(expectedText: string, actualText: string): Oc
   const expectedNormalized = normalizedText(expectedText);
   const actualNormalized = normalizedText(actualText);
 
+  const expectedNormalizedWords = expectedNormalized ? expectedNormalized.split(' ') : [];
+  const actualNormalizedWords = actualNormalized ? actualNormalized.split(' ') : [];
+  const wordOrder = measureWordOrder(expectedNormalizedWords, actualNormalizedWords);
+
   return {
     diplomatic: measureProfile(
       expectedDiplomatic ? expectedDiplomatic.split(' ') : [],
@@ -118,5 +165,7 @@ export function measureOcrAccuracy(expectedText: string, actualText: string): Oc
         ? editDistance(expectedLines, actualLines) / expectedLines.length
         : 0;
     })()
+    ,wordOrderErrorRate: wordOrder.errorRate,
+    wordOrderComparedWords: wordOrder.comparedWords
   };
 }
