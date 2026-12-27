@@ -67,7 +67,7 @@ describe('damaged PDF corpus manifest validation', () => {
     const result = validate(root);
 
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain('Validated 7 checksum-pinned CC0 fixtures');
+    expect(result.stdout).toContain('Validated 7 fixtures, 4 reports');
   });
 
   it('rejects duplicate fixture identifiers', () => {
@@ -122,6 +122,6 @@ describe('damaged PDF corpus manifest validation', () => {
     const result = validate(root);
 
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain('must list each supported reader exactly once');
+    expect(result.stderr).toContain('Reader family list is incomplete or contains duplicates');
   });
 });
