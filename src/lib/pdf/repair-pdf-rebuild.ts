@@ -112,11 +112,7 @@ function assertSafeForRebuild(pdf: PDFDocument): void {
     }
   }
 
-  function inspectAction(
-    value: unknown,
-    allowActionArray = false,
-    allowDestination = false
-  ): void {
+  function inspectAction(value: unknown, allowActionArray = false, allowDestination = false): void {
     const resolved = resolveReference(value);
     if (!resolved || typeof resolved !== 'object' || inspectedActions.has(resolved)) return;
     inspectedActions.add(resolved);
@@ -149,10 +145,7 @@ function assertSafeForRebuild(pdf: PDFDocument): void {
       const actionName = actionType.toString().slice(1);
       if (!SUPPORTED_PDF_ACTIONS.has(actionName)) {
         unsafeActions.add(actionName);
-      } else if (
-        actionName === 'URI' &&
-        !isSafeExternalUri(resolved.get(PDFName.of('URI')))
-      ) {
+      } else if (actionName === 'URI' && !isSafeExternalUri(resolved.get(PDFName.of('URI')))) {
         unsafeActions.add('URI (only absolute HTTP(S) links are supported)');
       } else if (actionName === 'GoTo' && resolved.get(PDFName.of('D')) === undefined) {
         unsafeActions.add('GoTo (missing destination)');
