@@ -265,7 +265,7 @@ test('recognizes multi-page synthetic English layouts and verifies searchable ou
   const network = monitorExternalRequests(page);
   const source = await createSyntheticLayoutScanPdf(page);
   const sourceDocument = await PDFDocument.load(source.buffer);
-  expect(sourceDocument.getPageCount()).toBe(3);
+  expect(sourceDocument.getPageCount()).toBe(4);
 
   await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
@@ -292,7 +292,7 @@ test('recognizes multi-page synthetic English layouts and verifies searchable ou
 
   const pdfInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
   expect(pdfInfo.status, pdfInfo.stderr).toBe(0);
-  expect(pdfInfo.stdout).toMatch(/Pages:\s+3/);
+  expect(pdfInfo.stdout).toMatch(/Pages:\s+4/);
 
   const extracted = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
   expect(extracted.status, extracted.stderr).toBe(0);
