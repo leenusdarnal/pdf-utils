@@ -279,3 +279,69 @@ describe('createSearchableOcrPdf export fidelity', () => {
     expect(worker.terminate).toHaveBeenCalledOnce();
   });
 });
+
+describe('createSearchableOcrPdf cancellation cleanup', () => {
+  it('awaits worker termination before destroying the PDF loading task', async () => {
+    const sourceDocument = await PDFDocument.create();
+    sourceDocument.addPage([612, 792]);
+    const source = createPdfBlob(await sourceDocument.save());
+    const controller = new AbortController();
+
+    let finishTermination!: () => void;
+    const termination = new Promise<void>((resolve) => {
+      finishTermination = resolve;
+    });
+    const page = {
+      getTextContent: async () => ({ items: [] }),
+      getViewport: () => ({
+        width: 1224,
+        height: 1584,
+        convertToPdfPoint: (x: number, y: number): [number, number] => [x / 2, 792 - y / 2]
+      }),
+      render: vi.fn(() => ({ promise: Promise.resolve() })),
+      cleanup: vi.fn()
+    };
+    const loadingTask = {
+      promise: Promise.resolve({ numPages: 1, getPage: async () => page }),
+      destroy: vi.fn(async () => undefined)
+    };
+    const worker = {
+      recognize: vi.fn(async () => {
+        controller.abort();
+        return { data: { blocks: [] } };
+      }),
+      setParameters: vi.fn(async () => undefined),
+      terminate: vi.fn(() => termination)
+    };
+
+    vi.doMock('./pdfjs-client', () => ({
+      createPdfDocumentTask: vi.fn(async () => loadingTask)
+    }));
+    vi.doMock('tesseract.js', () => ({
+      createWorker: vi.fn(async () => worker),
+      PSM: { AUTO: '3' }
+    }));
+    vi.stubGlobal('document', {
+      createElement: vi.fn(() => ({
+        width: 0,
+        height: 0,
+        getContext: () => ({ fillStyle: '#ffffff', fillRect: vi.fn() })
+      }))
+    });
+
+    const { createSearchableOcrPdf } = await import('./ocr-pdf');
+    const operation = createSearchableOcrPdf(source, {
+      assetBasePath: '',
+      signal: controller.signal
+    });
+
+    await vi.waitFor(() => expect(worker.terminate).toHaveBeenCalledOnce());
+    expect(loadingTask.destroy).not.toHaveBeenCalled();
+    finishTermination();
+
+    await expect(operation).rejects.toMatchObject({ name: 'AbortError' });
+    expect(worker.terminate).toHaveBeenCalledOnce();
+    expect(loadingTask.destroy).toHaveBeenCalledOnce();
+    expect(page.cleanup).toHaveBeenCalledOnce();
+  });
+});

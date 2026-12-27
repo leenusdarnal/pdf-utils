@@ -1,5 +1,5 @@
 # Project Plan and Implementation Tracker
-Last updated: 2026-12-25 (qpdf 12.4.4 security update)
+Last updated: 2026-12-27 (English OCR acceptance and cancellation cleanup)
 
 ## Product goal
 
@@ -14,13 +14,26 @@ Build a lightweight, privacy-first PDF workspace that handles everyday viewing, 
 - **Supersession note:** older dated roadmap entries below may mention multilingual OCR or physical-device validation as open Phase 10/5 work. The current product decision supersedes those entries: OCR is English-only, and physical Android/iOS and printer testing are deferred to later QA/release validation, not current implementation blockers.
 
 
-## Current implementation and verification snapshot — 24 December 2026
+## Current implementation and verification snapshot — 27 December 2026
 
-- Mainline: `410350093b28972eb60b20932dde4d9e7f5e42fd`. Main quality CI and GitHub Pages deployment passed; the 16-flow post-deployment production smoke workflow passed on this exact deployed commit. The mainline full Chromium job is tracked independently.
+- Mainline: `41372e716d68909064386ef642640afe98105e4f`. Exact-main quality CI, full Chromium regression, GitHub Pages deployment, and post-deployment production smoke all passed after OCR acceptance PR #265.
 - OCR remains English-only: Tesseract.js 7, pinned English `best_int` model, lazy-loaded, one worker, one page at a time, bounded canvas and cleanup. Historical Kraken/PaddleOCR/multilingual research is archived and is not a runtime or product requirement.
 - The 16-flow production smoke suite covers English OCR, compression, AES-256 protect/unlock, page organization, split, image/PDF conversion, merge, Compare, controlled Repair, annotation export, viewer navigation/search/zoom, embedded-image extraction, N-up and watermark/page numbers. Run [#51598721172](https://github.com/leenusdarnal/pdf-utils/actions/runs/51598721172) passed 16/16 in 26.6 seconds.
 - The specialty flows reuse existing browser tests and add no runtime dependencies. Output checks use pdf-lib/PDF.js/Poppler as applicable. Monitored local operations assert no cross-origin HTTP(S) requests; the guard retains only method/origin, not full URLs or document data.
 - Automated smoke does not replace the separate manual desktop-reader, accessibility, actual Safari, legal/licence and independent cryptographic reviews. Physical Android/iOS and printer checks remain deferred to later QA/release validation.
+
+## English OCR implementation and acceptance — 27 December 2026
+
+- [x] Product scope fixed to English-only, local Tesseract.js 7 and pinned `eng/4.0.0_best_int`; one lazily loaded worker, sequential page processing, bounded render canvases and no remote OCR or extra runtime engine.
+- [x] Existing selectable-text pages preserved; scanned pages receive invisible line-level searchable text; source PDF remains unchanged and output is a separate copy.
+- [x] File/page limits, unsupported/password-protected input messaging, progress, cancellation, output preview/download and OCR Studio handoff are implemented.
+- [x] Automated unit coverage includes text-preservation, rotated/cropped page coordinates, supported text encoding, invalid bounds, oversized canvas limits, canvas/page cleanup and awaited worker termination on cancellation (PR #267).
+- [x] Automated E2E coverage includes synthetic multi-layout English pages, an external CC0 scanned multi-page PDF, and six historical expert-transcribed pages through the production UI. The six-page benchmark independently checks Poppler and PDF.js extraction, per-page WER/CER, line-order diagnostics, runtime and memory.
+- [x] Historical six-page benchmark passed on PR #265 exact head; PR #265 merged as `41372e716d68909064386ef642640afe98105e4f`. Exact-main quality CI, full Chromium regression, Pages deployment and production smoke passed.
+- [ ] General-purpose OCR accuracy is not certified. The six-page corpus is historical and small; synthetic layouts are controlled coverage, not real-world accuracy evidence. Handwriting, multilingual text, low-quality thermal receipts and exact paragraph/layout reconstruction are not promised.
+- [ ] Manual assistive-technology and actual Safari/mobile checks remain part of broader QA; physical device checks are deferred per project decision.
+
+**Modern receipt dataset decision:** SROIE samples expose names, addresses, contact information, cashier/customer fields and payment-related details in the word annotations; a browser screenshot inspection also failed to produce a trustworthy image preview. Do not add raw SROIE images or transcripts to this public repository. Privacy-safe redaction and annotation re-grounding would be a separate fixture-preparation task, not a safe shortcut. Existing CC0 real-scan and synthetic multi-layout tests remain the reproducible regression corpus. This is a documented scope limitation, not a claim that SROIE has been accepted.
 
 ## Scope and priorities
 

@@ -98,17 +98,18 @@ The historical six-page calibration previously measured AUTO + Otsu means of 6.9
 
 Keep the product implementation unchanged unless the new results identify a reproducible defect. The product remains English-only, Tesseract.js 7 with the pinned `eng/4.0.0_best_int` model, one lazily loaded local worker, sequential page processing, bounded canvases, and deterministic cleanup. Do not add another OCR engine, language model, remote service, or runtime dependency to improve this benchmark.
 
-## Follow-on modern scan corpus candidate
+## Modern receipt corpus privacy disposition
 
-For the separate modern-document acceptance batch, the ICDAR 2019 Scanned Receipts OCR and Information Extraction (SROIE) dataset is a suitable candidate: its dataset card describes 987 English receipts produced in Malaysia between 2016 and 2018, with word/region transcripts and bounding boxes, including low-quality print, scanning distortion, folded receipts and small text. The redistributed dataset and annotations are declared CC BY 4.0.
+The ICDAR 2019 SROIE dataset was investigated as a candidate for modern receipt coverage. The sample metadata and word annotations contain names, addresses, telephone numbers, email addresses, cashier/customer fields, invoice references and payment-related details. Some fields are masked, but the corpus does not guarantee removal of personal or commercially sensitive information. The attempted browser image preview did not return a usable image for independent visual screening.
 
-- Dataset card and licence: https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE
-- Dataset source repository: https://github.com/jsdnrs/ICDAR2019-SROIE
-- Original challenge: https://rrc.cvc.uab.es/?ch=13
-- Paper: Huang et al., _ICDAR2019 Competition on Scanned Receipt OCR and Information Extraction_ (2019), DOI 10.1109/ICDAR.2019.00244.
+**Decision:** do not copy raw SROIE images or their unredacted annotations into this public repository or CI. A safe future use would require a dedicated privacy-preserving fixture-preparation process: redact identifying regions in the image, remove the corresponding annotation tokens, validate remaining word boxes and reading order against the redacted image, and pin the exact dataset revision and file hashes. Until that work exists, SROIE is not acceptance evidence and must not be treated as a release gate.
 
-Before adding any SROIE fixtures, select a small fixed test subset, confirm the word annotations can be assembled into defensible reading order from their bounding boxes, inspect the images for personal data that remains visible, pin a dataset commit/revision and each downloaded image/transcription hash, and include CC BY 4.0 attribution. Do not download the 510 MB full dataset into every CI run. Prefer fetching only a handful of individually pinned test images or a tiny test-only archive, with caching and integrity verification. The source metadata says some personal names, addresses and contact details were blurred, but not all company names/addresses are removed; manually inspect each selected sample before reuse.
+The current privacy-safe regression coverage is:
 
-This candidate is intentionally not counted as acceptance evidence yet. The dataset source card documents the task, licence, sample type and annotation schema, but the chosen images, annotation ordering and source integrity must still be independently verified before they become test fixtures.
+- synthetic English single-column, table and small-text layouts with exact generated ground truth;
+- a three-page external CC0 scanned PDF fixture;
+- six full-resolution historical scans with pinned expert transcriptions and item-level public-domain metadata.
 
-**Close-out rule:** add the exact extended-CI run link and measured aggregate / worst-page / reading-order / performance values here only after the test passes on its exact PR head. If a guardrail fails, diagnose the underlying output or resource issue and adjust production code only when evidence supports the change.
+The controlled fixtures establish reproducible regressions, not statistical coverage of modern receipts, handwriting, all scan qualities or all document layouts.
+
+**Close-out record:** the six-page historical production-path acceptance passed on PR #265 exact head `93b99d40d4b81929c1f7367a794ba2ebaf6f17c0` (extended run [#52045875475](https://github.com/leenusdarnal/pdf-utils/actions/runs/52045875475); standard CI [#52045875468](https://github.com/leenusdarnal/pdf-utils/actions/runs/52045875468)). PR #265 merged to main as `41372e716d68909064386ef642640afe98105e4f`. This closes the automated historical-scan regression for the current English-only product scope; it does not certify broad modern-document accuracy.
