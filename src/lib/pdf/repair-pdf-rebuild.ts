@@ -4,6 +4,7 @@ import {
   PDFDocument,
   PDFHexString,
   PDFName,
+  PDFRef,
   PDFStream,
   PDFString,
   type PDFPage
@@ -100,6 +101,58 @@ function assertSafeForRebuild(pdf: PDFDocument): void {
   let hasSignature = false;
   const unsafeActions = new Set<string>();
 
+  function resolveReference(value: unknown): unknown {
+    if (!(value instanceof PDFRef)) return value;
+    try {
+      return pdf.context.lookup(value);
+    } catch {
+      unsafeActions.add('unresolvable action reference');
+      return null;
+    }
+  }
+
+  function inspectAction(value: unknown, allowActionArray = false): void {
+    const resolved = resolveReference(value);
+    if (resolved instanceof PDFArray) {
+      if (allowActionArray) {
+        for (let index = 0; index < resolved.size(); index += 1) {
+          inspectAction(resolved.get(index));
+        }
+      }
+      return;
+    }
+    if (!(resolved instanceof PDFDict)) return;
+
+    const actionType = resolved.get(PDFName.of('S'));
+    if (!(actionType instanceof PDFName)) {
+      unsafeActions.add('malformed action dictionary');
+    } else {
+      const actionName = actionType.toString().slice(1);
+      if (!SUPPORTED_PDF_ACTIONS.has(actionName)) {
+        unsafeActions.add(actionName);
+      } else if (
+        actionName === 'URI' &&
+        !isSafeExternalUri(resolved.get(PDFName.of('URI')))
+      ) {
+        unsafeActions.add('URI (only absolute HTTP(S) links are supported)');
+      } else if (actionName === 'GoTo' && resolved.get(PDFName.of('D')) === undefined) {
+        unsafeActions.add('GoTo (missing destination)');
+      }
+    }
+
+    const next = resolved.get(PDFName.of('Next'));
+    if (next !== undefined) inspectAction(next, true);
+  }
+
+  function inspectAdditionalActions(value: unknown): void {
+    const resolved = resolveReference(value);
+    if (!(resolved instanceof PDFDict)) {
+      unsafeActions.add('malformed additional-action dictionary');
+      return;
+    }
+    for (const [, action] of resolved.entries()) inspectAction(action);
+  }
+
   function inspect(value: unknown): void {
     if (!value || typeof value !== 'object' || visited.has(value)) return;
     visited.add(value);
@@ -118,22 +171,8 @@ function assertSafeForRebuild(pdf: PDFDocument): void {
 
     if (!(value instanceof PDFDict)) return;
 
-    const action = value.get(PDFName.of('S'));
-    const objectType = value.get(PDFName.of('Type'));
-    if (action instanceof PDFName) {
-      const actionName = action.toString().slice(1);
-      if (!SUPPORTED_PDF_ACTIONS.has(actionName)) {
-        unsafeActions.add(actionName);
-      } else if (actionName === 'URI' && !isSafeExternalUri(value.get(PDFName.of('URI')))) {
-        unsafeActions.add('URI (only absolute HTTP(S) links are supported)');
-      } else if (actionName === 'GoTo' && value.get(PDFName.of('D')) === undefined) {
-        unsafeActions.add('GoTo (missing destination)');
-      }
-    } else if (objectType instanceof PDFName && objectType.toString() === '/Action') {
-      unsafeActions.add('malformed action dictionary');
-    }
-
     const fieldType = value.get(PDFName.of('FT'));
+    const objectType = value.get(PDFName.of('Type'));
     if (
       (fieldType instanceof PDFName && fieldType.toString() === '/Sig') ||
       (objectType instanceof PDFName && objectType.toString() === '/Sig') ||
@@ -142,7 +181,12 @@ function assertSafeForRebuild(pdf: PDFDocument): void {
       hasSignature = true;
     }
 
-    for (const [, child] of value.entries()) inspect(child);
+    for (const [key, child] of value.entries()) {
+      const keyName = key.toString().slice(1);
+      if (keyName === 'A' || keyName === 'OpenAction') inspectAction(child);
+      if (keyName === 'AA') inspectAdditionalActions(child);
+      inspect(child);
+    }
   }
 
   for (const [, object] of pdf.context.enumerateIndirectObjects()) inspect(object);
