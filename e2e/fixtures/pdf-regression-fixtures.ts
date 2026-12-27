@@ -240,7 +240,7 @@ export function createUnsupportedFilterPdf(): Buffer {
     Buffer.from('<< /Type /Pages /Kids [3 0 R] /Count 1 >>', 'ascii'),
     Buffer.from('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>', 'ascii'),
     Buffer.from(
-      '<< /Length 4 /Filter /UnsupportedRegressionFilter >>\\nstream\\nq Q\\nendstream',
+      '<< /Length 4 /Filter /UnsupportedRegressionFilter >>\nstream\nq Q\nendstream',
       'ascii'
     )
   ];
