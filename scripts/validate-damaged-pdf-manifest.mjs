@@ -219,7 +219,7 @@ function main() {
   }
 
   console.log(
-    `Validated ${manifest.fixtures.length} CC0 fixtures and ${manifest.baseline_reports.length} reader reports.`
+    `Validated ${manifest.fixtures.length} fixtures, ${manifest.baseline_reports.length} reports.`
   );
   console.log(
     'Validated provenance, rights, hashes, reader coverage and report references.'
