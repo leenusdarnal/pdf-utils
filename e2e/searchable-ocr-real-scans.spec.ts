@@ -24,6 +24,15 @@ interface RealScanFixture {
 
 const REAL_SCANS: RealScanFixture[] = [
   {
+    name: 'Birds of Great Britain and Ireland (1907), page 19',
+    imagePath: 'images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0019_full.webp',
+    groundTruthPath: './fixtures/bhl-1907-page-19.txt',
+    width: 2293,
+    height: 3062,
+    imageSha256: '1aa155ae6f3e224c8d81df2a14f27b8ff195dce48eca8dbc6ec3d3ca92e4ad6e',
+    groundTruthSha256: 'c63c591a1970f8ac7303fd44feb2572ed61efbbbe576103a178d62639b8a30ad'
+  },
+  {
     name: 'Birds of Great Britain and Ireland (1907), page 23',
     imagePath: 'images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0023_full.webp',
     groundTruthPath: './fixtures/bhl-1907-page-23.txt',
@@ -51,6 +60,15 @@ const REAL_SCANS: RealScanFixture[] = [
     groundTruthSha256: 'c4d77608fd1f7515478a4c4b8d76409834e5ab23fd388347b7f21cd71bb84874'
   },
   {
+    name: 'Birds of Great Britain and Ireland (1907), page 36',
+    imagePath: 'images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0036_full.webp',
+    groundTruthPath: './fixtures/finebooks-gt/bhl-1907-page-36.txt',
+    width: 2293,
+    height: 3062,
+    imageSha256: '252af94faa7d893b883ce14e6201ba1d1ada5a313205a3d03a65d8b40c780e9e',
+    groundTruthSha256: 'aa453edf07ec6fd44a24d2ba2c983f5c0dbb1a12472eeb52323bb8d61403bb41'
+  },
+  {
     name: 'Birds of Great Britain and Ireland (1907), page 41',
     imagePath: 'images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0041_full.webp',
     groundTruthPath: './fixtures/bhl-1907-page-41.txt',
@@ -69,6 +87,42 @@ const REAL_SCANS: RealScanFixture[] = [
     groundTruthSha256: 'c1157b6eeaccd3ec64ee131f3066e810d465038ef72194c4684be6423f25a106'
   },
   {
+    name: 'Birds of Great Britain and Ireland (1907), page 76',
+    imagePath: 'images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0076_full.webp',
+    groundTruthPath: './fixtures/finebooks-gt/bhl-1907-page-76.txt',
+    width: 2293,
+    height: 3062,
+    imageSha256: 'b1728b1f0cc674b02d5f7c28e63be222b482de30d2c92e87180a6c51b66baeb2',
+    groundTruthSha256: '9d1d37d0048fef0e9c99a14a3e051d006491d32005b1b991887a633e6ff8cc4d'
+  },
+  {
+    name: 'Birds of Great Britain and Ireland (1907), page 261',
+    imagePath: 'images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0261_full.webp',
+    groundTruthPath: './fixtures/finebooks-gt/bhl-1907-page-261.txt',
+    width: 2293,
+    height: 3062,
+    imageSha256: '64d4ee408d53c30b54e534d805454151853eee25b81c168aba93ed64bbd652cb',
+    groundTruthSha256: '8d33411e9d5c0a4e7530920e1844b82fb9994104cb4970c150fb6ff53dc79bb1'
+  },
+  {
+    name: 'Birds of Great Britain and Ireland (1907), page 301',
+    imagePath: 'images/birdsofgreatbrit02butl/birdsofgreatbrit02butl_0301_full.webp',
+    groundTruthPath: './fixtures/bhl-1907-page-301.txt',
+    width: 2293,
+    height: 3062,
+    imageSha256: 'b43b9e53c27d1201162aa3d82a4b6fb12f65ce0af6de6cacbda374b41355efcc',
+    groundTruthSha256: '340d18264a2470d559fcc0c43eaf4c5cd5211a992d6da8dd349887de70083dbc'
+  },
+  {
+    name: 'Conchologia iconica (1849), page 20',
+    imagePath: 'images/conchologiaiconi05reev/conchologiaiconi05reev_0020_full.webp',
+    groundTruthPath: './fixtures/finebooks-gt/conchologia-1849-page-20.txt',
+    width: 2526,
+    height: 3172,
+    imageSha256: '1bbd5f4b63bd7ba4e375db6b4a9435e6149067e3b4d96c190c374f0e7f990c83',
+    groundTruthSha256: 'dd860eab28e45e2fcdde4eeca4b20c0b4a6faa5cea9fa0e72a53da5e6b4a4fc2'
+  },
+  {
     name: 'Conchologia iconica (1849), page 60',
     imagePath: 'images/conchologiaiconi05reev/conchologiaiconi05reev_0060_full.webp',
     groundTruthPath: './fixtures/conchologia-1849-page-60.txt',
@@ -76,6 +130,42 @@ const REAL_SCANS: RealScanFixture[] = [
     height: 3167,
     imageSha256: '8778610ec729c70a574f358237dcc709ad14f4840ada1414c0bcb2f8a52a2cab',
     groundTruthSha256: '4ac6fa86afb3271cf2a9df33307c89057e29d9901f5c8f859f825b853f445593'
+  },
+  {
+    name: 'Conchologia iconica (1849), page 80',
+    imagePath: 'images/conchologiaiconi05reev/conchologiaiconi05reev_0080_full.webp',
+    groundTruthPath: './fixtures/finebooks-gt/conchologia-1849-page-80.txt',
+    width: 2453,
+    height: 3167,
+    imageSha256: '6f3179815e6cf94dd4f860c043c5c44c2b30fd6483b0a8382ee717e7391242ba',
+    groundTruthSha256: '5574ace81f044a3901b1975af4c637216cf2a6363edf381379314da6d7cdbaf5'
+  },
+  {
+    name: 'Conchologia iconica (1849), page 160',
+    imagePath: 'images/conchologiaiconi05reev/conchologiaiconi05reev_0160_full.webp',
+    groundTruthPath: './fixtures/finebooks-gt/conchologia-1849-page-160.txt',
+    width: 2368,
+    height: 3167,
+    imageSha256: '17c672d88e77f05887b94e873919f2f2808d31a181ea8d2dc12f583e5daad0d4',
+    groundTruthSha256: '768da908bc215547fc3bdf50502351ce6101b7c330df8b47aa75691e11e10e91'
+  },
+  {
+    name: 'Conchologia iconica (1849), page 260',
+    imagePath: 'images/conchologiaiconi05reev/conchologiaiconi05reev_0260_full.webp',
+    groundTruthPath: './fixtures/conchologia-1849-page-260.txt',
+    width: 2368,
+    height: 3167,
+    imageSha256: 'fc1579462667857efa793a4a6fae28e99b5c081b006cde5d11c243ce732439fd',
+    groundTruthSha256: 'd1474d817de7df164c44b1f6f7f7829aaa4cc8b3d18ae316a93fa677e91d976e'
+  },
+  {
+    name: 'Conchologia iconica (1849), page 460',
+    imagePath: 'images/conchologiaiconi05reev/conchologiaiconi05reev_0460_full.webp',
+    groundTruthPath: './fixtures/finebooks-gt/conchologia-1849-page-460.txt',
+    width: 2368,
+    height: 3167,
+    imageSha256: 'be1e9e7de0c9649ed21eadeb684be6d2ffb8ad947933a2a939292a3df70957e9',
+    groundTruthSha256: '969cc909a3c86b522c265d7682d3f7673e4de9c0de2e312de7cdd540a510cf44'
   }
 ];
 
@@ -160,11 +250,11 @@ function average(values: number[]): number {
   return values.reduce((total, value) => total + value, 0) / values.length;
 }
 
-test('runs production English OCR on six pinned real scans and measures accuracy, order and performance @deep', async ({
+test('runs production English OCR on sixteen pinned real scans and measures accuracy, order and performance @deep', async ({
   page
 }) => {
-  // Keep the deep OCR regression bounded; the observed successful run is ~21 seconds.
-  test.setTimeout(240_000);
+  // Sixteen full-resolution pages exercise sequential processing without remote OCR or extra engines.
+  test.setTimeout(360_000);
 
   const source = await createRepresentativeScanPdf(page);
   const sourceDocument = await PDFDocument.load(source.bytes);
@@ -178,8 +268,14 @@ test('runs production English OCR on six pinned real scans and measures accuracy
     await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
     await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
     await page.getByRole('button', { name: 'Open searchable OCR tool' }).click();
-    await page.locator('#ocr-file-input').setInputFiles({
-      name: 'representative-english-real-scans.pdf',
+    await expect(page.getByRole('heading', { name: 'Searchable OCR' })).toBeVisible({
+      timeout: 60_000
+    });
+    await expect(page.getByText('Choose a scanned PDF')).toBeVisible({ timeout: 30_000 });
+    const ocrFileInput = page.locator('#ocr-file-input');
+    await expect(ocrFileInput).toBeAttached({ timeout: 30_000 });
+    await ocrFileInput.setInputFiles({
+      name: 'representative-english-16-real-scans.pdf',
       mimeType: 'application/pdf',
       buffer: source.bytes
     });
@@ -212,7 +308,7 @@ test('runs production English OCR on six pinned real scans and measures accuracy
     try {
       await expect(page.getByRole('heading', { name: 'Your searchable PDF is ready' })).toBeVisible(
         {
-          timeout: 180_000
+          timeout: 300_000
         }
       );
     } finally {
@@ -230,13 +326,15 @@ test('runs production English OCR on six pinned real scans and measures accuracy
       page.waitForEvent('download'),
       page.getByRole('button', { name: 'Download PDF' }).click()
     ]);
-    expect(download.suggestedFilename()).toBe('representative-english-real-scans-searchable.pdf');
+    expect(download.suggestedFilename()).toBe(
+      'representative-english-16-real-scans-searchable.pdf'
+    );
     const outputPath = await download.path();
     expect(outputPath).toBeTruthy();
 
     const pdfInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
     expect(pdfInfo.status, pdfInfo.stderr).toBe(0);
-    expect(pdfInfo.stdout).toMatch(/Pages:\s+6/);
+    expect(pdfInfo.stdout).toMatch(/Pages:\s+16/);
 
     const rawExtraction = spawnSync('pdftotext', ['-raw', outputPath!, '-'], {
       encoding: 'utf8'
@@ -354,8 +452,9 @@ test('runs production English OCR on six pinned real scans and measures accuracy
     };
     console.log('[english-ocr-real-scan-acceptance] ' + JSON.stringify(benchmark));
 
+    // Both PDF readers are scored independently; neither extraction path can hide a failure.
     // These are deliberately looser than a production promise: the corpus is
-    // six historical pages, not a broad modern-document acceptance sample.
+    // sixteen historical pages from two works, not a broad modern-document acceptance sample.
     expect(average(popplerWers)).toBeLessThanOrEqual(0.15);
     expect(average(popplerCers)).toBeLessThanOrEqual(0.08);
     expect(worstPopplerWer.poppler.normalizedWer).toBeLessThanOrEqual(0.25);
