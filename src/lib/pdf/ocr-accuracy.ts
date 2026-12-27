@@ -68,7 +68,6 @@ function measureProfile(
   };
 }
 
-
 function measureWordOrder(expectedWords: string[], actualWords: string[]) {
   const expectedFrequency = new Map<string, number>();
   const actualFrequency = new Map<string, number>();
