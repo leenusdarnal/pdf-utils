@@ -100,6 +100,7 @@ function assertSafeForRebuild(pdf: PDFDocument): void {
   const visited = new Set<object>();
   let hasSignature = false;
   const unsafeActions = new Set<string>();
+  const inspectedActions = new Set<object>();
 
   function resolveReference(value: unknown): unknown {
     if (!(value instanceof PDFRef)) return value;
@@ -111,17 +112,35 @@ function assertSafeForRebuild(pdf: PDFDocument): void {
     }
   }
 
-  function inspectAction(value: unknown, allowActionArray = false): void {
+  function inspectAction(
+    value: unknown,
+    allowActionArray = false,
+    allowDestination = false
+  ): void {
     const resolved = resolveReference(value);
+    if (!resolved || typeof resolved !== 'object' || inspectedActions.has(resolved)) return;
+    inspectedActions.add(resolved);
     if (resolved instanceof PDFArray) {
       if (allowActionArray) {
         for (let index = 0; index < resolved.size(); index += 1) {
           inspectAction(resolved.get(index));
         }
+      } else if (!allowDestination) {
+        unsafeActions.add('malformed action dictionary');
       }
       return;
     }
-    if (!(resolved instanceof PDFDict)) return;
+    if (!(resolved instanceof PDFDict)) {
+      if (
+        !allowDestination ||
+        (!(resolved instanceof PDFName) &&
+          !(resolved instanceof PDFString) &&
+          !(resolved instanceof PDFHexString))
+      ) {
+        unsafeActions.add('malformed action dictionary');
+      }
+      return;
+    }
 
     const actionType = resolved.get(PDFName.of('S'));
     if (!(actionType instanceof PDFName)) {
@@ -183,7 +202,8 @@ function assertSafeForRebuild(pdf: PDFDocument): void {
 
     for (const [key, child] of value.entries()) {
       const keyName = key.toString().slice(1);
-      if (keyName === 'A' || keyName === 'OpenAction') inspectAction(child);
+      if (keyName === 'A') inspectAction(child);
+      if (keyName === 'OpenAction') inspectAction(child, false, true);
       if (keyName === 'AA') inspectAdditionalActions(child);
       inspect(child);
     }
