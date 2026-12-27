@@ -153,7 +153,6 @@ The production-path 16-page acceptance run passed on the PR head. The measured r
 
 The current worst line-sequence diagnostic of 46.43% combines line segmentation and line-order differences; it is not a pure reading-order metric. Poppler and PDF.js agreed on page-level extraction and per-page WER/CER. The English OCR gate remains open pending broader English volumes/layouts, a PAGE-XML-aligned reading-order metric and manual worst-page review. The 16-page historical corpus does not certify modern documents or target-device performance.
 
-
 ## Repair active-content and action policy — 27 December 2026
 
 Repair rebuilds use an explicit PDF action allowlist. Only internal `GoTo` destinations and absolute
