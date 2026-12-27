@@ -1,0 +1,24 @@
+name: Inspect formatted Compare workflow
+
+on:
+  push:
+    branches:
+      - test/compare-authentic-28-page-fixture
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Format and print workflow
+        run: |
+          npx prettier --write .github/workflows/browser-extended.yml
+          cat .github/workflows/browser-extended.yml
