@@ -343,6 +343,9 @@ test('runs production English OCR on six pinned real scans and measures accuracy
         pdfJsWorstWerPage: worstPdfJsWer.scan,
         pdfJsWorstCer: worstPdfJsCer.pdfJs.normalizedCer,
         pdfJsWorstCerPage: worstPdfJsCer.scan,
+        popplerWorstLineSequenceError: Math.max(
+          ...pageMetrics.map((result) => result.poppler.lineSequenceError)
+        ),
         pdfJsWorstLineSequenceError: Math.max(
           ...pageMetrics.map((result) => result.pdfJs.lineSequenceError)
         )
