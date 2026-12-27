@@ -438,9 +438,7 @@ test('repairs the externally generated CC0 damaged PDF and preserves all pages',
   const source = Buffer.from(encoded.trim(), 'base64');
   const originalSource = Buffer.from(source);
   expect(source).toHaveLength(7_062);
-  expect(sha256(source)).toBe(
-    'ce46a4623725ac4497ded46604283789e193719e934656d00ff219725a21954a'
-  );
+  expect(sha256(source)).toBe('ce46a4623725ac4497ded46604283789e193719e934656d00ff219725a21954a');
 
   const sourceDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-cc0-damaged-repair-'));
   const sourcePath = join(sourceDirectory, 'sample-corrupted.pdf');
@@ -453,11 +451,7 @@ test('repairs the externally generated CC0 damaged PDF and preserves all pages',
     const sourceInfo = spawnSync('pdfinfo', [sourcePath], { encoding: 'utf8' });
     expect(sourceInfo.status, sourceInfo.stderr).toBe(0);
     expect(sourceInfo.stdout).toMatch(/Pages:\s+6/);
-    const sourceText = spawnSync(
-      'pdftotext',
-      ['-layout', sourcePath, '-'],
-      { encoding: 'utf8' }
-    );
+    const sourceText = spawnSync('pdftotext', ['-layout', sourcePath, '-'], { encoding: 'utf8' });
     expect(sourceText.status, sourceText.stderr).toBe(0);
     expect(sourceText.stdout.trim().length).toBeGreaterThan(0);
 
@@ -488,11 +482,7 @@ test('repairs the externally generated CC0 damaged PDF and preserves all pages',
     const outputInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
     expect(outputInfo.status, outputInfo.stderr).toBe(0);
     expect(outputInfo.stdout).toMatch(/Pages:\s+6/);
-    const outputText = spawnSync(
-      'pdftotext',
-      ['-layout', outputPath!, '-'],
-      { encoding: 'utf8' }
-    );
+    const outputText = spawnSync('pdftotext', ['-layout', outputPath!, '-'], { encoding: 'utf8' });
     expect(outputText.status, outputText.stderr).toBe(0);
     expect(outputText.stdout.trim()).toBe(sourceText.stdout.trim());
 
