@@ -450,9 +450,7 @@ test('repairs a recoverable incorrect startxref pointer and preserves rendered c
   await writeFile(referencePath, referenceSource);
 
   try {
-    const sourceText = spawnSync('pdftotext', [referencePath, '-'], {
-      encoding: 'utf8'
-    });
+    const sourceText = spawnSync('pdftotext', [referencePath, '-'], { encoding: 'utf8' });
     expect(sourceText.status, sourceText.stderr).toBe(0);
     expect(sourceText.stdout).toContain('BROKEN XREF RECOVERY FIXTURE');
 
