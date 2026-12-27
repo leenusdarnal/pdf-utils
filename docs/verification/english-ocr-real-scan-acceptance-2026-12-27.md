@@ -8,19 +8,19 @@ The new deep browser regression runs the production PDF Utils searchable-OCR flo
 
 The scans are pinned to FineBooks dataset revision `b7bda5fac0471d6d2237360abc799c6d13559465`:
 
-- Five pages from *Birds of Great Britain and Ireland* (1907), BHL item 35947, held by the American Museum of Natural History Library. BHL item metadata reports `NOT_IN_COPYRIGHT`.
-- One page from *Conchologia iconica* (1849), BHL item 35904, held by the Smithsonian Libraries and Archives. BHL item metadata reports `NOT_IN_COPYRIGHT`.
+- Five pages from _Birds of Great Britain and Ireland_ (1907), BHL item 35947, held by the American Museum of Natural History Library. BHL item metadata reports `NOT_IN_COPYRIGHT`.
+- One page from _Conchologia iconica_ (1849), BHL item 35904, held by the Smithsonian Libraries and Archives. BHL item metadata reports `NOT_IN_COPYRIGHT`.
 - The expert transcription corpus is the IMPACT-BHL ground-truth collection, declared CC BY 3.0. The test includes attribution to IMPACT / Biodiversity Heritage Library.
 - The test pins the SHA-256 of each source image and each checked-in transcription. Fixture bytes are fetched only in the extended CI test; no page images, PDFs, model files or new dependencies are added to the shipped application.
 
 Sources:
 
-- FineBooks, *BHL IMPACT Ground Truth*: https://huggingface.co/datasets/finebooks/bhl-impact-gt
+- FineBooks, _BHL IMPACT Ground Truth_: https://huggingface.co/datasets/finebooks/bhl-impact-gt
 - Dataset revision: https://huggingface.co/datasets/finebooks/bhl-impact-gt/tree/b7bda5fac0471d6d2237360abc799c6d13559465
 - BHL item 35947: https://www.biodiversitylibrary.org/item/35947
 - BHL item 35904: https://www.biodiversitylibrary.org/item/35904
 - BHL reuse guidance: https://about.biodiversitylibrary.org/help/copyright-and-reuse/
-- Attribution: IMPACT Centre of Competence & Biodiversity Heritage Library (2012), *IMPACT-BHL ground truth* (PRImA PAGE XML, CC BY 3.0).
+- Attribution: IMPACT Centre of Competence & Biodiversity Heritage Library (2012), _IMPACT-BHL ground truth_ (PRImA PAGE XML, CC BY 3.0).
 
 BHL states that reuse depends on the copyright status of each item and the applicable jurisdiction. The test relies on the item-level `NOT_IN_COPYRIGHT` metadata and does not generalize that status to other BHL material.
 
@@ -45,18 +45,18 @@ The benchmark also records end-to-end OCR time, milliseconds per page, pages per
 
 The initial acceptance bounds intentionally allow historical-print variation and are not a product-wide accuracy promise:
 
-| Measure                                                 | Required bound |
-| ------------------------------------------------------- | --------------: |
-| Mean Poppler normalized WER                             | ≤ 15%           |
-| Mean Poppler normalized CER                             | ≤ 8%            |
-| Worst-page Poppler normalized WER                       | ≤ 25%           |
-| Worst-page Poppler normalized CER                       | ≤ 15%           |
-| Mean PDF.js normalized WER                              | ≤ 15%           |
-| Mean PDF.js normalized CER                              | ≤ 8%            |
-| Worst-page PDF.js normalized WER                        | ≤ 25%           |
-| Worst-page PDF.js normalized CER                        | ≤ 15%           |
-| Six-page end-to-end OCR time on the CI Chromium runner  | ≤ 240 seconds   |
-| Sampled Chromium main-thread JS heap, when reported     | ≤ 768 MiB       |
+| Measure                                                | Required bound |
+| ------------------------------------------------------ | -------------: |
+| Mean Poppler normalized WER                            |          ≤ 15% |
+| Mean Poppler normalized CER                            |           ≤ 8% |
+| Worst-page Poppler normalized WER                      |          ≤ 25% |
+| Worst-page Poppler normalized CER                      |          ≤ 15% |
+| Mean PDF.js normalized WER                             |          ≤ 15% |
+| Mean PDF.js normalized CER                             |           ≤ 8% |
+| Worst-page PDF.js normalized WER                       |          ≤ 25% |
+| Worst-page PDF.js normalized CER                       |          ≤ 15% |
+| Six-page end-to-end OCR time on the CI Chromium runner |  ≤ 240 seconds |
+| Sampled Chromium main-thread JS heap, when reported    |      ≤ 768 MiB |
 
 Line-sequence error is reported but not used as a hard gate yet because the manually transcribed source preserves typographic line breaks while OCR paragraph segmentation may merge or split lines. Word-sequence WER remains a strict reading-order gate.
 
