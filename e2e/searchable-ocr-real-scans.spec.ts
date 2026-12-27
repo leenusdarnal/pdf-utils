@@ -320,7 +320,9 @@ test('runs production English OCR on sixteen pinned real scans and measures accu
       page.waitForEvent('download'),
       page.getByRole('button', { name: 'Download PDF' }).click()
     ]);
-    expect(download.suggestedFilename()).toBe('representative-english-16-real-scans-searchable.pdf');
+    expect(download.suggestedFilename()).toBe(
+      'representative-english-16-real-scans-searchable.pdf'
+    );
     const outputPath = await download.path();
     expect(outputPath).toBeTruthy();
 

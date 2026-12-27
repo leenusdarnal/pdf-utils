@@ -333,10 +333,10 @@ describe('createSearchableOcrPdf export fidelity', () => {
     });
 
     const { createSearchableOcrPdf } = await import('./ocr-pdf');
-    const operation = createSearchableOcrPdf(
-      source,
-      { assetBasePath: '', signal: controller.signal }
-    );
+    const operation = createSearchableOcrPdf(source, {
+      assetBasePath: '',
+      signal: controller.signal
+    });
     let settled = false;
     void operation.then(
       () => {
