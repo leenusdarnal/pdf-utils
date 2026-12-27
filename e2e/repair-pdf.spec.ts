@@ -435,12 +435,22 @@ test('repairs a recoverable incorrect startxref pointer and preserves rendered c
   const source = await createBrokenXrefPointerPdf();
   const originalSource = Buffer.from(source);
   const sourceDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-broken-startxref-'));
-  const sourcePath = join(sourceDirectory, 'broken-startxref.pdf');
-  await writeFile(sourcePath, source);
+  const referencePath = join(sourceDirectory, 'startxref-reference.pdf');
+  const xrefMarker = Buffer.from('\\nxref\\n', 'ascii');
+  const xrefMarkerOffset = source.indexOf(xrefMarker);
+  expect(xrefMarkerOffset).toBeGreaterThanOrEqual(0);
+  const xrefOffset = xrefMarkerOffset + 1;
+  const referenceSource = Buffer.from(
+    source
+      .toString('latin1')
+      .replace(/startxref\\s+0/, `startxref\\n${xrefOffset}`),
+    'latin1'
+  );
+  expect(referenceSource).not.toEqual(source);
+  await writeFile(referencePath, referenceSource);
 
   try {
-    const sourceText = spawnSync('pdftotext', ['-', '-'], {
-      input: source,
+    const sourceText = spawnSync('pdftotext', [referencePath, '-'], {
       encoding: 'utf8'
     });
     expect(sourceText.status, sourceText.stderr).toBe(0);
@@ -449,7 +459,7 @@ test('repairs a recoverable incorrect startxref pointer and preserves rendered c
     const sourcePrefix = join(sourceDirectory, 'source-page');
     const sourceRender = spawnSync(
       'pdftoppm',
-      ['-f', '1', '-l', '1', '-singlefile', '-r', '72', sourcePath, sourcePrefix],
+      ['-f', '1', '-l', '1', '-singlefile', '-r', '72', referencePath, sourcePrefix],
       { encoding: 'utf8' }
     );
     expect(sourceRender.status, sourceRender.stderr).toBe(0);
