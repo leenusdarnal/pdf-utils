@@ -25,6 +25,7 @@ export interface PdfRepairResult {
 export { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
 
 const PDF_HEADER = [0x25, 0x50, 0x44, 0x46, 0x2d] as const;
+const PDF_BYTE_RANGE_MARKER = [0x2f, 0x42, 0x79, 0x74, 0x65, 0x52, 0x61, 0x6e, 0x67, 0x65] as const;
 
 export function hasPdfRepairHeader(bytes: Uint8Array): boolean {
   const limit = Math.min(bytes.length, 1_024);
@@ -42,9 +43,30 @@ export function hasPdfRepairHeader(bytes: Uint8Array): boolean {
  * token appears in unrelated stream data; it is not cryptographic signature
  * validation and cannot guarantee detection of every signature representation.
  */
+function isPdfWordByte(value: number | undefined): boolean {
+  return (
+    value !== undefined &&
+    ((value >= 0x30 && value <= 0x39) ||
+      (value >= 0x41 && value <= 0x5a) ||
+      (value >= 0x61 && value <= 0x7a) ||
+      value === 0x5f)
+  );
+}
+
 export function hasPdfSignatureByteRange(bytes: Uint8Array): boolean {
-  const source = new TextDecoder('latin1').decode(bytes);
-  return /\/ByteRange\b/.test(source);
+  let offset = bytes.indexOf(PDF_BYTE_RANGE_MARKER[0]);
+  while (offset !== -1) {
+    const markerEnd = offset + PDF_BYTE_RANGE_MARKER.length;
+    if (
+      markerEnd <= bytes.length &&
+      PDF_BYTE_RANGE_MARKER.every((byte, index) => bytes[offset + index] === byte) &&
+      !isPdfWordByte(bytes[markerEnd])
+    ) {
+      return true;
+    }
+    offset = bytes.indexOf(PDF_BYTE_RANGE_MARKER[0], offset + 1);
+  }
+  return false;
 }
 
 /** Ignore whitespace and Unicode compatibility differences, but not actual text changes. */
