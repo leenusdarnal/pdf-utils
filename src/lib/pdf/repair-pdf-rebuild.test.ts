@@ -93,6 +93,58 @@ describe('rebuildPdfBytes', () => {
     expect(reopened.getPage(0).node.Annots()?.size()).toBe(1);
   });
 
+  it('preserves checkbox state and its widget during rebuild', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    const checkbox = source.getForm().createCheckBox('Preferences.EmailUpdates');
+    checkbox.check();
+    checkbox.addToPage(page, { x: 72, y: 640, width: 18, height: 18 });
+    const sourceBytes = await source.save();
+
+    const result = await rebuildPdfBytes(sourceBytes);
+    const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
+    const rebuiltCheckbox = reopened.getForm().getCheckBox('Preferences.EmailUpdates');
+
+    expect(rebuiltCheckbox.isChecked()).toBe(true);
+    expect(reopened.getPage(0).node.Annots()?.size()).toBe(1);
+  });
+
+  it('preserves radio-group selection and all option widgets during rebuild', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    const radioGroup = source.getForm().createRadioGroup('Preferences.Delivery');
+    radioGroup.addOptionToPage('Email', page, { x: 72, y: 640, width: 18, height: 18 });
+    radioGroup.addOptionToPage('SMS', page, { x: 108, y: 640, width: 18, height: 18 });
+    radioGroup.select('SMS');
+    const sourceBytes = await source.save();
+
+    const result = await rebuildPdfBytes(sourceBytes);
+    const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
+    const rebuiltRadioGroup = reopened.getForm().getRadioGroup('Preferences.Delivery');
+
+    expect(rebuiltRadioGroup.getOptions()).toEqual(['Email', 'SMS']);
+    expect(rebuiltRadioGroup.getSelected()).toBe('SMS');
+    expect(reopened.getPage(0).node.Annots()?.size()).toBe(2);
+  });
+
+  it('preserves dropdown options and selected value during rebuild', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    const dropdown = source.getForm().createDropdown('Preferences.Color');
+    dropdown.addOptions(['Blue', 'Green', 'Red']);
+    dropdown.select('Green');
+    dropdown.addToPage(page, { x: 72, y: 640, width: 180, height: 24 });
+    const sourceBytes = await source.save();
+
+    const result = await rebuildPdfBytes(sourceBytes);
+    const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
+    const rebuiltDropdown = reopened.getForm().getDropdown('Preferences.Color');
+
+    expect(rebuiltDropdown.getOptions()).toEqual(['Blue', 'Green', 'Red']);
+    expect(rebuiltDropdown.getSelected()).toEqual(['Green']);
+    expect(reopened.getPage(0).node.Annots()?.size()).toBe(1);
+  });
+
   it('preserves a page hyperlink annotation and its URI action during rebuild', async () => {
     const source = await PDFDocument.create();
     const page = source.addPage([612, 792]);
