@@ -1664,6 +1664,11 @@
         bind:this={viewerViewport}
         role="region"
         aria-label="Document page area"
+        tabindex="0"
+        class:focus-visible:outline={true}
+        class:focus-visible:outline-2={true}
+        class:focus-visible:outline-brand-700={true}
+        class:focus-visible:outline-offset-[-2px]={true}
       >
         {#if continuousMode && pdfDocument && totalPages > 0}
           <PdfContinuousViewer
