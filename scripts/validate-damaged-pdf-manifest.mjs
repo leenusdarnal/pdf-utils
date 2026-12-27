@@ -8,7 +8,7 @@ const ALLOWED_READERS = ['Poppler', 'MuPDF', 'pypdf', 'pdfminer.six', 'qpdf', 'P
 const HASH_40 = /^[a-f0-9]{40}$/;
 const HASH_64 = /^[a-f0-9]{64}$/;
 const ID = /^[a-z0-9-]+$/;
-const DATE = /^\\d{4}-\\d{2}-\\d{2}$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function parseArgs(argv) {
   const options = {
