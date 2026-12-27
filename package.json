@@ -20,7 +20,7 @@
     "prebuild": "node scripts/copy-ocr-assets.mjs && node scripts/copy-qpdf-wasm.mjs",
     "audit": "npm audit --omit=dev --audit-level=moderate",
     "build:pages": "node scripts/build-pages.mjs",
-    "verify:static": "npm run check && npm run license:check && npm run security:lockfile && npm run privacy:check && npm test && npm run build && npm run build:pages",
+    "verify:static": "npm run check && npm run license:check && npm run security:lockfile && npm run corpus:manifest:check && npm run privacy:check && npm test && npm run build && npm run build:pages",
     "verify": "npm run format:check && npm run audit && npm run verify:static && npm run test:e2e",
     "prepare": "node scripts/install-hooks.mjs",
     "license:check": "node scripts/audit-licenses.mjs",
@@ -29,7 +29,8 @@
     "audit:full": "npm audit --audit-level=low",
     "format:check": "prettier --check .",
     "format:write": "prettier --write .",
-    "test:e2e:production": "playwright test --project=chromium --grep='self-hosted English OCR engine|previews and compresses an image-heavy PDF|creates and verifies AES-256 output|removes AES-256 without flattening text or forms|organizes, rotates, duplicates, deletes and exports pages|previews each split output with its exact first-page thumbnail|converts and reorders PNG, JPEG, and WebP images|exports selected PDF pages as images and creates a ZIP download|merges local PDFs in the requested order|compares local PDF text, rendered appearance, and added pages|repairs a recoverable damaged cross-reference entry and preserves page content|exports UI annotations into a new PDF and preserves selectable content and page geometry|opens a PDF and supports page navigation, local search, and zoom|extracts an embedded image resource rather than a rendered page screenshot|creates a vector N-up PDF with a final partially filled sheet|adds watermark and page numbers to selected pages and downloads a new PDF'"
+    "test:e2e:production": "playwright test --project=chromium --grep='self-hosted English OCR engine|previews and compresses an image-heavy PDF|creates and verifies AES-256 output|removes AES-256 without flattening text or forms|organizes, rotates, duplicates, deletes and exports pages|previews each split output with its exact first-page thumbnail|converts and reorders PNG, JPEG, and WebP images|exports selected PDF pages as images and creates a ZIP download|merges local PDFs in the requested order|compares local PDF text, rendered appearance, and added pages|repairs a recoverable damaged cross-reference entry and preserves page content|exports UI annotations into a new PDF and preserves selectable content and page geometry|opens a PDF and supports page navigation, local search, and zoom|extracts an embedded image resource rather than a rendered page screenshot|creates a vector N-up PDF with a final partially filled sheet|adds watermark and page numbers to selected pages and downloads a new PDF'",
+    "corpus:manifest:check": "node scripts/validate-damaged-pdf-manifest.mjs"
   },
   "devDependencies": {
     "@sveltejs/kit": "3.4.1",
