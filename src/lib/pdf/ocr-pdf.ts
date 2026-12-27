@@ -117,17 +117,19 @@ export async function createSearchableOcrPdf(
   const loadingTask = await createPdfDocumentTask(source);
   let worker: OcrWorker | null = null;
   let workerTerminated = false;
+  let workerTermination: Promise<void> | null = null;
   let font: PDFFont | null = null;
   let searchablePages = 0;
   let processedPages = 0;
   let recognizedWords = 0;
   let scannedPages = 0;
 
-  const terminateWorker = () => {
+  const terminateWorker = (): Promise<void> => {
     if (worker && !workerTerminated) {
       workerTerminated = true;
-      void worker.terminate().catch(() => undefined);
+      workerTermination = worker.terminate().catch(() => undefined);
     }
+    return workerTermination ?? Promise.resolve();
   };
 
   options.signal?.addEventListener('abort', terminateWorker, { once: true });
@@ -367,10 +369,7 @@ export async function createSearchableOcrPdf(
     };
   } finally {
     options.signal?.removeEventListener('abort', terminateWorker);
-    if (worker && !workerTerminated) {
-      workerTerminated = true;
-      await worker.terminate().catch(() => undefined);
-    }
+    await terminateWorker();
     await loadingTask.destroy();
   }
 }
