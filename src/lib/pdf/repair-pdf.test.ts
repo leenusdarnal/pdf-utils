@@ -148,15 +148,24 @@ describe('PDF repair input inspection', () => {
   });
 
   it('conservatively detects signature markers with varied whitespace and line breaks', () => {
-    const standard = new TextEncoder().encode('%PDF-1.7\n/ByteRange [0 120 500 80]\n');
-    const multiline = new TextEncoder().encode('%PDF-1.7\n/ByteRange\n[ 0\n120 500\n80 ]\n');
-    const malformed = new TextEncoder().encode('%PDF-1.7\n/ByteRange [not a valid range]\n');
-    const unrelated = new TextEncoder().encode('%PDF-1.7\n/ByteRanger [0 1 2 3]\n');
+    const standard = new TextEncoder().encode('%PDF-1.7\\n/ByteRange [0 120 500 80]\\n');
+    const multiline = new TextEncoder().encode('%PDF-1.7\\n/ByteRange\\n[ 0\\n120 500\\n80 ]\\n');
+    const malformed = new TextEncoder().encode('%PDF-1.7\\n/ByteRange [not a valid range]\\n');
+    const unrelated = new TextEncoder().encode('%PDF-1.7\\n/ByteRanger [0 1 2 3]\\n');
+    const marker = new TextEncoder().encode('/ByteRange');
+    const suffixWordBytes = [0x30, 0x41, 0x5f, 0x7a];
+    const markerWithNonAsciiSuffix = new Uint8Array([...marker, 0xe9]);
+
     expect(hasPdfSignatureByteRange(standard)).toBe(true);
     expect(hasPdfSignatureByteRange(multiline)).toBe(true);
     expect(hasPdfSignatureByteRange(malformed)).toBe(true);
+    expect(hasPdfSignatureByteRange(marker)).toBe(true);
+    expect(hasPdfSignatureByteRange(markerWithNonAsciiSuffix)).toBe(true);
     expect(hasPdfSignatureByteRange(unrelated)).toBe(false);
-  });
+    for (const suffix of suffixWordBytes) {
+      expect(hasPdfSignatureByteRange(new Uint8Array([...marker, suffix]))).toBe(false);
+    }
+  });;
   it('publishes conservative file, page, output, and rendering limits', () => {
     expect(PDF_REPAIR_LIMITS).toMatchObject({
       maxFileBytes: 75 * 1024 * 1024,
