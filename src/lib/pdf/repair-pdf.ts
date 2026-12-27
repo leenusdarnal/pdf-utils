@@ -35,14 +35,7 @@ export function hasPdfRepairHeader(bytes: Uint8Array): boolean {
   return false;
 }
 
-/**
- * Conservatively detect a PDF signature marker before rewriting.
- *
- * This intentionally rejects any raw /ByteRange token, even when its value is
- * malformed or unusually formatted. It can produce false positives when that
- * token appears in unrelated stream data; it is not cryptographic signature
- * validation and cannot guarantee detection of every signature representation.
- */
+/** Whether a PDF byte belongs to the ASCII word-character set used by RegExp \\b. */
 function isPdfWordByte(value: number | undefined): boolean {
   return (
     value !== undefined &&
@@ -53,6 +46,12 @@ function isPdfWordByte(value: number | undefined): boolean {
   );
 }
 
+/**
+ * Detect a raw /ByteRange token without decoding the entire PDF into a second
+ * string. This intentionally rejects malformed tokens and can produce false
+ * positives in unrelated stream data; it is not cryptographic signature
+ * validation and cannot guarantee detection of every signature representation.
+ */
 export function hasPdfSignatureByteRange(bytes: Uint8Array): boolean {
   let offset = bytes.indexOf(PDF_BYTE_RANGE_MARKER[0]);
   while (offset !== -1) {
