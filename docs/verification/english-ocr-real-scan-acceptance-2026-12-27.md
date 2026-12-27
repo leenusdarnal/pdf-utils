@@ -105,7 +105,7 @@ For the separate modern-document acceptance batch, the ICDAR 2019 Scanned Receip
 - Dataset card and licence: https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE
 - Dataset source repository: https://github.com/jsdnrs/ICDAR2019-SROIE
 - Original challenge: https://rrc.cvc.uab.es/?ch=13
-- Paper: Huang et al., *ICDAR2019 Competition on Scanned Receipt OCR and Information Extraction* (2019), DOI 10.1109/ICDAR.2019.00244.
+- Paper: Huang et al., _ICDAR2019 Competition on Scanned Receipt OCR and Information Extraction_ (2019), DOI 10.1109/ICDAR.2019.00244.
 
 Before adding any SROIE fixtures, select a small fixed test subset, confirm the word annotations can be assembled into defensible reading order from their bounding boxes, inspect the images for personal data that remains visible, pin a dataset commit/revision and each downloaded image/transcription hash, and include CC BY 4.0 attribution. Do not download the 510 MB full dataset into every CI run. Prefer fetching only a handful of individually pinned test images or a tiny test-only archive, with caching and integrity verification. The source metadata says some personal names, addresses and contact details were blurred, but not all company names/addresses are removed; manually inspect each selected sample before reuse.
 
