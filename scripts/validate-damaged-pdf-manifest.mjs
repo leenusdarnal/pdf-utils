@@ -11,7 +11,10 @@ const ID = /^[a-z0-9-]+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function parseArgs(argv) {
-  const options = { root: DEFAULT_ROOT, manifest: 'experiments/damaged-pdf-corpus/candidates.json' };
+  const options = {
+    root: DEFAULT_ROOT,
+    manifest: 'experiments/damaged-pdf-corpus/candidates.json'
+  };
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     if (argument === '--root' || argument === '--manifest') {
@@ -188,9 +191,7 @@ function validateManifest(manifest, root, schema) {
     new Set(readers).size === ALLOWED_READERS.length &&
     ALLOWED_READERS.every((reader) => readers.includes(reader));
   if (!readersAreComplete) {
-    errors.push(
-      'Reader family list is incomplete or contains duplicates.'
-    );
+    errors.push('Reader family list is incomplete or contains duplicates.');
   }
   if (!Array.isArray(manifest.pending_readers) || manifest.pending_readers.length !== 0) {
     errors.push('pending_readers must be empty for a six-reader baseline.');
@@ -218,12 +219,8 @@ function main() {
   console.log(
     `Validated ${manifest.fixtures.length} fixtures, ${manifest.baseline_reports.length} reports.`
   );
-  console.log(
-    'Validated provenance, rights, hashes, reader coverage and report references.'
-  );
-  console.log(
-    'It does not independently verify rights or certify parser and repair results.'
-  );
+  console.log('Validated provenance, rights, hashes, reader coverage and report references.');
+  console.log('It does not independently verify rights or certify parser and repair results.');
 }
 
 main();
