@@ -65,7 +65,7 @@ function parsePpmRaster(bytes: Buffer): PpmRaster {
   }
 
   const parsePositiveInteger = (token: string, label: string): number => {
-    if (!/^\\d+$/u.test(token)) throw new Error('Invalid PPM header: invalid ' + label + '.');
+    if (!/^\d+$/u.test(token)) throw new Error('Invalid PPM header: invalid ' + label + '.');
     const value = Number(token);
     if (!Number.isSafeInteger(value) || value < 1) {
       throw new Error('Invalid PPM header: invalid ' + label + '.');
