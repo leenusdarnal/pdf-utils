@@ -1665,7 +1665,6 @@
         role="region"
         aria-label="Document page area"
         tabindex="0"
-
       >
         {#if continuousMode && pdfDocument && totalPages > 0}
           <PdfContinuousViewer
