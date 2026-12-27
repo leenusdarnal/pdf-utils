@@ -98,4 +98,17 @@ The historical six-page calibration previously measured AUTO + Otsu means of 6.9
 
 Keep the product implementation unchanged unless the new results identify a reproducible defect. The product remains English-only, Tesseract.js 7 with the pinned `eng/4.0.0_best_int` model, one lazily loaded local worker, sequential page processing, bounded canvases, and deterministic cleanup. Do not add another OCR engine, language model, remote service, or runtime dependency to improve this benchmark.
 
+## Follow-on modern scan corpus candidate
+
+For the separate modern-document acceptance batch, the ICDAR 2019 Scanned Receipts OCR and Information Extraction (SROIE) dataset is a suitable candidate: its dataset card describes 987 English receipts produced in Malaysia between 2016 and 2018, with word/region transcripts and bounding boxes, including low-quality print, scanning distortion, folded receipts and small text. The redistributed dataset and annotations are declared CC BY 4.0.
+
+- Dataset card and licence: https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE
+- Dataset source repository: https://github.com/jsdnrs/ICDAR2019-SROIE
+- Original challenge: https://rrc.cvc.uab.es/?ch=13
+- Paper: Huang et al., *ICDAR2019 Competition on Scanned Receipt OCR and Information Extraction* (2019), DOI 10.1109/ICDAR.2019.00244.
+
+Before adding any SROIE fixtures, select a small fixed test subset, confirm the word annotations can be assembled into defensible reading order from their bounding boxes, inspect the images for personal data that remains visible, pin a dataset commit/revision and each downloaded image/transcription hash, and include CC BY 4.0 attribution. Do not download the 510 MB full dataset into every CI run. Prefer fetching only a handful of individually pinned test images or a tiny test-only archive, with caching and integrity verification. The source metadata says some personal names, addresses and contact details were blurred, but not all company names/addresses are removed; manually inspect each selected sample before reuse.
+
+This candidate is intentionally not counted as acceptance evidence yet. The dataset source card documents the task, licence, sample type and annotation schema, but the chosen images, annotation ordering and source integrity must still be independently verified before they become test fixtures.
+
 **Close-out rule:** add the exact extended-CI run link and measured aggregate / worst-page / reading-order / performance values here only after the test passes on its exact PR head. If a guardrail fails, diagnose the underlying output or resource issue and adjust production code only when evidence supports the change.
