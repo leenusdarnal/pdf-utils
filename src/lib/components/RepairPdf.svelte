@@ -230,10 +230,7 @@
           Conservatively refuse files containing a signature byte-range marker. This check is not
           cryptographic signature validation.
         </li>
-        <li>
-          Info and XMP metadata are compared. Links, bookmarks, forms, embedded
-          files, and accessibility structure are not yet verified.
-        </li>
+        <li>Info and XMP metadata are checked; other features are not yet verified.</li>
       </ul>
     </div>
 
