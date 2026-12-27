@@ -278,4 +278,82 @@ describe('createSearchableOcrPdf export fidelity', () => {
     expect(page.cleanup).toHaveBeenCalledOnce();
     expect(worker.terminate).toHaveBeenCalledOnce();
   });
+
+  it('waits for the OCR worker to terminate before returning from cancellation', async () => {
+    const sourceDocument = await PDFDocument.create();
+    sourceDocument.addPage([200, 200]);
+    const source = createPdfBlob(await sourceDocument.save());
+    const controller = new AbortController();
+    let finishTermination!: () => void;
+    const termination = new Promise<void>((resolve) => {
+      finishTermination = resolve;
+    });
+    const page = {
+      getTextContent: async () => ({ items: [] }),
+      getViewport: () => ({
+        width: 400,
+        height: 400,
+        convertToPdfPoint: (x: number, y: number): [number, number] => [x / 2, 200 - y / 2]
+      }),
+      render: vi.fn(() => ({ promise: Promise.resolve() })),
+      cleanup: vi.fn()
+    };
+    const loadingTask = {
+      promise: Promise.resolve({
+        numPages: 1,
+        getPage: async () => page
+      }),
+      destroy: vi.fn(async () => undefined)
+    };
+    const worker = {
+      recognize: vi.fn(async () => {
+        controller.abort();
+        return { data: { blocks: [] } };
+      }),
+      setParameters: vi.fn(async () => undefined),
+      terminate: vi.fn(() => termination)
+    };
+
+    vi.doMock('./pdfjs-client', () => ({
+      createPdfDocumentTask: vi.fn(async () => loadingTask)
+    }));
+    vi.doMock('tesseract.js', () => ({
+      createWorker: vi.fn(async () => worker),
+      PSM: { AUTO: '3' }
+    }));
+    vi.stubGlobal('document', {
+      createElement: vi.fn(() => ({
+        width: 0,
+        height: 0,
+        getContext: () => ({
+          fillStyle: '#ffffff',
+          fillRect: vi.fn()
+        })
+      }))
+    });
+
+    const { createSearchableOcrPdf } = await import('./ocr-pdf');
+    const operation = createSearchableOcrPdf(
+      source,
+      { assetBasePath: '', signal: controller.signal }
+    );
+    let settled = false;
+    void operation.then(
+      () => {
+        settled = true;
+      },
+      () => {
+        settled = true;
+      }
+    );
+
+    await vi.waitFor(() => expect(worker.terminate).toHaveBeenCalledOnce());
+    await Promise.resolve();
+    expect(settled).toBe(false);
+
+    finishTermination();
+    await expect(operation).rejects.toMatchObject({ name: 'AbortError' });
+    expect(loadingTask.destroy).toHaveBeenCalledOnce();
+    expect(page.cleanup).toHaveBeenCalledOnce();
+  });
 });
