@@ -1,3 +1,4 @@
+import { inflateSync } from 'node:zlib';
 import {
   PDFArray,
   PDFDict,
@@ -204,7 +205,7 @@ describe('rebuildPdfBytes', () => {
     const embeddedFileStream = embeddedFileDictionary.lookup(PDFName.of('F'), PDFStream);
 
     expect(fileName.decodeText()).toBe('notes.txt');
-    expect(Array.from(embeddedFileStream.getContents())).toEqual(Array.from(attachmentBytes));
+    expect(Array.from(inflateSync(embeddedFileStream.getContents()))).toEqual(Array.from(attachmentBytes));
   });
 
   it('preserves named destinations during rebuild', async () => {
