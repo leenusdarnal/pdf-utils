@@ -11,10 +11,7 @@ const ID = /^[a-z0-9-]+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function parseArgs(argv) {
-  const options = {
-    root: DEFAULT_ROOT,
-    manifest: 'experiments/damaged-pdf-corpus/candidates.json'
-  };
+  const options = { root: DEFAULT_ROOT, manifest: 'experiments/damaged-pdf-corpus/candidates.json' };
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     if (argument === '--root' || argument === '--manifest') {
