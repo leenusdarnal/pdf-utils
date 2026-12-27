@@ -10,7 +10,9 @@ import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {
   createBrokenXrefEntryPdf,
-  createBrokenXrefPointerPdf
+  createBrokenXrefPointerPdf,
+  createTruncatedPdf,
+  createUnsupportedFilterPdf
 } from './fixtures/pdf-regression-fixtures';
 
 function sha256(bytes: Buffer): string {
@@ -237,6 +239,56 @@ test('refuses to rewrite a digitally signed PDF', async ({ page }) => {
   await expect(
     page.getByText('No repaired file was created. Your original PDF remains unchanged.')
   ).toBeVisible();
+});
+
+test('refuses a truncated PDF without creating an output', async ({ page }) => {
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
+
+  const source = createTruncatedPdf();
+  const originalSource = Buffer.from(source);
+  await page.locator('#repair-pdf-input').setInputFiles({
+    name: 'truncated-repair.pdf',
+    mimeType: 'application/pdf',
+    buffer: source
+  });
+  await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Repair & verify' }).click();
+
+  await expect(page.getByRole('alert')).toBeVisible({ timeout: 30_000 });
+  await expect(
+    page.getByText('No repaired file was created. Your original PDF remains unchanged.')
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Download repaired PDF' })).toHaveCount(0);
+  expect(source).toEqual(originalSource);
+});
+
+test('refuses an unsupported page stream filter without creating an output', async ({ page }) => {
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
+
+  const source = createUnsupportedFilterPdf();
+  const originalSource = Buffer.from(source);
+  await page.locator('#repair-pdf-input').setInputFiles({
+    name: 'unsupported-filter-repair.pdf',
+    mimeType: 'application/pdf',
+    buffer: source
+  });
+  await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Repair & verify' }).click();
+
+  await expect(page.getByRole('alert')).toContainText('unsupported stream filter', {
+    timeout: 30_000
+  });
+  await expect(
+    page.getByText('No repaired file was created. Your original PDF remains unchanged.')
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Download repaired PDF' })).toHaveCount(0);
+  expect(source).toEqual(originalSource);
 });
 
 test('cancels a structural repair worker without creating an output', async ({ page }) => {

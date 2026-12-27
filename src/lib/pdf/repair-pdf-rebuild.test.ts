@@ -32,6 +32,20 @@ describe('rebuildPdfBytes', () => {
     expect(outputPage.getRotation().angle).toBe(90);
   });
 
+  it('refuses a stream with an unsupported filter before rebuilding', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    const stream = PDFRawStream.of(
+      source.context.obj({ Filter: PDFName.of('UnsupportedRegressionFilter') }),
+      new TextEncoder().encode('q Q')
+    );
+    page.node.set(PDFName.of('Contents'), source.context.register(stream));
+
+    await expect(rebuildPdfBytes(await source.save())).rejects.toThrow(
+      'unsupported stream filter: /UnsupportedRegressionFilter'
+    );
+  });
+
   it('preserves standard document information metadata during rebuild', async () => {
     const source = await PDFDocument.create();
     source.addPage([612, 792]);

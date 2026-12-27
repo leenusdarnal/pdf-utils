@@ -1,5 +1,67 @@
-import { PDFDocument, PDFName, PDFStream, type PDFPage } from 'pdf-lib';
+import { PDFArray, PDFDocument, PDFName, PDFStream, type PDFPage } from 'pdf-lib';
 import { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
+
+const SUPPORTED_STREAM_FILTERS = new Set([
+  'ASCIIHexDecode',
+  'AHx',
+  'ASCII85Decode',
+  'A85',
+  'LZWDecode',
+  'LZW',
+  'FlateDecode',
+  'Fl',
+  'RunLengthDecode',
+  'RL',
+  'CCITTFaxDecode',
+  'CCF',
+  'JBIG2Decode',
+  'DCTDecode',
+  'DCT',
+  'JPXDecode',
+  'Crypt'
+]);
+
+/**
+ * Do not rebuild a file containing a stream filter that the supported parsers
+ * cannot interpret. Otherwise a renderer may silently treat the page content
+ * as empty and make the visual-preservation check give a false pass.
+ */
+function assertSupportedStreamFilters(pdf: PDFDocument): void {
+  const unsupportedFilters = new Set<string>();
+
+  for (const [, object] of pdf.context.enumerateIndirectObjects()) {
+    if (!(object instanceof PDFStream)) continue;
+    const filterObject = object.dict.get(PDFName.of('Filter'));
+    if (!filterObject) continue;
+
+    const filters =
+      filterObject instanceof PDFArray
+        ? Array.from({ length: filterObject.size() }, (_, index) => filterObject.get(index))
+        : [filterObject];
+
+    if (filters.length === 0) {
+      throw new Error('The PDF contains an empty stream filter declaration and was not rebuilt.');
+    }
+
+    for (const filter of filters) {
+      if (!(filter instanceof PDFName)) {
+        throw new Error(
+          'The PDF contains a stream filter declaration that could not be verified safely. No repaired file was created.'
+        );
+      }
+      const filterName = filter.toString().slice(1);
+      if (!SUPPORTED_STREAM_FILTERS.has(filterName)) unsupportedFilters.add(filter.toString());
+    }
+  }
+
+  if (unsupportedFilters.size > 0) {
+    throw new Error(
+      'The PDF contains an unsupported stream filter: ' +
+        Array.from(unsupportedFilters).sort().join(', ') +
+        '. No repaired file was created.'
+    );
+  }
+}
 
 function boxesMatch(
   first: { x: number; y: number; width: number; height: number },
@@ -89,6 +151,8 @@ export async function rebuildPdfBytes(
       'The PDF could not be parsed by the supported recovery engine. Password-protected files and damaged page-content streams cannot be repaired by this tool.'
     );
   }
+
+  assertSupportedStreamFilters(originalPdf);
 
   const originalPages = originalPdf.getPages();
   if (originalPages.length < 1) throw new Error('The PDF does not contain any pages.');
