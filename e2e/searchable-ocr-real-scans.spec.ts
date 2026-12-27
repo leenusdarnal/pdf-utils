@@ -446,6 +446,7 @@ test('runs production English OCR on sixteen pinned real scans and measures accu
     };
     console.log('[english-ocr-real-scan-acceptance] ' + JSON.stringify(benchmark));
 
+    // Both PDF readers are scored independently; neither extraction path can hide a failure.
     // These are deliberately looser than a production promise: the corpus is
     // sixteen historical pages from two works, not a broad modern-document acceptance sample.
     expect(average(popplerWers)).toBeLessThanOrEqual(0.15);
