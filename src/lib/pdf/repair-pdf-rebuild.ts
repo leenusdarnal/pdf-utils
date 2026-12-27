@@ -123,7 +123,9 @@ export async function rebuildPdfBytes(
     );
   }
   if (!xmpMetadataStreamMatches(originalPdf, rebuiltPdf)) {
-    throw new Error('The XMP metadata stream changed or could not be verified. The output was discarded.');
+    throw new Error(
+      'The XMP metadata stream changed or could not be verified. The output was discarded.'
+    );
   }
 
   const rebuiltPages = rebuiltPdf.getPages();
