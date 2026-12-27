@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       approve_production_deployment:
-        description: "I explicitly approve deploying the current main commit to the production GitHub Pages site."
+        description: 'I explicitly approve deploying the current main commit to the production GitHub Pages site.'
         required: true
         type: boolean
         default: false
