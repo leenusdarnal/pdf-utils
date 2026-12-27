@@ -98,7 +98,7 @@ function validateManifest(manifest, root, schema) {
       errors.push('Source catalog_blob_sha must be a 40-character lowercase Git blob SHA.');
     }
     if (source.catalog_license !== 'CC0-1.0' || source.fixture_license_default !== 'CC0-1.0') {
-      errors.push('This pilot accepts only explicitly recorded CC0-1.0 catalog and fixture rights.');
+      errors.push('Catalog and fixture rights must be explicitly CC0-1.0.');
     }
     if (source.acquisition_method !== 'pinned-git-blob-api') {
       errors.push('Source acquisition_method must be pinned-git-blob-api.');
@@ -192,11 +192,11 @@ function validateManifest(manifest, root, schema) {
     ALLOWED_READERS.every((reader) => readers.includes(reader));
   if (!readersAreComplete) {
     errors.push(
-      `Manifest reader_families must list each supported reader exactly once: ${ALLOWED_READERS.join(', ')}.`
+      'Reader family list is incomplete or contains duplicates.'
     );
   }
   if (!Array.isArray(manifest.pending_readers) || manifest.pending_readers.length !== 0) {
-    errors.push('Manifest pending_readers must be empty when baseline_status says six-reader-observed.');
+    errors.push('pending_readers must be empty for a six-reader baseline.');
   }
 
   return errors;
@@ -219,13 +219,13 @@ function main() {
   }
 
   console.log(
-    `Validated ${manifest.fixtures.length} checksum-pinned CC0 fixtures and ${manifest.baseline_reports.length} independent-reader reports.`
+    `Validated ${manifest.fixtures.length} CC0 fixtures and ${manifest.baseline_reports.length} reader reports.`
   );
   console.log(
-    'Manifest validation checks provenance fields, rights declarations, SHA formats, unique fixture IDs, reader coverage and local report references.'
+    'Validated provenance, rights, hashes, reader coverage and report references.'
   );
   console.log(
-    'It does not verify upstream rights independently, download fixtures, rerun parsers or certify repair quality.'
+    'It does not independently verify rights or certify parser and repair results.'
   );
 }
 
