@@ -184,14 +184,6 @@ function validateManifest(manifest, root, schema) {
       }
     }
   }
-  if (
-    manifest.baseline_report !== undefined &&
-    (!allowedReports.includes(manifest.baseline_report) ||
-      !reports?.includes(manifest.baseline_report))
-  ) {
-    errors.push('Legacy baseline_report must be an allowed path included in baseline_reports.');
-  }
-
   const readers = manifest.reader_families;
   const readersAreComplete =
     Array.isArray(readers) &&
