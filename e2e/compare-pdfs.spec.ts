@@ -195,19 +195,13 @@ test('detects a localized visual-only change on a later textless page', async ({
   expect(documents.updated).toEqual(originalUpdated);
 });
 
-
 test('compares an authentic 28-page PDF and isolates a controlled single-page revision @deep', async ({
   page
 }) => {
   test.setTimeout(180_000);
   const network = monitorExternalRequests(page);
   const source = await readFile(
-    join(
-      process.cwd(),
-      '.cache',
-      'real-world-fixtures',
-      'arxiv-rational-cherednik-torus-knots.pdf'
-    )
+    join(process.cwd(), '.cache', 'real-world-fixtures', 'arxiv-rational-cherednik-torus-knots.pdf')
   );
   const baseline = Buffer.from(source);
   const updatedDocument = await PDFDocument.load(source);
@@ -226,18 +220,18 @@ test('compares an authentic 28-page PDF and isolates a controlled single-page re
   try {
     expect(sourceDocument.numPages).toBe(28);
     expect(updatedBytesDocument.numPages).toBe(28);
-    const originalPageText = await sourceDocument.getPage(14).then((pdfPage) =>
-      pdfPage.getTextContent()
-    );
-    const revisedPageText = await updatedBytesDocument.getPage(14).then((pdfPage) =>
-      pdfPage.getTextContent()
-    );
-    expect(originalPageText.items.map((item) => ('str' in item ? item.str : '')).join(' ')).not.toContain(
-      'CONTROLLED COMPARISON REVISION'
-    );
-    expect(revisedPageText.items.map((item) => ('str' in item ? item.str : '')).join(' ')).toContain(
-      'CONTROLLED COMPARISON REVISION'
-    );
+    const originalPageText = await sourceDocument
+      .getPage(14)
+      .then((pdfPage) => pdfPage.getTextContent());
+    const revisedPageText = await updatedBytesDocument
+      .getPage(14)
+      .then((pdfPage) => pdfPage.getTextContent());
+    expect(
+      originalPageText.items.map((item) => ('str' in item ? item.str : '')).join(' ')
+    ).not.toContain('CONTROLLED COMPARISON REVISION');
+    expect(
+      revisedPageText.items.map((item) => ('str' in item ? item.str : '')).join(' ')
+    ).toContain('CONTROLLED COMPARISON REVISION');
   } finally {
     await sourceDocument.destroy();
     await updatedBytesDocument.destroy();
