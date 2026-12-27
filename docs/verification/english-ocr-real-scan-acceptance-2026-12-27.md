@@ -120,7 +120,7 @@ The expanded regression in PR #268 carries the production searchable-PDF OCR pat
 
 The test compares extraction independently through Poppler and PDF.js. It records per-page normalized WER/CER, worst-page identities, line-sequence diagnostics, elapsed time, throughput, sampled runner RSS and Chromium main-thread heap, and asserts that the monitored processing path makes no external requests. Its guardrails are mean WER ≤15%, mean CER ≤8%, worst-page WER ≤25%, worst-page CER ≤15% for each reader, and OCR elapsed time ≤240 seconds. The Playwright test timeout is 360 seconds and the extended workflow job timeout is 15 minutes.
 
-**Status:** passed on PR #266 exact head `5f9a743d3c70dc046b210165de97444ff1358026`, extended run [#52047871666](https://github.com/leenusdarnal/pdf-utils/actions/runs/52047871666). The new mainline PR #268 reruns the same corpus against a prebuilt production preview and adds an explicit workspace-loaded assertion to eliminate cold Vite dev-server lazy compilation from the test setup.
+**Status:** passed on PR #266 exact head `5f9a743d3c70dc046b210165de97444ff1358026`, extended run [#52047871666](https://github.com/leenusdarnal/pdf-utils/actions/runs/52047871666). The mainline rerun passed on PR #268 exact head `8ae6766b24d30c7c2160c7665b69fe185bd00f80`, extended run [#52049520571](https://github.com/leenusdarnal/pdf-utils/actions/runs/52049520571), using a prebuilt production preview. The test passed on its first attempt with no retries.
 
 ### Measured searchable-PDF output
 
@@ -131,9 +131,9 @@ Poppler and PDF.js returned identical extracted text and identical per-page metr
 - Worst-page WER: **19.21%**, _Conchologia iconica_ (1849), page 460.
 - Worst-page CER: **11.78%**, _Conchologia iconica_ (1849), page 80.
 - Mean line-sequence error: **30.01%**; worst **46.43%**, _Birds of Great Britain and Ireland_ (1907), page 26.
-- End-to-end OCR time: **52.264 seconds** (**3.267 seconds/page**, **18.37 pages/minute**) on the GitHub-hosted Chromium runner.
-- Sampled runner RSS peak: **485.9 MiB**; sampled peak growth rounded to **0 MiB**.
-- Chromium main-thread JS heap: **226.4 MiB** before, **250.8 MiB** sampled peak, **51.4 MiB** after.
+- End-to-end OCR time: **52.113 seconds** (**3.257 seconds/page**, **18.42 pages/minute**) on the GitHub-hosted Chromium runner.
+- Sampled runner RSS peak: **544.0 MiB**; sampled peak growth: **19.5 MiB**.
+- Chromium main-thread JS heap: **226.4 MiB** before, **251.8 MiB** sampled peak, **50.6 MiB** after.
 
 | Page | Scan                         |    WER |    CER | Line-sequence error |
 | ---: | ---------------------------- | -----: | -----: | ------------------: |
@@ -156,7 +156,7 @@ Poppler and PDF.js returned identical extracted text and identical per-page metr
 
 The WER/CER means and worst-page results meet the predeclared guardrails (mean WER ≤15%, mean CER ≤8%, worst WER ≤25%, worst CER ≤15%) for both readers. OCR elapsed time of 52.264 seconds is below the 240-second limit. The browser heap peak is below the 768 MiB ceiling. The network monitor recorded no external requests from the OCR operation.
 
-**Reliability note:** the first attempt on this PR timed out while the OCR tool remained on its lazy-load placeholder; it did not reach file upload or start OCR. The automatic retry passed and produced the measurements above. Trace inspection showed the application stayed in its asynchronous tool-loading state while Playwright waited for `#ocr-file-input`. PR #268 now runs the acceptance against the prebuilt production preview instead of the Vite dev server, and explicitly waits for the Searchable OCR heading, upload prompt and attached file input before upload. The cold-start failure remains documented; the mainline rerun must confirm the harness fix.
+**Reliability note:** the earlier dev-server run [#52047871666](https://github.com/leenusdarnal/pdf-utils/actions/runs/52047871666) had a first-attempt timeout because the lazy OCR component remained on its loading placeholder; its automatic retry passed. PR #268 moved the acceptance onto a prebuilt production preview and added explicit waits for the Searchable OCR heading, upload prompt and attached file input. The exact-head production-preview run [#52049520571](https://github.com/leenusdarnal/pdf-utils/actions/runs/52049520571) passed on the **first attempt**, with no retry or cold-load timeout.
 
 ### Interpretation
 
