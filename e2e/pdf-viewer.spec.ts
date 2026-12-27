@@ -784,17 +784,21 @@ test('draws rectangle and arrow annotations and supports undo/redo', async ({ pa
   await openTestPdf(page);
 
   const pageSurface = page.locator('[data-page-surface]');
-  await pageSurface.evaluate((element) => element.scrollIntoView({ block: 'center' }));
-  const surfaceBounds = await pageSurface.boundingBox();
-  expect(surfaceBounds).not.toBeNull();
   const draw = async (x1: number, y1: number, x2: number, y2: number) => {
+    // Selecting a drawing tool may scroll the toolbar and shift the page surface.
+    // Re-centre and measure after tool selection so the pointer gesture uses live bounds.
+    await pageSurface.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    const surfaceBounds = await pageSurface.boundingBox();
+    expect(surfaceBounds).not.toBeNull();
     await page.mouse.move(surfaceBounds!.x + x1, surfaceBounds!.y + y1);
     await page.mouse.down();
     await page.mouse.move(surfaceBounds!.x + x2, surfaceBounds!.y + y2, { steps: 5 });
     await page.mouse.up();
   };
 
-  await page.getByRole('button', { name: 'Draw rectangle' }).click();
+  const rectangleTool = page.getByRole('button', { name: 'Draw rectangle' });
+  await rectangleTool.click();
+  await expect(rectangleTool).toHaveAttribute('aria-pressed', 'true');
   await draw(120, 150, 220, 230);
   const rectangle = page.locator('[data-annotation-type="rectangle"]');
   await expect(rectangle).toBeVisible();
@@ -822,7 +826,9 @@ test('draws rectangle and arrow annotations and supports undo/redo', async ({ pa
   await deleteButton.click();
   await expect(rectangle).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Draw arrow' }).click();
+  const arrowTool = page.getByRole('button', { name: 'Draw arrow' });
+  await arrowTool.click();
+  await expect(arrowTool).toHaveAttribute('aria-pressed', 'true');
   await draw(260, 280, 360, 340);
   const arrow = page.locator('[data-annotation-type="arrow"]');
   await expect(arrow).toBeVisible();
