@@ -1,0 +1,34 @@
+name: Format authentic Compare PR workflow
+
+on:
+  push:
+    branches:
+      - test/compare-authentic-28-page-fixture
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Format extended Compare workflow
+        run: |
+          npx prettier --write .github/workflows/browser-extended.yml
+          git rm .github/workflows/format-compare-workflow.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/workflows/browser-extended.yml
+          git commit -m "style: format extended Compare workflow"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
