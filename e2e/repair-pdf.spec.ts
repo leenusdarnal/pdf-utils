@@ -479,7 +479,7 @@ test('repairs a recoverable incorrect startxref pointer and preserves rendered c
 
     const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
     expect(info.status, info.stderr).toBe(0);
-    expect(info.stdout).toMatch(/Pages:\\s+1/);
+    expect(info.stdout).toMatch(/Pages:\s+1/);
     const outputText = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
     expect(outputText.status, outputText.stderr).toBe(0);
     expect(outputText.stdout).toContain('BROKEN XREF RECOVERY FIXTURE');
