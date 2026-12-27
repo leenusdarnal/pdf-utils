@@ -6,7 +6,17 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { monitorExternalRequests } from './helpers/network-guard';
 import { appUrl } from './helpers/app-url';
-import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
+import {
+  degrees,
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFHexString,
+  PDFName,
+  PDFNumber,
+  PDFRef,
+  StandardFonts
+} from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {
   createBrokenXrefEntryPdf,
@@ -14,6 +24,88 @@ import {
   createTruncatedPdf,
   createUnsupportedFilterPdf
 } from './fixtures/pdf-regression-fixtures';
+
+async function createRepairStructureFixture(): Promise<Uint8Array> {
+  const document = await PDFDocument.create();
+  const pages = [
+    document.addPage([612, 792]),
+    document.addPage([612, 792]),
+    document.addPage([612, 792])
+  ];
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  pages[0].drawText('REPAIR STRUCTURE OVERVIEW', { x: 48, y: 740, size: 16, font });
+  pages[1].drawText('REPAIR STRUCTURE SECTION', { x: 48, y: 740, size: 16, font });
+  pages[2].drawText('REPAIR STRUCTURE APPENDIX', { x: 48, y: 740, size: 16, font });
+
+  const form = document.getForm();
+  const name = form.createTextField('applicant.name');
+  name.setText('Ada Lovelace');
+  name.addToPage(pages[0], { x: 48, y: 680, width: 220, height: 26 });
+  const confirmed = form.createCheckBox('applicant.confirmed');
+  confirmed.check();
+  confirmed.addToPage(pages[0], { x: 48, y: 640, width: 18, height: 18 });
+  form.updateFieldAppearances(font);
+
+  const context = document.context;
+  const rootRef = context.register(PDFDict.withContext(context));
+  const overviewRef = context.register(PDFDict.withContext(context));
+  const sectionRef = context.register(PDFDict.withContext(context));
+  const appendixRef = context.register(PDFDict.withContext(context));
+  const root = context.lookup(rootRef, PDFDict);
+  root.set(PDFName.of('Type'), PDFName.of('Outlines'));
+  root.set(PDFName.of('Count'), PDFNumber.of(3));
+  root.set(PDFName.of('First'), overviewRef);
+  root.set(PDFName.of('Last'), appendixRef);
+
+  const addItem = (
+    ref: PDFRef,
+    title: string,
+    page: (typeof pages)[number],
+    parent: PDFRef,
+    previous?: PDFRef,
+    next?: PDFRef
+  ) => {
+    const item = context.lookup(ref, PDFDict);
+    item.set(PDFName.of('Title'), PDFHexString.fromText(title));
+    item.set(PDFName.of('Parent'), parent);
+    const destination = PDFArray.withContext(context);
+    destination.push(page.ref);
+    destination.push(PDFName.of('Fit'));
+    item.set(PDFName.of('Dest'), destination);
+    if (previous) item.set(PDFName.of('Prev'), previous);
+    if (next) item.set(PDFName.of('Next'), next);
+  };
+
+  addItem(overviewRef, 'Overview', pages[0], rootRef, undefined, appendixRef);
+  addItem(sectionRef, 'Section 1', pages[1], overviewRef);
+  addItem(appendixRef, 'Appendix', pages[2], rootRef, overviewRef);
+  const overview = context.lookup(overviewRef, PDFDict);
+  overview.set(PDFName.of('First'), sectionRef);
+  overview.set(PDFName.of('Last'), sectionRef);
+  overview.set(PDFName.of('Count'), PDFNumber.of(1));
+  document.catalog.set(PDFName.of('Outlines'), rootRef);
+  document.catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
+  return document.save();
+}
+
+async function assertMuPdfStructure(
+  bytes: Uint8Array,
+  section: 'form' | 'outline',
+  expectedValues: string[]
+): Promise<void> {
+  const directory = await mkdtemp(join(tmpdir(), `pdf-utils-repair-mupdf-${section}-`));
+  const pdfPath = join(directory, 'repaired.pdf');
+  try {
+    await writeFile(pdfPath, bytes);
+    const result = spawnSync('mutool', ['show', pdfPath, section], { encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(0);
+    for (const expected of expectedValues) {
+      expect(result.stdout).toContain(expected);
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
 
 function sha256(bytes: Buffer): string {
   return createHash('sha256').update(bytes).digest('hex');
@@ -218,6 +310,55 @@ test('rebuilds and verifies a PDF without changing page content', async ({ page 
   } finally {
     await loadingTask.destroy();
   }
+});
+
+test('repairs form fields and nested outlines verified by MuPDF', async ({ page }) => {
+  test.setTimeout(150_000);
+  const network = monitorExternalRequests(page);
+  const source = Buffer.from(await createRepairStructureFixture());
+  const originalSource = Buffer.from(source);
+
+  await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
+  await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+  await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
+  await page.locator('#repair-pdf-input').setInputFiles({
+    name: 'repair-form-outline-fixture.pdf',
+    mimeType: 'application/pdf',
+    buffer: source
+  });
+  await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Repair & verify' }).click();
+  await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toBeVisible({
+    timeout: 90_000
+  });
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download repaired PDF' }).click()
+  ]);
+  expect(download.suggestedFilename()).toBe('repair-form-outline-fixture-repaired.pdf');
+  const outputPath = await download.path();
+  expect(outputPath).toBeTruthy();
+  const outputBytes = new Uint8Array(await readFile(outputPath!));
+  const output = await PDFDocument.load(outputBytes);
+  expect(output.getPageCount()).toBe(3);
+  expect(output.getForm().getTextField('applicant.name').getText()).toBe('Ada Lovelace');
+  expect(output.getForm().getCheckBox('applicant.confirmed').isChecked()).toBe(true);
+
+  const info = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
+  expect(info.status, info.stderr).toBe(0);
+  expect(info.stdout).toMatch(/Pages:\s+3/);
+  const text = spawnSync('pdftotext', [outputPath!, '-'], { encoding: 'utf8' });
+  expect(text.status, text.stderr).toBe(0);
+  expect(text.stdout).toContain('REPAIR STRUCTURE OVERVIEW');
+  expect(text.stdout).toContain('REPAIR STRUCTURE SECTION');
+  expect(text.stdout).toContain('REPAIR STRUCTURE APPENDIX');
+
+  await assertMuPdfStructure(outputBytes, 'form', ['applicant.name', 'Ada Lovelace']);
+  await assertMuPdfStructure(outputBytes, 'outline', ['Overview', 'Section 1', 'Appendix']);
+  expect(source).toEqual(originalSource);
+  expect(network.externalRequests()).toEqual([]);
+  network.stop();
 });
 
 test('refuses to rewrite a digitally signed PDF', async ({ page }) => {
