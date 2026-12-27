@@ -64,22 +64,22 @@ Line-sequence error is reported but not used as a hard gate yet because the manu
 
 Extended browser CI run [52041601552](https://github.com/leenusdarnal/pdf-utils/actions/runs/52041601552) completed successfully on the six-page fixture. The successful retry emitted the following measurements from the actual searchable-PDF workflow:
 
-| Page | Real scan | Normalized WER | Normalized CER | Line-sequence error |
-| ---: | --- | ---: | ---: | ---: |
-| 1 | Birds of Great Britain and Ireland (1907), p. 23 | 0.74% | 0.12% | 7.32% |
-| 2 | Birds of Great Britain and Ireland (1907), p. 25 | 2.20% | 0.55% | 26.47% |
-| 3 | Birds of Great Britain and Ireland (1907), p. 26 | 5.92% | 1.50% | 46.43% |
-| 4 | Birds of Great Britain and Ireland (1907), p. 41 | 1.51% | 0.51% | 15.00% |
-| 5 | Birds of Great Britain and Ireland (1907), p. 51 | 13.49% | 9.22% | 40.00% |
-| 6 | Conchologia iconica (1849), p. 60 | 17.57% | 6.06% | 39.71% |
+| Page | Real scan                                        | Normalized WER | Normalized CER | Line-sequence error |
+| ---: | ------------------------------------------------ | -------------: | -------------: | ------------------: |
+|    1 | Birds of Great Britain and Ireland (1907), p. 23 |          0.74% |          0.12% |               7.32% |
+|    2 | Birds of Great Britain and Ireland (1907), p. 25 |          2.20% |          0.55% |              26.47% |
+|    3 | Birds of Great Britain and Ireland (1907), p. 26 |          5.92% |          1.50% |              46.43% |
+|    4 | Birds of Great Britain and Ireland (1907), p. 41 |          1.51% |          0.51% |              15.00% |
+|    5 | Birds of Great Britain and Ireland (1907), p. 51 |         13.49% |          9.22% |              40.00% |
+|    6 | Conchologia iconica (1849), p. 60                |         17.57% |          6.06% |              39.71% |
 
 Poppler and PDF.js reported identical text and identical metrics for all six pages.
 
 - Mean normalized WER: **6.90%**.
 - Mean normalized CER: **2.99%**.
-- Worst-page WER: **17.57%**, *Conchologia iconica* (1849), page 60.
-- Worst-page CER: **9.22%**, *Birds of Great Britain and Ireland* (1907), page 51.
-- Worst line-sequence error: **46.43%**, *Birds of Great Britain and Ireland* (1907), page 26.
+- Worst-page WER: **17.57%**, _Conchologia iconica_ (1849), page 60.
+- Worst-page CER: **9.22%**, _Birds of Great Britain and Ireland_ (1907), page 51.
+- Worst line-sequence error: **46.43%**, _Birds of Great Britain and Ireland_ (1907), page 26.
 - End-to-end six-page OCR time: **21.055 seconds** (about **3.51 seconds/page**, **17.1 pages/minute**) on the GitHub-hosted Chromium runner.
 - Sampled runner RSS peak: **450.5 MiB**; reported sampled growth rounded to **0 MiB**.
 - Chromium main-thread JS heap: **23.8 MiB** before, **45.9 MiB** sampled peak, **27.6 MiB** after.
