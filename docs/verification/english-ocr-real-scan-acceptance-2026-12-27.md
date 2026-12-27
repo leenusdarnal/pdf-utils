@@ -1,6 +1,6 @@
 # English OCR real-scan acceptance — 27 December 2026
 
-**Status:** Automated acceptance coverage added; measured results must be taken from the exact-head extended browser CI run before marking the OCR quality gate complete.
+**Status:** Six-page production-path acceptance passed on PR #265. PR #266 expands the production searchable-PDF acceptance to sixteen pinned English scans and adds an awaited cancellation-cleanup regression. The sixteen-page result must pass on its exact PR head before the expanded quality gate can be marked complete.
 
 ## Scope and source provenance
 
@@ -90,6 +90,14 @@ The line-sequence diagnostic is materially worse than WER/CER on several pages. 
 
 These figures satisfy the current six-page historical-corpus thresholds, but the corpus is still only six pages from two nineteenth-/early-twentieth-century books. It does not satisfy the separate modern English scan acceptance requirement.
 
+## Expanded sixteen-page English corpus
+
+PR [#266](https://github.com/leenusdarnal/pdf-utils/pull/266) expands the same production-path test to all sixteen expert-transcribed English pages in the existing FineBooks/BHL pilot: twelve pages from *Birds of Great Britain and Ireland* (1907) and four illustrated pages from *Conchologia Iconica* (1849). This is not an independent held-out corpus, but it increases page coverage, includes long running text and illustrated layouts, and preserves exact source-image and transcription SHA-256 checks.
+
+The 16-page direct-recognition pilot (separate from the searchable-PDF product path) recorded Tesseract.js 7.0.0 weighted normalized WER 7.23%, weighted CER 2.66%, macro mean page WER 8.47%, macro mean page CER 3.05%, worst page WER 19.21% on Conchologia page 460, and worst page CER 11.78% on Conchologia page 80. Its mean line-sequence diagnostic was 30.01%. These research results justify retaining the current English Tesseract configuration for this limited corpus, but must not be substituted for the PR #266 production-path Poppler/PDF.js results.
+
+The 16-page product-path acceptance retains conservative bounds: mean normalized WER ≤15%, mean CER ≤8%, worst-page WER ≤25%, worst-page CER ≤15% for both Poppler and PDF.js, and elapsed OCR ≤360 seconds. It reports each page's metrics and the worst-page identity. The six-page measurements above remain a separate historical baseline, not the new expanded result.
+
 ## Interpretation and known limits
 
 This is a reproducible real-scan quality regression with multiple pages and two distinct historical books. It is materially stronger than the prior one-page BHL product-path test and synthetic-only layout test, but it is not a statistically representative sample of modern office scans, low-quality mobile captures, faint thermal receipts, handwriting, or every multi-column layout.
@@ -98,17 +106,15 @@ The historical six-page calibration previously measured AUTO + Otsu means of 6.9
 
 Keep the product implementation unchanged unless the new results identify a reproducible defect. The product remains English-only, Tesseract.js 7 with the pinned `eng/4.0.0_best_int` model, one lazily loaded local worker, sequential page processing, bounded canvases, and deterministic cleanup. Do not add another OCR engine, language model, remote service, or runtime dependency to improve this benchmark.
 
-## Follow-on modern scan corpus candidate
+## Modern English receipt corpus review
 
-For the separate modern-document acceptance batch, the ICDAR 2019 Scanned Receipts OCR and Information Extraction (SROIE) dataset is a suitable candidate: its dataset card describes 987 English receipts produced in Malaysia between 2016 and 2018, with word/region transcripts and bounding boxes, including low-quality print, scanning distortion, folded receipts and small text. The redistributed dataset and annotations are declared CC BY 4.0.
+ICDAR 2019 SROIE was investigated as a possible modern English receipt corpus. Its public test rows expose word-level transcripts and bounding boxes, but the inspected examples and annotations also contain cashier/customer names, telephone numbers, email addresses, business addresses, invoice identifiers and bank/payment details. A dataset-level CC BY 4.0 declaration does not remove privacy concerns in the source content. No SROIE images or raw annotations are imported into this repository or CI.
 
-- Dataset card and licence: https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE
-- Dataset source repository: https://github.com/jsdnrs/ICDAR2019-SROIE
+- Dataset card: https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE
+- Source repository: https://github.com/jsdnrs/ICDAR2019-SROIE
 - Original challenge: https://rrc.cvc.uab.es/?ch=13
 - Paper: Huang et al., _ICDAR2019 Competition on Scanned Receipt OCR and Information Extraction_ (2019), DOI 10.1109/ICDAR.2019.00244.
 
-Before adding any SROIE fixtures, select a small fixed test subset, confirm the word annotations can be assembled into defensible reading order from their bounding boxes, inspect the images for personal data that remains visible, pin a dataset commit/revision and each downloaded image/transcription hash, and include CC BY 4.0 attribution. Do not download the 510 MB full dataset into every CI run. Prefer fetching only a handful of individually pinned test images or a tiny test-only archive, with caching and integrity verification. The source metadata says some personal names, addresses and contact details were blurred, but not all company names/addresses are removed; manually inspect each selected sample before reuse.
-
-This candidate is intentionally not counted as acceptance evidence yet. The dataset source card documents the task, licence, sample type and annotation schema, but the chosen images, annotation ordering and source integrity must still be independently verified before they become test fixtures.
+A future modern-scan benchmark needs a privacy-reviewed, rights-cleared, manually inspected subset with deterministic redaction of names, contact details, account/payment information and unique identifiers; ground truth must be regenerated against the redacted image and reading order independently reviewed. Until such fixtures exist, modern receipt/office scan accuracy remains an explicit limitation, not a passed acceptance claim.
 
 **Close-out rule:** add the exact extended-CI run link and measured aggregate / worst-page / reading-order / performance values here only after the test passes on its exact PR head. If a guardrail fails, diagnose the underlying output or resource issue and adjust production code only when evidence supports the change.
