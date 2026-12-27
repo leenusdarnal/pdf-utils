@@ -14,6 +14,93 @@ function sha256(bytes: Buffer): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
+interface PpmRaster {
+  width: number;
+  height: number;
+  maxValue: number;
+  pixels: Buffer;
+}
+
+/** Parse binary PPM (P6) headers and return only the decoded RGB pixel bytes. */
+function parsePpmRaster(bytes: Buffer): PpmRaster {
+  let offset = 0;
+  const isWhitespace = (value: number) =>
+    value === 0x09 ||
+    value === 0x0a ||
+    value === 0x0b ||
+    value === 0x0c ||
+    value === 0x0d ||
+    value === 0x20;
+
+  const skipHeaderWhitespace = () => {
+    while (offset < bytes.length) {
+      if (isWhitespace(bytes[offset])) {
+        offset += 1;
+        continue;
+      }
+      if (bytes[offset] === 0x23) {
+        while (offset < bytes.length && bytes[offset] !== 0x0a) offset += 1;
+        continue;
+      }
+      break;
+    }
+  };
+
+  const readHeaderToken = (): string => {
+    skipHeaderWhitespace();
+    const start = offset;
+    while (offset < bytes.length && !isWhitespace(bytes[offset]) && bytes[offset] !== 0x23) {
+      offset += 1;
+    }
+    if (start === offset) throw new Error('Invalid PPM header: missing token.');
+    return bytes.toString('ascii', start, offset);
+  };
+
+  if (readHeaderToken() !== 'P6') {
+    throw new Error('Invalid PPM raster: expected binary P6 format.');
+  }
+
+  const parsePositiveInteger = (token: string, label: string): number => {
+    if (!/^\d+$/u.test(token)) throw new Error('Invalid PPM header: invalid ' + label + '.');
+    const value = Number(token);
+    if (!Number.isSafeInteger(value) || value < 1) {
+      throw new Error('Invalid PPM header: invalid ' + label + '.');
+    }
+    return value;
+  };
+
+  const width = parsePositiveInteger(readHeaderToken(), 'width');
+  const height = parsePositiveInteger(readHeaderToken(), 'height');
+  const maxValue = parsePositiveInteger(readHeaderToken(), 'maximum colour value');
+  if (maxValue > 255) {
+    throw new Error('Unsupported PPM raster: expected 8-bit RGB channels.');
+  }
+
+  // The binary payload starts immediately after the single header separator.
+  // CRLF is treated as one line ending; never skip arbitrary bytes here because
+  // a pixel's first byte may itself look like ASCII whitespace or a comment.
+  if (offset >= bytes.length || !isWhitespace(bytes[offset])) {
+    throw new Error('Invalid PPM header: missing raster separator.');
+  }
+  if (bytes[offset] === 0x0d && bytes[offset + 1] === 0x0a) {
+    offset += 2;
+  } else {
+    offset += 1;
+  }
+
+  const expectedPixelBytes = width * height * 3;
+  if (!Number.isSafeInteger(expectedPixelBytes) || bytes.length - offset < expectedPixelBytes) {
+    throw new Error('Invalid PPM raster: pixel data is truncated.');
+  }
+
+  return {
+    width,
+    height,
+    maxValue,
+    pixels: bytes.subarray(offset, offset + expectedPixelBytes)
+  };
+}
+
 async function createRepairFixture(): Promise<Buffer> {
   const document = await PDFDocument.create();
   const font = await document.embedFont(StandardFonts.Helvetica);
@@ -414,6 +501,9 @@ test('repairs the pinned authentic 28-page CC-BY-4.0 PDF without changing its co
 
     const renderDirectory = await mkdtemp(join(tmpdir(), 'pdf-utils-real-world-repair-render-'));
     try {
+      // Poppler independently renders the source and rebuilt PDFs. PPM is
+      // uncompressed pixel data, so this compares pixels rather than PNG
+      // container metadata or compression differences.
       for (const pageNumber of [1, 14, 28]) {
         const sourcePrefix = join(renderDirectory, `source-page-${pageNumber}`);
         const outputPrefix = join(renderDirectory, `repaired-page-${pageNumber}`);
@@ -429,7 +519,8 @@ test('repairs the pinned authentic 28-page CC-BY-4.0 PDF without changing its co
               '-l',
               String(pageNumber),
               '-singlefile',
-              '-png',
+              '-r',
+              '72',
               pdfPath,
               prefix
             ],
@@ -438,12 +529,16 @@ test('repairs the pinned authentic 28-page CC-BY-4.0 PDF without changing its co
           expect(render.status, render.stderr).toBe(0);
         }
 
-        const sourcePng = await readFile(`${sourcePrefix}.png`);
-        const outputPng = await readFile(`${outputPrefix}.png`);
-        expect(sourcePng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-        expect(outputPng.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-        expect(outputPng.readUInt32BE(16)).toBe(sourcePng.readUInt32BE(16));
-        expect(outputPng.readUInt32BE(20)).toBe(sourcePng.readUInt32BE(20));
+        const sourceRaster = parsePpmRaster(await readFile(`${sourcePrefix}.ppm`));
+        const outputRaster = parsePpmRaster(await readFile(`${outputPrefix}.ppm`));
+        expect(outputRaster.width).toBe(sourceRaster.width);
+        expect(outputRaster.height).toBe(sourceRaster.height);
+        expect(outputRaster.maxValue).toBe(sourceRaster.maxValue);
+        expect(outputRaster.pixels.length).toBeGreaterThan(1_000);
+        expect(
+          sha256(outputRaster.pixels),
+          `Independent Poppler pixel data changed on authentic PDF page ${pageNumber}`
+        ).toBe(sha256(sourceRaster.pixels));
       }
     } finally {
       await rm(renderDirectory, { recursive: true, force: true });
