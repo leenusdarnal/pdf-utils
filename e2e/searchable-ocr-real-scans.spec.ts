@@ -164,15 +164,15 @@ test(
   'runs production English OCR on six pinned real scans and measures accuracy, order and performance @deep',
   async ({ page }) => {
     test.setTimeout(600_000);
-  
+
     const source = await createRepresentativeScanPdf(page);
     const sourceDocument = await PDFDocument.load(source.bytes);
     expect(sourceDocument.getPageCount()).toBe(REAL_SCANS.length);
-  
+
     const network = monitorExternalRequests(page);
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Performance.enable');
-  
+
     try {
       await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
       await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
@@ -182,14 +182,14 @@ test(
         mimeType: 'application/pdf',
         buffer: source.bytes
       });
-  
+
       await expect(page.getByRole('button', { name: 'Make searchable' })).toBeEnabled();
       const beforeMetrics = await cdp.send('Performance.getMetrics');
       const beforeHeapBytes =
         beforeMetrics.metrics.find((metric: { name: string }) => metric.name === 'JSHeapUsedSize')
           ?.value ?? null;
       const operationStartedAt = await page.evaluate(() => performance.now());
-  
+
       let sampling = true;
       const runnerRssSamples = [process.memoryUsage().rss];
       const chromiumHeapSamples: number[] = [];
@@ -206,7 +206,7 @@ test(
           }
         }
       })();
-  
+
       await page.getByRole('button', { name: 'Make searchable' }).click();
       try {
         await expect(
@@ -218,13 +218,13 @@ test(
         sampling = false;
         await memorySampler;
       }
-  
+
       const elapsedMs = await page.evaluate((start) => performance.now() - start, operationStartedAt);
       const afterMetrics = await cdp.send('Performance.getMetrics');
       const afterHeapBytes =
         afterMetrics.metrics.find((metric: { name: string }) => metric.name === 'JSHeapUsedSize')
           ?.value ?? null;
-  
+
       const [download] = await Promise.all([
         page.waitForEvent('download'),
         page.getByRole('button', { name: 'Download PDF' }).click()
@@ -232,18 +232,18 @@ test(
       expect(download.suggestedFilename()).toBe('representative-english-real-scans-searchable.pdf');
       const outputPath = await download.path();
       expect(outputPath).toBeTruthy();
-  
+
       const pdfInfo = spawnSync('pdfinfo', [outputPath!], { encoding: 'utf8' });
       expect(pdfInfo.status, pdfInfo.stderr).toBe(0);
       expect(pdfInfo.stdout).toMatch(/Pages:\s+6/);
-  
+
       const rawExtraction = spawnSync('pdftotext', ['-raw', outputPath!, '-'], {
         encoding: 'utf8'
       });
       expect(rawExtraction.status, rawExtraction.stderr).toBe(0);
       const popplerPages = getPageTexts(rawExtraction.stdout);
       expect(popplerPages).toHaveLength(source.scans.length);
-  
+
       const outputBytes = new Uint8Array(await readFile(outputPath!));
       const loadingTask = pdfjs.getDocument({ data: outputBytes });
       const parsedPdf = await loadingTask.promise;
@@ -263,7 +263,7 @@ test(
       } finally {
         await loadingTask.destroy();
       }
-  
+
       const pageMetrics = source.scans.map((scan, index) => {
         const poppler = measureOcrAccuracy(scan.expectedText, popplerPages[index]);
         const pdfJs = measureOcrAccuracy(scan.expectedText, pdfJsPages[index]);
@@ -284,7 +284,7 @@ test(
           }
         };
       });
-  
+
       const popplerWers = pageMetrics.map((result) => result.poppler.normalizedWer);
       const popplerCers = pageMetrics.map((result) => result.poppler.normalizedCer);
       const pdfJsWers = pageMetrics.map((result) => result.pdfJs.normalizedWer);
@@ -349,7 +349,7 @@ test(
         }
       };
       console.log('[english-ocr-real-scan-acceptance] ' + JSON.stringify(benchmark));
-  
+
       // These are deliberately looser than a production promise: the corpus is
       // six historical pages, not a broad modern-document acceptance sample.
       expect(average(popplerWers)).toBeLessThanOrEqual(0.15);
