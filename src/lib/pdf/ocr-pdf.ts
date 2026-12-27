@@ -127,7 +127,7 @@ export async function createSearchableOcrPdf(
   const terminateWorker = () => {
     if (worker && !workerTerminated) {
       workerTerminated = true;
-      workerTermination = worker.terminate().catch(() => undefined);
+      workerTermination = worker.terminate().then(() => undefined, () => undefined);
     }
   };
 
