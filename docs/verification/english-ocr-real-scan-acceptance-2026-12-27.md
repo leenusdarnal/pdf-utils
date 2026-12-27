@@ -113,3 +113,51 @@ The current privacy-safe regression coverage is:
 The controlled fixtures establish reproducible regressions, not statistical coverage of modern receipts, handwriting, all scan qualities or all document layouts.
 
 **Close-out record:** the six-page historical production-path acceptance passed on PR #265 exact head `93b99d40d4b81929c1f7367a794ba2ebaf6f17c0` (extended run [#52045875475](https://github.com/leenusdarnal/pdf-utils/actions/runs/52045875475); standard CI [#52045875468](https://github.com/leenusdarnal/pdf-utils/actions/runs/52045875468)). PR #265 merged to main as `41372e716d68909064386ef642640afe98105e4f`. This closes the automated historical-scan regression for the current English-only product scope; it does not certify broad modern-document accuracy.
+
+## Expanded sixteen-page historical English acceptance
+
+The expanded regression in PR #268 carries the production searchable-PDF OCR path across sixteen SHA-256-pinned full-page scans from two FineBooks/BHL works: twelve pages from _Birds of Great Britain and Ireland_ (1907) and four illustrated pages from _Conchologia Iconica_ (1849). It reuses existing ground-truth text already present in the repository; no OCR images or receipt data are added to the product bundle.
+
+The test compares extraction independently through Poppler and PDF.js. It records per-page normalized WER/CER, worst-page identities, line-sequence diagnostics, elapsed time, throughput, sampled runner RSS and Chromium main-thread heap, and asserts that the monitored processing path makes no external requests. Its guardrails are mean WER ≤15%, mean CER ≤8%, worst-page WER ≤25%, worst-page CER ≤15% for each reader, and OCR elapsed time ≤240 seconds. The Playwright test timeout is 360 seconds and the extended workflow job timeout is 15 minutes.
+
+**Status:** passed on PR #266 exact head `5f9a743d3c70dc046b210165de97444ff1358026`, extended run [#52047871666](https://github.com/leenusdarnal/pdf-utils/actions/runs/52047871666). The mainline rerun passed on PR #268 exact head `8ae6766b24d30c7c2160c7665b69fe185bd00f80`, extended run [#52049520571](https://github.com/leenusdarnal/pdf-utils/actions/runs/52049520571), using a prebuilt production preview. The test passed on its first attempt with no retries.
+
+### Measured searchable-PDF output
+
+Poppler and PDF.js returned identical extracted text and identical per-page metrics for all sixteen pages.
+
+- Mean normalized WER: **8.47%**.
+- Mean normalized CER: **3.05%**.
+- Worst-page WER: **19.21%**, _Conchologia iconica_ (1849), page 460.
+- Worst-page CER: **11.78%**, _Conchologia iconica_ (1849), page 80.
+- Mean line-sequence error: **30.01%**; worst **46.43%**, _Birds of Great Britain and Ireland_ (1907), page 26.
+- End-to-end OCR time: **52.113 seconds** (**3.257 seconds/page**, **18.42 pages/minute**) on the GitHub-hosted Chromium runner.
+- Sampled runner RSS peak: **544.0 MiB**; sampled peak growth: **19.5 MiB**.
+- Chromium main-thread JS heap: **226.4 MiB** before, **251.8 MiB** sampled peak, **50.6 MiB** after.
+
+| Page | Scan                         |    WER |    CER | Line-sequence error |
+| ---: | ---------------------------- | -----: | -----: | ------------------: |
+|    1 | Birds (1907), page 19        |  4.57% |  2.40% |              34.78% |
+|    2 | Birds (1907), page 23        |  0.74% |  0.12% |               7.32% |
+|    3 | Birds (1907), page 25        |  2.20% |  0.55% |              26.47% |
+|    4 | Birds (1907), page 26        |  5.92% |  1.50% |              46.43% |
+|    5 | Birds (1907), page 36        |  0.71% |  0.25% |              15.00% |
+|    6 | Birds (1907), page 41        |  1.51% |  0.51% |              15.00% |
+|    7 | Birds (1907), page 51        | 13.49% |  9.22% |              40.00% |
+|    8 | Birds (1907), page 76        |  2.47% |  0.60% |              22.22% |
+|    9 | Birds (1907), page 261       |  0.57% |  0.13% |              12.50% |
+|   10 | Birds (1907), page 301       |  3.45% |  0.84% |              21.21% |
+|   11 | Conchologia (1849), page 20  | 12.99% |  2.64% |              31.82% |
+|   12 | Conchologia (1849), page 60  | 17.57% |  6.06% |              39.71% |
+|   13 | Conchologia (1849), page 80  | 18.32% | 11.78% |              46.15% |
+|   14 | Conchologia (1849), page 160 | 17.68% |  4.38% |              44.44% |
+|   15 | Conchologia (1849), page 260 | 14.05% |  2.84% |              36.84% |
+|   16 | Conchologia (1849), page 460 | 19.21% |  4.97% |              40.32% |
+
+The WER/CER means and worst-page results meet the predeclared guardrails (mean WER ≤15%, mean CER ≤8%, worst WER ≤25%, worst CER ≤15%) for both readers. OCR elapsed time of 52.264 seconds is below the 240-second limit. The browser heap peak is below the 768 MiB ceiling. The network monitor recorded no external requests from the OCR operation.
+
+**Reliability note:** the earlier dev-server run [#52047871666](https://github.com/leenusdarnal/pdf-utils/actions/runs/52047871666) had a first-attempt timeout because the lazy OCR component remained on its loading placeholder; its automatic retry passed. PR #268 moved the acceptance onto a prebuilt production preview and added explicit waits for the Searchable OCR heading, upload prompt and attached file input. The exact-head production-preview run [#52049520571](https://github.com/leenusdarnal/pdf-utils/actions/runs/52049520571) passed on the **first attempt**, with no retry or cold-load timeout.
+
+### Interpretation
+
+The WER/CER results are strong for this fixed historical corpus, but the line-sequence error shows that OCR does not reconstruct exact paragraph and line layout reliably on illustrated pages. The product promise remains searchable/copyable text, not faithful visual or semantic layout reconstruction. These two historical books do not certify modern office documents, low-quality thermal receipts, handwriting, all mobile captures or every English layout.

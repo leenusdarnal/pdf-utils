@@ -42,7 +42,10 @@ export default defineConfig({
   webServer: process.env.PDF_UTILS_PRODUCTION_URL
     ? undefined
     : {
-        command: 'npm run dev -- --host 127.0.0.1 --port 4173',
+        command:
+          process.env.PDF_UTILS_PREVIEW_SERVER === 'true'
+            ? 'npm run preview -- --host 127.0.0.1 --port 4173'
+            : 'npm run dev -- --host 127.0.0.1 --port 4173',
         url: 'http://127.0.0.1:4173/',
         reuseExistingServer: !process.env.CI,
         timeout: 120_000
