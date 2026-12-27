@@ -46,6 +46,55 @@ describe('rebuildPdfBytes', () => {
     );
   });
 
+  it('refuses JavaScript actions instead of carrying executable content through rebuild', async () => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    const action = source.context.register(
+      source.context.obj({
+        S: PDFName.of('JavaScript'),
+        JS: PDFString.of('app.alert("unsafe")')
+      })
+    );
+    source.catalog.set(PDFName.of('OpenAction'), action);
+
+    await expect(rebuildPdfBytes(await source.save())).rejects.toThrow(
+      'unsafe active action (JavaScript)'
+    );
+  });
+
+  it('refuses Launch actions instead of retaining external application execution', async () => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    const action = source.context.register(
+      source.context.obj({
+        S: PDFName.of('Launch'),
+        F: PDFString.of('external-program')
+      })
+    );
+    source.catalog.set(PDFName.of('OpenAction'), action);
+
+    await expect(rebuildPdfBytes(await source.save())).rejects.toThrow(
+      'unsafe active action (Launch)'
+    );
+  });
+
+  it('refuses signed PDFs because rebuilding invalidates their signature byte ranges', async () => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    const signature = source.context.register(
+      source.context.obj({
+        Type: PDFName.of('Sig'),
+        ByteRange: [0, 100, 200, 300]
+      })
+    );
+    const permissions = source.context.register(source.context.obj({ DocMDP: signature }));
+    source.catalog.set(PDFName.of('Perms'), permissions);
+
+    await expect(rebuildPdfBytes(await source.save())).rejects.toThrow(
+      'digital signature that rebuilding would invalidate'
+    );
+  });
+
   it('preserves standard document information metadata during rebuild', async () => {
     const source = await PDFDocument.create();
     source.addPage([612, 792]);
