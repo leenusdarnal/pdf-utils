@@ -105,7 +105,7 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
       - name: Install independent PDF reader utilities
-        run: sudo apt-get install --yes poppler-utils mupdf-tools && pdfinfo -v && mutool -v
+        run: sudo apt-get install --yes poppler-utils mupdf-tools qpdf && pdfinfo -v && mutool -v && qpdf --version
       - name: Cache verified real-world PDF fixture
         id: fixture-cache
         uses: actions/cache@v5
