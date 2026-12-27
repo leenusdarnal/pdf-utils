@@ -406,4 +406,75 @@ describe('rebuildPdfBytes', () => {
       'Approved stamp'
     );
   });
+
+
+  it('preserves popup relationships and annotation appearance streams during rebuild', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    const note = source.context.obj({
+      Type: 'Annot',
+      Subtype: 'Text',
+      Rect: [12, 12, 44, 44],
+      Contents: PDFString.of('Review note')
+    });
+    const noteRef = source.context.register(note);
+    const popup = source.context.obj({
+      Type: 'Annot',
+      Subtype: 'Popup',
+      Rect: [48, 12, 180, 110],
+      Parent: noteRef,
+      Open: true
+    });
+    const popupRef = source.context.register(popup);
+    note.set(PDFName.of('Popup'), popupRef);
+
+    const appearanceBytes = new TextEncoder().encode('q 1 0 0 rg 0 0 100 40 re f Q');
+    const appearanceStream = PDFRawStream.of(
+      source.context.obj({
+        Type: 'XObject',
+        Subtype: 'Form',
+        BBox: [0, 0, 100, 40],
+        Resources: {}
+      }),
+      appearanceBytes
+    );
+    const appearanceRef = source.context.register(appearanceStream);
+    const stamp = source.context.obj({
+      Type: 'Annot',
+      Subtype: 'Stamp',
+      Rect: [120, 170, 220, 210],
+      Name: 'Approved',
+      Contents: PDFString.of('Approved stamp'),
+      AP: { N: appearanceRef }
+    });
+    const stampRef = source.context.register(stamp);
+
+    page.node.addAnnot(noteRef);
+    page.node.addAnnot(popupRef);
+    page.node.addAnnot(stampRef);
+
+    const result = await rebuildPdfBytes(await source.save());
+    const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
+    const annotations = reopened.getPage(0).node.Annots();
+
+    expect(annotations?.size()).toBe(3);
+    const noteRefAfter = annotations!.get(0);
+    const popupRefAfter = annotations!.get(1);
+    const stampRefAfter = annotations!.get(2);
+    const rebuiltNote = reopened.context.lookup(noteRefAfter, PDFDict);
+    const rebuiltPopup = reopened.context.lookup(popupRefAfter, PDFDict);
+    const rebuiltStamp = reopened.context.lookup(stampRefAfter, PDFDict);
+
+    expect(rebuiltNote.get(PDFName.of('Popup'))?.toString()).toBe(popupRefAfter.toString());
+    expect(rebuiltPopup.get(PDFName.of('Parent'))?.toString()).toBe(noteRefAfter.toString());
+    expect(rebuiltPopup.lookup(PDFName.of('Subtype'), PDFName).toString()).toBe('/Popup');
+
+    const appearanceDictionary = rebuiltStamp.lookup(PDFName.of('AP'), PDFDict);
+    const rebuiltAppearance = reopened.context.lookup(
+      appearanceDictionary.get(PDFName.of('N')),
+      PDFStream
+    );
+    expect(rebuiltAppearance.dict.lookup(PDFName.of('Subtype'), PDFName).toString()).toBe('/Form');
+    expect(Array.from(rebuiltAppearance.getContents())).toEqual(Array.from(appearanceBytes));
+  });
 });
