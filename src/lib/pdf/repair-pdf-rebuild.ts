@@ -1,4 +1,13 @@
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFStream, type PDFPage } from 'pdf-lib';
+import {
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFHexString,
+  PDFName,
+  PDFStream,
+  PDFString,
+  type PDFPage
+} from 'pdf-lib';
 import { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
 
 const SUPPORTED_STREAM_FILTERS = new Set([
@@ -63,10 +72,23 @@ function assertSupportedStreamFilters(pdf: PDFDocument): void {
   }
 }
 
+const SUPPORTED_PDF_ACTIONS = new Set(['GoTo', 'URI']);
+
+function isSafeExternalUri(value: unknown): boolean {
+  if (!(value instanceof PDFString) && !(value instanceof PDFHexString)) return false;
+  try {
+    const target = new URL(value.decodeText());
+    return (target.protocol === 'https:' || target.protocol === 'http:') && !!target.hostname;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Rebuilding a PDF invalidates cryptographic signatures. Active JavaScript and
- * Launch actions can execute code or start external applications, so fail
- * closed instead of silently retaining or dropping them during reconstruction.
+ * Rebuilding a PDF invalidates signatures. Actions can run scripts, submit data,
+ * launch applications, access remote files, or invoke media. Preserve only
+ * internal GoTo destinations and absolute HTTP(S) links; refuse every other
+ * action type rather than silently carrying executable behavior through rebuild.
  */
 function assertSafeForRebuild(pdf: PDFDocument): void {
   const visited = new Set<object>();
@@ -92,15 +114,21 @@ function assertSafeForRebuild(pdf: PDFDocument): void {
     if (!(value instanceof PDFDict)) return;
 
     const action = value.get(PDFName.of('S'));
+    const objectType = value.get(PDFName.of('Type'));
     if (action instanceof PDFName) {
       const actionName = action.toString().slice(1);
-      if (actionName === 'JavaScript' || actionName === 'Launch') {
+      if (!SUPPORTED_PDF_ACTIONS.has(actionName)) {
         unsafeActions.add(actionName);
+      } else if (actionName === 'URI' && !isSafeExternalUri(value.get(PDFName.of('URI')))) {
+        unsafeActions.add('URI (only absolute HTTP(S) links are supported)');
+      } else if (actionName === 'GoTo' && value.get(PDFName.of('D')) === undefined) {
+        unsafeActions.add('GoTo (missing destination)');
       }
+    } else if (objectType instanceof PDFName && objectType.toString() === '/Action') {
+      unsafeActions.add('malformed action dictionary');
     }
 
     const fieldType = value.get(PDFName.of('FT'));
-    const objectType = value.get(PDFName.of('Type'));
     if (
       (fieldType instanceof PDFName && fieldType.toString() === '/Sig') ||
       (objectType instanceof PDFName && objectType.toString() === '/Sig') ||
@@ -122,7 +150,7 @@ function assertSafeForRebuild(pdf: PDFDocument): void {
 
   if (unsafeActions.size > 0) {
     throw new Error(
-      'This PDF contains an unsafe active action (' +
+      'This PDF contains an unsupported or unsafe active action (' +
         Array.from(unsafeActions).sort().join(', ') +
         '). No repaired file was created.'
     );
