@@ -1,4 +1,13 @@
-import {\n  PDFArray,\n  PDFDict,\n  PDFDocument,\n  PDFName,\n  PDFRawStream,\n  PDFStream,\n  PDFString,\n  degrees\n} from 'pdf-lib';
+import {
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFName,
+  PDFRawStream,
+  PDFStream,
+  PDFString,
+  degrees
+} from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { rebuildPdfBytes } from './repair-pdf-rebuild';
 import { PDF_REPAIR_LIMITS } from './repair-pdf-constants';
