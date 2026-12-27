@@ -44,8 +44,10 @@ describe('rebuildPdfBytes', () => {
     expect(reopened.getKeywords()).toBe('original metadata');
     expect(reopened.getCreator()).toBe('Original creator');
     expect(reopened.getProducer()).toBe('Original producer');
-    expect(reopened.getCreationDate()?.toISOString()).toBe('2020-02-03T04:05:06.000Z');
-    expect(reopened.getModificationDate()?.toISOString()).toBe('2021-03-04T05:06:07.000Z');
+    const creationDate = reopened.getCreationDate();
+    const modificationDate = reopened.getModificationDate();
+    expect(creationDate?.toISOString()).toBe('2020-02-03T04:05:06.000Z');
+    expect(modificationDate?.toISOString()).toBe('2021-03-04T05:06:07.000Z');
   });
 
   it('emits rebuild progress and refuses page counts above the safety limit', async () => {
