@@ -120,6 +120,45 @@ The expanded regression in PR #268 carries the production searchable-PDF OCR pat
 
 The test compares extraction independently through Poppler and PDF.js. It records per-page normalized WER/CER, worst-page identities, line-sequence diagnostics, elapsed time, throughput, sampled runner RSS and Chromium main-thread heap, and asserts that the monitored processing path makes no external requests. Its guardrails are mean WER ≤15%, mean CER ≤8%, worst-page WER ≤25%, worst-page CER ≤15% for each reader, and OCR elapsed time ≤240 seconds. The Playwright test timeout is 360 seconds and the extended workflow job timeout is 15 minutes.
 
-**Status:** pending exact-head extended browser CI. Do not treat the earlier direct-engine 16-page research pilot as the production searchable-PDF result. Once this exact test passes, record the actual Poppler/PDF.js aggregate and worst-page metrics, line-order diagnostics, elapsed time, memory values, and workflow run link here. If it fails, fix the real failure or reduce the corpus only with evidence and an explicitly revised acceptance scope; do not relax thresholds simply to obtain a green run.
+**Status:** passed on PR #266 exact head `5f9a743d3c70dc046b210165de97444ff1358026`, extended run [#52047871666](https://github.com/leenusdarnal/pdf-utils/actions/runs/52047871666). The new mainline PR #268 reruns the same corpus against a prebuilt production preview and adds an explicit workspace-loaded assertion to eliminate cold Vite dev-server lazy compilation from the test setup.
 
-The expanded corpus remains historical print from two books. It improves coverage of running text and illustrated pages but does not establish general accuracy for modern office scans, thermal receipts, handwriting, low-resolution mobile captures or all English document layouts.
+### Measured searchable-PDF output
+
+Poppler and PDF.js returned identical extracted text and identical per-page metrics for all sixteen pages.
+
+- Mean normalized WER: **8.47%**.
+- Mean normalized CER: **3.05%**.
+- Worst-page WER: **19.21%**, _Conchologia iconica_ (1849), page 460.
+- Worst-page CER: **11.78%**, _Conchologia iconica_ (1849), page 80.
+- Mean line-sequence error: **30.01%**; worst **46.43%**, _Birds of Great Britain and Ireland_ (1907), page 26.
+- End-to-end OCR time: **52.264 seconds** (**3.267 seconds/page**, **18.37 pages/minute**) on the GitHub-hosted Chromium runner.
+- Sampled runner RSS peak: **485.9 MiB**; sampled peak growth rounded to **0 MiB**.
+- Chromium main-thread JS heap: **226.4 MiB** before, **250.8 MiB** sampled peak, **51.4 MiB** after.
+
+| Page | Scan | WER | CER | Line-sequence error |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | Birds (1907), page 19 | 4.57% | 2.40% | 34.78% |
+| 2 | Birds (1907), page 23 | 0.74% | 0.12% | 7.32% |
+| 3 | Birds (1907), page 25 | 2.20% | 0.55% | 26.47% |
+| 4 | Birds (1907), page 26 | 5.92% | 1.50% | 46.43% |
+| 5 | Birds (1907), page 36 | 0.71% | 0.25% | 15.00% |
+| 6 | Birds (1907), page 41 | 1.51% | 0.51% | 15.00% |
+| 7 | Birds (1907), page 51 | 13.49% | 9.22% | 40.00% |
+| 8 | Birds (1907), page 76 | 2.47% | 0.60% | 22.22% |
+| 9 | Birds (1907), page 261 | 0.57% | 0.13% | 12.50% |
+| 10 | Birds (1907), page 301 | 3.45% | 0.84% | 21.21% |
+| 11 | Conchologia (1849), page 20 | 12.99% | 2.64% | 31.82% |
+| 12 | Conchologia (1849), page 60 | 17.57% | 6.06% | 39.71% |
+| 13 | Conchologia (1849), page 80 | 18.32% | 11.78% | 46.15% |
+| 14 | Conchologia (1849), page 160 | 17.68% | 4.38% | 44.44% |
+| 15 | Conchologia (1849), page 260 | 14.05% | 2.84% | 36.84% |
+| 16 | Conchologia (1849), page 460 | 19.21% | 4.97% | 40.32% |
+
+The WER/CER means and worst-page results meet the predeclared guardrails (mean WER ≤15%, mean CER ≤8%, worst WER ≤25%, worst CER ≤15%) for both readers. OCR elapsed time of 52.264 seconds is below the 240-second limit. The browser heap peak is below the 768 MiB ceiling. The network monitor recorded no external requests from the OCR operation.
+
+**Reliability note:** the first attempt on this PR timed out while the OCR tool remained on its lazy-load placeholder; it did not reach file upload or start OCR. The automatic retry passed and produced the measurements above. Trace inspection showed the application stayed in its asynchronous tool-loading state while Playwright waited for `#ocr-file-input`. PR #268 now runs the acceptance against the prebuilt production preview instead of the Vite dev server, and explicitly waits for the Searchable OCR heading, upload prompt and attached file input before upload. The cold-start failure remains documented; the mainline rerun must confirm the harness fix.
+
+### Interpretation
+
+The WER/CER results are strong for this fixed historical corpus, but the line-sequence error shows that OCR does not reconstruct exact paragraph and line layout reliably on illustrated pages. The product promise remains searchable/copyable text, not faithful visual or semantic layout reconstruction. These two historical books do not certify modern office documents, low-quality thermal receipts, handwriting, all mobile captures or every English layout.
+
