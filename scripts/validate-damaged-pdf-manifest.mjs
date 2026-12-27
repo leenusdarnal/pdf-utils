@@ -78,15 +78,15 @@ function validateManifest(manifest, root, schema) {
     hasExactKeys(source, Object.keys(sourceSchema?.properties ?? {}), 'Manifest source', errors);
     requireKeys(source, sourceSchema?.required ?? [], 'Manifest source', errors);
     if (!isHttpsUrl(source.repository)) errors.push('Source repository must be an HTTPS URL.');
-    if (source.revision && !HASH_40.test(source.revision)) errors.push('Source revision must be a 40-character lowercase Git commit SHA.');
-    if (source.catalog_blob_sha && !HASH_40.test(source.catalog_blob_sha)) errors.push('Source catalog_blob_sha must be a 40-character lowercase Git blob SHA.');
+    if (typeof source.revision !== 'string' || !HASH_40.test(source.revision)) errors.push('Source revision must be a 40-character lowercase Git commit SHA.');
+    if (typeof source.catalog_blob_sha !== 'string' || !HASH_40.test(source.catalog_blob_sha)) errors.push('Source catalog_blob_sha must be a 40-character lowercase Git blob SHA.');
     if (source.catalog_license !== 'CC0-1.0' || source.fixture_license_default !== 'CC0-1.0') {
       errors.push('This pilot accepts only explicitly recorded CC0-1.0 catalog and fixture rights.');
     }
     if (source.acquisition_method !== 'pinned-git-blob-api') errors.push('Source acquisition_method must be pinned-git-blob-api.');
     if (typeof source.catalog_path !== 'string' || !source.catalog_path.trim()) errors.push('Source catalog_path must be non-empty.');
     if (typeof source.rights_note !== 'string' || !source.rights_note.trim()) errors.push('Source rights_note must document the file-level rights basis.');
-    if (typeof source.acquisition_verified_at !== 'string' || !DATE.test(source.acquisition_verified_at) || Number.isNaN(Date.parse(source.acquisition_verified_at))) {
+    if (typeof source.acquisition_verified_at !== 'string' || !DATE.test(source.acquisition_verified_at) || Number.isNaN(Date.parse(source.acquisition_verified_at)) || new Date(source.acquisition_verified_at).toISOString().slice(0, 10) !== source.acquisition_verified_at) {
       errors.push('Source acquisition_verified_at must be an ISO calendar date.');
     }
   }
