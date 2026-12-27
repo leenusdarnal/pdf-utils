@@ -49,11 +49,7 @@ function parsePpmRaster(bytes: Buffer): PpmRaster {
   const readHeaderToken = (): string => {
     skipHeaderWhitespace();
     const start = offset;
-    while (
-      offset < bytes.length &&
-      !isWhitespace(bytes[offset]) &&
-      bytes[offset] !== 0x23
-    ) {
+    while (offset < bytes.length && !isWhitespace(bytes[offset]) && bytes[offset] !== 0x23) {
       offset += 1;
     }
     if (start === offset) throw new Error('Invalid PPM header: missing token.');
