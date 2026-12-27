@@ -10,7 +10,7 @@ import { monitorExternalRequests } from './helpers/network-guard';
 
 interface SyntheticOcrPage {
   lines: string[];
-  layout: 'single' | 'table' | 'small';
+  layout: 'single' | 'table' | 'small' | 'degraded';
 }
 
 async function createSyntheticLayoutScanPdf(
@@ -52,6 +52,19 @@ async function createSyntheticLayoutScanPdf(
         'CLOSING BALANCE 550',
         'PLEASE KEEP THIS STATEMENT FOR YOUR RECORDS'
       ]
+    },
+    {
+      layout: 'degraded',
+      lines: [
+        'RECEIPT',
+        'DATE 12 06 2026',
+        'ITEM DESCRIPTION QTY TOTAL',
+        'NOTEBOOK 2 120',
+        'PENCIL 4 40',
+        'FOLDER 3 90',
+        'TOTAL 250',
+        'THANK YOU'
+      ]
     }
   ];
 
@@ -63,12 +76,27 @@ async function createSyntheticLayoutScanPdf(
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Canvas is unavailable in this browser.');
 
-      context.fillStyle = '#ffffff';
+      const degraded = sourcePage.layout === 'degraded';
+      context.fillStyle = degraded ? '#f2f0e8' : '#ffffff';
       context.fillRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = '#111111';
+      context.fillStyle = degraded ? '#4a4a4a' : '#111111';
       context.textBaseline = 'alphabetic';
 
-      if (sourcePage.layout === 'table') {
+      if (degraded) {
+        // Controlled scan degradation: slight skew, low contrast and a small
+        // blur while keeping exact ground truth and deterministic pixels.
+        context.save();
+        context.translate(canvas.width / 2, canvas.height / 2);
+        context.rotate(0.004);
+        context.translate(-canvas.width / 2, -canvas.height / 2);
+        context.filter = 'blur(0.25px)';
+        context.font = 'bold 48px Arial';
+        sourcePage.lines.forEach((line, index) => {
+          context.font = index === 0 ? 'bold 54px Arial' : '44px Arial';
+          context.fillText(line, 90, 220 + index * 145);
+        });
+        context.restore();
+      } else if (sourcePage.layout === 'table') {
         context.font = 'bold 56px Arial';
         context.fillText(sourcePage.lines[0], 90, 210);
         const columns = [
@@ -273,7 +301,7 @@ test('recognizes multi-page synthetic English layouts and verifies searchable ou
     .split('\f')
     .map((text) => text.trim())
     .filter(Boolean);
-  expect(pageTexts).toHaveLength(3);
+  expect(pageTexts).toHaveLength(4);
   const pageAccuracies = pageTexts.map((text, index) =>
     measureOcrAccuracy(source.expectedPages[index], text)
   );
@@ -281,16 +309,22 @@ test('recognizes multi-page synthetic English layouts and verifies searchable ou
     pageAccuracies[0].lineSequenceErrorRate,
     pageAccuracies[2].lineSequenceErrorRate
   );
+  const degradedPageAccuracy = pageAccuracies[3];
 
   console.log(
     '[synthetic-layout-ocr-accuracy] ' +
       JSON.stringify({
-        pages: 3,
+        pages: 4,
         expectedWords: accuracy.normalized.expectedWords,
         recognizedWords: accuracy.normalized.recognizedWords,
         normalizedWer: accuracy.normalized.wordErrorRate,
         normalizedCer: accuracy.normalized.characterErrorRate,
         singleColumnLineSequenceError,
+        degradedPage: {
+          normalizedWer: degradedPageAccuracy.normalized.wordErrorRate,
+          normalizedCer: degradedPageAccuracy.normalized.characterErrorRate,
+          lineSequenceError: degradedPageAccuracy.lineSequenceErrorRate
+        },
         pageMetrics: pageAccuracies.map((pageAccuracy) => ({
           normalizedWer: pageAccuracy.normalized.wordErrorRate,
           normalizedCer: pageAccuracy.normalized.characterErrorRate
@@ -302,6 +336,8 @@ test('recognizes multi-page synthetic English layouts and verifies searchable ou
   expect(accuracy.normalized.wordErrorRate).toBeLessThanOrEqual(0.1);
   expect(accuracy.normalized.characterErrorRate).toBeLessThanOrEqual(0.05);
   expect(singleColumnLineSequenceError).toBeLessThanOrEqual(0.2);
+  expect(degradedPageAccuracy.normalized.wordErrorRate).toBeLessThanOrEqual(0.25);
+  expect(degradedPageAccuracy.normalized.characterErrorRate).toBeLessThanOrEqual(0.15);
   expect(network.externalRequests()).toEqual([]);
   network.stop();
 });
