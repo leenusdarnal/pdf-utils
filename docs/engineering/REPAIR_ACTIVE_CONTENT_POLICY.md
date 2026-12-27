@@ -8,10 +8,10 @@ Repair rebuilds a parsed document with pdf-lib and then compares page count, geo
 
 Only these action types are accepted:
 
-| Action | Policy | Reason |
-| --- | --- | --- |
-| `GoTo` | Allow when a destination is present | Internal document navigation does not execute code or access an external resource. |
-| `URI` | Allow absolute HTTP or HTTPS URLs only | External links remain a user-initiated navigation affordance; non-web schemes and credentials are rejected. |
+| Action | Policy                                 | Reason                                                                                                      |
+| ------ | -------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `GoTo` | Allow when a destination is present    | Internal document navigation does not execute code or access an external resource.                          |
+| `URI`  | Allow absolute HTTP or HTTPS URLs only | External links remain a user-initiated navigation affordance; non-web schemes and credentials are rejected. |
 
 All other action types are refused, including JavaScript, Launch, GoToR/GoToE, SubmitForm, ResetForm, ImportData, SetOCGState, Rendition, Movie, Sound, Hide, Thread, Trans, GoTo3DView, Named and unrecognized future/vendor actions. A malformed action dictionary without a valid action type is refused. The scan also inspects nested actions such as page additional-action dictionaries and action `Next` chains.
 
@@ -24,6 +24,7 @@ Rebuilding changes PDF bytes and invalidates cryptographic signatures. Repair al
 ## Verification
 
 Unit regressions cover:
+
 - JavaScript and Launch refusal;
 - remote-file, form, media, optional-content, rendition, named and unknown action refusal;
 - malformed action dictionaries and nested page additional actions;
