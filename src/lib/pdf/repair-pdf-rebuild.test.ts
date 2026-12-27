@@ -476,4 +476,25 @@ describe('rebuildPdfBytes', () => {
     expect(rebuiltAppearance.dict.lookup(PDFName.of('Subtype'), PDFName).toString()).toBe('/Form');
     expect(Array.from(rebuiltAppearance.getContents())).toEqual(Array.from(appearanceBytes));
   });
+
+  it('preserves a basic XFA packet stream byte-for-byte during rebuild', async () => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    const xfaBytes = new TextEncoder().encode(
+      '<xdp:xdp xmlns:xdp="http://ns.adobe.com/xdp/">' +
+        '<template xmlns="http://www.xfa.org/schema/xfa-template/3.3/">' +
+        '<subform name="form"/></template></xdp:xdp>'
+    );
+    const xfaStream = PDFRawStream.of(source.context.obj({}), xfaBytes);
+    const xfaRef = source.context.register(xfaStream);
+    const acroForm = source.context.obj({ Fields: [], XFA: xfaRef });
+    source.catalog.set(PDFName.of('AcroForm'), source.context.register(acroForm));
+
+    const result = await rebuildPdfBytes(await source.save());
+    const reopened = await PDFDocument.load(result.bytes, { updateMetadata: false });
+    const rebuiltAcroForm = reopened.catalog.lookup(PDFName.of('AcroForm'), PDFDict);
+    const rebuiltXfa = reopened.context.lookup(rebuiltAcroForm.get(PDFName.of('XFA')), PDFStream);
+
+    expect(Array.from(rebuiltXfa.getContents())).toEqual(Array.from(xfaBytes));
+  });
 });
