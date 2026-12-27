@@ -21,7 +21,6 @@ describe('rebuildPdfBytes', () => {
     expect(outputPage.getRotation().angle).toBe(90);
   });
 
-
   it('preserves standard document information metadata during rebuild', async () => {
     const source = await PDFDocument.create();
     source.addPage([612, 792]);
