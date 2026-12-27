@@ -78,7 +78,12 @@ function isSafeExternalUri(value: unknown): boolean {
   if (!(value instanceof PDFString) && !(value instanceof PDFHexString)) return false;
   try {
     const target = new URL(value.decodeText());
-    return (target.protocol === 'https:' || target.protocol === 'http:') && !!target.hostname;
+    return (
+      (target.protocol === 'https:' || target.protocol === 'http:') &&
+      !!target.hostname &&
+      !target.username &&
+      !target.password
+    );
   } catch {
     return false;
   }
