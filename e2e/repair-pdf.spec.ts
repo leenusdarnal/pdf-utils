@@ -404,6 +404,51 @@ test('refuses active PDF form actions without creating a repaired output', async
   }
 });
 
+test('refuses malformed internal GoTo destinations in the Repair UI', async ({ page }) => {
+  const network = monitorExternalRequests(page);
+  const document = await PDFDocument.create();
+  const sourcePage = document.addPage([612, 792]);
+  const destination = PDFArray.withContext(document.context);
+  destination.push(sourcePage.ref);
+  destination.push(PDFString.of('Fit'));
+  const action = document.context.register(
+    document.context.obj({
+      S: PDFName.of('GoTo'),
+      D: destination
+    })
+  );
+  document.catalog.set(PDFName.of('OpenAction'), action);
+  const source = Buffer.from(await document.save());
+  const originalSource = Buffer.from(source);
+
+  try {
+    await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
+    await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+    await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
+    await page.locator('#repair-pdf-input').setInputFiles({
+      name: 'malformed-goto-destination.pdf',
+      mimeType: 'application/pdf',
+      buffer: source
+    });
+    await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Repair & verify' }).click();
+
+    await expect(page.getByRole('alert')).toContainText(
+      'GoTo (invalid or missing destination)',
+      { timeout: 30_000 }
+    );
+    await expect(
+      page.getByText('No repaired file was created. Your original PDF remains unchanged.')
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Download repaired PDF' })).toHaveCount(0);
+    expect(source).toEqual(originalSource);
+    expect(network.externalRequests()).toEqual([]);
+  } finally {
+    network.stop();
+  }
+});
+
 test('refuses to rewrite a digitally signed PDF', async ({ page }) => {
   await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
   await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
