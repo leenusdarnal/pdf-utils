@@ -4,6 +4,8 @@ import {
   PDFDocument,
   PDFHexString,
   PDFName,
+  PDFNull,
+  PDFNumber,
   PDFRef,
   PDFStream,
   PDFString,
@@ -112,29 +114,68 @@ function assertSafeForRebuild(pdf: PDFDocument): void {
     }
   }
 
+  function isValidDestination(value: unknown): boolean {
+    const destination = resolveReference(value);
+    if (
+      destination instanceof PDFName ||
+      destination instanceof PDFString ||
+      destination instanceof PDFHexString
+    ) {
+      // Named destinations are resolved within the current document.
+      return true;
+    }
+    if (!(destination instanceof PDFArray) || destination.size() < 2) return false;
+
+    const page = resolveReference(destination.get(0));
+    if (!(page instanceof PDFDict)) return false;
+    const pageType = page.get(PDFName.of('Type'));
+    if (!(pageType instanceof PDFName) || pageType.toString() !== '/Page') return false;
+
+    const fitMode = destination.get(1);
+    if (!(fitMode instanceof PDFName)) return false;
+    const operandCounts: Record<string, number> = {
+      XYZ: 3,
+      Fit: 0,
+      FitH: 1,
+      FitV: 1,
+      FitR: 4,
+      FitB: 0,
+      FitBH: 1,
+      FitBV: 1
+    };
+    const mode = fitMode.toString().slice(1);
+    const operandCount = operandCounts[mode];
+    if (operandCount === undefined || destination.size() !== operandCount + 2) return false;
+
+    for (let index = 2; index < destination.size(); index += 1) {
+      const operand = destination.get(index);
+      if (!(operand instanceof PDFNumber) && !(operand instanceof PDFNull)) return false;
+      if (mode === 'FitR' && !(operand instanceof PDFNumber)) return false;
+    }
+    return true;
+  }
+
   function inspectAction(value: unknown, allowActionArray = false, allowDestination = false): void {
     const resolved = resolveReference(value);
-    if (!resolved || typeof resolved !== 'object' || inspectedActions.has(resolved)) return;
+    if (!resolved) return;
+    if (allowDestination && !(resolved instanceof PDFDict)) {
+      if (!isValidDestination(resolved)) unsafeActions.add('malformed GoTo destination');
+      return;
+    }
+    if (typeof resolved !== 'object' || inspectedActions.has(resolved)) return;
     inspectedActions.add(resolved);
     if (resolved instanceof PDFArray) {
       if (allowActionArray) {
         for (let index = 0; index < resolved.size(); index += 1) {
           inspectAction(resolved.get(index));
         }
-      } else if (!allowDestination) {
+      } else {
         unsafeActions.add('malformed action dictionary');
       }
       return;
     }
     if (!(resolved instanceof PDFDict)) {
-      if (
-        !allowDestination ||
-        (!(resolved instanceof PDFName) &&
-          !(resolved instanceof PDFString) &&
-          !(resolved instanceof PDFHexString))
-      ) {
-        unsafeActions.add('malformed action dictionary');
-      }
+      unsafeActions.add('malformed action dictionary');
       return;
     }
 
@@ -147,8 +188,8 @@ function assertSafeForRebuild(pdf: PDFDocument): void {
         unsafeActions.add(actionName);
       } else if (actionName === 'URI' && !isSafeExternalUri(resolved.get(PDFName.of('URI')))) {
         unsafeActions.add('URI (only absolute HTTP(S) links are supported)');
-      } else if (actionName === 'GoTo' && resolved.get(PDFName.of('D')) === undefined) {
-        unsafeActions.add('GoTo (missing destination)');
+      } else if (actionName === 'GoTo' && !isValidDestination(resolved.get(PDFName.of('D')))) {
+        unsafeActions.add('GoTo (invalid or missing destination)');
       }
     }
 
