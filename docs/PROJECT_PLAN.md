@@ -1,5 +1,5 @@
 # Project Plan and Implementation Tracker
-Last updated: 2026-12-27 (sixteen-page English OCR real-scan acceptance and scheduled regression)
+Last updated: 2026-12-28 (Repair active-content guard and post-merge CI verification)
 
 ## Product goal
 
@@ -492,3 +492,22 @@ PR [#262](https://github.com/leenusdarnal/pdf-utils/pull/262) merged as `f9a8466
 - [x] Unit tests cover the action allowlist, unsafe URI schemes, credential-bearing URL rejection, nested actions and malformed action dictionaries. A browser test verifies the accessible refusal, no download, unchanged source bytes and zero external requests.
 - [ ] Broader naturally damaged, rights-cleared PDF acceptance, independent-reader inspection of preserved structures and manual reader review remain outstanding. This is a targeted action guard, not a full active-content sanitizer or independent security review.
 
+
+
+## Repair verification and current mainline — 28 December 2026
+
+- Mainline is `02f5964b1aaca45d78028ddc8c026bcfbb75808c`, following merged PR #293. The exact-main CI run [#52227858581](https://github.com/leenusdarnal/pdf-utils/actions/runs/52227858581) completed successfully on 28 December 2026.
+- PRs #288–#293 are merged. They respectively fix the scheduled OCR preview-build setup, add a pinned externally generated CC0 damaged-PDF case, verify forms/outlines with MuPDF, validate the damaged-PDF corpus manifest in static CI, refuse signed/unsafe Repair inputs, and enforce the Repair action allowlist.
+- No pull requests are currently open. The repository has no pending PR merge queue at this checkpoint.
+- Repair's current action policy accepts only internal `GoTo` destinations and absolute HTTP(S) `URI` links without embedded credentials. It refuses unsupported, malformed and unknown action dictionaries and checks nested action structures. Signed PDFs are refused because rebuilding changes signed bytes.
+- **Evidence boundary:** the action scanner is a targeted parser-level guard, not a complete PDF sanitizer or security certification. The pinned damaged sample is externally generated, not a naturally damaged customer PDF. These cases do not close the broader DOC-02 real-world damaged-file acceptance gate.
+
+### Next implementation sequence
+
+1. **Repair parser-boundary hardening:** review reference resolution, malformed/cyclic object graphs, direct and indirect action dictionaries, catalog/page/annotation/form additional-action entry points, and fail-closed behavior. Add adversarial unit and actual-UI browser regressions without claiming complete sanitization.
+2. **Repair acceptance corpus:** expand only with rights-cleared, provenance-recorded fixtures. Prioritize naturally damaged PDFs from distinct generators/readers and compare page count, geometry, selectable text and raster output using Poppler and MuPDF. Keep unsupported or ambiguous files as explicit refusal tests.
+3. **PDF operation interoperability:** continue the operation matrix for forms/flattening, bookmarks, metadata, crop/resize, annotations and batch outputs. Keep UI workflow, structural reopen, secondary parser and independent-reader evidence distinct.
+4. **Release QA:** complete desktop-reader/manual accessibility and licence/security reviews. Physical Android/iOS and printer checks remain deferred and are not implementation blockers.
+5. **Product backlog:** Office conversion, AI document tools and secure redaction remain deferred/research or security-gated work; do not imply Studio makes these capabilities available. Preserve the English-only, local Tesseract.js OCR decision and avoid adding OCR engines or language models.
+
+Do not mark Phase 10/11 or Repair release acceptance complete from CI alone. Each increment must pass exact-head formatting, static/quality checks, unit tests and full browser regression before merge; then verify post-merge main CI and Pages deployment independently.
