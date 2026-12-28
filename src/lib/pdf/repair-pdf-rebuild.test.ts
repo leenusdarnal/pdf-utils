@@ -166,6 +166,58 @@ describe('rebuildPdfBytes', () => {
     );
   });
 
+  it('refuses GoTo actions with malformed destination arrays', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    const destination = PDFArray.withContext(source.context);
+    destination.push(page.ref);
+    destination.push(PDFString.of('Fit'));
+    const action = source.context.register(
+      source.context.obj({
+        S: PDFName.of('GoTo'),
+        D: destination
+      })
+    );
+    source.catalog.set(PDFName.of('OpenAction'), action);
+
+    await expect(rebuildPdfBytes(await source.save())).rejects.toThrow(
+      'GoTo (invalid or missing destination)'
+    );
+  });
+
+  it('refuses direct OpenAction destinations without a valid page reference', async () => {
+    const source = await PDFDocument.create();
+    source.addPage([612, 792]);
+    const destination = PDFArray.withContext(source.context);
+    destination.push(PDFString.of('not-a-page'));
+    destination.push(PDFName.of('Fit'));
+    source.catalog.set(PDFName.of('OpenAction'), destination);
+
+    await expect(rebuildPdfBytes(await source.save())).rejects.toThrow(
+      'malformed GoTo destination'
+    );
+  });
+
+  it('refuses GoTo destinations with invalid fit-mode operand counts', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    const destination = PDFArray.withContext(source.context);
+    destination.push(page.ref);
+    destination.push(PDFName.of('Fit'));
+    destination.push(source.context.obj(12));
+    const action = source.context.register(
+      source.context.obj({
+        S: PDFName.of('GoTo'),
+        D: destination
+      })
+    );
+    source.catalog.set(PDFName.of('OpenAction'), action);
+
+    await expect(rebuildPdfBytes(await source.save())).rejects.toThrow(
+      'GoTo (invalid or missing destination)'
+    );
+  });
+
   it('allows internal GoTo and absolute HTTP(S) link actions', async () => {
     const source = await PDFDocument.create();
     const firstPage = source.addPage([612, 792]);
