@@ -4,7 +4,6 @@ import {
   PDFDocument,
   PDFHexString,
   PDFName,
-  PDFNull,
   PDFNumber,
   PDFRef,
   PDFStream,
@@ -149,7 +148,7 @@ function assertSafeForRebuild(pdf: PDFDocument): void {
 
     for (let index = 2; index < destination.size(); index += 1) {
       const operand = destination.get(index);
-      if (!(operand instanceof PDFNumber) && !(operand instanceof PDFNull)) return false;
+      if (!(operand instanceof PDFNumber) && operand.toString() !== 'null') return false;
       if (mode === 'FitR' && !(operand instanceof PDFNumber)) return false;
     }
     return true;
