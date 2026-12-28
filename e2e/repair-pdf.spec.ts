@@ -433,10 +433,9 @@ test('refuses malformed internal GoTo destinations in the Repair UI', async ({ p
     await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
     await page.getByRole('button', { name: 'Repair & verify' }).click();
 
-    await expect(page.getByRole('alert')).toContainText(
-      'GoTo (invalid or missing destination)',
-      { timeout: 30_000 }
-    );
+    await expect(page.getByRole('alert')).toContainText('GoTo (invalid or missing destination)', {
+      timeout: 30_000
+    });
     await expect(
       page.getByText('No repaired file was created. Your original PDF remains unchanged.')
     ).toBeVisible();
