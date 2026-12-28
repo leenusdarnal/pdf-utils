@@ -152,3 +152,22 @@ The test runs in the standard Chromium pull-request browser suite, which already
 The production-path 16-page acceptance run passed on the PR head. The measured report, page-level worst cases, extraction agreement, runtime/memory figures and scope limitations are recorded in `docs/verification/english-ocr-real-scan-acceptance-2026-12-27.md`. Mean normalized WER was 8.47% and CER 3.05%; worst-page WER was 19.21% (Conchologia page 460) and worst-page CER 11.78% (Conchologia page 80). Processing took 61.2 seconds (15.7 pages/minute); Chromium heap peaked at 249.3 MiB and fell to 50.6 MiB after the run.
 
 The current worst line-sequence diagnostic of 46.43% combines line segmentation and line-order differences; it is not a pure reading-order metric. Poppler and PDF.js agreed on page-level extraction and per-page WER/CER. The English OCR gate remains open pending broader English volumes/layouts, a PAGE-XML-aligned reading-order metric and manual worst-page review. The 16-page historical corpus does not certify modern documents or target-device performance.
+
+## Repair active-content and action policy — 27 December 2026
+
+Repair rebuilds use an explicit PDF action allowlist. Only internal `GoTo` destinations and absolute
+HTTP(S) `URI` links without embedded credentials are accepted. Remote-file navigation, JavaScript,
+Launch, form submission/import/reset, media, optional-content, rendition, named and unknown action
+types are refused. The scan traverses indirect objects and nested dictionaries, arrays, stream
+dictionaries and page additional-action dictionaries. Malformed action dictionaries and URI
+targets outside the allowlist are refused before a rebuilt output is created.
+
+Unit regressions cover the unsupported action family, unsafe URI schemes, safe internal/HTTP(S)
+links, malformed action dictionaries and nested page additional actions. A browser regression
+submits a form-action PDF through the actual Repair UI and verifies an accessible error, no output,
+unchanged source bytes and no external requests.
+
+**Evidence boundary:** this is a targeted allowlist for action dictionaries discovered by the
+current pdf-lib parser. It is not a complete PDF active-content sanitizer, a penetration test,
+cryptographic validation or proof against every malformed/obfuscated representation. Repair still
+does not certify arbitrary active content or unsupported PDF structures.

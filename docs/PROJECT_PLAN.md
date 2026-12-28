@@ -483,3 +483,12 @@ The scheduled extended browser regression [#51930374987](https://github.com/leen
 ## PDF Studio navigation reliability — 27 December 2026
 
 PR [#262](https://github.com/leenusdarnal/pdf-utils/pull/262) merged as `f9a846669b8dc50a29329bbec329296a21a173fd`. It adds a lightweight latest-request guard to prevent stale dynamic imports from replacing the current Studio tool after a later selection, return-to-viewer action or workspace teardown. Unit tests cover generation/invalidation behavior; browser tests cover retaining the uploaded document through Advanced, Protect and Unlock. The exact-head CI run [#51997320852](https://github.com/leenusdarnal/pdf-utils/actions/runs/51997320852) passed all configured PR jobs, including full Chromium regression.
+
+
+### Repair active-content boundary — 27 December 2026
+
+- [x] Repair's rebuild path now permits only internal `GoTo` destinations and absolute HTTP(S) `URI` actions without URL credentials.
+- [x] It refuses JavaScript, Launch, remote-file, form submission/import/reset, media, optional-content, rendition, named and unknown action types; malformed action dictionaries and nested page additional actions also fail closed.
+- [x] Unit tests cover the action allowlist, unsafe URI schemes, credential-bearing URL rejection, nested actions and malformed action dictionaries. A browser test verifies the accessible refusal, no download, unchanged source bytes and zero external requests.
+- [ ] Broader naturally damaged, rights-cleared PDF acceptance, independent-reader inspection of preserved structures and manual reader review remain outstanding. This is a targeted action guard, not a full active-content sanitizer or independent security review.
+

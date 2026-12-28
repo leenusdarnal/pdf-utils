@@ -228,6 +228,10 @@
         </li>
         <li>Refuse stream filters the supported PDF parsers cannot verify.</li>
         <li>
+          Allow only internal destinations and absolute HTTP(S) links. Refuse scripts, launches,
+          form actions, remote-file actions, media actions and unknown action types.
+        </li>
+        <li>
           Conservatively refuse files containing a signature byte-range marker. This check is not
           cryptographic signature validation.
         </li>

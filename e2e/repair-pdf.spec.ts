@@ -15,6 +15,7 @@ import {
   PDFName,
   PDFNumber,
   PDFRef,
+  PDFString,
   StandardFonts
 } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -359,6 +360,48 @@ test('repairs form fields and nested outlines verified by MuPDF', async ({ page 
   expect(source).toEqual(originalSource);
   expect(network.externalRequests()).toEqual([]);
   network.stop();
+});
+
+test('refuses active PDF form actions without creating a repaired output', async ({ page }) => {
+  const network = monitorExternalRequests(page);
+  const document = await PDFDocument.create();
+  document.addPage([612, 792]);
+  const action = document.context.register(
+    document.context.obj({
+      S: PDFName.of('SubmitForm'),
+      F: PDFString.of('https://example.com/submit')
+    })
+  );
+  document.catalog.set(PDFName.of('OpenAction'), action);
+  const source = Buffer.from(await document.save());
+  const originalSource = Buffer.from(source);
+
+  try {
+    await page.goto(appUrl('/'), { waitUntil: 'networkidle' });
+    await expect(page.locator('main')).toHaveAttribute('data-app-ready', 'true');
+    await page.getByRole('button', { name: 'Open PDF repair tool' }).click();
+    await page.locator('#repair-pdf-input').setInputFiles({
+      name: 'active-form-action.pdf',
+      mimeType: 'application/pdf',
+      buffer: source
+    });
+    await expect(page.getByRole('button', { name: 'Repair & verify' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Repair & verify' }).click();
+
+    await expect(page.getByRole('alert')).toContainText(
+      'unsupported or unsafe active action (SubmitForm)',
+      { timeout: 30_000 }
+    );
+    await expect(
+      page.getByText('No repaired file was created. Your original PDF remains unchanged.')
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Rebuilt copy verified' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Download repaired PDF' })).toHaveCount(0);
+    expect(source).toEqual(originalSource);
+    expect(network.externalRequests()).toEqual([]);
+  } finally {
+    network.stop();
+  }
 });
 
 test('refuses to rewrite a digitally signed PDF', async ({ page }) => {
